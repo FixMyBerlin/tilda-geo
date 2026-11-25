@@ -51,6 +51,7 @@ export async function processLocalSource(
       tempFolder,
       metaData.geometricPrecision,
       metaData.minZoom,
+      metaData.tileEncoding,
     )
 
     console.log(`  Uploading PMTiles file to S3...`)

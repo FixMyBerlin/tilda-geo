@@ -157,10 +157,12 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         systemLayer?: false | undefined
         /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
         dataSourceType: 'local'
-        /** @desc Change the tippecanoe settings  */
+        /** @desc Change the manby (tippecanoe options) settings  */
         geometricPrecision?: 'mask' | 'regular' | 'high' | null
-        /** @desc Lowest zoom level of the PMTiles (tippecanoe `--minimum-zoom`). Default: 7. Lower it for datasets that should be visible for all of Germany (5) */
+        /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7. Lower it for datasets that should be visible for all of Germany (5) */
         minZoom?: number
+        /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+        tileEncoding?: 'mlt' | 'mvt'
         /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
         mapRenderFormat?: 'pmtiles' | 'geojson' | 'auto'
         /** @desc The GeoJSON was already checked (e.g. once with the check on). Skips the GeoJSON check and writes the intermediate file without indentation, so very large files fit into memory. Default: false */
@@ -209,10 +211,12 @@ export type MetaDataSystemLayer = MetaDataFileLevelMetadata & {
   systemLayer: true
   /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
   dataSourceType: 'local'
-  /** @desc Change the tippecanoe settings  */
+  /** @desc Change the manby (tippecanoe options) settings  */
   geometricPrecision?: 'mask' | 'regular' | 'high' | null
-  /** @desc Lowest zoom level of the PMTiles (tippecanoe `--minimum-zoom`). Default: 7 */
+  /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7 */
   minZoom?: number
+  /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+  tileEncoding?: 'mlt' | 'mvt'
   /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
   mapRenderFormat?: 'pmtiles' | 'geojson'
   /** @desc Configuration for system layers (masks, etc.) - minimal properties, always active */
