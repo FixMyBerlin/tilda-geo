@@ -143,6 +143,7 @@
     "framer-motion",
   ],
   "patchedDependencies": {
+    "pmtiles@4.4.1": "patches/pmtiles@4.4.1.patch",
     "maplibre-gl@6.13.0": "patches/maplibre-gl@6.13.0.patch",
   },
   "overrides": {

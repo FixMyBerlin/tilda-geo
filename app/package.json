@@ -243,7 +243,8 @@
     "node": ">=26.0.0"
   },
   "patchedDependencies": {
-    "maplibre-gl@6.13.0": "patches/maplibre-gl@6.13.0.patch"
+    "maplibre-gl@6.13.0": "patches/maplibre-gl@6.13.0.patch",
+    "pmtiles@4.4.1": "patches/pmtiles@4.4.1.patch"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"
