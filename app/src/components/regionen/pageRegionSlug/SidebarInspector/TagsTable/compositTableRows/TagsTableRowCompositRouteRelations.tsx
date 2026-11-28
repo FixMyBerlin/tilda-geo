@@ -1,15 +1,14 @@
-import { useEffect } from 'react'
 import { twJoin } from 'tailwind-merge'
 import {
   pseudoRouteRelationTypes,
   routeRelationTypes,
 } from '@/data/processingTypes/routeRelationTypes.const'
+import { useInspectorHighlightHover } from '../../../inspectorHighlight/useInspectorHighlight'
 import {
   type RouteRelationHighlight,
   routeRelationsKey,
   routeRelationTitle,
 } from '../../../routeRelations/routeRelations'
-import { useRouteRelationHighlightActions } from '../../../routeRelations/useRouteRelationHighlight'
 import { useRouteRelations } from '../../../routeRelations/useRouteRelations'
 import {
   tagsTableLabelCellClass,
@@ -29,23 +28,14 @@ export const tableKeyRouteRelations = 'composit_route_relations'
  */
 export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: CompositTableRow) => {
   const { routes, pseudo } = useRouteRelations(properties[routeRelationsKey])
-  const { setHovered } = useRouteRelationHighlightActions()
-
-  // The row unmounts when another feature is inspected while a route is still hovered.
-  useEffect(
-    function clearHoveredRouteOnUnmount() {
-      return () => setHovered(null)
-    },
-    [setHovered],
-  )
+  const highlightHover = useInspectorHighlightHover()
 
   if (routes.length === 0 && pseudo.length === 0) return null
 
   const hoverProps = (highlight: RouteRelationHighlight) => ({
     className: 'cursor-help hover:text-gray-900',
     title: 'Zeigt alle Wege auf der Karte',
-    onMouseEnter: () => setHovered(highlight),
-    onMouseLeave: () => setHovered(null),
+    ...highlightHover({ type: 'routeRelation', highlight }),
   })
 
   return (
