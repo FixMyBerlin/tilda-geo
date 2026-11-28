@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { type FocusEvent, useEffect } from 'react'
 import { create } from 'zustand'
 import type { InspectorHighlight } from './inspectorHighlight'
 
@@ -22,7 +22,7 @@ export const useHoveredInspectorHighlight = () =>
 const useInspectorHighlightActions = () => useInspectorHighlightStore((state) => state.actions)
 
 /**
- * Mouse handlers for inspector values that highlight features on the map while hovered. The
+ * Mouse and focus handlers for inspector values that highlight features on the map while hovered. The
  * highlight is cleared when the row unmounts, e.g. when another feature is inspected while a
  * value is still hovered.
  */
@@ -36,8 +36,20 @@ export const useInspectorHighlightHover = () => {
     [setHovered],
   )
 
-  return (highlight: InspectorHighlight) => ({
+  /**
+   * `leaveTo` restores the highlight of a surrounding element when the mouse leaves a nested one. Focus
+   * events bubble, so they stop at the focused element; the next focused element sets its own highlight.
+   */
+  return (highlight: InspectorHighlight, leaveTo: InspectorHighlight | null = null) => ({
     onMouseEnter: () => setHovered(highlight),
-    onMouseLeave: () => setHovered(null),
+    onMouseLeave: () => setHovered(leaveTo),
+    onFocus: (event: FocusEvent) => {
+      event.stopPropagation()
+      setHovered(highlight)
+    },
+    onBlur: (event: FocusEvent) => {
+      event.stopPropagation()
+      setHovered(null)
+    },
   })
 }

@@ -57,6 +57,7 @@ import {
 } from './tagsTableLayout'
 import { TagsTableRow } from './TagsTableRow'
 import { TagsTableRowMarkdown } from './TagsTableRowMarkdown'
+import { TagsTableRowRelatedTildaFeatures } from './TagsTableRowRelatedTildaFeatures'
 import { cleanKey, KEY_IF_PRESENCE } from './utils/cleanKey'
 
 type Props = {
@@ -64,9 +65,17 @@ type Props = {
   sourceDocumentedKeys: string[] | undefined | false
   sourceId: SourcesId | string // string = StaticDatasetsIds
   charts?: InspectorCharts
+  /** Property with TILDA feature ids, see `inspector.relatedTildaFeatures` */
+  relatedTildaFeaturesKey?: string
 }
 
-export const TagsTable = ({ properties, sourceDocumentedKeys, sourceId, charts }: Props) => {
+export const TagsTable = ({
+  properties,
+  sourceDocumentedKeys,
+  sourceId,
+  charts,
+  relatedTildaFeaturesKey,
+}: Props) => {
   const keys = sourceDocumentedKeys === false ? Object.keys(properties) : sourceDocumentedKeys
 
   return (
@@ -106,6 +115,17 @@ export const TagsTable = ({ properties, sourceDocumentedKeys, sourceId, charts }
 
           {keys?.map((key) => {
             const cleanedKey = cleanKey(key)
+
+            if (relatedTildaFeaturesKey === cleanedKey) {
+              return (
+                <TagsTableRowRelatedTildaFeatures
+                  key={cleanedKey}
+                  sourceId={sourceId}
+                  tagKey={cleanedKey}
+                  properties={properties}
+                />
+              )
+            }
 
             const chart = charts?.[cleanedKey]
             if (chart) {

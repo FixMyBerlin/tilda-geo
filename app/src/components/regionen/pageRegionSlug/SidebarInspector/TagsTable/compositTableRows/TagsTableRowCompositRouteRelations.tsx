@@ -35,7 +35,7 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
   const hoverProps = (highlight: RouteRelationHighlight) => ({
     className: 'cursor-help hover:text-gray-900',
     title: 'Zeigt alle Wege auf der Karte',
-    ...highlightHover({ type: 'routeRelation', highlight }),
+    ...highlightHover({ type: 'routeRelations', entry: highlight }),
   })
 
   return (
