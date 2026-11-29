@@ -1,4 +1,5 @@
 import type React from 'react'
+import { useIntl } from 'react-intl'
 import { twJoin } from 'tailwind-merge'
 import type { SourcesId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import { NodataFallback } from './compositTableRows/NodataFallback'
@@ -65,9 +66,15 @@ export const TagsTableRowFrame = ({
   )
 }
 
+// Technical fields (e.g. `tilda_id`, debug values `_tilda_*`) are gray. A key the dataset translates itself
+// was chosen for reading, so it is never gray.
+const secondaryRowPrefixes = ['tilda_', '_tilda_', 'prio_', 'value_']
+
 export const TagsTableRow = ({ sourceId, tagKey, tagValue, children }: TagsTableRowProps) => {
-  const secondaryRowPrefixes = ['tilda_', 'prio_', 'value_']
-  const isSecondaryRow = secondaryRowPrefixes.some((prefix) => tagKey.startsWith(prefix))
+  const intl = useIntl()
+  const isSecondaryRow =
+    secondaryRowPrefixes.some((prefix) => tagKey.startsWith(prefix)) &&
+    !intl.messages[`${sourceId}--${tagKey}--key`]
 
   return (
     <TagsTableRowFrame
