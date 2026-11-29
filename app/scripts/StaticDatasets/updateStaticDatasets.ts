@@ -209,6 +209,10 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           datasetFolderPath,
           geojsonFullFilename,
           tempFolder,
+          {
+            geojsonPrevalidated:
+              'geojsonPrevalidated' in metaData && metaData.geojsonPrevalidated === true,
+          },
         )
         await processLocalSource(
           metaData,

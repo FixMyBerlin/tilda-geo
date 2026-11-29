@@ -146,6 +146,8 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         minZoom?: number
         /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
         mapRenderFormat?: 'pmtiles' | 'geojson' | 'auto'
+        /** @desc The GeoJSON was already checked (e.g. once with the check on). Skips the GeoJSON check and writes the intermediate file without indentation, so very large files fit into memory. Default: false */
+        geojsonPrevalidated?: boolean
         /** @desc Configuration for user-selectable datasets */
         configs: MapDataDatasetsSource[]
         /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */
