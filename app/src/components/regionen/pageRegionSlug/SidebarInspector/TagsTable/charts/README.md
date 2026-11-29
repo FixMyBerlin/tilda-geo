@@ -8,7 +8,7 @@ inspector: {
   documentedKeys: ['fuehr_anteile', 'composit_nps', …],
   translations,
   charts: {
-    // A property with shares as text: `47 % Radweg; 41 % Schutzstreifen; <1 % Kreuzungsbereich`
+    // A property with shares as text: `47 % Radweg; 41 % Schutzstreifen; 10 % Kreuzungsbereich` (values under 1 % are left out, the bar shows them as a rest)
     fuehr_anteile: { type: 'shareBar', colors: { Radweg: '#9FDFB1' }, translationKey: 'fuehr' },
     // An own key with several numeric properties
     composit_nps: {
