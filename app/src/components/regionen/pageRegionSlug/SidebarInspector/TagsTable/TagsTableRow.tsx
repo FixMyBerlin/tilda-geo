@@ -8,9 +8,11 @@ import {
   tagsTableRowClass,
   tagsTableValueCellClass,
 } from './tagsTableLayout'
+import { TagsTableRowUrlList } from './TagsTableRowUrlList'
 import { TagsTableRowValueWithTooltip } from './TagsTableRowValueWithTooltip'
 import { ConditionalFormattedKey } from './translations/ConditionalFormattedKey'
 import { splitSemicolonRespectingBrackets } from './utils/splitSemicolonRespectingBrackets'
+import { parseUrlListValue } from './utils/urlValues'
 
 type TagsTableRowTone = 'primary' | 'secondary'
 type TagsTableRowFrameProps = {
@@ -89,6 +91,10 @@ const TagsTableRowMaybeList = ({
   tagValue,
 }: Pick<TagsTableRowProps, 'sourceId' | 'tagKey' | 'tagValue'>) => {
   if (!tagValue) return null
+
+  const urls = typeof tagValue === 'string' ? parseUrlListValue(tagValue) : null
+  if (urls) return <TagsTableRowUrlList urls={urls} />
+
   // List of tags that should never be considered lists
   const disallowList = ['description', 'note']
   if (disallowList.includes(tagKey) || typeof tagValue !== 'string') {
