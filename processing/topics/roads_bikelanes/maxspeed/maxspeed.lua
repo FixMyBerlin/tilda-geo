@@ -1,12 +1,12 @@
 local maxspeed_direct = require('topics.roads_bikelanes.maxspeed.maxspeed_direct')
-local maxspeed_from_zone = require('topics.roads_bikelanes.maxspeed.maxspeed_from_zone')
+local maxspeed_from_type = require('topics.roads_bikelanes.maxspeed.maxspeed_from_type')
 local maxspeed_inferred = require('topics.roads_bikelanes.maxspeed.maxspeed_inferred')
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 
 -- Try to find maxspeed information in the following order:
 -- 1. `maxspeed` tag (also looking at `maxspeed:forward` and `maxspeed:backward`)
--- 2. maxspeed zones tags
--- 3. kind of road (highway type)
+-- 2. type of the limit (zone, urban/rural, …) from several keys
+-- 3. kind of road (bicycle road, highway type)
 -- 4. TODO: intersecting landuse via SQL, see https://github.com/FixMyBerlin/atlas-geo/pull/28
 ---@param object_tags OsmTags
 ---@return table
@@ -16,7 +16,7 @@ local function maxspeed(object_tags)
 
   local speed, source, confidence = maxspeed_direct(tags)
   if speed == nil then
-    speed, source, confidence = maxspeed_from_zone(tags)
+    speed, source, confidence = maxspeed_from_type(tags)
   end
   if speed == nil then
     speed, source, confidence = maxspeed_inferred(tags)

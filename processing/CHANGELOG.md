@@ -4,6 +4,13 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-11
 
+### `roads`: maxspeed from the type of the limit, for bicycle roads and at walking speed
+
+- `maxspeed` without a number reads the type of the limit from one lookup table over `maxspeed`, `maxspeed:type`, `zone:maxspeed` and `source:maxspeed`, with the spellings in use in Germany (Taginfo 2026-11): `DE:zone30`, `DE:zone:30`, `DE:30`, `30`, also for 50, 20 and 10; `DE:urban`, `DE:rural`; `DE:bicycle_road`, `DE:bicycle_zone`; `DE:living_street`, `DE:walk`. New are `zone:maxspeed=DE:urban|DE:rural|DE:zone30`, `maxspeed=DE:urban|DE:rural|DE:zone:30|…`, `DE:zone50`, `DE:bicycle_zone`, `DE:living_street` and `DE:walk`.
+- These derived values get `maxspeed_confidence=medium` (before `high`; Berlin: 1056 roads). The statutory limits (`DE:urban`, `DE:rural`) get the new `maxspeed_source=urban_rural`, before `zone` (Berlin: 1021).
+- `maxspeed` infers 30 km/h on bicycle roads without maxspeed tags, with the same rule as the `bicycleRoad` category (`bicycle_road=yes` or sign `DE:244`; `maxspeed_source=inferred_from_bicycle_road`, 11 roads in Berlin), and 7 km/h for `highway=pedestrian` (`inferred_from_highway`). `roads` skips pedestrian zones, so the 7 km/h only show where bikelanes use the speed of the road.
+- `maxspeed=walk` counts as 7 km/h (`maxspeed_source=maxspeed_tag`); before it was ignored (Berlin: 24 roads, and 28 living streets now take it from the tag).
+
 ### `parkings`, `parkings_separate`, `off_street_parking_*`: `condition_category` of conditional values without spaces around `@`
 
 - `*:conditional` values written without spaces around `@` (`maxstay:conditional=3 hours@(07:00-22:00)`, `fee:conditional=yes@Mo-Sa 09:00-19:00`) or with a non-breaking space next to `@` get the same `condition_category` as the spaced spelling; before `invalid`. In `parking_errors` they move from `SANITIZED_VALUE` to `REWRITTEN_VALUE`, so mappers still see the spelling to fix.

@@ -1,3 +1,4 @@
+local MAXSPEED_VALUES = require('topics.roads_bikelanes.maxspeed.maxspeed_values')
 
 ---@param tags OsmTags
 ---@return number|nil, string|nil, string|nil
@@ -9,7 +10,7 @@ local function maxspeed_direct(tags)
 
   for _, tag in pairs(speed_tags) do
     if tags[tag] then
-      local val = tonumber(tags[tag])
+      local val = tags[tag] == 'walk' and MAXSPEED_VALUES.walk or tonumber(tags[tag])
 
       if val ~= nil and (maxspeed == nil or val > maxspeed) then
         maxspeed = val

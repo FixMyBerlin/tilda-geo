@@ -1463,10 +1463,15 @@ const data = {
   'atlas_roads--maxspeed_confidence=low': 'Niedrig',
   'atlas_roads--maxspeed_confidence=medium': 'Mittel',
   'atlas_roads--maxspeed_source--key': 'Höchstgeschwindigkeit Quelle',
+  'atlas_roads--maxspeed_source=inferred_from_bicycle_road': 'Fahrradstraße (30 km/h)',
   'atlas_roads--maxspeed_source=inferred_from_highway': 'Abgeleitet vom `highway`-Tag',
-  'atlas_roads--maxspeed_source=maxspeed': 'In OSM erfasst als Tag `maxspeed`',
-  'atlas_roads--maxspeed_source=maxspeed_tag': 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
-  'atlas_roads--maxspeed_source=zone': 'OSM-Zonen-Tag',
+  'atlas_roads--maxspeed_source=maxspeed_tag': 'In OSM erfasst',
+  'atlas_roads--maxspeed_source=maxspeed:backward_tag':
+    'In OSM erfasst, nur gegen die Linienrichtung',
+  'atlas_roads--maxspeed_source=maxspeed:forward_tag': 'In OSM erfasst, nur in Linienrichtung',
+  'atlas_roads--maxspeed_source=urban_rural': 'Regelgeschwindigkeit innerorts oder außerorts',
+  'atlas_roads--maxspeed_source=zone':
+    'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
   'atlas_roads--maxspeed--key': 'Höchstgeschwindigkeit',
   'atlas_roads--name_ref--key': 'Referenzname',
   'atlas_roads--name--key': 'Name',

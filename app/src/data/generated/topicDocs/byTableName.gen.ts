@@ -12154,16 +12154,29 @@ const data = {
         purpose: 'qa',
         values: [
           {
-            value: 'maxspeed',
-            label: 'In OSM erfasst als Tag `maxspeed`',
+            value: 'maxspeed_tag',
+            label: 'In OSM erfasst',
           },
           {
-            value: 'maxspeed_tag',
-            label: 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
+            value: 'maxspeed:forward_tag',
+            label: 'In OSM erfasst, nur in Linienrichtung',
+          },
+          {
+            value: 'maxspeed:backward_tag',
+            label: 'In OSM erfasst, nur gegen die Linienrichtung',
+          },
+          {
+            value: 'urban_rural',
+            label: 'Regelgeschwindigkeit innerorts oder außerorts',
           },
           {
             value: 'zone',
-            label: 'OSM-Zonen-Tag',
+            label:
+              'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
+          },
+          {
+            value: 'inferred_from_bicycle_road',
+            label: 'Fahrradstraße (30 km/h)',
           },
           {
             value: 'inferred_from_highway',
