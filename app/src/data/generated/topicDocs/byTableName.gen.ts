@@ -1270,7 +1270,15 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der zugeordneten Straße',
         description:
-          'Abgeleitete Höchstgeschwindigkeit der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.',
+          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.',
+        values: [],
+      },
+      {
+        key: 'maxspeed',
+        type: 'kilometer_per_hour',
+        label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.',
         values: [],
       },
       {
@@ -12154,16 +12162,29 @@ const data = {
         purpose: 'qa',
         values: [
           {
-            value: 'maxspeed',
-            label: 'In OSM erfasst als Tag `maxspeed`',
+            value: 'maxspeed_tag',
+            label: 'In OSM erfasst',
           },
           {
-            value: 'maxspeed_tag',
-            label: 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
+            value: 'maxspeed:forward_tag',
+            label: 'In OSM erfasst, nur in Linienrichtung',
+          },
+          {
+            value: 'maxspeed:backward_tag',
+            label: 'In OSM erfasst, nur gegen die Linienrichtung',
+          },
+          {
+            value: 'urban_rural',
+            label: 'Regelgeschwindigkeit innerorts oder außerorts',
           },
           {
             value: 'zone',
-            label: 'OSM-Zonen-Tag',
+            label:
+              'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
+          },
+          {
+            value: 'inferred_from_bicycle_road',
+            label: 'Fahrradstraße (30 km/h)',
           },
           {
             value: 'inferred_from_highway',
@@ -14373,13 +14394,15 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf `side=left`/`right` die der Elternstraße (`bikelanes.parent_maxspeed`).',
+          'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf Schutz- und Radfahrstreifen (auch in Mittellage) die der Straße, auf der sie liegen.',
         values: [],
       },
       {
         key: 'maxspeed',
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen.',
         values: [],
       },
       {

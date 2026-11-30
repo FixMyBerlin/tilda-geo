@@ -25,7 +25,7 @@ local derive_traffic_mode = require('topics.roads_bikelanes.bikelanes.helper.der
 local derive_bikelane_surface = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface')
 local derive_bikelane_smoothness = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_smoothness')
 local SURFACE_TAGS = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface_tags')
-local maxspeed = require('topics.roads_bikelanes.maxspeed.maxspeed')
+local derive_bikelane_maxspeed = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_maxspeed')
 local adjoining_context = require('topics.roads_bikelanes.pseudo_tags_sidepath.adjoining_context')
 local HIGHWAYS = require('topics.helper.highway_classes')
 
@@ -166,9 +166,6 @@ local function bikelanes(object_tags)
         if transformed_tags._side ~= 'self' then
           result_tags._id = default_id({ type = object_tags._type, id = object_tags._id }) .. '/' .. transformed_tags._prefix .. '/' .. transformed_tags._side
           result_tags.parent_road = transformed_tags.parent_road
-          -- object_tags is the parent centerline; maxspeed() reads exactly the tags the old
-          -- synthetic-table rebuild copied (maxspeed*/zone:maxspeed/source:maxspeed + highway).
-          result_tags.parent_maxspeed = maxspeed(object_tags).maxspeed
           -- Recommended sideways offset in meters, signed relative to the published line
           -- (+ left / - right of its direction). The geometry itself stays on the road
           -- centerline; this value is exported as the `offset` attribute and consumed purely
@@ -184,6 +181,7 @@ local function bikelanes(object_tags)
             adjoining_context.derive_adjoining_context(object_tags, transformed_tags)
           )
         end
+        merge_table(result_tags, derive_bikelane_maxspeed(object_tags, transformed_tags, category))
 
         merge_bikelane_public_tags(
           result_tags,

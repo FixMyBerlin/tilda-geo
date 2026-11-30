@@ -68,7 +68,11 @@ attributes:
   - key: parent_maxspeed
     label: Höchstgeschwindigkeit der zugeordneten Straße
     format: kilometer_per_hour
-    description: Abgeleitete Höchstgeschwindigkeit der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.
+    description: Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.
+  - key: maxspeed
+    label: Höchstgeschwindigkeit
+    format: kilometer_per_hour
+    description: Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.
   - key: adjoining_road
     label: Straßentyp der angrenzenden Straße
     valuesRef: roads.road

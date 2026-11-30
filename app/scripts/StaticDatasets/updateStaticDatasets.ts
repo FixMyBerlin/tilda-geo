@@ -197,6 +197,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           regionAndDatasetFolder,
           api,
           appEnv,
+          instance,
         )
         break
       }
@@ -209,6 +210,10 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           datasetFolderPath,
           geojsonFullFilename,
           tempFolder,
+          {
+            geojsonPrevalidated:
+              'geojsonPrevalidated' in metaData && metaData.geojsonPrevalidated === true,
+          },
         )
         await processLocalSource(
           metaData,
@@ -219,6 +224,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           regionAndDatasetFolder,
           api,
           appEnv,
+          instance,
         )
         break
       }

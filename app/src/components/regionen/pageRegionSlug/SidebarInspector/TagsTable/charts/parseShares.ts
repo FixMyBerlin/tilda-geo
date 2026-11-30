@@ -2,15 +2,21 @@ import { splitSemicolonRespectingBrackets } from '../utils/splitSemicolonRespect
 
 export type Share = {
   label: string
-  /** @desc As written in the text, e.g. `<1 %` */
+  /** @desc As written in the text, e.g. `47 %` */
   percentText: string
-  /** @desc Normalized to a sum of 100, since the rounded percents rarely are */
+  /** @desc Share of the bar in percent */
   width: number
+  /** @desc The part the text leaves out (values under 1 % are not listed) */
+  isRest?: boolean
 }
 
-const SHARE_ENTRY = /^(<1|\d+(?:[.,]\d+)?) ?% (.+)$/
+const SHARE_ENTRY = /^(\d+(?:[.,]\d+)?) ?% (.+)$/
 
-/** `null` when one entry does not match, so the row shows the text instead. */
+/**
+ * `null` when one entry does not match, so the row shows the text instead.
+ * The text lists only values from 1 %; when its percents add up to less than 100, the difference is
+ * appended as a rest. Above 100 (rounding) the widths are scaled down to 100.
+ */
 export const parseShares = (input: unknown): Share[] | null => {
   if (typeof input !== 'string') return null
 
@@ -19,15 +25,20 @@ export const parseShares = (input: unknown): Share[] | null => {
 
   const shares = entries.map((match) => {
     const [, rawPercent, label] = match!
-    const percent = rawPercent === '<1' ? 0.5 : Number(rawPercent!.replace(',', '.'))
-    return { label: label!.trim(), percentText: `${rawPercent}\u00a0%`, percent }
+    return { label: label!.trim(), percent: Number(rawPercent!.replace(',', '.')) }
   })
   const total = shares.reduce((sum, share) => sum + share.percent, 0)
   if (total <= 0) return null
 
-  return shares.map(({ label, percentText, percent }) => ({
+  const scale = total > 100 ? 100 / total : 1
+  const result: Share[] = shares.map(({ label, percent }) => ({
     label,
-    percentText,
-    width: (percent / total) * 100,
+    percentText: `${percent} %`,
+    width: percent * scale,
   }))
+  const rest = 100 - total
+  if (rest >= 0.5) {
+    result.push({ label: 'Rest', percentText: `${Math.round(rest)} %`, width: rest, isRest: true })
+  }
+  return result
 }

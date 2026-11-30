@@ -469,6 +469,11 @@ const data = {
         type: 'number',
         suffix: 'km/h',
       },
+      maxspeed: {
+        name: 'Höchstgeschwindigkeit',
+        type: 'number',
+        suffix: 'km/h',
+      },
       adjoining_road: {
         name: 'Straßentyp der angrenzenden Straße',
         condition: 'contains',
@@ -4353,9 +4358,12 @@ const data = {
         condition: 'contains',
         type: 'string',
         format: {
-          maxspeed: 'In OSM erfasst als Tag `maxspeed`',
-          maxspeed_tag: 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
-          zone: 'OSM-Zonen-Tag',
+          maxspeed_tag: 'In OSM erfasst',
+          'maxspeed:forward_tag': 'In OSM erfasst, nur in Linienrichtung',
+          'maxspeed:backward_tag': 'In OSM erfasst, nur gegen die Linienrichtung',
+          urban_rural: 'Regelgeschwindigkeit innerorts oder außerorts',
+          zone: 'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
+          inferred_from_bicycle_road: 'Fahrradstraße (30 km/h)',
           inferred_from_highway: 'Abgeleitet vom `highway`-Tag',
         },
       },

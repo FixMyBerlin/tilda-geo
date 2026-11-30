@@ -23,7 +23,7 @@ export const extractOsmTypeIdByConfig = (
 
   if ('osmTypeId' in config) {
     const key = config.osmTypeId
-    return deserializeId(properties[key])
+    return parseOsmTypeId(properties[key])
   }
 
   if ('osmType' in config && 'osmId' in config) {
@@ -39,14 +39,15 @@ export const extractOsmTypeIdByConfig = (
   return emptyResponse
 }
 
-const deserializeId = (id: string | number | undefined) => {
+/** Reads `way/1`, `w/1` or a TILDA feature id like `way/1/cycleway/left`. */
+export const parseOsmTypeId = (id: string | number | undefined) => {
   if (typeof id !== 'string') return emptyResponse
 
   const [osmType, osmId] = id.split('/', 2)
   if (typeof osmType !== 'string') return emptyResponse
 
   const resolvedType = makeLongOsmType(osmType)
-  if (!resolvedType || typeof osmId !== 'string') return emptyResponse
+  if (!resolvedType || !osmId || !/^[1-9]\d*$/.test(osmId)) return emptyResponse
 
   return { osmType: resolvedType, osmId: Number(osmId) }
 }
