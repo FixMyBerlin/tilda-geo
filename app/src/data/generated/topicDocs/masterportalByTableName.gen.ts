@@ -469,6 +469,11 @@ const data = {
         type: 'number',
         suffix: 'km/h',
       },
+      maxspeed: {
+        name: 'Höchstgeschwindigkeit',
+        type: 'number',
+        suffix: 'km/h',
+      },
       adjoining_road: {
         name: 'Straßentyp der angrenzenden Straße',
         condition: 'contains',

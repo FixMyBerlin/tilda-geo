@@ -120,6 +120,9 @@ const data = {
     parent_maxspeed: {
       type: 'kilometer_per_hour',
     },
+    maxspeed: {
+      type: 'kilometer_per_hour',
+    },
     adjoining_road: {
       type: 'string',
     },

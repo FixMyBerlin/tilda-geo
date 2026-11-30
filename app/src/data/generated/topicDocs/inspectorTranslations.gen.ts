@@ -330,6 +330,7 @@ const data = {
   'atlas_bikelanes--marking_right=pictogram': 'Piktogramm',
   'atlas_bikelanes--marking_right=solid_line': 'Durchgezogene Linie',
   'atlas_bikelanes--marking_right=surface': 'Oberfläche',
+  'atlas_bikelanes--maxspeed--key': 'Höchstgeschwindigkeit',
   'atlas_bikelanes--name--key': 'Name',
   'atlas_bikelanes--offset--key': 'Linien-Offset',
   'atlas_bikelanes--oneway--key': 'Verkehrsrichtung',

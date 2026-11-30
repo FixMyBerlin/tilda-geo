@@ -32,10 +32,14 @@ attributes:
   - key: adjoining_maxspeed
     ref: bikelanes.adjoining_maxspeed
     description: >-
-      Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf `side=left`/`right`
-      die der Elternstraße (`bikelanes.parent_maxspeed`).
+      Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf Schutz- und
+      Radfahrstreifen (auch in Mittellage) die der Straße, auf der sie liegen.
   - key: maxspeed
     ref: roads.maxspeed
+    description: >-
+      Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen,
+      Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und
+      gemeinsam genutzten Fahrstreifen.
   - key: prefix
     ref: bikelanes.prefix
   - key: offset

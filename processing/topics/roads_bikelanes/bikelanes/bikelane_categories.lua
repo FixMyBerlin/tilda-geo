@@ -44,6 +44,8 @@ BikelaneCategory.__index = BikelaneCategory
 --- implicitOneWay: boolean,
 --- implicitOneWayConfidence: 'high'|'medium'|'low'|'not_applicable',
 --- copySurfaceSmoothnessFromParent: boolean, -- Whether this category should copy surface/smoothness values from parent highway
+--- onParentRoad?: boolean, -- Own space for cycling on the carriageway of a road (lanes): takes the context of its parent road (e.g. `parent_maxspeed`), not of itself. See `derive_bikelane_maxspeed`
+--- sharedWithMotorTraffic?: boolean, -- Cycling in the same space as motor traffic (bus lane, shared lane): the road's rules apply to it, like on a bicycle road (e.g. its own `maxspeed`). See `derive_bikelane_maxspeed`
 --- bicycleSurface?: BikelaneBicycleSurface, -- How `surface:bicycle` applies, see `derive_bikelane_surface_tags`; nil ignores it
 --- position?: 'adjoining'|'isolated'|'adjoiningOrIsolated', -- Set by `create_subcategories_adjoining_or_isolated`
 --- condition: fun(tags: OsmTags): (boolean|nil),
@@ -59,6 +61,8 @@ function BikelaneCategory.new(args)
   self.implicitOneWay = args.implicitOneWay
   self.implicitOneWayConfidence = args.implicitOneWayConfidence
   self.copySurfaceSmoothnessFromParent = args.copySurfaceSmoothnessFromParent
+  self.onParentRoad = args.onParentRoad == true
+  self.sharedWithMotorTraffic = args.sharedWithMotorTraffic == true
   self.bicycleSurface = args.bicycleSurface
   self.position = args.position
   self.condition = args.condition
@@ -534,6 +538,7 @@ local cyclewayOnHighway_advisoryOrExclusive = BikelaneCategory.new({
       ' This category is split into subcategories for advisory (DE: Schutzstreifen)' ..
       ' and exclusive lanes (DE: Radfahrstreifen).',
   infrastructureExists = true,
+  onParentRoad = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'lane'-like
   implicitOneWayConfidence = 'medium',
   copySurfaceSmoothnessFromParent = true,
@@ -573,6 +578,7 @@ local cyclewayOnHighway_advisory = BikelaneCategory.new({
   desc = 'Bicycle infrastructure on the highway, right next to motor vehicle traffic.' ..
       ' For advisory lanes (DE: Schutzstreifen).',
   infrastructureExists = true,
+  onParentRoad = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -592,6 +598,7 @@ local cyclewayOnHighway_exclusive = BikelaneCategory.new({
   desc = 'Bicycle infrastrucute on the highway, right next to motor vehicle traffic.' ..
       ' For exclusive lanes (DE: Radfahrstreifen).',
   infrastructureExists = true,
+  onParentRoad = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -611,6 +618,7 @@ local sharedMotorVehicleLane = BikelaneCategory.new({
   id = 'sharedMotorVehicleLane',
   desc = 'Marked shared motor-vehicle lane (DE: anteilig genutzter Fahrstreifen / Sharrows) via cycleway=shared_lane.',
   infrastructureExists = true,
+  sharedWithMotorTraffic = true,
   -- 'oneway=implicit_yes': TILDA makes one row per side of the road, also for `cycleway=shared_lane`
   -- without a side, which means the same as `cycleway:both` (on a oneway road only the right side).
   -- Each row is the motor vehicle lane of its side and runs in one direction, so a two-way road gets
@@ -634,6 +642,7 @@ local cyclewayOnHighwayBetweenLanes = BikelaneCategory.new({
   id = 'cyclewayOnHighwayBetweenLanes',
   desc = 'Bike lane between motor vehicle lanes, mostly on the left of a right turn lane. (DE: Radweg in Mittellage)',
   infrastructureExists = true,
+  onParentRoad = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -684,6 +693,7 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
   id = 'cyclewayOnHighwayProtected',
   desc = 'Protected bikelanes (PBL) e.g. bikelanes with physical separation from motorized traffic.',
   infrastructureExists = true,
+  onParentRoad = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its still 'lane'-like and wider RVA would likely be tagged explicitly
   implicitOneWayConfidence = 'medium',
   copySurfaceSmoothnessFromParent = true,
@@ -764,6 +774,7 @@ local sharedBusLaneBusWithBike = BikelaneCategory.new({
   desc = 'Bus lane with explicit allowance for bicycles (`cycleway=share_busway`).' ..
       ' (DE: Bussonderfahrstreifen mit Fahrrad frei)',
   infrastructureExists = true,
+  sharedWithMotorTraffic = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -806,6 +817,7 @@ local sharedBusLaneBikeWithBus = BikelaneCategory.new({
   desc = 'Bicycle lane with explicit allowance for buses.' ..
       ' (DE: Radfahrstreifen mit Freigabe Busverkehr)',
   infrastructureExists = true,
+  sharedWithMotorTraffic = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
