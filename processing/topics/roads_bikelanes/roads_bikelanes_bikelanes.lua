@@ -12,6 +12,7 @@ local LOG_ERROR = require('topics.roads_bikelanes.roads_bikelanes_errors')
 local bikelanes_table = roads_bikelanes_tables.bikelanes_table
 local bikelanes_presence_table = roads_bikelanes_tables.bikelanes_presence_table
 local todo_lines_table = roads_bikelanes_tables.todo_lines_table
+local todo_traffic_sign_raw_table = roads_bikelanes_tables.todo_traffic_sign_raw_table
 
 ---@param context RoadsBikelanesWayContext
 local function roads_bikelanes_bikelanes(context)
@@ -87,6 +88,15 @@ local function roads_bikelanes_bikelanes(context)
           geom = object_geom,
           minzoom = 0
         })
+
+        -- Only for the way itself: a side lane reads its sign from a prefixed key like `cycleway:left:traffic_sign`.
+        local is_self = cycleway._id == default_id({ type = object_tags._type, id = object_tags._id })
+        if is_self and cycleway._todo_list.malformed_traffic_sign and context.raw_traffic_sign_tags then
+          todo_traffic_sign_raw_table:insert({
+            id = cycleway._id,
+            tags = context.raw_traffic_sign_tags,
+          })
+        end
       end
     end
   end
