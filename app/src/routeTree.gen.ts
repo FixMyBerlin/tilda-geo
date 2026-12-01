@@ -114,7 +114,6 @@ import { Route as ApiMaprouletteDataProjectKeyRouteImport } from './routes/api/m
 import { Route as ApiMaprouletteDataTest_tag_fixRouteImport } from './routes/api/maproulette.data.test_tag_fix'
 import { Route as ApiMaprouletteDataTest_tag_fix_cyclewaySharedRouteImport } from './routes/api/maproulette.data.test_tag_fix_cycleway-shared'
 import { Route as ApiMaprouletteDataTest_tag_fix_twoRouteImport } from './routes/api/maproulette.data.test_tag_fix_two'
-import { Route as ApiMaprouletteStatisticProxyChallengeIdRouteImport } from './routes/api/maproulette.statistic-proxy.$challengeId'
 import { Route as ApiNotesRegionSlugFolderIdRouteImport } from './routes/api/notes.$regionSlug.$folderId'
 import { Route as ApiNotesRegionSlugDownloadRouteImport } from './routes/api/notes.$regionSlug.download'
 import { Route as ApiRegionUploadsIdFilenameRouteImport } from './routes/api/region-uploads.$id.$filename'
@@ -677,12 +676,6 @@ const ApiMaprouletteDataTest_tag_fix_twoRoute =
     path: '/api/maproulette/data/test_tag_fix_two',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiMaprouletteStatisticProxyChallengeIdRoute =
-  ApiMaprouletteStatisticProxyChallengeIdRouteImport.update({
-    id: '/api/maproulette/statistic-proxy/$challengeId',
-    path: '/api/maproulette/statistic-proxy/$challengeId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiNotesRegionSlugFolderIdRoute =
   ApiNotesRegionSlugFolderIdRouteImport.update({
     id: '/$folderId',
@@ -837,7 +830,6 @@ export interface FileRoutesByFullPath {
   '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
   '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
   '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
-  '/api/maproulette/statistic-proxy/$challengeId': typeof ApiMaprouletteStatisticProxyChallengeIdRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -939,7 +931,6 @@ export interface FileRoutesByTo {
   '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
   '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
   '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
-  '/api/maproulette/statistic-proxy/$challengeId': typeof ApiMaprouletteStatisticProxyChallengeIdRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -1056,7 +1047,6 @@ export interface FileRoutesById {
   '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
   '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
   '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
-  '/api/maproulette/statistic-proxy/$challengeId': typeof ApiMaprouletteStatisticProxyChallengeIdRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -1173,7 +1163,6 @@ export interface FileRouteTypes {
     | '/api/maproulette/data/test_tag_fix'
     | '/api/maproulette/data/test_tag_fix_cycleway-shared'
     | '/api/maproulette/data/test_tag_fix_two'
-    | '/api/maproulette/statistic-proxy/$challengeId'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1275,7 +1264,6 @@ export interface FileRouteTypes {
     | '/api/maproulette/data/test_tag_fix'
     | '/api/maproulette/data/test_tag_fix_cycleway-shared'
     | '/api/maproulette/data/test_tag_fix_two'
-    | '/api/maproulette/statistic-proxy/$challengeId'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1391,7 +1379,6 @@ export interface FileRouteTypes {
     | '/api/maproulette/data/test_tag_fix'
     | '/api/maproulette/data/test_tag_fix_cycleway-shared'
     | '/api/maproulette/data/test_tag_fix_two'
-    | '/api/maproulette/statistic-proxy/$challengeId'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1441,7 +1428,6 @@ export interface RootRouteChildren {
   ApiMaprouletteDataTest_tag_fixRoute: typeof ApiMaprouletteDataTest_tag_fixRoute
   ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute: typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
   ApiMaprouletteDataTest_tag_fix_twoRoute: typeof ApiMaprouletteDataTest_tag_fix_twoRoute
-  ApiMaprouletteStatisticProxyChallengeIdRoute: typeof ApiMaprouletteStatisticProxyChallengeIdRoute
   ApiRegionUploadsIdFilenameRoute: typeof ApiRegionUploadsIdFilenameRoute
   ApiAdminQaConfigsIdExportCsvRoute: typeof ApiAdminQaConfigsIdExportCsvRoute
   ApiPrivateBackgroundsSlugZXYRoute: typeof ApiPrivateBackgroundsSlugZXYRoute
@@ -2184,13 +2170,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMaprouletteDataTest_tag_fix_twoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/maproulette/statistic-proxy/$challengeId': {
-      id: '/api/maproulette/statistic-proxy/$challengeId'
-      path: '/api/maproulette/statistic-proxy/$challengeId'
-      fullPath: '/api/maproulette/statistic-proxy/$challengeId'
-      preLoaderRoute: typeof ApiMaprouletteStatisticProxyChallengeIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/notes/$regionSlug/$folderId': {
       id: '/api/notes/$regionSlug/$folderId'
       path: '/$folderId'
@@ -2672,8 +2651,6 @@ const rootRouteChildren: RootRouteChildren = {
     ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute,
   ApiMaprouletteDataTest_tag_fix_twoRoute:
     ApiMaprouletteDataTest_tag_fix_twoRoute,
-  ApiMaprouletteStatisticProxyChallengeIdRoute:
-    ApiMaprouletteStatisticProxyChallengeIdRoute,
   ApiRegionUploadsIdFilenameRoute: ApiRegionUploadsIdFilenameRoute,
   ApiAdminQaConfigsIdExportCsvRoute: ApiAdminQaConfigsIdExportCsvRoute,
   ApiPrivateBackgroundsSlugZXYRoute: ApiPrivateBackgroundsSlugZXYRoute,
