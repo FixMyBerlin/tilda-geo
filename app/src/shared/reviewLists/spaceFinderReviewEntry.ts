@@ -18,14 +18,14 @@ const asNumber = (value: unknown) =>
 
 /**
  * Why a hexagon is excluded (mirrors `EXCLUSION_REASONS` of the hexagon inspector). Excluded
- * hexagons have a `mce_gesamtscore` of 0.
+ * hexagons have no `mce_gesamtscore`. `score_hangneigung` is exactly 0 only above 10° slope.
  */
 const exclusionReasons = (props: CandidateProperties) => {
   const reasons: string[] = []
   if (props.gebaeude) reasons.push('Gebäude')
   if (props.fahrbahn) reasons.push('Straße')
   if (props.hinterhof) reasons.push('Hinterhof')
-  if (props.zu_steil) reasons.push('Zu steil')
+  if (props.score_hangneigung === 0) reasons.push('Zu steil')
   // Which dataset excludes it is listed with the Teilscores.
   if (props.eigendaten_ausschluss) reasons.push('Eigene Daten')
   return reasons
@@ -57,14 +57,7 @@ const scoreBreakdown = (props: CandidateProperties, names?: EigendatenNames) => 
       return value === null ? [] : [`  - ${label(key)} ${signedPoints(value)}`]
     })
     if (groupScore === null && criteria.length === 0 && modifiers.length === 0) continue
-    // Bebauung is a ± points balance, Bedarf a 0–100 score.
-    const scoreText =
-      groupScore === null
-        ? ''
-        : group.key === 'bebauung'
-          ? ` ${signedPoints(groupScore)} Pkt.`
-          : ` ${Math.round(groupScore)}`
-    const lines = [`**${group.label}${scoreText}**`]
+    const lines = [`**${group.label}${groupScore === null ? '' : ` ${Math.round(groupScore)}`}**`]
     if (criteria.length > 0 || modifiers.length > 0) lines.push('')
     lines.push(...criteria)
     if (modifiers.length > 0) lines.push('- Zu- und Abschläge', ...modifiers)

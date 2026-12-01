@@ -46,7 +46,7 @@ describe('buildSpaceFinderReviewProperties', () => {
       'H3-ID': '8b1f',
       Teilscores_markdown:
         '**Bedarf 72**\n\n- Radweg 80\n- ÖPNV + Bikesharing 60\n\n' +
-        '**Bebauung +55 Pkt.**\n\n- Zu- und Abschläge\n  - Vegetation −3\n  - Plätze 0\n  - Parken +2',
+        '**Bebauung 55**\n\n- Zu- und Abschläge\n  - Vegetation −3\n  - Plätze 0\n  - Parken +2',
       Prüfkriterien_markdown: SPACE_FINDER_CHECKLIST.map(
         (c, index) => `${index + 1}. ${c.label}`,
       ).join('\n'),
@@ -61,24 +61,14 @@ describe('buildSpaceFinderReviewProperties', () => {
   test('lists the exclusion reasons and omits the key when none applies', () => {
     const excluded = buildSpaceFinderReviewProperties({
       ...base,
-      candidateProperties: { gebaeude: true, fahrbahn: true, zu_steil: true },
+      candidateProperties: { gebaeude: true, fahrbahn: true, score_hangneigung: 0 },
     })
     expect(excluded.Ausschluss).toBe('Gebäude, Straße, Zu steil')
     const free = buildSpaceFinderReviewProperties({
       ...base,
-      candidateProperties: { gebaeude: false, zu_steil: false, score_hangneigung: 0 },
+      candidateProperties: { gebaeude: false, score_hangneigung: 40 },
     })
     expect(free).not.toHaveProperty('Ausschluss')
-  })
-
-  test('lists Bebauung as a signed points balance with the slope penalty', () => {
-    const properties = buildSpaceFinderReviewProperties({
-      ...base,
-      candidateProperties: { score_bebauung: -3.7, score_hangneigung: -6, score_tempo30: 2.3 },
-    })
-    expect(properties.Teilscores_markdown).toBe(
-      '**Bebauung −4 Pkt.**\n\n- Zu- und Abschläge\n  - Geländeneigung −6\n  - Tempo 30 +2',
-    )
   })
 
   test('lists each Eigene-Daten dataset in the Teilscores, the exclusion stays short', () => {

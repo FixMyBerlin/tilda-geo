@@ -39,8 +39,8 @@ AGG_H3_RES = 11
 # 7 × ~44 m² ≈ the best 300 m² of a coarse cell (~2,150 m², 49 fine cells).
 AGG_TOP_CELLS = 7
 
-# Score columns aggregated to the coarse grid: mean over the best AGG_TOP_CELLS fine
-# cells by total score (eignungsklasse is re-derived from the aggregated values).
+# Score columns aggregated (mean of the best AGG_TOP_CELLS) to the coarse grid
+# (eignungsklasse is re-derived from the aggregated total score).
 _SCORE_COLS = [
     "mce_gesamtscore", "score_bedarf", "score_bebauung",
     "score_radweg", "score_zielorte",
@@ -50,66 +50,20 @@ _SCORE_COLS = [
 ]
 
 # Classification thresholds for eignungsklasse (shared by run_flaechenfinder
-# and aggregate_hexagons). "ausgeschlossen" is not a score range: it is set from the
-# exclusion flags only, because a valid hexagon can score 0 (Bedarf + negative Bebauung).
-_KLASSE_BINS = [-1, 40, 60, 80, 100]
-_KLASSE_LABELS = ["schlecht", "mittel", "gut", "sehr gut"]
-EXCLUDED_KLASSE = "ausgeschlossen"
-
-# Hard exclusion flags: buildability (building, carriageway, courtyard, too steep) and
-# user data.
-BEBAUUNG_EXCLUSION_FLAGS = ("gebaeude", "fahrbahn", "hinterhof", "zu_steil")
-EXCLUSION_FLAGS = BEBAUUNG_EXCLUSION_FLAGS + ("eigendaten_ausschluss",)
-
-
-def exclusion_mask(df: pd.DataFrame, flags=EXCLUSION_FLAGS) -> pd.Series:
-    """True where any of the given exclusion flags is set (missing flag columns count as False)."""
-    mask = pd.Series(False, index=df.index)
-    for flag in flags:
-        if flag in df.columns:
-            mask |= df[flag].fillna(False).astype(bool)
-    return mask
-
-
-def eignungsklasse(score: pd.Series, excluded: pd.Series) -> pd.Series:
-    """Class from the total score; "ausgeschlossen" only for real exclusions."""
-    klasse = pd.cut(score, bins=_KLASSE_BINS, labels=_KLASSE_LABELS).astype(str)
-    return klasse.where(~excluded, EXCLUDED_KLASSE)
-
-
-def bebauung_score(deltas, weights: dict, excluded: pd.Series) -> pd.Series:
-    """Buildability: signed sum of its bonuses/penalties in points (0 = neutral).
-
-    `deltas` are series or scalar 0 (factor not weighted). NaN (→ DB NULL) when no
-    buildability factor is weighted, and where a buildability exclusion applies.
-    """
-    weighted = any((weights.get(k, 0) or 0) > 0 for k in BEBAUUNG_MODIFIER_KEYS)
-    total = sum(deltas, pd.Series(0.0, index=excluded.index))
-    return total.where(~excluded) if weighted else pd.Series(np.nan, index=excluded.index)
-
-
-def total_score(
-    score_bedarf: pd.Series, score_bebauung: pd.Series, eigendaten: pd.Series, excluded: pd.Series
-) -> pd.Series:
-    """Total = Bedarf (already clipped to 0–100) + Bebauung + Eigene Daten, clipped to 0–100.
-
-    Missing parts (group not weighted, Bebauung NULL on exclusion) count as 0; any hard
-    exclusion sets the total to 0.
-    """
-    total = (score_bedarf.fillna(0.0) + score_bebauung.fillna(0.0) + eigendaten.fillna(0.0))
-    return total.clip(lower=0.0, upper=100.0).where(~excluded, 0.0)
+# and aggregate_hexagons).
+_KLASSE_BINS = [-1, 0, 40, 60, 80, 100]
+_KLASSE_LABELS = ["ausgeschlossen", "schlecht", "mittel", "gut", "sehr gut"]
 
 
 def aggregate_hexagons(hex_proj: gpd.GeoDataFrame, target_res: int = AGG_H3_RES) -> gpd.GeoDataFrame:
     """Aggregates the fine BASE grid to a coarser H3 resolution.
 
-    For low zoom levels: picks the best `AGG_TOP_CELLS` fine cells by total score per
-    parent cell (`h3.cell_to_parent`) and averages every score column over these SAME
-    cells, so total ≈ Bedarf + Bebauung + Eigene Daten holds on the coarse grid too.
-    The coarse cell answers "how good is the best ~300 m² in here?": a plain mean
-    would let excluded cells (score 0, e.g. buildings) drown out good areas, the
-    maximum would let one good fine cell color the whole coarse cell. It is
-    "ausgeschlossen" only when all its fine cells are excluded.
+    For low zoom levels: takes the mean of the best `AGG_TOP_CELLS` values of each
+    score column per parent cell (`h3.cell_to_parent`) and re-derives
+    `eignungsklasse` from that total score. The coarse cell answers "how good is
+    the best ~300 m² in here?": a plain mean would let excluded cells (score 0,
+    e.g. buildings) drown out good areas, the maximum would let one good fine
+    cell color the whole coarse cell. Each column picks its own best cells.
     `cluster_area_m2` is the largest contiguous area any fine cell belongs to, so
     the minimum area filter also works below zoom 16. Pure post-processing of
     already computed values – no spatial joins, no I/O.
@@ -125,22 +79,12 @@ def aggregate_hexagons(hex_proj: gpd.GeoDataFrame, target_res: int = AGG_H3_RES)
     df["parent_id"] = df["h3_id"].map(lambda h: h3.cell_to_parent(h, target_res))
 
     present = [c for c in _SCORE_COLS if c in df.columns]
-    best = (
-        df.sort_values("mce_gesamtscore", ascending=False, kind="stable")
-        .groupby("parent_id")
-        .head(AGG_TOP_CELLS)
-        .copy()
-    )
-    # Excluded cells among the best ones (a parent with fewer than AGG_TOP_CELLS usable
-    # cells) count 0 for each part, like for the total; otherwise their kept Bedarf would
-    # break total ≈ Bedarf + Bebauung + Eigene Daten. A part the run did not compute
-    # (NaN everywhere) stays NaN.
-    best_excluded = exclusion_mask(best)
-    for part in ("score_bedarf", "score_bebauung", "score_eigendaten"):
-        if part in best.columns and best[part].notna().any():
-            best.loc[best_excluded, part] = 0.0
-    agg = best.groupby("parent_id")[present].mean()
-    all_excluded = exclusion_mask(df).groupby(df["parent_id"]).all()
+    agg = pd.DataFrame({
+        col: df.sort_values(col, ascending=False, na_position="last")
+        .groupby("parent_id")[col].head(AGG_TOP_CELLS)
+        .groupby(df["parent_id"]).mean()
+        for col in present
+    })
     if "cluster_area_m2" in df.columns:
         agg["cluster_area_m2"] = df.groupby("parent_id")["cluster_area_m2"].max()
     agg = agg.round(1).rename_axis("h3_id").reset_index()
@@ -153,13 +97,12 @@ def aggregate_hexagons(hex_proj: gpd.GeoDataFrame, target_res: int = AGG_H3_RES)
     # flag is not meaningful.
     agg["fahrbahn"] = False
     agg["hinterhof"] = False
-    agg["zu_steil"] = False
     agg["eigendaten_ausschluss"] = False
     # The per-dataset breakdown is a fine-grid detail as well.
     agg["eigendaten_details"] = None
-    agg["eignungsklasse"] = eignungsklasse(
-        agg["mce_gesamtscore"], agg["h3_id"].map(all_excluded).astype(bool)
-    )
+    agg["eignungsklasse"] = pd.cut(
+        agg["mce_gesamtscore"], bins=_KLASSE_BINS, labels=_KLASSE_LABELS
+    ).astype(str)
     agg["geometry"] = agg["h3_id"].map(
         lambda h: Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(h)])
     )
@@ -252,9 +195,32 @@ def tempo30_factor(d: float, tolerance_m: float) -> float:
     return 1.0 if d <= tolerance_m else 0.0
 
 
+def apply_score_exclusion(hex_proj, mask, cols=("mce_gesamtscore",)) -> None:
+    """Zeroes the given score columns for all hexagons hit by `mask`.
+
+    Modular hard exclusion: `mask` is a boolean series over `hex_proj`.
+    By default only `mce_gesamtscore` is zeroed – e.g. for the user data
+    exclusion, which deliberately leaves the demand/buildability sub-scores
+    untouched.
+    """
+    if mask is None or not mask.any():
+        return
+    for col in cols:
+        hex_proj.loc[mask, col] = 0.0
+
+
+def apply_bebauung_exclusion(hex_proj, mask) -> None:
+    """Buildability exclusion: zeroes the combined score AND buildability, keeps demand.
+
+    For the classic buildability criteria (buildings, slope): demand also exists
+    where nothing can be built.
+    """
+    apply_score_exclusion(hex_proj, mask, cols=("mce_gesamtscore", "score_bebauung"))
+
+
 # Modifier weights (bonus/penalty in points) per sub-score group. Must match
-# `WEIGHT_GROUPS` in the app (spaceFinderDefaults.ts). Only demand has criteria
-# (`BEDARF_TERMS` in `run_flaechenfinder`); buildability is modifiers only.
+# `WEIGHT_GROUPS` in the app (spaceFinderDefaults.ts); the criteria of each group
+# are `BEDARF_TERMS` / `BEBAUUNG_TERMS` in `run_flaechenfinder`.
 BEDARF_MODIFIER_KEYS = (
     "w_fussgaengerzone",
     "w_bewohnerbedarf",
@@ -262,7 +228,6 @@ BEDARF_MODIFIER_KEYS = (
     "w_bestand",
 )
 BEBAUUNG_MODIFIER_KEYS = (
-    "w_slope",
     "w_vegetation",
     "w_intersection",
     "w_parken",
@@ -273,7 +238,7 @@ BEBAUUNG_MODIFIER_KEYS = (
 
 
 def group_base_score(criteria_score: pd.Series, weights: dict, modifier_keys) -> pd.Series:
-    """Base value of Bedarf before its modifier deltas are added.
+    """Base of a sub-score group before its modifier deltas are added.
 
     `criteria_score` is the weighted average of the group's criteria (NaN where
     no weighted criterion has a value). As soon as one modifier of the group has
@@ -284,42 +249,6 @@ def group_base_score(criteria_score: pd.Series, weights: dict, modifier_keys) ->
     if any((weights.get(k, 0) or 0) > 0 for k in modifier_keys):
         return criteria_score.fillna(0.0)
     return criteria_score
-
-
-# Slope ("Geländeneigung"): penalty, not a criterion. Up to SLOPE_FLAT_DEG there is
-# no penalty; between SLOPE_FLAT_DEG and SLOPE_EXCLUSION_DEG it rises along
-# `slope_score` to the full `w_slope × 100` points; above SLOPE_EXCLUSION_DEG the
-# hexagon is hard-excluded. Missing elevation (NaN, see dem.py) means neither
-# penalty nor exclusion.
-SLOPE_FLAT_DEG = 2.0
-SLOPE_EXCLUSION_DEG = 10.0
-# Cap like the slider maximum (50 points): `w_slope` used to be a 0–1 importance, so old
-# variants may hold up to 1.0, which would mean a 100-point penalty now.
-SLOPE_MAX_WEIGHT = 0.5
-
-
-def slope_score(deg) -> float:
-    """Suitability 0–100 of a slope in degrees (100 = flat); NaN stays NaN."""
-    if pd.isna(deg):
-        return np.nan
-    if deg <= SLOPE_FLAT_DEG:
-        return 100.0
-    if deg <= 5:
-        return 100.0 - (deg - SLOPE_FLAT_DEG) / 3 * 40
-    if deg <= SLOPE_EXCLUSION_DEG:
-        return 60.0 - (deg - 5) / 5 * 60
-    return 0.0
-
-
-def slope_penalty(slope_deg: pd.Series, w_slope: float) -> pd.Series:
-    """Signed slope penalty in points (0 … −w_slope × 100); NaN where elevation is missing."""
-    score = slope_deg.apply(slope_score).astype(float)
-    return -(w_slope * 100.0) * (1.0 - score / 100.0)
-
-
-def slope_too_steep(slope_deg: pd.Series) -> pd.Series:
-    """Hard exclusion above SLOPE_EXCLUSION_DEG; NaN (no elevation data) is never too steep."""
-    return slope_deg.astype(float) > SLOPE_EXCLUSION_DEG
 
 
 def _census_demand_sources(
@@ -913,6 +842,16 @@ def run_flaechenfinder(
     _step(14)
     w = use_case.weights
 
+    # Missing elevation (NaN slope, see dem.py) stays NaN: without this check the
+    # comparisons below all fail and the else-branch returns 0.0 – the "too steep"
+    # exclusion. A NaN criterion drops out of `_group_score` for that hexagon.
+    def slope_score(deg):
+        if pd.isna(deg):  return np.nan
+        if deg <= 2:    return 100.0
+        elif deg <= 5:  return 100.0 - (deg - 2) / 3 * 40
+        elif deg <= 10: return 60.0 - (deg - 5) / 5 * 60
+        else:           return 0.0
+
     # Cycleway proximity: demand factor, computed only with weight > 0 (abstand_radweg_m
     # is NaN otherwise, since step 3 was skipped) → score_radweg NaN → DB NULL.
     if (w.get("w_cyclepath", 0) or 0) > 0:
@@ -921,10 +860,17 @@ def run_flaechenfinder(
         )
     else:
         hex_proj["score_radweg"] = np.nan
+    # Only with weight > 0 – like score_radweg above. Without weight hangneigung_grad
+    # is NaN for every hexagon (step 10) and so is score_hangneigung (→ DB NULL).
+    if (w.get("w_slope", 0) or 0) > 0:
+        hex_proj["score_hangneigung"] = hex_proj["hangneigung_grad"].apply(slope_score)
+    else:
+        hex_proj["score_hangneigung"] = np.nan
 
-    # ── Bedarf base value: weighted average of the demand criteria ─────────
-    # All other factors (incl. slope and vegetation) are bonuses/penalties in
-    # points, see the sub-scores further below. Skipped factors (public transport with weight 0) have a
+    # ── Base score: weighted average of the criteria ──────────────────────
+    # Vegetation is NOT a criterion but a separate penalty (or bonus) further
+    # below – like all modifiers it shifts the final score by points instead of
+    # taking a share of it. Skipped factors (public transport with weight 0) have a
     # NaN score column; `_group_score` skips them entirely so the sum is not
     # poisoned by `NaN * 0 = NaN`.
 
@@ -952,28 +898,15 @@ def run_flaechenfinder(
         ("score_radweg", "w_cyclepath"),
         ("score_oepnv", "w_transit"),
     ]
-    # Buildability ("Bebauung") has no criteria: it is the signed sum of its
-    # bonuses/penalties (below). The modifiers of each group: BEDARF_MODIFIER_KEYS /
-    # BEBAUUNG_MODIFIER_KEYS (module level, used for the sub-scores below).
-
-    # ── Slope penalty ("Geländeneigung") ──────────────────────────────────
-    # Used to be a criterion, but 70–83 % of hexagons in Berlin/Munich are flat
-    # (score 100), so as a share of the base score it was a near-constant floor
-    # that diluted demand. Now a penalty like vegetation: 0 up to 2°, rising to
-    # `w_slope × 100` points at 10° (see `slope_penalty`). `score_hangneigung` holds
-    # the signed penalty applied; `zu_steil` the hard exclusion above 10° (below).
-    # Without weight `hangneigung_grad` is NaN (step 10) → score NaN (→ DB NULL),
-    # no penalty and no exclusion; the same per hexagon without elevation data.
-    w_slope = min(w.get("w_slope", 0) or 0, SLOPE_MAX_WEIGHT)
-    if w_slope > 0:
-        slope_pen = slope_penalty(hex_proj["hangneigung_grad"], w_slope)
-        hex_proj["score_hangneigung"] = slope_pen.round(1)
-        slope_delta = slope_pen.fillna(0.0)
-        hex_proj["zu_steil"] = slope_too_steep(hex_proj["hangneigung_grad"])
-    else:
-        hex_proj["score_hangneigung"] = np.nan
-        slope_delta = 0.0
-        hex_proj["zu_steil"] = False
+    BEBAUUNG_TERMS = [
+        ("score_hangneigung", "w_slope"),
+    ]
+    # The modifiers of each group: BEDARF_MODIFIER_KEYS / BEBAUUNG_MODIFIER_KEYS
+    # (module level, used for the sub-scores below).
+    # Without a single weighted criterion the base score stays 0 (instead of NaN),
+    # so the total score then consists of the modifiers only and the NOT NULL
+    # column `mce_gesamtscore` stays filled.
+    base_score = _group_score(BEDARF_TERMS + BEBAUUNG_TERMS).fillna(0.0)
 
     # ── Vegetation effect: continuous penalty or bonus ─────────────────────
     # `w_vegetation` (0–1) is the maximum effect in points (× 100). Below the
@@ -1243,8 +1176,8 @@ def run_flaechenfinder(
     # distance to the dataset's union is 0 (see `eigendaten.combine_eigendaten`).
     #   bonus/penalty    → full bonus/penalty inside, 0 outside; strength per dataset
     #                      eigendaten_weights[id] (× 100). Several datasets add up.
-    #                      Third summand of the total next to Bedarf and Bebauung
-    #                      (not part of either).
+    #                      OWN category: feeds into the total score, but NOT into
+    #                      demand/buildability.
     #   exclude_inside   → hexagon inside → mce = 0
     #   exclude_outside  → hexagon outside → mce = 0 (allowed-zones mask)
     # Hard exclusions (OR across all datasets) zero only mce_gesamtscore
@@ -1252,6 +1185,7 @@ def run_flaechenfinder(
     eig_score, eigendaten_delta, eig_exclude, eig_details = combine_eigendaten(
         user_datasets or [], eigendaten_distances, eigendaten_weights, hex_proj.index
     )
+    eigendaten_exclude = eig_exclude if eig_exclude.any() else None
     hex_proj["score_eigendaten"] = eig_score
     # Per hexagon, which dataset had which effect (JSON text) – lets the sidebar name the
     # datasets.
@@ -1260,42 +1194,85 @@ def run_flaechenfinder(
     # Persisted flag like `gebaeude`/`fahrbahn` – lets the sidebar show the exclusion
     # reason "Eigene Daten" even when `score_eigendaten` is NaN in pure exclusion
     # modes (see above).
-    hex_proj["eigendaten_ausschluss"] = eig_exclude
+    hex_proj["eigendaten_ausschluss"] = (
+        eigendaten_exclude if eigendaten_exclude is not None
+        else pd.Series(False, index=hex_proj.index)
+    )
 
-    # ── Sub-scores and total (issue #3415, #3829) ─────────────────────────
-    #   Demand ("Bedarf", "wants to park here", 0–100): weighted average of
-    #       cycleway (w_cyclepath) and public transport (w_transit) plus its
-    #       modifiers pedestrian zones, resident demand, target locations (bonuses)
-    #       and existing parking (penalty), clipped to 0–100. As soon as one demand
-    #       modifier is weighted, the base starts at 0 where no criterion has a value;
-    #       only a group with nothing weighted stays NaN (see `group_base_score`).
-    #   Buildability ("Bebauung", "can build here", ± points): no base, the signed
-    #       sum of slope, vegetation, intersections, parking, Tempo 30, squares and
-    #       sealed ground. 0 = neutral. NaN when none of them is weighted, and on a
-    #       buildability exclusion (building, carriageway, too steep).
-    #   Total = clip(Bedarf + Bebauung + Eigene Daten, 0, 100), see `total_score`;
-    #       every hard exclusion (incl. user data) sets it to 0. Demand stays on
-    #       excluded hexagons: demand also exists where nothing can be built.
+    # ── Total score (combination) ──────────────────────────────────────────
+    # `total` = `base_score ± veg + kreuz + parken + tempo30 + fussgz + bewohner + ziel + bestand
+    # + eigendaten`; the modifiers are separate delta series so they can be reused
+    # below for the sub-scores. `fussgz_delta`/`bewohner_delta`/`bestand_delta`/
+    # `eigendaten_delta` default to 0 (weights 0), so they don't change existing runs.
+    # `ziel_delta` is NO LONGER 0 by default: w_target used to be a criterion with
+    # default weight 0.15, now it is a modifier with the same weight – existing runs
+    # therefore behave differently on their next recalculation.
+    total = (
+        base_score + veg_delta + kreuz_delta + parken_delta + tempo30_delta + platz_delta
+        + versiegelung_delta
+        + fussgz_delta + bewohner_delta + ziel_delta + bestand_delta + eigendaten_delta
+    )
+    # Clamp the total score to [0, 100] – it must never drop below 0.
+    hex_proj["mce_gesamtscore"] = total.clip(lower=0.0, upper=100.0).round(1)
+
+    # ── Sub-scores: "Bedarf" vs. "Bebauung" (issue #3415) ──────────────────
+    # The hexagon scores mix two separate domain questions. They are additionally
+    # computed here as two separately normalized 0–100 views (the combined
+    # `mce_gesamtscore` above is unaffected):
+    #   Demand ("Bedarf", "wants to park here")  → cycleway (w_cyclepath),
+    #       public transport (w_transit), target locations (w_target) + modifiers
+    #       pedestrian zones (bonus), resident demand (bonus) and existing parking (penalty)
+    #   Buildability ("Bebauung", "can build here") → slope (w_slope)
+    #       + modifiers vegetation, intersections, parking, Tempo 30, squares, sealed
+    #       ground; hard exclusions.
+    # Each group is divided by the sum of its active weights (the same `_group_score`
+    # as for the base score above) so the sub-score stays 0–100 regardless of the
+    # weight distribution. As soon as one modifier of a group is weighted, its base
+    # starts at 0 where no criterion has a value (like the total score), so modifiers
+    # alone still fill the sub-score. Only a group with nothing weighted (no criterion,
+    # no modifier) stays NaN (→ DB NULL). See `group_base_score`.
+    #
+    # Pedestrian zone bonus, resident demand and target locations (bonuses) as well
+    # as existing parking (penalty) are demand modifiers (like intersections/parking
+    # for buildability): normalize first, then add the deltas, then clip.
     base_bedarf = group_base_score(_group_score(BEDARF_TERMS), w, BEDARF_MODIFIER_KEYS)
     score_bedarf = (
         base_bedarf + fussgz_delta + bewohner_delta + ziel_delta + bestand_delta
     ).clip(lower=0.0, upper=100.0)
 
-    score_bebauung = bebauung_score(
-        [slope_delta, veg_delta, kreuz_delta, parken_delta, tempo30_delta, platz_delta,
-         versiegelung_delta],
-        # Tempo 30 with "Fahrbahnen ausschließen" does not count as weighted.
-        {**w, "w_tempo30": w_tempo30 if tempo30_active(use_case) else 0},
-        exclusion_mask(hex_proj, BEBAUUNG_EXCLUSION_FLAGS),
+    base_bebauung = group_base_score(
+        _group_score(BEBAUUNG_TERMS), w, BEBAUUNG_MODIFIER_KEYS
     )
+    score_bebauung = (
+        base_bebauung + veg_delta + kreuz_delta + parken_delta + tempo30_delta + platz_delta
+        + versiegelung_delta
+    ).clip(lower=0.0, upper=100.0)
 
-    excluded = exclusion_mask(hex_proj)
     hex_proj["score_bedarf"] = score_bedarf.round(1)
     hex_proj["score_bebauung"] = score_bebauung.round(1)
-    hex_proj["mce_gesamtscore"] = total_score(
-        score_bedarf, score_bebauung, eigendaten_delta, excluded
-    ).round(1)
-    hex_proj["eignungsklasse"] = eignungsklasse(hex_proj["mce_gesamtscore"], excluded)
+
+    # Hard exclusion criteria are buildability criteria only: they zero buildability
+    # AND the combined score, but NOT demand (demand also exists where nothing can be
+    # built). Cycleway distance deliberately no longer counts – cycleway proximity is
+    # a demand criterion, not a buildability one.
+    # If slope is switched off (w_slope = 0), score_hangneigung is NaN (see above) and
+    # `NaN == 0` is always False – so the steep-slope exclusion consistently does not
+    # apply, just like any other factor with weight 0.
+    exclusion = (
+        (hex_proj["score_hangneigung"]       == 0) |
+        hex_proj["gebaeude"] |
+        hex_proj["fahrbahn"] |
+        hex_proj["hinterhof"]
+    )
+    apply_bebauung_exclusion(hex_proj, exclusion)
+
+    # User data exclusion (if mode is exclude_*): zeroes ONLY mce_gesamtscore and
+    # deliberately leaves demand/buildability untouched (own category, see above).
+    apply_score_exclusion(hex_proj, eigendaten_exclude, cols=("mce_gesamtscore",))
+
+    hex_proj["eignungsklasse"] = pd.cut(
+        hex_proj["mce_gesamtscore"], bins=_KLASSE_BINS, labels=_KLASSE_LABELS
+    ).astype(str)
 
     assign_clusters(hex_proj, use_case.min_score_threshold)
 

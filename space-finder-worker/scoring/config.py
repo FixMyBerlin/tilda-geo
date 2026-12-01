@@ -243,7 +243,7 @@ class UseCaseConfig:
     # (area search). Cluster = neighboring hexagons with
     # mce_gesamtscore >= this threshold; their total area is stored in
     # scenario_hexagons.cluster_area_m2 (the client filters by target size).
-    min_score_threshold: float = 50.0
+    min_score_threshold: float = 60.0
 
     # CIR/RGBI tile source for the vegetation computation.
     # "auto" detects via the study area centroid: Hesse bounding box →
@@ -281,15 +281,15 @@ USER_DATASET_MODES = ("bonus", "penalty", "exclude_inside", "exclude_outside")
 # ── Defaults / validation ─────────────────────────────────────────────────────
 
 # Two kinds of weights (see scorer.py):
-#   Criteria (w_cyclepath/w_transit) enter the weighted average of the 0–100
-#     sub-scores. Only their ratio matters – the sum doesn't need to be anything
-#     in particular.
-#   Modifiers (all others, incl. w_target and w_slope) shift the final score by up
-#     to w × 100 points; here the absolute value is what counts.
+#   Criteria (w_cyclepath/w_slope/w_transit) enter the weighted average of the
+#     0–100 sub-scores. Only their ratio matters – the sum doesn't need to be
+#     anything in particular.
+#   Modifiers (all others, incl. w_target) shift the final score by up to w × 100
+#     points; here the absolute value is what counts.
 DEFAULT_WEIGHTS = {
     "w_cyclepath": 0.20,
     "w_target":    0.15,   # target location bonus (max. bonus in points × 100)
-    "w_slope":     0.10,   # slope penalty (max. penalty in points × 100, from 2° to 10°)
+    "w_slope":     0.20,
     "w_transit":   0.15,
     "w_vegetation": 0.0,   # neutral by default → existing scenarios keep their behavior
     "w_intersection": 0.1, # intersection bonus (max. bonus in points × 100)
@@ -309,7 +309,7 @@ def use_case_from_dict(cfg: dict) -> UseCaseConfig:
     Expected schema (all fields except `study_area` optional, with defaults):
       {
         "name": str,
-        "weights": {w_cyclepath, w_transit, w_target, w_slope, …},
+        "weights": {w_cyclepath, w_target, w_slope, w_transit},
         "dem_source": "srtm" | "dgm1" | "mapterhorn",
         "max_cyclepath_dist_m",
       }
@@ -345,7 +345,7 @@ def use_case_from_dict(cfg: dict) -> UseCaseConfig:
         oepnv_category_shares=dict(
             cfg.get("oepnv_category_shares") or DEFAULT_OEPNV_CATEGORY_SHARES
         ),
-        min_score_threshold=float(cfg.get("min_score_threshold", 50.0)),
+        min_score_threshold=float(cfg.get("min_score_threshold", 60.0)),
         exclude_carriageways=bool(cfg.get("exclude_carriageways", False)),
         exclude_courtyards=bool(cfg.get("exclude_courtyards", False)),
     )

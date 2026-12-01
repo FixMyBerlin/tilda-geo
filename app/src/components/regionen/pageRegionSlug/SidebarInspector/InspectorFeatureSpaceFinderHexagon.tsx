@@ -12,6 +12,7 @@ import {
 } from '@/components/regionen/pageRegionSlug/modes/spaceFinder/factors/spaceFinderDefaults'
 import {
   criterionShares,
+  groupShare,
   MODIFIER_MAX_POINTS,
   weightToPoints,
   weightToStep,
@@ -59,7 +60,6 @@ const SCORE_GROUPS = SPACE_FINDER_SCORE_GROUPS
 const MODIFIER_WEIGHT_KEYS: Record<string, string> = {
   score_fussgaengerzone: 'w_fussgaengerzone',
   score_bestand: 'w_bestand',
-  score_hangneigung: 'w_slope',
   score_vegetation: 'w_vegetation',
   score_bewohnerbedarf: 'w_bewohnerbedarf',
   score_kreuzung: 'w_intersection',
@@ -76,6 +76,7 @@ const MODIFIER_WEIGHT_KEYS: Record<string, string> = {
 const CRITERION_WEIGHT_KEYS: Record<string, string> = {
   score_radweg: 'w_cyclepath',
   score_oepnv: 'w_transit',
+  score_hangneigung: 'w_slope',
 }
 
 // Row order follows the factor editor (`WEIGHT_GROUPS`), so the same factor sits at the same
@@ -93,10 +94,14 @@ const inEditorOrder = (scoreKeys: string[]) => {
   return [...scoreKeys].sort((a, b) => position(a) - position(b))
 }
 
-// Hard exclusion reasons (zero out mce_gesamtscore, see `EXCLUSION_FLAGS` /
-// `exclusion_mask` in scorer.py), each with an
-// explanatory sidebar note. Each has its own persisted flag (`gebaeude`, `fahrbahn`,
-// `hinterhof`, `zu_steil`, `eigendaten_ausschluss`).
+// Hard exclusion reasons (zero out mce_gesamtscore, see scorer.py
+// l. 966-975 `exclusion` and l. 902-906 `eigendaten_exclude`), each with an
+// explanatory sidebar note. Building/carriageway/user areas have their own
+// persisted flag for this (like `gebaeude`); steep slope needs none –
+// `score_hangneigung` is only set with weight > 0 (otherwise NULL) and exactly 0
+// only for slope > 10°, identical to the exclusion condition in the worker. With
+// weight 0, `score_hangneigung` is NULL, so the check does not apply –
+// like any other disabled factor, the exclusion is dropped.
 const EXCLUSION_REASONS: { check: (props: Record<string, any>) => boolean; text: string }[] = [
   {
     check: (props) => !!props.gebaeude,
@@ -111,7 +116,7 @@ const EXCLUSION_REASONS: { check: (props: Record<string, any>) => boolean; text:
     text: 'Diese Fläche liegt in einem von Gebäuden umschlossenen Hinterhof – sie ist öffentlich nicht zugänglich.',
   },
   {
-    check: (props) => !!props.zu_steil,
+    check: (props) => props.score_hangneigung === 0,
     text: 'Diese Fläche ist zu steil (Geländeneigung > 10°) – eine Bebauung ist hier nicht möglich.',
   },
 ]
@@ -175,14 +180,6 @@ const BarTrack = ({
  * reference), the value directly shows the applied effect over the maximum configured
  * in the factor, e.g. „5/15".
  */
-/** Signed points with one decimal, e.g. „−3,7“ / „+5“ / „0“. */
-const formatSignedPoints = (value: number) =>
-  `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value).toLocaleString('de-DE', {
-    maximumFractionDigits: 1,
-  })}`
-
-const formatPoints = (value: number) => value.toLocaleString('de-DE', { maximumFractionDigits: 1 })
-
 const formatModifierValue = (value: number | null | undefined, max: number) =>
   value == null
     ? '–'
@@ -235,6 +232,14 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
     const weightKey = MODIFIER_WEIGHT_KEYS[scoreKey]
     return weightKey ? weightToPoints(weights?.[weightKey]) : MODIFIER_MAX_POINTS
   }
+  // Split between Bedarf and Bebauung: share of this group's criteria in the base score
+  // (the same value FactorEditorPanel shows as "XX % des Grundscores" next to the group
+  // heading) — here based on the run's weights instead of the live variant.
+  const groupSharePct = (groupKey: 'bedarf' | 'bebauung') => {
+    if (!shares) return undefined
+    const weightGroup = WEIGHT_GROUPS.find((g) => g.key === groupKey)
+    return weightGroup ? groupShare(shares, weightGroup.criteria) : undefined
+  }
 
   // Eigene Daten: names and strengths from the run snapshot (as computed then), otherwise from the
   // current variant.
@@ -284,14 +289,7 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
     eigendatenDetails.length > 0 || Math.round(props.score_eigendaten ?? 0) !== 0
 
   const gesamtscore: number | null = props.mce_gesamtscore ?? null
-  const parts = [props.score_bedarf, props.score_bebauung, props.score_eigendaten].map((value) =>
-    typeof value === 'number' ? value : 0,
-  )
-  const partsSum = parts.reduce((sum, value) => sum + value, 0)
-  const clipped = partsSum < 0 || partsSum > 100
-  // A coarse cell whose fine cells are all excluded has no reason flags of its own.
   const eignungsklasse: string | null = props.eignungsklasse ?? null
-  const coarseExcluded = coarseCell && eignungsklasse === 'ausgeschlossen'
 
   return (
     <Disclosure title="Potenzialflächen-Hexagon">
@@ -327,24 +325,6 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
           </div>
         </div>
 
-        {/* How the total comes about (mirrors `total_score` in scorer.py). Excluded hexagons
-            show their reason instead: the parts no longer add up to their 0. Coarse cells
-            average each part over the same best cells, so the sum is only approximate. */}
-        {exclusionTexts.length === 0 && !coarseExcluded && gesamtscore != null && (
-          <p className="text-xs text-gray-600 tabular-nums">
-            Bedarf {formatPoints(parts[0]!)} + Bebauung {formatSignedPoints(parts[1]!)} + Eigene
-            Daten {formatSignedPoints(parts[2]!)} {coarseCell ? '≈' : '='}{' '}
-            {formatPoints(gesamtscore)}
-            {clipped && <span className="text-gray-400"> (begrenzt auf 0–100)</span>}
-          </p>
-        )}
-
-        {coarseExcluded && (
-          <Callout tone="notice" compact>
-            Alle Teilflächen dieser Zelle sind ausgeschlossen. Zum Prüfen reinzoomen.
-          </Callout>
-        )}
-
         {exclusionTexts.map((text) => (
           <Callout key={text} tone="notice" compact>
             {text}
@@ -353,9 +333,9 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
 
         {coarseCell && (
           <p className="rounded bg-gray-50 px-3 py-2 text-xs text-gray-600">
-            Übersicht: Alle Werte sind der Mittelwert der besten rund 300 m² dieser Zelle (nach
-            Gesamtscore). Zum Prüfen reinzoomen – dann erscheinen auch Ausschlussgründe und die
-            Wirkung einzelner Datensätze.
+            Übersicht: Jeder Wert zeigt die besten rund 300 m² dieser Zelle und kann von anderen
+            Flächen stammen als die übrigen Werte. Zum Prüfen reinzoomen – dann erscheinen auch
+            Ausschlussgründe und die Wirkung einzelner Datensätze.
           </p>
         )}
 
@@ -375,6 +355,7 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
         <div className="space-y-3">
           {SCORE_GROUPS.map((group) => {
             const groupVal = props[group.scoreKey]
+            const sharePct = groupSharePct(group.key)
             return (
               // Same group colors as in the Flächenfinder panel, so the long factor list here
               // and the weights there can be matched up at a glance.
@@ -398,6 +379,11 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
                     )}
                   >
                     {group.label}
+                    {sharePct != null && (
+                      <span className="ml-1 text-[10px] font-normal text-gray-500 tabular-nums">
+                        ({Math.round(sharePct)}%)
+                      </span>
+                    )}
                   </div>
                   <span
                     className={twJoin(
@@ -405,18 +391,11 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
                       spaceFinderGroupStyle[group.key].text,
                     )}
                   >
-                    {/* Bebauung is a ± balance, so it keeps its sign. */}
-                    {groupVal == null
-                      ? '–'
-                      : group.key === 'bebauung'
-                        ? formatSignedPoints(Math.round(groupVal))
-                        : Math.round(groupVal)}
+                    {groupVal != null ? Math.round(groupVal) : '–'}
                   </span>
                 </div>
                 <div className="space-y-0 text-xs">
-                  {group.criteria.length > 0 && (
-                    <div className={spaceFinderFactorGroupLabelClass}>Kriterien</div>
-                  )}
+                  <div className={spaceFinderFactorGroupLabelClass}>Kriterien</div>
                   <div className={spaceFinderFactorGroupRowsClass}>
                     {inEditorOrder(group.criteria).map((key) => {
                       const value = props[key] as number | null | undefined
@@ -462,12 +441,7 @@ export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
                       </div>
                     ))}
                   </div>
-                  <div
-                    className={twJoin(
-                      group.criteria.length > 0 && 'pt-2',
-                      spaceFinderFactorGroupLabelClass,
-                    )}
-                  >
+                  <div className={twJoin('pt-2', spaceFinderFactorGroupLabelClass)}>
                     Zu- und Abschläge
                   </div>
                   <div className={spaceFinderFactorGroupRowsClass}>

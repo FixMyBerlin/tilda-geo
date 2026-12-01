@@ -112,10 +112,6 @@ async function ensureSpaceFinderSchema() {
   await geoDataClient.$executeRawUnsafe(
     `ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS hinterhof boolean NOT NULL DEFAULT false;`,
   )
-  // Slope > 10° → hard exclusion; the flag lets the sidebar show the exclusion reason.
-  await geoDataClient.$executeRawUnsafe(
-    `ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS zu_steil boolean NOT NULL DEFAULT false;`,
-  )
   // H3 resolution of the row: BASE (13) for high zoom levels, AGG (11) as coarse
   // aggregate below. space_finder_hexagons picks per zoom level.
   await geoDataClient.$executeRawUnsafe(
@@ -234,7 +230,6 @@ async function registerHexagonsFunction() {
           gebaeude,
           fahrbahn,
           hinterhof,
-          zu_steil,
           eigendaten_ausschluss,
           eigendaten_details,
           ST_AsMVTGeom(geom, bounds, 4096, 256, true) AS geom

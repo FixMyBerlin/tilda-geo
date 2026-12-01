@@ -9,7 +9,7 @@ class DEMAdapter:
     Sources (priority):
       1. dgm1   – DGM1 GeoTIFF via rasterio + np.gradient (volume `space_finder_dem`)
       2. mapterhorn – PMTiles extract (Terrarium encoding) – stub
-      3. srtm   – no elevation data: every slope is NaN (no slope penalty)
+      3. srtm   – no elevation data: every slope is NaN (left out of the score)
     """
 
     def __init__(self, source: str = "mapterhorn", dgm1_path: Optional[str] = None):
@@ -165,7 +165,7 @@ class DEMAdapter:
         """
         No elevation source: every slope is NaN. A made-up constant would score
         every spot as perfectly flat (100 points) without any data behind it;
-        NaN means no slope penalty and no exclusion for that hexagon (see scorer.py).
+        NaN drops the slope out of the score per hexagon (see scorer.py).
         """
         print("   ⚠️  No elevation data – slope left empty for all points")
         return [float("nan")] * len(points)

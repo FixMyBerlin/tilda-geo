@@ -20,7 +20,6 @@ import {
   useSpaceFinderVegetationVisible,
 } from '@/components/regionen/pageRegionSlug/hooks/mapState/space-finder-layers-store'
 import { useHoveredListItem } from '@/components/regionen/pageRegionSlug/modes/mode-list-store'
-import { configPointRange } from '@/components/regionen/pageRegionSlug/modes/spaceFinder/factors/weightScale'
 import { useSpaceFinderTopHexagons } from '@/components/regionen/pageRegionSlug/modes/spaceFinder/search/useSpaceFinderTopHexagons'
 import {
   FINE_HEXAGON_PREVIEW_ZOOM,
@@ -105,14 +104,11 @@ const HEXAGON_LABEL_MIN_ZOOM = 18
 // (instead of switching hard at 0) – otherwise many values just above 0 produce a
 // patchy pattern of abruptly alternating transparent and opaque neighbor hexagons.
 // The hue depends on the active display mode — same colors as `spaceFinderGroupStyle`
-// (Bedarf blue). Kombination is purple, the mix of Bedarf blue and Bebauung pink. Both ramps
-// share the same lightness steps; Bebauung has its own diverging scale (`bebauungColor`).
-// The vegetation layer uses a bluish emerald.
+// (Bedarf blue, Bebauung pink). Kombination is purple, the mix of both, so its color
+// reads as the combination of Bedarf and Bebauung. All three ramps share the same
+// lightness steps. The vegetation layer uses a bluish emerald.
 const HEXAGON_FADE_IN_THRESHOLD = 10
-const HEXAGON_SCORE_RAMP: Record<
-  Exclude<SpaceFinderScoreMode, 'bebauung'>,
-  { fadeFrom: string; stops: string[] }
-> = {
+const HEXAGON_SCORE_RAMP: Record<SpaceFinderScoreMode, { fadeFrom: string; stops: string[] }> = {
   kombination: {
     fadeFrom: 'rgba(243,232,253,0)',
     stops: ['#f3e8fd', '#b16bf0', '#9333ea', '#550f94'],
@@ -121,32 +117,12 @@ const HEXAGON_SCORE_RAMP: Record<
     fadeFrom: 'rgba(232,238,253,0)',
     stops: ['#e8eefd', '#6a94f1', '#2563eb', '#0e3895'],
   },
+  bebauung: {
+    fadeFrom: 'rgba(252,232,245,0)',
+    stops: ['#fce8f5', '#ee6dbf', '#e941ac', '#921163'],
+  },
 }
-
-// Bebauung is a ± points balance (0 = neutral), not 0–100: a diverging scale from the largest
-// possible penalty (orange) over a visible gray at 0 to the largest possible bonus (Bebauung
-// pink). The ends come from the run's weights (`modifierPointRange`). No value (excluded, or no
-// Bebauung factor weighted) → no fill.
-type PointRange = { plus: number; minus: number }
-const bebauungColor = (property: string, { plus, minus }: PointRange) => [
-  'case',
-  ['has', property],
-  [
-    'interpolate',
-    ['linear'],
-    ['get', property],
-    -Math.max(minus, 1),
-    '#c2410c',
-    0,
-    '#d6d3d1',
-    Math.max(plus, 1),
-    '#921163',
-  ],
-  'rgba(0,0,0,0)',
-]
-
-const scoreColor = (property: string, mode: SpaceFinderScoreMode, bebauungRange: PointRange) => {
-  if (mode === 'bebauung') return bebauungColor(property, bebauungRange)
+const scoreColor = (property: string, mode: SpaceFinderScoreMode) => {
   const { fadeFrom, stops } = HEXAGON_SCORE_RAMP[mode]
   return [
     'interpolate',
@@ -226,7 +202,6 @@ const hexagonFillLayerProps = (
   minArea: number,
   opacityPct: number,
   topIds: string[] | null,
-  bebauungRange: PointRange,
 ) => ({
   id: spaceFinderHexagonsLayerIds[grid],
   source: spaceFinderHexagonsSourceIds[grid],
@@ -234,7 +209,7 @@ const hexagonFillLayerProps = (
   type: 'fill' as const,
   ...(grid === 'coarse' ? { maxzoom: FINE_HEXAGON_ZOOM } : { minzoom: FINE_HEXAGON_ZOOM }),
   paint: {
-    'fill-color': scoreColor(property, mode, bebauungRange) as any,
+    'fill-color': scoreColor(property, mode) as any,
     'fill-opacity': clusterOpacity(
       filterOn,
       minArea,
@@ -246,28 +221,14 @@ const hexagonFillLayerProps = (
   },
 })
 
-// Bebauung labels carry their sign (+5 / −3); without a value they stay empty.
-const signedLabel = (property: string) => [
-  'case',
-  ['!', ['has', property]],
-  '',
-  ['>', ['round', ['get', property]], 0],
-  ['concat', '+', ['to-string', ['round', ['get', property]]]],
-  ['<', ['round', ['get', property]], 0],
-  ['concat', '−', ['to-string', ['abs', ['round', ['get', property]]]]],
-  '0',
-]
-
-const hexagonLabelLayerProps = (property: string, mode: SpaceFinderScoreMode) => ({
+const hexagonLabelLayerProps = (property: string) => ({
   id: spaceFinderHexagonsLabelLayerId,
   source: spaceFinderHexagonsSourceIds.fine,
   'source-layer': spaceFinderHexagonsLabelSourceLayer,
   type: 'symbol' as const,
   minzoom: HEXAGON_LABEL_MIN_ZOOM,
   layout: {
-    'text-field': (mode === 'bebauung'
-      ? signedLabel(property)
-      : ['to-string', ['round', ['coalesce', ['get', property], 0]]]) as any,
+    'text-field': ['to-string', ['round', ['coalesce', ['get', property], 0]]] as any,
     'text-size': 14,
     'text-allow-overlap': true,
     'text-ignore-placement': true,
@@ -504,10 +465,6 @@ export const SourcesLayersSpaceFinder = () => {
   const { spaceFinderMode } = useSpaceFinderModeParam()
   const minAreaDraft = useSpaceFinderMinAreaDraft()
   const scoreMode = spaceFinderMode.score ?? 'kombination'
-  // Weights of the run on the map (not the live variant), like the hexagon inspector; the variant
-  // only for runs without a snapshot.
-  const snapshot = variant?.runs?.find((run) => run.id === runId)?.factorConfigSnapshot
-  const bebauungRange = configPointRange(snapshot ?? variant?.factorConfig, 'bebauung')
   const hexagonsOpacityPct = spaceFinderMode.opacity ?? 100
   const minArea = appliedMinAreaM2(
     spaceFinderMode.minArea === true,
@@ -556,7 +513,6 @@ export const SourcesLayersSpaceFinder = () => {
               minArea,
               hexagonsOpacityPct,
               topIdsByGrid?.[grid] ?? null,
-              bebauungRange,
             )
             return (
               <Fragment key={grid}>
@@ -636,7 +592,7 @@ export const SourcesLayersSpaceFinder = () => {
             beforeId={spaceFinderOverlayCeilingLayerId}
           />
           <Layer
-            {...hexagonLabelLayerProps(SPACE_FINDER_SCORE_PROPERTY[scoreMode], scoreMode)}
+            {...hexagonLabelLayerProps(SPACE_FINDER_SCORE_PROPERTY[scoreMode])}
             beforeId={spaceFinderOverlayCeilingLayerId}
           />
         </>
