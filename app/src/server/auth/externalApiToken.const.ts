@@ -25,10 +25,19 @@ type ExternalApiOsmApp = {
  */
 export const EXTERNAL_API_OSM_APPS: readonly ExternalApiOsmApp[] = [
   {
-    // FixMyCity apps for infraVelo (Netzanpassungen, Knotenpunkte, Fortschritt, Bewertung) and the iD editor
+    // FixMyCity apps for infraVelo: Netzanpassungen, Knotenpunkte, Fortschritt, Bewertung.
+    // Repo FixMyBerlin/infravelo-apps, client id in `shared/config/shared.const.ts` (`osmClientId`).
     name: 'infravelo-apps',
     osmClientId: 'mV4q3_OPMrW4kCfnPON30BRxAoKZPX0ZLxh8EjmHP-o',
     scopes: ['notes', 'uploads'],
+  },
+  {
+    // iD editor fork for Radnetz Berlin; it only shows notes.
+    // Repo FixMyBerlin/iD, branch `radnetz-mapping`, client id in `netlify.toml`
+    // (`ID_API_CONNECTION_CLIENT_ID`); OSM application of the account "FixMyCity TILDA".
+    name: 'id-radnetz-berlin',
+    osmClientId: '2LA8z5LXv1R-GotmM58SxIu8_YimObI5F4TKrdyuet8',
+    scopes: ['notes'],
   },
 ]
 
