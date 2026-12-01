@@ -2,6 +2,14 @@
 
 Manual and incomplete list of changes to processing output. Attribute documentation for all datasets lives in `topic-docs/` YAML (built into in-app docs via `topic-docs-build`); this file tracks schema and value-contract changes over time.
 
+## 2026-12
+
+### `traffic_sign`: supplementary signs after `,`, empty signs removed
+
+- Supplementary signs (Zusatzzeichen 1000–1099) written after `;` move behind `,` to the sign before them: `DE:239;DE:1022-10` → `DE:239,1022-10`, `DE:244.1;1020-30` → `DE:244.1,1020-30`. Germany (OSM data of 2026-10-27): 9771 objects, Berlin 161.
+- Empty signs between, before or after the delimiters are removed: `DE:244.1;,1020-30` → `DE:244.1,1020-30`, `DE:250;` → `DE:250`. In a run of delimiters the last one wins. Germany: 40 objects, Berlin 2.
+- `;` between main signs stays (`DE:205;215`, Germany about 20,000 objects).
+
 ## 2026-11
 
 ### `bikelanes`, `routing`: maxspeed where cycling shares the space with other traffic

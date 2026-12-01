@@ -21,6 +21,25 @@ describe('parseShares', () => {
     ])
   })
 
+  test('keeps semicolons inside a value in the label', () => {
+    // radinfra-radnetz-deutschland, element_nr ohne-id-1248b0: OSM `traffic_sign=DE:244.1;,1020-30`
+    const shares = parseShares(
+      '11 % DE:244.1,1020-30 (bicycleRoad_vehicleDestination); 75 % ohne Wert (mixedTrafficFoot / mixedTrafficMotor); 8 % DE:244.1;,1020-30 (bicycleRoad_vehicleDestination); 4 % DE:239,1022-10 (footwayBicycleYes_adjoining); 2 % DE:240 (footAndCyclewayShared_isolated)',
+    )
+    expect(shares?.map(({ label, percentText }) => [label, percentText])).toEqual([
+      ['DE:244.1,1020-30 (bicycleRoad_vehicleDestination)', '11\u00a0%'],
+      ['ohne Wert (mixedTrafficFoot / mixedTrafficMotor)', '75\u00a0%'],
+      ['DE:244.1;,1020-30 (bicycleRoad_vehicleDestination)', '8\u00a0%'],
+      ['DE:239,1022-10 (footwayBicycleYes_adjoining)', '4\u00a0%'],
+      ['DE:240 (footAndCyclewayShared_isolated)', '2\u00a0%'],
+    ])
+    expect(
+      parseShares('89 % DE:260;DE:1020-30 (mixedTrafficMotor); 11 % ohne Wert')?.map(
+        ({ label }) => label,
+      ),
+    ).toEqual(['DE:260;DE:1020-30 (mixedTrafficMotor)', 'ohne Wert'])
+  })
+
   test('appends the part under 1 % as a rest', () => {
     const shares = parseShares('65 % primary; 33 % path')
     expect(
@@ -46,8 +65,8 @@ describe('parseShares', () => {
 
   test('returns null for text it cannot read', () => {
     expect(parseShares('Radweg')).toBeNull()
-    expect(parseShares('47 % Radweg; Schutzstreifen')).toBeNull()
-    expect(parseShares('99 % Radweg; <1 % Kreuzungsbereich')).toBeNull()
+    expect(parseShares('Radweg; 47 % Schutzstreifen')).toBeNull()
+    expect(parseShares('<1 % Kreuzungsbereich; 99 % Radweg')).toBeNull()
     expect(parseShares('')).toBeNull()
     expect(parseShares(undefined)).toBeNull()
     expect(parseShares(12)).toBeNull()

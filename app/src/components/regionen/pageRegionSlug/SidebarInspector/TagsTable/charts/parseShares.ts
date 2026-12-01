@@ -1,5 +1,3 @@
-import { splitSemicolonRespectingBrackets } from '../utils/splitSemicolonRespectingBrackets'
-
 export type Share = {
   label: string
   /** @desc As written in the text, e.g. `47 %` */
@@ -11,6 +9,9 @@ export type Share = {
 }
 
 const SHARE_ENTRY = /^(\d+(?:[.,]\d+)?) ?% (.+)$/
+// Entries are joined by `; `, but values may hold `;` themselves (OSM `traffic_sign=DE:274[30];DE:276`).
+// So the text is only split where the next entry starts with a percent.
+const ENTRY_SEPARATOR = /;\s*(?=\d+(?:[.,]\d+)? ?% )/
 
 /**
  * `null` when one entry does not match, so the row shows the text instead.
@@ -20,7 +21,11 @@ const SHARE_ENTRY = /^(\d+(?:[.,]\d+)?) ?% (.+)$/
 export const parseShares = (input: unknown): Share[] | null => {
   if (typeof input !== 'string') return null
 
-  const entries = splitSemicolonRespectingBrackets(input).map((entry) => entry.match(SHARE_ENTRY))
+  const entries = input
+    .split(ENTRY_SEPARATOR)
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry) => entry.match(SHARE_ENTRY))
   if (!entries.length || entries.some((match) => !match)) return null
 
   const shares = entries.map((match) => {
