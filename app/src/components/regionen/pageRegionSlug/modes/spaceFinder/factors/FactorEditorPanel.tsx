@@ -61,8 +61,8 @@ import {
 } from './spaceFinderDefaults'
 import {
   criterionShares,
-  groupShare,
-  modifierPointRange,
+  formatPointRange,
+  configPointRange,
   resolveModifierDirection,
   weightToPoints,
   weightToStep,
@@ -216,12 +216,11 @@ const EigendatenDatasetBlock = ({
 }
 
 /**
- * Share of both factor groups in the base score as colored chips — the short form of the group
- * headings for the collapsed factors header. If user datasets are uploaded, their chip (orange,
+ * Both factor groups as colored chips — the short form of the group headings for the collapsed
+ * factors header: Bedarf is a 0–100 score, Bebauung a points balance (its possible range). If user datasets are uploaded, their chip (orange,
  * like the "Eigene Daten" block) is added so their effect is visible when collapsed, too.
  */
 const GroupShareChips = ({ config }: { config: FactorConfig }) => {
-  const shares = criterionShares(config.weights)
   return (
     <div className="flex w-full items-center gap-1.5">
       {WEIGHT_GROUPS.map((group) => (
@@ -234,7 +233,9 @@ const GroupShareChips = ({ config }: { config: FactorConfig }) => {
         >
           {group.label}{' '}
           <span className="font-bold tabular-nums">
-            {Math.round(groupShare(shares, group.criteria))} %
+            {group.criteria.length > 0
+              ? '0–100'
+              : formatPointRange(configPointRange(config, group.key))}
           </span>
         </span>
       ))}
@@ -386,7 +387,7 @@ const FactorFields = ({
     setWeights({ ...weights, [key]: value })
   const shares = criterionShares(weights)
   const tempo30Off = config.exclude_carriageways ?? false
-  const points = modifierPointRange(tempo30Off ? { ...weights, w_tempo30: 0 } : weights, directions)
+  const points = configPointRange(config)
   const zielortShares = readZielortShares(config.zielort_category_shares)
   // Open/closed state of the target-location types lives here because the highlight of the whole
   // Zielorte row depends on it (see below) — not just the content below the slider.
@@ -527,11 +528,13 @@ const FactorFields = ({
                 <InfoTooltip>{GROUP_HELP[group.key]}</InfoTooltip>
               </span>
               <span className="text-xs font-normal text-gray-500 tabular-nums">
-                {Math.round(groupShare(shares, group.criteria))} % des Grundscores
+                {group.criteria.length > 0 ? 'Grundwert + Zu-/Abschläge, 0–100' : 'Zu-/Abschläge'}
               </span>
             </div>
 
-            <div className={twJoin('mt-1.5', spaceFinderFactorGroupLabelClass)}>Kriterien</div>
+            {group.criteria.length > 0 && (
+              <div className={twJoin('mt-1.5', spaceFinderFactorGroupLabelClass)}>Kriterien</div>
+            )}
             <div className={spaceFinderFactorGroupRowsClass}>
               {group.criteria.map((key) => {
                 const criterionSlider = (
@@ -590,7 +593,12 @@ const FactorFields = ({
               ))}
             </div>
 
-            <div className={twJoin('mt-2', spaceFinderFactorGroupLabelClass)}>
+            <div
+              className={twJoin(
+                group.criteria.length > 0 ? 'mt-2' : 'mt-1.5',
+                spaceFinderFactorGroupLabelClass,
+              )}
+            >
               Zu- und Abschläge
             </div>
             <div className={spaceFinderFactorGroupRowsClass}>
@@ -646,7 +654,7 @@ const FactorFields = ({
       <p className="text-[11px] text-gray-500">
         Zu- und Abschläge zusammen: max.{' '}
         <span className="font-semibold text-black">+{points.plus}</span> /{' '}
-        <span className="font-semibold text-black">−{points.minus}</span> Punkte auf den Grundscore.
+        <span className="font-semibold text-black">−{points.minus}</span> Punkte.
       </p>
 
       <div>

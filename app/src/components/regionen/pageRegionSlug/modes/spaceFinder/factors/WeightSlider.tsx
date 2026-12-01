@@ -21,13 +21,17 @@ import {
 export const WeightScaleLegend = () => (
   <div className="mb-2 space-y-1 rounded border border-gray-200 bg-gray-50 px-2 py-1.5 text-[11px] leading-tight text-gray-500">
     <p>
-      <span className="font-semibold text-gray-700">Kriterien</span> ergeben zusammen den Grundscore
-      (0–100). Die Wichtigkeit bestimmt nur das Verhältnis zueinander — der tatsächliche Anteil
-      steht als Prozentwert daneben.
+      <span className="font-semibold text-gray-700">Gesamtscore</span> = Bedarf + Bebauung + Eigene
+      Daten, begrenzt auf 0–100.
     </p>
     <p>
-      <span className="font-semibold text-gray-700">Zu- und Abschläge</span> verschieben den
-      Grundscore anschließend um die eingestellten Punkte. Der Gesamtscore bleibt immer 0–100.
+      <span className="font-semibold text-gray-700">Kriterien</span> (nur beim Bedarf) ergeben
+      zusammen seinen Grundwert (0–100). Die Wichtigkeit bestimmt nur das Verhältnis zueinander —
+      der tatsächliche Anteil steht als Prozentwert daneben.
+    </p>
+    <p>
+      <span className="font-semibold text-gray-700">Zu- und Abschläge</span> geben oder nehmen die
+      eingestellten Punkte. Die Bebauung besteht nur aus ihnen: ohne Merkmal 0 Punkte.
     </p>
   </div>
 )

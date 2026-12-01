@@ -26,9 +26,9 @@ CREATE TABLE IF NOT EXISTS space_finder.scenario_hexagons (
 -- columns to an existing table).
 ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS score_vegetation real;
 
--- Separate sub-scores (issue #3415): demand likelihood (ÖPNV, Zielorte)
--- and build likelihood (Radweg, Geländeneigung
--- + modifiers + exclusion). NULL for legacy runs or when the
+-- Separate sub-scores (issue #3415, #3829): Bedarf (0–100) and Bebauung (signed
+-- points balance of its bonuses/penalties; NULL on a buildability exclusion).
+-- mce_gesamtscore = clip(Bedarf + Bebauung + Eigene Daten, 0, 100). NULL for legacy runs or when the
 -- group is entirely unweighted in the scenario. mce_gesamtscore stays the
 -- unchanged combination.
 ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS score_bedarf real;
@@ -108,6 +108,11 @@ ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS fahrbahn boo
 -- „Hinterhöfe ausschließen" was active; such cells are hard-excluded
 -- (mce_gesamtscore = 0). Only set on the fine grid (res 13).
 ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS hinterhof boolean NOT NULL DEFAULT false;
+
+-- Is the hexagon too steep (slope > 10°, see slope_too_steep in scorer.py)? Such
+-- cells are hard-excluded (mce_gesamtscore = 0); the flag lets the sidebar show the
+-- exclusion reason. Only set on the fine grid (res 13).
+ALTER TABLE space_finder.scenario_hexagons ADD COLUMN IF NOT EXISTS zu_steil boolean NOT NULL DEFAULT false;
 
 -- Does the hexagon lie in the exclusion area of user areas (user upload, dataset with
 -- mode = exclude_inside/exclude_outside)? Only set in that case;

@@ -45,8 +45,10 @@ export const SPACE_FINDER_SCORE_GROUPS: {
     key: 'bebauung',
     label: 'Bebauung',
     scoreKey: 'score_bebauung',
-    criteria: ['score_hangneigung'],
+    // No criteria: Bebauung is the signed sum of its bonuses/penalties (0 = neutral).
+    criteria: [],
     modifiers: [
+      'score_hangneigung',
       'score_vegetation',
       'score_versiegelung',
       'score_platz',

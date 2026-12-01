@@ -1,15 +1,11 @@
-"""Sub-scores Bedarf/Bebauung: modifiers alone fill the group, only an unweighted group stays NaN."""
+"""Bedarf base: modifiers alone fill the group, only an unweighted group stays NaN."""
 
 import unittest
 
 import numpy as np
 import pandas as pd
 
-from scoring.scorer import (
-    BEBAUUNG_MODIFIER_KEYS,
-    BEDARF_MODIFIER_KEYS,
-    group_base_score,
-)
+from scoring.scorer import BEDARF_MODIFIER_KEYS, group_base_score
 
 INDEX = pd.RangeIndex(3)
 
@@ -20,18 +16,13 @@ def series(*values):
 
 class TestGroupBaseScore(unittest.TestCase):
     def test_nothing_weighted_stays_nan(self):
-        base = group_base_score(series(np.nan, np.nan, np.nan), {}, BEBAUUNG_MODIFIER_KEYS)
+        base = group_base_score(series(np.nan, np.nan, np.nan), {}, BEDARF_MODIFIER_KEYS)
         self.assertTrue(base.isna().all())
 
     def test_only_modifier_weighted_starts_at_zero(self):
-        # Only "Parken" weighted, w_slope = 0 → criteria average is NaN everywhere.
-        weights = {"w_slope": 0, "w_parken": 0.3}
-        base = group_base_score(series(np.nan, np.nan, np.nan), weights, BEBAUUNG_MODIFIER_KEYS)
-        self.assertEqual(base.tolist(), [0.0, 0.0, 0.0])
-
-    def test_only_tempo30_weighted_starts_at_zero(self):
-        weights = {"w_slope": 0, "w_tempo30": 0.2}
-        base = group_base_score(series(np.nan, np.nan, np.nan), weights, BEBAUUNG_MODIFIER_KEYS)
+        # Only "Bestandsanlagen" weighted, no criterion → criteria average is NaN everywhere.
+        weights = {"w_cyclepath": 0, "w_bestand": 0.3}
+        base = group_base_score(series(np.nan, np.nan, np.nan), weights, BEDARF_MODIFIER_KEYS)
         self.assertEqual(base.tolist(), [0.0, 0.0, 0.0])
 
     def test_modifier_of_other_group_does_not_count(self):
@@ -45,14 +36,14 @@ class TestGroupBaseScore(unittest.TestCase):
         self.assertEqual(base.tolist(), [80.0, 0.0, 20.0])
 
     def test_criterion_only_keeps_missing_values_nan(self):
-        weights = {"w_slope": 1}
-        base = group_base_score(series(50.0, np.nan, 10.0), weights, BEBAUUNG_MODIFIER_KEYS)
+        weights = {"w_cyclepath": 1}
+        base = group_base_score(series(50.0, np.nan, 10.0), weights, BEDARF_MODIFIER_KEYS)
         self.assertEqual(base.iloc[0], 50.0)
         self.assertTrue(np.isnan(base.iloc[1]))
 
     def test_none_weight_counts_as_zero(self):
-        weights = {"w_vegetation": None}
-        base = group_base_score(series(np.nan, np.nan, np.nan), weights, BEBAUUNG_MODIFIER_KEYS)
+        weights = {"w_bestand": None}
+        base = group_base_score(series(np.nan, np.nan, np.nan), weights, BEDARF_MODIFIER_KEYS)
         self.assertTrue(base.isna().all())
 
 

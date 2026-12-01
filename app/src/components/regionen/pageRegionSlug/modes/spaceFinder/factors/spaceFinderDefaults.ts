@@ -5,14 +5,14 @@ import { SPACE_FINDER_USE_CASE_LABELS } from '@/shared/regionen/spaceFinderScore
 import { DEFAULT_OEPNV_SHARES } from './oepnvCategories'
 import { DEFAULT_ZIELORT_SHARES } from './zielortCategories'
 
-// Default factor template (mirrors scoring/config.py USE_CASE_FAHRRADBOX).
+// Default factor template (weights mirror scoring/config.py DEFAULT_WEIGHTS).
 export const DEFAULT_FACTOR_TEMPLATE: VariantFactorConfig = {
   name: 'Fahrradbox',
   h3_resolution: 13,
   dem_source: 'mapterhorn',
   // Criteria sit on the UI grid 0–10 (multiples of 0.1); only their ratio matters, because
   // scorer.py divides by the sum of active weights — so cycleway proximity weighs twice as much
-  // as slope and public transport here. The other weights (incl. target locations) are
+  // as public transport here. The other weights (incl. target locations and slope) are
   // bonuses/penalties and mean "up to w × 100 points" (see `weightScale.ts`).
   weights: {
     w_cyclepath: 0.2,
@@ -51,7 +51,7 @@ export const DEFAULT_FACTOR_TEMPLATE: VariantFactorConfig = {
   // `bewohnerbedarf_saettigung_ew` is deliberately missing: without a value in the variant config,
   // the Planungsgebiet's census suggestion applies (see `mergeFactorConfig`). Only once someone
   // edits the field by hand does the variant hold a number.
-  min_score_threshold: 60,
+  min_score_threshold: 50,
 }
 
 // TODO Flächenfinder: the "Art & Größe der gesuchten Fläche" selection is temporarily disabled.
@@ -89,11 +89,11 @@ export const SPACE_FINDER_USE_CASES: {
 
 export const GROUP_HELP: Record<'bedarf' | 'bebauung' | 'eigendaten', string> = {
   bedarf:
-    'Wo würden Menschen eine Abstellanlage nutzen? Hier zählt die Lage im Netz: Radwege und ÖPNV, plus Zuschläge an Fußgängerzonen, rund um bewohnte Gebäude und rund um Gebäude mit Alltagszielen sowie ein Abzug, wo schon Anlagen stehen.',
+    'Wo würden Menschen eine Abstellanlage nutzen? Radwege und ÖPNV bilden den Grundwert, dazu kommen Zuschläge an Fußgängerzonen, rund um bewohnte Gebäude und rund um Gebäude mit Alltagszielen sowie ein Abzug, wo schon Anlagen stehen. Der Bedarf liegt zwischen 0 und 100 und ist der erste Teil der Rechnung Gesamtscore = Bedarf + Bebauung + Eigene Daten.',
   bebauung:
-    'Wo lässt sich baulich etwas errichten? Die Geländeneigung bildet den Grund, Vegetation, Versiegelung, Kreuzungen, Parkflächen, Tempo-30-Straßen und Plätze schieben danach Punkte. Gebäude und zu steile Lagen schließen die Fläche ganz aus — der Bedarf bleibt davon unberührt.',
+    'Wo lässt sich baulich etwas errichten? Die Bebauung ist eine Punktebilanz ohne Grundwert: Geländeneigung, Vegetation, Versiegelung, Kreuzungen, Parkflächen, Tempo-30-Straßen und Plätze geben oder nehmen Punkte, ohne Merkmal sind es 0. Sie wird zum Bedarf addiert. Gebäude, Fahrbahnen und zu steile Lagen schließen die Fläche ganz aus — der Bedarf bleibt davon unberührt.',
   eigendaten:
-    'Ihre hochgeladenen Datensätze greifen in den Gesamtscore ein, ohne Bedarf oder Bebauung zu verändern. Jeder Datensatz hat einen Namen und wirkt einzeln mit eigenem Modus und eigener Stärke — so lassen sich Wunschstandorte, Tabuzonen oder eigene Planungen nebeneinander berücksichtigen.',
+    'Ihre hochgeladenen Datensätze sind der dritte Teil der Rechnung: Gesamtscore = Bedarf + Bebauung + Eigene Daten. Bonus und Abzug geben oder nehmen Punkte, Ausschluss setzt den Gesamtscore auf 0. Jeder Datensatz hat einen Namen und wirkt einzeln mit eigenem Modus und eigener Stärke — so lassen sich Wunschstandorte, Tabuzonen oder eigene Planungen nebeneinander berücksichtigen.',
 }
 
 /** Referenced from other panel texts (tooltips), so a rename here shows up there. */
@@ -113,7 +113,7 @@ export const FACTOR_HELP: Record<string, string> = {
   w_bestand:
     'Bestehende Fahrradabstellanlagen ziehen Punkte ab: voller Abzug im Einzugskreis (aus der Kapazität, sonst Standard-Durchmesser). Nach der Berechnung eingeblendet: „Fahrrad- & Mikromobilitätsparken“ bzw. „Fahrradparken / Anzahl Stellplätze“.',
   w_slope:
-    'Flaches Gelände (bis etwa 2°) ist ideal, ab etwa 10° ist die Fläche ausgeschlossen. Bei Gewicht 0 entfällt auch der Ausschluss.',
+    'Abzug für geneigtes Gelände: bis 2° kein Abzug, danach steigend bis zum vollen Abzug bei 10°. Steiler als 10° ist die Fläche ausgeschlossen. Ohne Höhendaten gibt es weder Abzug noch Ausschluss, bei 0 Punkten entfällt beides.',
   w_vegetation:
     'Grünanteil aus Infrarot-Luftbildern. Das Luftbild zeigt die Draufsicht: Baumkronen zählen als Grün, auch wenn darunter Gehweg oder Fahrbahn liegt. „Grün schützen“ zieht ab, „Grün bevorzugen“ gibt Zuschlag, je mehr Grün, desto stärker. Nach der Berechnung eingeblendet: „Vegetationsflächen“.',
   w_intersection:
@@ -231,8 +231,8 @@ export type ModifierDirection = 'positive' | 'negative' | 'vegetation' | 'platz'
 // sync with the backend split in scoring/scorer.py (_group_score):
 //   Bedarf   → Radwegnähe, ÖPNV + modifiers Bestandsanlagen (penalty), Bewohnerbedarf
 //              (bonus), Zielorte (bonus) and Fußgängerzonen (bonus)
-//   Bebauung → Geländeneigung + modifiers
-//              (Vegetation, Plätze, Versiegelung, Kreuzungen, Parken, Tempo 30)
+//   Bebauung → no criteria, only modifiers: Geländeneigung (penalty), Vegetation, Plätze,
+//              Versiegelung, Kreuzungen, Parken, Tempo 30
 //
 // Within each group we also split by computation type, because the two types act differently
 // in scorer.py and are therefore set differently (see `weightScale.ts`):
@@ -261,8 +261,9 @@ export const WEIGHT_GROUPS: {
   {
     key: 'bebauung',
     label: 'Bebauung',
-    criteria: ['w_slope'],
+    criteria: [],
     modifiers: [
+      { key: 'w_slope', direction: 'negative' },
       { key: 'w_vegetation', direction: 'vegetation' },
       { key: 'w_versiegelung', direction: 'positive' },
       { key: 'w_platz', direction: 'platz' },

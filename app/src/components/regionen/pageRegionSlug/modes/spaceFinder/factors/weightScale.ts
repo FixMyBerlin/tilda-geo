@@ -1,3 +1,4 @@
+import type { FactorConfig } from '@/server/space-finder/schemas'
 import { WEIGHT_GROUPS, type ModifierDirection } from './spaceFinderDefaults'
 
 // Weights are stored internally as 0–1 (what the worker expects). In the UI, though, the two
@@ -57,19 +58,21 @@ export const resolveModifierDirection = (
   directions: DirectionOverrides,
 ) => (direction === 'vegetation' || direction === 'platz' ? directions[direction] : direction)
 
-/** Summed share of a factor group ("Bedarf" or "Bebauung") in the base score, in percent. */
-export const groupShare = (shares: Record<string, number>, criteriaKeys: string[]) =>
-  criteriaKeys.reduce((sum, key) => sum + (shares[key] ?? 0), 0)
-
 /**
- * Maximum shift of the base score by the modifiers, in points. The total score is clamped to
+ * Maximum effect of the bonuses/penalties, in points. The total score is clamped to
  * 0–100 afterwards, so the range is an upper bound, not an exact value.
  * `w_eigendaten` is deliberately excluded: its own category with its own block in the UI.
+ * With `groupKey` only the modifiers of that group count.
  */
-export const modifierPointRange = (weights: Weights, directions: DirectionOverrides) => {
+export const modifierPointRange = (
+  weights: Weights,
+  directions: DirectionOverrides,
+  groupKey?: (typeof WEIGHT_GROUPS)[number]['key'],
+) => {
   let plus = 0
   let minus = 0
   for (const group of WEIGHT_GROUPS) {
+    if (groupKey && group.key !== groupKey) continue
     for (const { key, direction } of group.modifiers) {
       const points = weightToPoints(weights?.[key])
       if (resolveModifierDirection(direction, directions) === 'positive') plus += points
@@ -78,3 +81,24 @@ export const modifierPointRange = (weights: Weights, directions: DirectionOverri
   }
   return { plus, minus }
 }
+
+/**
+ * `modifierPointRange` for a factor config: its directions, and Tempo 30 off while carriageways
+ * are excluded (the worker then gives no Tempo 30 bonus either).
+ */
+export const configPointRange = (
+  config: Partial<FactorConfig> | undefined,
+  groupKey?: (typeof WEIGHT_GROUPS)[number]['key'],
+) =>
+  modifierPointRange(
+    config?.exclude_carriageways ? { ...config.weights, w_tempo30: 0 } : config?.weights,
+    {
+      vegetation: config?.vegetation_direction ?? 'negative',
+      platz: config?.platz_direction ?? 'positive',
+    },
+    groupKey,
+  )
+
+/** Point range for a chip, e.g. „+20/−10 Pkt.“ (a group without criteria has no percent share). */
+export const formatPointRange = ({ plus, minus }: { plus: number; minus: number }) =>
+  `+${plus}/−${minus} Pkt.`

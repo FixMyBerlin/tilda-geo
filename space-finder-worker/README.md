@@ -85,7 +85,7 @@ hexagon and is left out of the score (it never scores 100 without data).
 
 Where elevation is missing for a hexagon (tile not loadable, DGM1
 nodata), the slope is NaN – not 0°. The slope then neither counts as flat nor triggers
-the steep-slope exclusion; it simply drops out of that hexagon's base score.
+the steep-slope exclusion; that hexagon simply gets no slope penalty.
 
 ## Further docs
 
