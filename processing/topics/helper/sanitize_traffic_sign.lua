@@ -9,11 +9,35 @@ local function strip_whitespaces(traffic_sign)
   return stripped
 end
 
---- sanitize a traffic sign value by stripping whitespaces and sanitizing the string
+--- Remove empty signs: `DE:244.1;,1020-30` → `DE:244.1,1020-30`.
+--- In a run of delimiters the last one wins, leading and trailing delimiters are dropped.
+---@param traffic_sign string
+---@return string
+local function strip_empty_signs(traffic_sign)
+  local stripped = string.gsub(traffic_sign, '[;,]+', function(run)
+    return string.sub(run, -1)
+  end)
+  stripped = string.gsub(stripped, '^[;,]+', '')
+  stripped = string.gsub(stripped, '[;,]+$', '')
+  return stripped
+end
+
+--- Supplementary signs (Zusatzzeichen 1000–1099) belong to the sign before them and follow it after `,`:
+--- `DE:244.1;1020-30` → `DE:244.1,1020-30`, `DE:260;DE:1020-30` → `DE:260,1020-30`.
+---@param traffic_sign string
+---@return string
+local function attach_supplementary_signs(traffic_sign)
+  local attached = string.gsub(traffic_sign, ';DE:(10%d%d)%f[%D]', ',%1')
+  attached = string.gsub(attached, ';(10%d%d)%f[%D]', ',%1')
+  return attached
+end
+
+--- sanitize a traffic sign value by stripping whitespaces and empty signs, attaching supplementary signs
+--- and sanitizing the string
 ---@param value string
 ---@return string|nil
 local function sanitize_value(value)
-  return sanitize_string(strip_whitespaces(value))
+  return sanitize_string(attach_supplementary_signs(strip_empty_signs(strip_whitespaces(value))))
 end
 
 --- Cleanup the `traffic_sign=*` tag
