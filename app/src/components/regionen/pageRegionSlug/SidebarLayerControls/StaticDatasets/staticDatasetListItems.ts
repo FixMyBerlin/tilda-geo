@@ -1,15 +1,20 @@
 import type { RegionDataset } from '@/server/uploads/queries/getUploadsForRegion.server'
 import { createSourceKeyStaticDatasets } from '../../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
+import { staticDatasetFullName } from '../../utils/staticDatasetFullName'
 
 type Style = { key: string; dataset: RegionDataset }
 
 /** One entry in a static dataset category: a single config, or a style group of configs. */
 export type StaticDatasetListItem =
-  | { type: 'dataset'; key: string; name: string; dataset: RegionDataset }
+  | { type: 'dataset'; key: string; fullName: string; dataset: RegionDataset }
   | {
       type: 'styleGroup'
       key: string
-      name: string
+      /** Parts of the group title, `fullName` for sorting and labels */
+      pretitle?: string
+      title: string
+      subtitle?: string
+      fullName: string
       /** Ordered as in `meta.ts`; the first one is the default style. */
       styles: [Style, ...Style[]]
     }
@@ -17,13 +22,18 @@ export type StaticDatasetListItem =
 const datasetKey = (dataset: RegionDataset) =>
   createSourceKeyStaticDatasets(dataset.id, dataset.subId)
 
-/** Groups configs that share a style group into one entry; entries sorted by name. */
+/** Groups configs that share a style group into one entry; entries sorted by full name. */
 export const createStaticDatasetListItems = (datasets: RegionDataset[]) => {
   const items: StaticDatasetListItem[] = []
   for (const dataset of datasets) {
     const { styleGroup } = dataset
     if (!styleGroup) {
-      items.push({ type: 'dataset', key: datasetKey(dataset), name: dataset.name, dataset })
+      items.push({
+        type: 'dataset',
+        key: datasetKey(dataset),
+        fullName: staticDatasetFullName(dataset),
+        dataset,
+      })
       continue
     }
     const style: Style = { key: datasetKey(dataset), dataset }
@@ -34,7 +44,10 @@ export const createStaticDatasetListItems = (datasets: RegionDataset[]) => {
       items.push({
         type: 'styleGroup',
         key: styleGroup.key,
-        name: styleGroup.name,
+        pretitle: styleGroup.pretitle,
+        title: styleGroup.title,
+        subtitle: styleGroup.subtitle,
+        fullName: staticDatasetFullName(styleGroup),
         styles: [style],
       })
     }
@@ -47,7 +60,7 @@ export const createStaticDatasetListItems = (datasets: RegionDataset[]) => {
       )
     }
   }
-  return items.sort((a, b) => a.name.localeCompare(b.name))
+  return items.sort((a, b) => a.fullName.localeCompare(b.fullName, 'de', { numeric: true }))
 }
 
 /** All `data` param keys of an entry. */

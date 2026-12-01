@@ -1,17 +1,20 @@
 import { z } from 'zod'
 import type { Prisma } from '@/prisma/generated/client'
 import type { StaticDatasetStyleGroup } from '@/scripts/StaticDatasets/types'
+import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
 
 /** `MapDatasetUpload.styleGroups`: the `styleGroups` of a static dataset `meta.ts`. */
 export const mapDatasetUploadStyleGroupsSchema = z.array(
   z.object({
     id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use a slug like `datensatz-b`'),
-    name: z.string().min(1),
+    pretitle: z.string().min(1).optional(),
+    title: z.string().min(1),
+    subtitle: z.string().min(1).optional(),
   }),
 ) satisfies z.ZodType<StaticDatasetStyleGroup[]>
 
 type ConfigForStyleGroups = {
-  name: string
+  title: string
   subId?: string
   categoryKey?: string | null
   styleGroup?: string
@@ -38,7 +41,7 @@ export function styleGroupProblems(
   for (const config of configs) {
     if (config.styleGroup && !groupIds.includes(config.styleGroup)) {
       problems.push(
-        `config "${config.name}": styleGroup "${config.styleGroup}" is missing in styleGroups`,
+        `config "${config.title}": styleGroup "${config.styleGroup}" is missing in styleGroups`,
       )
     }
   }
@@ -58,6 +61,24 @@ export function styleGroupProblems(
   }
 
   return problems
+}
+
+/**
+ * Style group of a stored layer-config row. The rows have no style group; it lives on
+ * `configs[].styleGroup` and `styleGroups`, matched by `subId`.
+ */
+export function styleGroupOfLayerConfig(
+  upload: { configs: unknown; styleGroups: unknown },
+  subId: string | null,
+) {
+  const config = parseMapDatasetUploadConfigs(upload.configs).find(
+    (entry) => (entry.subId ?? null) === subId,
+  )
+  return (
+    parseMapDatasetUploadStyleGroups(upload.styleGroups).find(
+      ({ id }) => id === config?.styleGroup,
+    ) ?? null
+  )
 }
 
 /** Fail-loud parse for DB reads; `[]` when the dataset has no style groups. */

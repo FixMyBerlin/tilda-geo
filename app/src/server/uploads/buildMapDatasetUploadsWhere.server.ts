@@ -21,7 +21,7 @@ export function buildMapDatasetUploadsWhere(
 /**
  * Region and `?q=` clauses without the kind — used for the kind chip counts, so they match the
  * active filters. Every whitespace-separated term of `q` must match the slug or a view (layer
- * config) name, case-insensitively.
+ * config) pretitle, title or subtitle, case-insensitively.
  */
 export function buildMapDatasetUploadsFilterWhere({
   regionSlug,
@@ -36,7 +36,18 @@ export function buildMapDatasetUploadsFilterWhere({
       ? {
           AND: terms.map((term) => {
             const contains = { contains: term, mode: 'insensitive' } as const
-            return { OR: [{ slug: contains }, { layerConfigs: { some: { name: contains } } }] }
+            return {
+              OR: [
+                { slug: contains },
+                {
+                  layerConfigs: {
+                    some: {
+                      OR: [{ pretitle: contains }, { title: contains }, { subtitle: contains }],
+                    },
+                  },
+                },
+              ],
+            }
           }),
         }
       : {}),

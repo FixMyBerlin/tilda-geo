@@ -4,17 +4,17 @@ import { regionMaskLayers } from '@/server/regions/masks/regionMaskLayers.const'
 import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
 
 describe('region mask MapDatasetUpload configs', () => {
-  it('uses minimal map-facing shape (name, disabled inspector, layers)', () => {
+  it('uses minimal map-facing shape (title, disabled inspector, layers)', () => {
     const configs = parseMapDatasetUploadConfigs([
       {
-        name: 'Maskierung',
+        title: 'Maskierung',
         inspector: { enabled: false },
         layers: regionMaskLayers,
       },
     ])
     expect(configs).toHaveLength(1)
     expect(configs[0]).toMatchObject({
-      name: 'Maskierung',
+      title: 'Maskierung',
       inspector: { enabled: false },
       layers: regionMaskLayers,
     })

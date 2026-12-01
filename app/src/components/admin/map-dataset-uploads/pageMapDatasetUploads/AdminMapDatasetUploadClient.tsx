@@ -8,6 +8,7 @@ import { AdminAsideBackLink } from '@/components/admin/aside/AdminAsideBackLink'
 import { AdminAsideLayout } from '@/components/admin/aside/AdminAsideLayout'
 import { toAdminAsideSections } from '@/components/admin/aside/adminAsideSection'
 import { AuditHistoryPanel } from '@/components/admin/audit-log/AuditHistoryPanel'
+import { staticDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 import { formatDateTimeBerlin } from '@/components/shared/date/formatDateBerlin'
 import { toastSuccess } from '@/components/shared/toast/toastSuccess'
 import { adminNavCountsQueryOptions } from '@/server/admin/adminNavQueryOptions'
@@ -109,7 +110,7 @@ export function AdminMapDatasetUploadClient({ upload, auditHistory }: Props) {
           dumps={[
             { title: 'Upload', data: upload },
             ...upload.layerConfigs.map((layerConfig) => ({
-              title: `Ansicht ${layerConfig.name} (${layerConfig.id})`,
+              title: `Ansicht ${staticDatasetFullName(layerConfig)} (${layerConfig.id})`,
               data: layerConfig,
             })),
           ]}

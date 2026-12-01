@@ -169,13 +169,15 @@ export const transform = (data: FeatureCollection) => {
 
 **Config required fields**:
 
-- `name`: string
+- `title`: string — main title of the sidebar row (the sidebar is narrow, keep it short; no date, that is `dataUpdatedNote`)
 - `inspector`: { enabled: boolean, ... } or { enabled: false }
 - `layers`: Layer[] (required)
 
 **Config optional fields**:
 
 - `category`: string | null — grouping key; titles/order are managed in Admin → Statische Datensatz-Kategorien (DB).
+- `pretitle`: string — small context line above the title (source, network, district)
+- `subtitle`: string — small explanation line below the title
 - `description`: string
 - `legends`: Legend[]
 
@@ -203,7 +205,9 @@ export const data: MetaData = {
   licence: 'DL-DE/ZERO-2.0', // Infer from similar datasets
   configs: [
     {
-      name: 'Dataset Name',
+      pretitle: 'Source or network', // Optional: shared context line above the title
+      title: 'Dataset Name', // What distinguishes this row; no date (use `dataUpdatedNote`)
+      // subtitle: 'Short explanation', // Optional line below the title
       categoryKey: 'berlin/misc', // Infer from similar datasets
       inspector: { enabled: false }, // Default unless specified
       layers: defaultLayerStyles(), // Or custom layers

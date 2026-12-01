@@ -2,7 +2,7 @@ import { IntlProvider } from 'react-intl'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import { quote } from '@/components/shared/text/Quotes'
 import { parseSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
-import { staticDatasetDisplayName } from '../utils/staticDatasetDisplayName'
+import { regionDatasetFullName } from '../utils/staticDatasetFullName'
 import { Disclosure } from './Disclosure/Disclosure'
 import type { InspectorFeature } from './Inspector'
 import { TagsTable } from './TagsTable/TagsTable'
@@ -29,7 +29,7 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
   return (
     <IntlProvider messages={datasetTranslations} locale="de" defaultLocale="de">
       <Disclosure
-        title={<>Statische Daten {quote(staticDatasetDisplayName(sourceData))}</>}
+        title={<>Statische Daten {quote(regionDatasetFullName(sourceData))}</>}
         objectId={feature.properties.osm_id}
         showLockIcon={!sourceData.public}
       >

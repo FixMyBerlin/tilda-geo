@@ -45,7 +45,9 @@ type RegionDatasetFileLevelFields = {
 type RegionDatasetStyleGroup = {
   /** Unique across uploads: `<upload slug>:<group id>` */
   key: string
-  name: string
+  pretitle?: string
+  title: string
+  subtitle?: string
   /** Position of this config within its group (order in `meta.ts`); 0 = default style */
   position: number
 }
@@ -169,7 +171,9 @@ function styleGroupsForConfigs(upload: UploadShapeForFields, configs: MetaDataUs
     const members = configs.filter(({ styleGroup }) => styleGroup === group.id)
     return {
       key: `${upload.slug}:${group.id}`,
-      name: group.name,
+      pretitle: group.pretitle,
+      title: group.title,
+      subtitle: group.subtitle,
       position: members.indexOf(config),
     } satisfies RegionDatasetStyleGroup
   })

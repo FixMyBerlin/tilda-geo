@@ -442,7 +442,7 @@ model MapDatasetUpload {
   dataUpdatedNote      String? // free-text e.g. "2024-11-13" — kept separate from the row's updatedAt
   licence              String? // licence enum values as in StaticDatasets/types.ts
   licenceOsmCompatible String? // 'licence' | 'waiver' | 'no'
-  /// Style groups from `meta.ts` (`[{ id, name }]`): configs with the same `styleGroup` show as one
+  /// Style groups from `meta.ts` (`[{ id, pretitle?, title, subtitle? }]`): configs with the same `styleGroup` show as one
   /// sidebar entry with a radio button per config. null = every config is its own entry.
   styleGroups          Json?
   //
@@ -465,7 +465,12 @@ model MapDatasetLayerConfig {
 
   /// null = the dataset's primary view. Unique per upload (Postgres treats NULLs as distinct).
   subId       String?
-  name        String
+  /// Small context line above the title; shared by related datasets (source, network, district).
+  pretitle    String?
+  /// Main title; what distinguishes this entry from its neighbours.
+  title       String
+  /// Small explanation line below the title.
+  subtitle    String?
   /// Same string as MapDatasetUpload.configs[].categoryKey → MapDatasetCategory.key.
   categoryKey String?
 

@@ -1,4 +1,5 @@
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
+import { regionDatasetFullName } from '../../utils/staticDatasetFullName'
 import { SelectDatasets } from './SelectDatasets'
 
 const fallbackCategory = 'Statische Daten'
@@ -9,7 +10,9 @@ export const StaticDatasetCategories = () => {
 
   const groupedDatasets: { [category: string]: typeof regionDatasets } = {}
   regionDatasets
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) =>
+      regionDatasetFullName(a).localeCompare(regionDatasetFullName(b), 'de', { numeric: true }),
+    )
     .forEach((dataset) => {
       const category = dataset.categoryKey || fallbackCategory
       groupedDatasets[category] = [...(groupedDatasets[category] || []), dataset]

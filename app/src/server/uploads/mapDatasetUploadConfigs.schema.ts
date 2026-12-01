@@ -70,10 +70,12 @@ const staticDatasetLayerSchema = z.looseObject({
  * configs JSON column.
  *
  * Exported entry type is declared explicitly — Zod 4 `looseObject` index signatures poison
- * `z.infer` field types (`name` → unknown, etc.).
+ * `z.infer` field types (`title` → unknown, etc.).
  */
 const mapDatasetUploadConfigEntrySchema = z.looseObject({
-  name: z.string(),
+  pretitle: z.string().optional(),
+  title: z.string(),
+  subtitle: z.string().optional(),
   /** MapDatasetCategory.key (`groupKey/categoryKey`), or null/omit when uncategorized. */
   categoryKey: z.string().nullish(),
   description: z.string().optional(),
@@ -91,7 +93,9 @@ export const mapDatasetUploadConfigsSchema = z
   .transform((configs) => configs as MapDatasetUploadConfigs)
 
 export type MapDatasetUploadConfigEntry = {
-  name: string
+  pretitle?: string
+  title: string
+  subtitle?: string
   categoryKey?: string | null
   description?: string
   subId?: string
