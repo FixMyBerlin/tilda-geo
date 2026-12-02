@@ -1,6 +1,6 @@
 import { runAfterthoughts } from './steps/afterthoughts'
 import { updateCache } from './steps/cache'
-import { downloadFile, updateStaleFile, waitForFreshData } from './steps/download'
+import { downloadFile, updateFile } from './steps/download'
 import { triggerPrivateApi } from './steps/externalTriggers'
 import { globalBboxFilter, nightlyTagFilter } from './steps/filter'
 import { generateTypes } from './steps/generateTypes'
@@ -22,19 +22,18 @@ async function main() {
     const processingId = await createProcessingEntry()
 
     logPadded('Processing: Download', berlinTimeString(new Date()))
-    const freshData = await waitForFreshData()
     let { fileName, fileChanged } = await downloadFile()
-    if (freshData === false && (await updateStaleFile(fileName))) fileChanged = true
+    if (await updateFile(fileName)) fileChanged = true
     const sourceFileName = fileName
 
     logPadded('Processing: Filter', berlinTimeString(new Date()))
     // nightlyTagFilter may regenerate the filtered PBF; filterRegenerated triggers bbox clip regen.
-    // fileChanged stays tied to the download — filter regeneration does not affect diffing.
+    // fileChanged stays tied to the download and the OSM changes update — filter regeneration does not affect diffing.
     const nightlyFilter = await nightlyTagFilter(fileName, fileChanged)
     fileName = nightlyFilter.fileName
     const nightlyFilterRegenerated = nightlyFilter.filterRegenerated
 
-    // globalBboxFilter may regenerate the bbox clip when active; fileChanged stays tied to the download.
+    // globalBboxFilter may regenerate the bbox clip when active; fileChanged stays tied to the download and the OSM changes update.
     // Filter regeneration does not affect diffing logic — filtered data can still be diffed.
     const globalBboxFilterResponse = await globalBboxFilter(
       fileName,

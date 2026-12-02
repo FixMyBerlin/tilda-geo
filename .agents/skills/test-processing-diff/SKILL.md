@@ -20,7 +20,7 @@ Use after changing Lua/SQL under `processing/` (especially `processing/topics/`)
 - **Bbox:** `--preset <slug>` **or** both `--only-bbox` and `--diff-bbox` (optional: `--distinct-diff-bbox`, `--diff-bbox` with `--preset`).
 - **`--diff-mode`** `off` | `previous` | `fixed` | `reference`.
 - **Topics:** exactly one of `--all-daily-topics` (nightly only; usual for diff tests) **or** `--all-topics` (incl. weekly) **or** `--topics <csv>`.
-- **Skips:** `--skip-download`, `--skip-unchanged`, `--skip-warm-cache` each with `0` or `1`. With `--skip-download 1`, also pass `--wait-fresh-data` `0` or `1`; with `--skip-download 0`, wait is forced off (flag optional).
+- **Skips:** `--skip-download`, `--skip-unchanged`, `--skip-warm-cache` each with `0` or `1`.
 - **Exactly one** of `--dry-run`, `--detach` (`-d`), or `--foreground` (controls the printed `docker compose` line; `--dry-run` and `--foreground` both use attached `up processing`).
 
 **Learn the tool in this order:**
@@ -52,7 +52,6 @@ bun run processing -- \
   --skip-download 1 \
   --skip-unchanged 0 \
   --skip-warm-cache 1 \
-  --wait-fresh-data 0 \
   --foreground
 ```
 
@@ -75,7 +74,7 @@ Paste each printed line to run the container. **Limited topics:** `--topics traf
 
 ## Env: do not churn root `.env` for this loop
 
-Keep Geofabrik OAuth, default extract URL (e.g. Berlin/Brandenburg), DB, and other secrets in **root** `.env`. For diff tests, **prefer generated env on the command line** instead of editing `.env`. To override the extract URL once, use **`--download-url`** on the CLI (not prompted interactively). See [`.env.example`](../../../.env.example).
+Keep Geofabrik OAuth, default extract URL (e.g. Berlin/Brandenburg), DB, and other secrets in **root** `.env`. For diff tests, **prefer generated env on the command line** instead of editing `.env`. To override the extract URL once, use **`--download-url`** on the CLI (not prompted interactively). With `OSM_PBFS_DIR` set (see `.env.example`), `--skip-download 1` reads the extract from the shared PBF cache; do not update the cache between the reference and the fixed run. See [`.env.example`](../../../.env.example).
 
 ## Git workflow (baseline → new code)
 

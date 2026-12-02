@@ -77,7 +77,6 @@ function warnPerRunEnvOverrides() {
   if (process.env.OSM2PGSQL_LOG_LEVEL && process.env.OSM2PGSQL_LOG_LEVEL !== 'info') {
     overrides.push('OSM2PGSQL_LOG_LEVEL')
   }
-  if (params.waitForFreshData) overrides.push('WAIT_FOR_FRESH_DATA')
   if (params.skipWarmCache) overrides.push('SKIP_WARM_CACHE')
 
   if (overrides.length === 0) return

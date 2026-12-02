@@ -19,20 +19,26 @@ See [`index.ts`](./index.ts) for more.
 
 ### Freshness of source data
 
-The data is updated daily based on OSM extracts provided by [Geofabrik for Germany](https://download.geofabrik.de/europe/germany/).
-It includes OSM changes up until ~20:00 h of teh previous day.
-The processing should be finished at about 6:00 h of the current day (+/- 2 h).
+Every processing run with `SKIP_DOWNLOAD=0` (the nightly run, the Refresh OSM Data workflow and production deploys) uses OSM data up to about the minute it starts:
+
+1. It downloads the OSM extract of [Geofabrik for Germany](https://download.geofabrik.de/europe/germany/) when its ETag changed, otherwise it reuses the file of the last run.
+2. It always applies the OSM changes since then ([minute diffs from openstreetmap.fr](https://download.openstreetmap.fr/replication/europe/germany/minute/), with user and changeset metadata) to that file, see [`steps/download.ts`](./steps/download.ts) `updateFile`.
+   When openstreetmap.fr is down or the update fails, the run continues with the file as it is.
+
+Runs with `SKIP_DOWNLOAD=1` (staging deploys, local development) keep the file as it is, so code caching (`SKIP_UNCHANGED`) and diffing compare runs on the same data.
+Local development never applies OSM changes: the minute diffs cover all of Germany, local extracts are smaller.
+
+Not checked yet: openstreetmap.fr and Geofabrik cut Germany with different polygons, so objects near the border may stay outdated until the next Geofabrik download.
+
 Which data is used in the app is visible in the download modal (Download-Icon on the bottom right of the map).
 
 ### Freshness of processed data
 
-- Data is processed every day ([cron job definition](/.github/workflows/generate-tiles.yml#L3-L6))
-  If Geofabrik has no fresh file after 2 hours, the run brings the existing file up to date with the OSM changes from openstreetmap.fr (see below).
-- Data is processed on every deploy/release
+- Data is processed every night, as late as possible, so the main processing is done by about 05:30 Berlin time (04:30 in winter, the cron is UTC); the afterthoughts may run longer.
+  Production starts at 01:30 UTC ([cron](/.github/workflows/generate-tiles.production.yml)), staging at 00:30 UTC ([cron](/.github/workflows/generate-tiles.staging.yml)) because its run takes about an hour longer.
+  The data reaches about the start of the run.
+- Data is processed on every deploy/release: production with current data, staging with the data of its last run.
 - Data is processed on demand with the latest OSM data: run the GitHub workflow [Refresh OSM Data](/.github/workflows/refresh-osm-data.yml) or `/srv/refresh_osm_processing.sh` on the server.
-  It applies the OSM changes since the last Geofabrik download ([minute diffs from openstreetmap.fr](https://download.openstreetmap.fr/replication/europe/germany/minute/), with user and changeset metadata) to the downloaded file, then starts processing with `SKIP_DOWNLOAD=1`.
-  The next nightly run downloads a fresh Geofabrik file again.
-  Not checked yet: openstreetmap.fr and Geofabrik cut Germany with different polygons, so objects near the border may stay outdated until the next nightly run.
 
 ## Preview
 
@@ -97,11 +103,11 @@ The `PROCESSING_DIFFING_BBOX` bbox (required when diffing is on) specifies which
 #### Reference
 
 - With `PROCESSING_DIFFING_MODE=previous` you see the changes to the last run on every run
-  - Diffing is skipped only when a new source PBF file is downloaded
+  - Diffing is skipped only when the source PBF changed (new download or applied OSM changes)
 - With `PROCESSING_DIFFING_MODE=fixed` you see the changes to the last reference-run, allowing you to compare your changes to a certain version of your data.
   The reference will be the last time you ran with `PROCESSING_DIFFING_MODE=previous` or `PROCESSING_DIFFING_MODE=reference`.
   With `fixed` the system will **not** update the `diffing_reference.<tablename>` tables.
-  - Diffing is skipped only when a new source PBF file is downloaded
+  - Diffing is skipped only when the source PBF changed (new download or applied OSM changes)
 - With `PROCESSING_DIFFING_MODE=reference` you create a clean baseline reference for subsequent comparisons.
   This mode always creates/updates reference tables (ignoring file change status) and removes all diff tables for a clean slate.
   Use this before starting test iterations, then run with `fixed` mode for consistent comparisons against the same reference.
@@ -121,7 +127,7 @@ To run everything without code caching and diffing set `SKIP_UNCHANGED=0` and `P
 
 ### Process only certain topics and certain bbox
 
-Per-run vars (`PROCESS_ONLY_TOPICS`, `PROCESS_ONLY_BBOX`, `OSM2PGSQL_*`, `WAIT_FOR_FRESH_DATA`, `SKIP_WARM_CACHE`) are for **local dev** only — set them via `bun run processing` (inline env on the printed one-liner). Server baseline config comes from the deploy manifest ([`.github/env/deploy.manifest.json`](../.github/env/deploy.manifest.json)) which generates `/srv/.env`; per-run overrides are passed inline on the `docker compose up` command (see the CI workflows), not edited into `/srv/.env` by hand.
+Per-run vars (`PROCESS_ONLY_TOPICS`, `PROCESS_ONLY_BBOX`, `OSM2PGSQL_*`, `SKIP_WARM_CACHE`) are for **local dev** only — set them via `bun run processing` (inline env on the printed one-liner). Server baseline config comes from the deploy manifest ([`.github/env/deploy.manifest.json`](../.github/env/deploy.manifest.json)) which generates `/srv/.env`; per-run overrides are passed inline on the `docker compose up` command (see the CI workflows), not edited into `/srv/.env` by hand.
 
 `OSM2PGSQL_NUMBER_PROCESSES` defaults to **4** on staging and production (benchmarked 2026-06-26). See [`docs/osm2pgsql-number-processes.md`](docs/osm2pgsql-number-processes.md).
 
@@ -158,23 +164,18 @@ Additionally all tests are being run in the [husky](https://typicode.github.io/h
 
 - To use the `Log` helper (`require("Log")`) to inspect and print data ([Docs](https://github.com/kikito/inspect.lua?tab=readme-ov-file#installation))
 
-## Geofabrik OAuth
+## Geofabrik download
 
-Geofabrik provides two datasets. We use the internal download when possible and fall back to the public data.
-The internal download includes the osm username but more importantly it is ready a few hours before the public download is.
+`PROCESS_GEOFABRIK_DOWNLOAD_URL` sets the file to download, see [.env.example](../.env.example).
 
-More: https://osm-internal.download.geofabrik.de/
+- With `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` and `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD`, processing downloads an [internal extract](https://osm-internal.download.geofabrik.de/) (file name ends in `-internal`). It includes user metadata and is ready a few hours before the public extract.
+- Without them, processing downloads the URL as given, e.g. a public extract for local development.
 
-To use OAuth-protected downloads from Geofabrik, configure the `PROCESS_GEOFABRIK_*` environment variables and update the download URL, see [.env.example](../.env.example).
+On each run ([index.ts](/processing/index.ts)):
 
-The OAuth implementation uses [Geofabrik's official `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) which handles Cookie authentication automatically during processing.
-
-Our high level setup is:
-
-1. [processing.Dockerfile](/processing.Dockerfile) downloads the newest verion of the `oauth_cookie_client.py`
-2. On each processing-run ([processing/index.ts](/processing/index.ts))
-   1. We first [`initializeOAuth`](/processing/steps/initializeOAuth.ts) which gives us a **valid cookie** by running the python script or **falls back to the public URL**.
-   2. We [download](/processing/steps/download.ts) the either the public or internal pdf file.
+1. [`ensureOAuthReady`](/processing/utils/oauth.ts) logs in with [Geofabrik's `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) (installed by [processing.Dockerfile](/processing.Dockerfile)) and gets a fresh cookie.
+2. [download.ts](/processing/steps/download.ts) downloads the file when its ETag has changed.
+   If the login or the server fails, the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
 
 ## Deployment
 

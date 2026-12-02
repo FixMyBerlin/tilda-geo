@@ -1,3 +1,4 @@
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { HASH_DIR } from '../constants/directories.const'
 
@@ -15,4 +16,8 @@ export async function readHashFromFile(pathAsFilename: string) {
 export async function writeHashForFile(pathAsFilename: string, data: string) {
   const file = Bun.file(hashPath(pathAsFilename))
   return Bun.write(file, data)
+}
+
+export async function deleteHashForFile(pathAsFilename: string) {
+  await rm(hashPath(pathAsFilename), { force: true })
 }
