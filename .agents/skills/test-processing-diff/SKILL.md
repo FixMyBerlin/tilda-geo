@@ -75,7 +75,7 @@ Paste each printed line to run the container. **Limited topics:** `--topics traf
 
 ## Env: do not churn root `.env` for this loop
 
-Keep Geofabrik OAuth, default extract URL (e.g. Berlin/Brandenburg), DB, and other secrets in **root** `.env`. For diff tests, **prefer generated env on the command line** instead of editing `.env`. To override the extract URL once, use **`--download-url`** on the CLI (not prompted interactively). See [`.env.example`](../../../.env.example).
+Keep Geofabrik OAuth, default extract URL (e.g. Berlin/Brandenburg), DB, and other secrets in **root** `.env`. For diff tests, **prefer generated env on the command line** instead of editing `.env`. To override the extract URL once, use **`--download-url`** on the CLI (not prompted interactively). With `OSM_PBFS_DIR` set (see `.env.example`), `--skip-download 1` reads the extract from the shared PBF cache; do not update the cache between the reference and the fixed run. See [`.env.example`](../../../.env.example).
 
 ## Git workflow (baseline → new code)
 

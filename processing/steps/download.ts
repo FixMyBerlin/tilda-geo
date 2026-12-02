@@ -1,9 +1,14 @@
-import { rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { TZDate } from '@date-fns/tz'
 import { $ } from 'bun'
 import { format, getHours, subDays } from 'date-fns'
-import { OSM_DOWNLOAD_DIR, replicationMarkerPath } from '../constants/directories.const'
+import {
+  OSM_DOWNLOAD_DIR,
+  OSM_PBFS_CACHE_DIR,
+  replicationMarkerPath,
+} from '../constants/directories.const'
 import { applyOsmChanges } from '../utils/applyOsmChanges'
 import { checkSkipDownload } from '../utils/checkSkipDownload'
 import { debugWgetCommand } from '../utils/debugWget'
@@ -12,11 +17,17 @@ import { params } from '../utils/parameters'
 import { deleteHashForFile, readHashFromFile, writeHashForFile } from '../utils/persistentData'
 import { assertPbfResponse, isValidPbf } from '../utils/validatePbf'
 
+const cachePath = (fileName: string) => join(OSM_PBFS_CACHE_DIR, fileName)
+
 /**
  * Get the full path to the downloaded file.
+ * Dev only (`OSM_PBFS_DIR`): with `SKIP_DOWNLOAD=1` an extract in the read-only shared PBF cache wins.
  * @returns full path to the file
  */
-export const originalFilePath = (fileName: string) => join(OSM_DOWNLOAD_DIR, fileName)
+export const originalFilePath = (fileName: string) =>
+  params.skipDownload && existsSync(cachePath(fileName))
+    ? cachePath(fileName)
+    : join(OSM_DOWNLOAD_DIR, fileName)
 
 /** Consumes the marker of `utils/applyOsmChanges.ts`, so the file counts as changed exactly once. */
 async function takeReplicationMarker(fileName: string) {
@@ -174,10 +185,13 @@ export async function downloadFile() {
   const result = await downloadOrReuseFile()
   const filePath = originalFilePath(result.fileName)
   if ((await Bun.file(filePath).exists()) && !(await isValidPbf(filePath))) {
-    await rm(filePath, { force: true })
-    await deleteHashForFile(result.fileName)
+    const inCache = filePath.startsWith(OSM_PBFS_CACHE_DIR) // read-only, never deleted from
+    if (!inCache) {
+      await rm(filePath, { force: true })
+      await deleteHashForFile(result.fileName)
+    }
     throw new Error(
-      `Download: ${filePath} is not a valid PBF (from ${params.pbfDownloadUrl}). Deleted the file and its ETag. Check PROCESS_GEOFABRIK_DOWNLOAD_URL.`,
+      `Download: ${filePath} is not a valid PBF (from ${params.pbfDownloadUrl}). ${inCache ? 'Replace it in the shared PBF cache' : 'Deleted the file and its ETag. Check PROCESS_GEOFABRIK_DOWNLOAD_URL'}.`,
     )
   }
   return result
@@ -191,7 +205,17 @@ async function downloadOrReuseFile(): Promise<{
 }> {
   const { fileName, fileExists, filePath, skipDownload } = await checkSkipDownload()
   if (skipDownload) {
-    console.log('Download: ⏩ Skipping download because file exists and `SKIP_DOWNLOAD` is active')
+    console.log(
+      `Download: ⏩ Skipping download, ${filePath} exists and \`SKIP_DOWNLOAD\` is active`,
+    )
+    if (filePath.startsWith(OSM_PBFS_CACHE_DIR)) {
+      // Updated outside of processing: size and mtime stand in for the ETag.
+      const { size, mtimeMs } = await stat(filePath)
+      const stamp = `${size}:${mtimeMs}`
+      const fileChanged = stamp !== (await readHashFromFile(filePath))
+      await writeHashForFile(filePath, stamp)
+      return { fileName, fileChanged }
+    }
     return { fileName, fileChanged: await takeReplicationMarker(fileName) }
   }
 

@@ -3,6 +3,8 @@
  */
 export const OSM_DOWNLOAD_DIR = '/data/downloads'
 
+export const OSM_PBFS_CACHE_DIR = '/osm-pbfs' // dev only, see docker-compose.override.yml
+
 /**
  * Marker next to a downloaded PBF: `utils/applyOsmChanges.ts` applied OSM changes that no processing run used yet.
  */
