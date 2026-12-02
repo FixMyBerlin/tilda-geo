@@ -70,6 +70,9 @@ export const layers_radinfra_traffic_signs: StyleLayer[] = [
         ['get', 'traffic_sign'],
         ['none'],
         '#00c29e',
+        // `never`: processing sets it where no sign is expected, e.g. advisory lanes (Schutzstreifen)
+        ['never'],
+        '#93c5fd',
         ['match', ['get', 'traffic_sign:forward'], ['none'], '#00c29e', '#a1e217'],
       ],
       'line-opacity': 0.6,

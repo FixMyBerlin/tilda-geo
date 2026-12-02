@@ -556,16 +556,16 @@ const data = {
   'atlas_bikelanes--traffic_sign:backward--key': 'Beschilderung in Gegenrichtung',
   'atlas_bikelanes--traffic_sign:backward=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign:backward=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign:backward=none': 'Unbeschildert',
   'atlas_bikelanes--traffic_sign:forward--key': 'Beschilderung in Verkehrsrichtung',
   'atlas_bikelanes--traffic_sign:forward=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign:forward=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign:forward=none': 'Unbeschildert',
   'atlas_bikelanes--traffic_sign=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign=none': 'Unbeschildert',
   'atlas_bikelanes--tunnel--key': 'Tunnel',
   'atlas_bikelanes--tunnel=yes': 'Ja',

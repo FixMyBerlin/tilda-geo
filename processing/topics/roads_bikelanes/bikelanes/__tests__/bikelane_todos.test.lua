@@ -501,6 +501,72 @@ describe('bikelane_todos', function()
     end)
   end)
 
+  describe('`missing_traffic_sign`:', function()
+    it('skips advisory lanes (Schutzstreifen)', function()
+      local input_object = {
+        tags = {
+          ['highway'] = 'secondary',
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:lane'] = 'advisory',
+        },
+        id = 1,
+        type = 'way',
+      }
+      local right = run_bikelanes(input_object)[1]
+      assert.are.equal(right.category, 'cyclewayOnHighway_advisory')
+      assert.are.equal(right.traffic_sign, 'never')
+      assert.are.equal(table_includes(right._todo_list, 'missing_traffic_sign'), false)
+    end)
+
+    it('keeps a mapped traffic sign on advisory lanes', function()
+      local input_object = {
+        tags = {
+          ['highway'] = 'secondary',
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:lane'] = 'advisory',
+          ['cycleway:right:traffic_sign'] = 'DE:237',
+        },
+        id = 1,
+        type = 'way',
+      }
+      local right = run_bikelanes(input_object)[1]
+      assert.are.equal(right.category, 'cyclewayOnHighway_advisory')
+      assert.are.equal(right.traffic_sign, 'DE:237')
+    end)
+
+    it('keeps the todo for exclusive lanes (Radfahrstreifen)', function()
+      local input_object = {
+        tags = {
+          ['highway'] = 'secondary',
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:lane'] = 'exclusive',
+        },
+        id = 1,
+        type = 'way',
+      }
+      local right = run_bikelanes(input_object)[1]
+      assert.are.equal(right.category, 'cyclewayOnHighway_exclusive')
+      assert.are.equal(right.traffic_sign, nil)
+      assert.are.equal(table_includes(right._todo_list, 'missing_traffic_sign'), true)
+    end)
+
+    it('skips lanes of unknown type, they get `advisory_or_exclusive` first', function()
+      local input_object = {
+        tags = {
+          ['highway'] = 'secondary',
+          ['cycleway:right'] = 'lane',
+        },
+        id = 1,
+        type = 'way',
+      }
+      local right = run_bikelanes(input_object)[1]
+      assert.are.equal(right.category, 'cyclewayOnHighway_advisoryOrExclusive')
+      assert.are.equal(right.traffic_sign, nil)
+      assert.are.equal(table_includes(right._todo_list, 'advisory_or_exclusive'), true)
+      assert.are.equal(table_includes(right._todo_list, 'missing_traffic_sign'), false)
+    end)
+  end)
+
   describe('`missing_width`:', function()
     it('skips specific category cyclewayLink', function()
       local input_object = {

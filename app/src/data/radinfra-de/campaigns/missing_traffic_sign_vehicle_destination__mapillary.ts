@@ -5,7 +5,7 @@ export const missing_traffic_sign_vehicle_destination__mapillary: CampaignType =
   title: 'Ergänze das Verkehrszeichen »Anlieger frei« (Mapillary)',
   pubDate: new Date('2024-05-28T15:00'),
   category: 'traffic_signs',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Kampagne enthält Fahrradstraßen mit der Freigabe »Anlieger frei« für Kfz. Es fehlt jedoch das zugehörige Zusatzzeichen.',

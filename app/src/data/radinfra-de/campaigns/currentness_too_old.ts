@@ -5,7 +5,7 @@ export const currentness_too_old: CampaignType = {
   title: 'Sehr lange nicht geprüfte Radinfra',
   pubDate: new Date('2025-01-01T15:00'),
   category: 'currentness',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'hidden',
   description: 'Diese Kampagne enthält Wege, die seit mehr als 10 Jahren nicht editiert wurden.',
   task: '**Bitte prüfe und aktualisiere diese Infrastruktur.** Weitere Hinweise findet Du in der Aufgabenbeschreibung.',

@@ -5,7 +5,7 @@ export const unexpected_highway_path: CampaignType = {
   title: 'Straßenklasse Pfad unerwartet',
   pubDate: new Date('2025-10-01T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'hidden',
   description:
     'Diese Kampagne enthält Wege wo Fußverkehr ausgeschlossen aber Radverkehr vorgesehen sind.',

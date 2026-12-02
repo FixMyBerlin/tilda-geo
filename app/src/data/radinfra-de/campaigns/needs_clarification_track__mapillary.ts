@@ -5,7 +5,7 @@ export const needs_clarification_track__mapillary: CampaignType = {
   title: 'Führungsform `track` unklar (Mapillary)',
   pubDate: new Date('2025-05-28T10:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Wege sind als `cycleway=track` eingetragen. Es fehlen ihnen aber Attribute, um eine eindeutige Radinfrastruktur-Kategorie zu vergeben.',

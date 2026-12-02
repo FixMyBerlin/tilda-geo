@@ -5,7 +5,7 @@ export const missing_surface__mapillary: CampaignType = {
   title: 'Ergänze Angaben zur Oberfläche (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'surface',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description: 'Diese Karte zeigt Wege, bei denen die Angabe zur Oberfläche fehlt.',
   task: '**Bitte ergänze die Oberfläche / den Belag `surface` und gerne auch die Oberflächenqualität `smoothness`.**',

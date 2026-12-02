@@ -4,6 +4,13 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `bikelanes`: `traffic_sign=never` for advisory lanes
+
+- Advisory lanes (`category=cyclewayOnHighway_advisory`, Schutzstreifen) without any `traffic_sign`, `traffic_sign:forward|backward` get `traffic_sign=never` (no sign expected), like `cyclewayOnHighwayBetweenLanes`. A DE:237 next to a dashed line has no legal effect, the lane stays an advisory lane ([radinfra.de#12](https://github.com/FixMyBerlin/radinfra.de/issues/12)). A mapped sign is kept. Berlin: 2369 lanes get `never`; 3763 with `traffic_sign=none` and 490 with `DE:237` stay as mapped.
+- These lanes no longer get the todo `missing_traffic_sign` (and `missing_traffic_sign__mapillary`), so they drop out of the campaign "Ergänze das Verkehrszeichen der Radinfrastruktur" on [radinfra.de/kampagnen](https://radinfra.de/kampagnen/).
+- `cyclewayOnHighway_advisoryOrExclusive` (lane type unknown) no longer gets `missing_traffic_sign` either: the todo `advisory_or_exclusive` asks for the lane type first. Tagged as `advisory` the lane gets `never`, tagged as `exclusive` it gets `missing_traffic_sign` when the sign is missing. `traffic_sign` stays empty. Berlin: 143 lanes lose `missing_traffic_sign`.
+- `cyclewayOnHighway_exclusive` (Radfahrstreifen, a sign DE:237 is expected) is unchanged: without a sign it keeps `traffic_sign` empty and the todo `missing_traffic_sign`.
+
 ### `traffic_sign`: supplementary signs after `,`, empty signs removed
 
 - Supplementary signs (Zusatzzeichen 1000–1099) written after `;` move behind `,` to the sign before them: `DE:239;DE:1022-10` → `DE:239,1022-10`, `DE:244.1;1020-30` → `DE:244.1,1020-30`. Germany (OSM data of 2026-10-27): 9771 objects, Berlin 161.
