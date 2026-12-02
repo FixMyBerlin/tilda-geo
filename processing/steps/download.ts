@@ -9,7 +9,8 @@ import { checkSkipDownload } from '../utils/checkSkipDownload'
 import { debugWgetCommand } from '../utils/debugWget'
 import { ensureOAuthReady, fallbackToPublicDownload, getAuthHeaders } from '../utils/oauth'
 import { params } from '../utils/parameters'
-import { readHashFromFile, writeHashForFile } from '../utils/persistentData'
+import { deleteHashForFile, readHashFromFile, writeHashForFile } from '../utils/persistentData'
+import { assertPbfResponse, isValidPbf } from '../utils/validatePbf'
 
 /**
  * Get the full path to the downloaded file.
@@ -79,10 +80,9 @@ export async function waitForFreshData() {
     // Debug logging for waitForFreshData wget command with redirect parameters
     debugWgetCommand(cookieCheck, 'waitForFreshData')
 
-    let lastModified: string | null = null
+    let response: Response
     try {
-      const response = await headRequest(getAuthHeaders(cookieCheck?.httpCookie))
-      lastModified = response.headers.get('Last-Modified')
+      response = await headRequest(getAuthHeaders(cookieCheck?.httpCookie))
     } catch (error) {
       // Server unreachable: count it as a try and check again after the timeout below.
       console.log(
@@ -97,6 +97,8 @@ export async function waitForFreshData() {
       await new Promise((resolve) => setTimeout(resolve, timeoutMinutes * 1000 * 60))
       continue
     }
+    if (response.ok) assertPbfResponse(response, params.pbfDownloadUrl)
+    const lastModified = response.headers.get('Last-Modified')
     if (!lastModified) {
       console.log('[WARN] Download: No Last-Modified header found, continuing with existing file')
       return false
@@ -168,8 +170,23 @@ export async function updateStaleFile(fileName: string) {
 /**
  * Download the file from the configured url and save it to the disk.
  * When the files eTag is the same as the last download, the download will be skipped.
+ * Stops the run when the file, downloaded or reused, is not a PBF, and deletes it and its ETag,
+ * so the next run downloads again.
  */
 export async function downloadFile() {
+  const result = await downloadOrReuseFile()
+  const filePath = originalFilePath(result.fileName)
+  if ((await Bun.file(filePath).exists()) && !(await isValidPbf(filePath))) {
+    await rm(filePath, { force: true })
+    await deleteHashForFile(result.fileName)
+    throw new Error(
+      `Download: ${filePath} is not a valid PBF (from ${params.pbfDownloadUrl}). Deleted the file and its ETag. Check PROCESS_GEOFABRIK_DOWNLOAD_URL.`,
+    )
+  }
+  return result
+}
+
+async function downloadOrReuseFile() {
   const { fileName, fileExists, filePath, skipDownload } = await checkSkipDownload()
   if (skipDownload) {
     console.log('Download: ⏩ Skipping download because file exists and `SKIP_DOWNLOAD` is active')
@@ -191,6 +208,8 @@ export async function downloadFile() {
       `Download: ⚠️ Failed to get ETag, HTTP ${eTagResponse.status}: ${eTagResponse.statusText}`,
       eTagResponse,
     )
+  } else {
+    assertPbfResponse(eTagResponse, params.pbfDownloadUrl)
   }
   const eTag = eTagResponse.headers.get('ETag')
 

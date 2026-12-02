@@ -129,17 +129,12 @@ function parseNetscapeCookie(cookieContent: string) {
 
 /**
  * Map an internal Geofabrik URL to its public counterpart.
- * The public server keeps each German state in its own folder (`europe/germany/berlin/berlin-latest.osm.pbf`),
- * the internal server does not (`europe/germany/berlin-latest-internal.osm.pbf`).
+ * Both servers use the same folders (`europe/germany/berlin/berlin-latest[-internal].osm.pbf`).
  */
 function toPublicDownloadUrl(url: string) {
   return url
     .replaceAll('osm-internal.download.geofabrik.de', 'download.geofabrik.de')
     .replaceAll('-internal', '')
-    .replace(
-      /\/europe\/germany\/([a-z-]+)-latest\.osm\.pbf$/,
-      '/europe/germany/$1/$1-latest.osm.pbf',
-    )
 }
 
 /**
