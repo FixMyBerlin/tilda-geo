@@ -1,17 +1,12 @@
 import { existsSync } from 'node:fs'
 import { rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { TZDate } from '@date-fns/tz'
 import { $ } from 'bun'
-import { format, getHours, subDays } from 'date-fns'
-import {
-  OSM_DOWNLOAD_DIR,
-  OSM_PBFS_CACHE_DIR,
-  replicationMarkerPath,
-} from '../constants/directories.const'
+import { OSM_DOWNLOAD_DIR, OSM_PBFS_CACHE_DIR } from '../constants/directories.const'
 import { applyOsmChanges } from '../utils/applyOsmChanges'
 import { checkSkipDownload } from '../utils/checkSkipDownload'
 import { debugWgetCommand } from '../utils/debugWget'
+import { isDev } from '../utils/isDev'
 import { ensureOAuthReady, getAuthHeaders, type OAuthCookieCheck } from '../utils/oauth'
 import { params } from '../utils/parameters'
 import { deleteHashForFile, readHashFromFile, writeHashForFile } from '../utils/persistentData'
@@ -28,15 +23,6 @@ export const originalFilePath = (fileName: string) =>
   params.skipDownload && existsSync(cachePath(fileName))
     ? cachePath(fileName)
     : join(OSM_DOWNLOAD_DIR, fileName)
-
-/** Consumes the marker of `utils/applyOsmChanges.ts`, so the file counts as changed exactly once. */
-async function takeReplicationMarker(fileName: string) {
-  const marker = Bun.file(replicationMarkerPath(originalFilePath(fileName)))
-  if (!(await marker.exists())) return false
-  console.log(`Download: File was updated with OSM changes (${(await marker.text()).trim()})`)
-  await marker.delete()
-  return true
-}
 
 /**
  * HEAD request to the download URL that retries network errors (e.g. a short `ECONNREFUSED` at Geofabrik).
@@ -60,114 +46,18 @@ async function headRequest(headers: Record<string, string>) {
 }
 
 /**
- * Wait for the given url to have fresh data as last modified.
- * Accepts data from today or data from yesterday if created after 20:00.
- * @returns true for fresh data, false if none came (`updateStaleFile` covers that), undefined if waiting is off
- */
-export async function waitForFreshData() {
-  if (!params.waitForFreshData) {
-    console.log('Download: ⏩ Skipping `waitForFreshData` due to `WAIT_FOR_FRESH_DATA=0`')
-    return
-  }
-
-  // Check every 20 minutes for 2 hours, then `updateStaleFile` brings the existing file up to date.
-  // The nightly run starts around 23:10 UTC (GitHub starts the 23:00 cron late), when the Geofabrik file is almost always there already.
-  // A file that is not there after 2 hours did not come that night (production, Aug–Nov 2026).
-  // 2 hours of waiting, the update (a few minutes) and the run (up to 3.5 hours) end before 06:00 Berlin time.
-  const maxTries = 7
-  const timeoutMinutes = 20
-
-  // Use German timezone (Europe/Berlin) for all date comparisons
-  const now = new Date()
-  const todaysDateDE = format(new TZDate(now, 'Europe/Berlin'), 'yyyy-MM-dd')
-  const yesterdaysDateDE = format(new TZDate(subDays(now, 1), 'Europe/Berlin'), 'yyyy-MM-dd')
-
-  let tries = 0
-
-  while (true) {
-    let response: Response
-    try {
-      // Fresh OAuth cookie for each iteration
-      const cookieCheck = await ensureOAuthReady()
-      debugWgetCommand(cookieCheck, 'waitForFreshData')
-      response = await headRequest(getAuthHeaders(cookieCheck?.httpCookie))
-    } catch (error) {
-      // Login failed or server unreachable: count it as a try and check again after the timeout below.
-      console.log(
-        `[WARN] Download: \`waitForFreshData\` try ${tries}: login or server failed:`,
-        error instanceof Error ? error.message : error,
-      )
-      tries++
-      if (tries >= maxTries) {
-        console.log('[WARN] Download: Login or server failed while waiting for fresh data.')
-        return false
-      }
-      await new Promise((resolve) => setTimeout(resolve, timeoutMinutes * 1000 * 60))
-      continue
-    }
-    if (response.ok) assertPbfResponse(response, params.pbfDownloadUrl)
-    const lastModified = response.headers.get('Last-Modified')
-    if (!lastModified) {
-      console.log('[WARN] Download: No Last-Modified header found, continuing with existing file')
-      return false
-    }
-
-    const lastModifiedDate = new Date(lastModified)
-    // Convert to Berlin timezone
-    const lastModifiedDateDE = format(new TZDate(lastModifiedDate, 'Europe/Berlin'), 'yyyy-MM-dd')
-    const lastModifiedHourDE = getHours(new TZDate(lastModifiedDate, 'Europe/Berlin'))
-
-    // Check if data is fresh enough (all times in German timezone):
-    // 1. Data from today is always accepted
-    // 2. Data from yesterday is accepted only if created after 20:00 German time
-    const isFromToday = todaysDateDE === lastModifiedDateDE
-    const isFromYesterdayAfter8PM =
-      yesterdaysDateDE === lastModifiedDateDE && lastModifiedHourDE >= 20
-    const isFreshData = isFromToday || isFromYesterdayAfter8PM
-
-    // Enhanced logging to show the new logic
-    const log = {
-      todayDE: todaysDateDE,
-      yesterdayDE: yesterdaysDateDE,
-      newFileLastModifiedDE: lastModifiedDateDE,
-      newFileLastModifiedHourDE: lastModifiedHourDE,
-      newFileLastModifiedUTC: lastModifiedDate.toISOString(),
-      isFromToday,
-      isFromYesterdayAfter8PM,
-      next: isFreshData ? 'process' : 'wait',
-    }
-    console.log(`Download: \`waitForFreshData\` try ${tries}: ${JSON.stringify(log, undefined, 0)}`)
-
-    if (isFreshData) {
-      return true
-    }
-
-    tries++
-    // If we exceeded the maximum number of tries, return false
-    if (tries >= maxTries) {
-      console.log(
-        '[WARN] Download: Timeout exceeded while waiting for fresh data.',
-        `Geofabrik file is from ${lastModifiedDate.toISOString()}`,
-      )
-      return false
-    }
-
-    // Wait for the timeout
-    await new Promise((resolve) => setTimeout(resolve, timeoutMinutes * 1000 * 60))
-  }
-}
-
-/**
- * Bring the file of `downloadFile` up to date with OSM changes, when Geofabrik has no fresh file or the login or server failed.
- * Runs after the download, so a Geofabrik file that is not fresh but newer than ours is updated, not replaced.
+ * Bring the file of `downloadFile` up to the latest minute with OSM changes, see `utils/applyOsmChanges.ts`.
+ * Runs whenever processing gets current data (`SKIP_DOWNLOAD=0`): the nightly run, the Refresh OSM Data workflow and production deploys.
+ * `SKIP_DOWNLOAD=1` keeps the data as it is, so staging deploys can skip unchanged topics and diff against the last run.
+ * Not in development: the replication feed covers all of Germany, local extracts are smaller.
  * A failed update is not fatal: the run continues with the file as it is.
  * @returns true if the file was updated
  */
-export async function updateStaleFile(fileName: string) {
+export async function updateFile(fileName: string) {
+  if (params.skipDownload || isDev) return false
   const filePath = originalFilePath(fileName)
-  if (!(await Bun.file(filePath).exists())) return false
   try {
-    if (await applyOsmChanges(filePath)) return await takeReplicationMarker(fileName)
+    if (await applyOsmChanges(filePath)) return true
   } catch (error) {
     console.log('[WARN] Download: Updating the file with OSM changes failed:', error)
   }
@@ -197,12 +87,7 @@ export async function downloadFile() {
   return result
 }
 
-/** `stale`: Geofabrik login or HEAD request failed, `index.ts` updates the existing file with OSM changes. */
-async function downloadOrReuseFile(): Promise<{
-  fileName: string
-  fileChanged: boolean
-  stale?: boolean
-}> {
+async function downloadOrReuseFile() {
   const { fileName, fileExists, filePath, skipDownload } = await checkSkipDownload()
   if (skipDownload) {
     console.log(
@@ -216,7 +101,7 @@ async function downloadOrReuseFile(): Promise<{
       await writeHashForFile(filePath, stamp)
       return { fileName, fileChanged }
     }
-    return { fileName, fileChanged: await takeReplicationMarker(fileName) }
+    return { fileName, fileChanged: false }
   }
 
   // Get the OAuth cookie (with credentials) and check if the file has changed
@@ -232,14 +117,14 @@ async function downloadOrReuseFile(): Promise<{
       '[WARN] Download: Login or server failed, continuing with the existing file:',
       error,
     )
-    return { fileName, fileChanged: await takeReplicationMarker(fileName), stale: true }
+    return { fileName, fileChanged: false }
   }
   assertPbfResponse(eTagResponse, params.pbfDownloadUrl)
   const eTag = eTagResponse.headers.get('ETag')
 
   if (eTag && fileExists && eTag === (await readHashFromFile(fileName))) {
     console.log('Download: ⏩ Skipped download because the file has not changed.')
-    return { fileName, fileChanged: await takeReplicationMarker(fileName) }
+    return { fileName, fileChanged: false }
   }
 
   if (!eTag) {
@@ -263,9 +148,6 @@ async function downloadOrReuseFile(): Promise<{
     console.error(`[ERROR] Download: Failed to download ${downloadMethod}: ${error}`)
     throw new Error(`Download: Failed to download ${downloadMethod}: ${error}`)
   }
-
-  // The fresh download replaces any file `utils/applyOsmChanges.ts` had updated.
-  await rm(replicationMarkerPath(filePath), { force: true })
 
   // Save etag if available
   if (eTag) {

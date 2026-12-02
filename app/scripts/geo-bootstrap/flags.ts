@@ -15,7 +15,5 @@ export const GEO_BOOTSTRAP_FLAGS = [
   '0',
   '--skip-warm-cache',
   '1',
-  '--wait-fresh-data',
-  '0',
   '--foreground',
 ] as const

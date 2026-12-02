@@ -33,7 +33,6 @@ const osm2pgsqlNumberProcessesSchema = z.coerce.number().default(OSM2PGSQL_DEFAU
 
 function parseParameters() {
   return {
-    waitForFreshData: process.env.WAIT_FOR_FRESH_DATA === '1',
     skipDownload: process.env.SKIP_DOWNLOAD === '1',
     skipWarmCache: process.env.SKIP_WARM_CACHE === '1',
     osmUsername: oauthCredentialSchema.parse(process.env.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME),

@@ -130,7 +130,6 @@ const ENV_ORDER_BEFORE_DIFF_MODE = [
   'SKIP_DOWNLOAD',
   'SKIP_UNCHANGED',
   'SKIP_WARM_CACHE',
-  'WAIT_FOR_FRESH_DATA',
   'OSM2PGSQL_LOG_LEVEL',
   'PROCESS_GEOFABRIK_DOWNLOAD_URL',
 ] as const
@@ -152,7 +151,6 @@ const { values } = parseArgs({
     'skip-download': { type: 'string' },
     'skip-unchanged': { type: 'string' },
     'skip-warm-cache': { type: 'string' },
-    'wait-fresh-data': { type: 'string' },
     'download-url': { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
     detach: { type: 'boolean', short: 'd', default: false },
@@ -215,8 +213,6 @@ function isFullNonInteractiveBatch() {
   if (!argPresent('--skip-download')) return false
   if (!argPresent('--skip-unchanged')) return false
   if (!argPresent('--skip-warm-cache')) return false
-  const skipDl = values['skip-download']
-  if (skipDl === '1' && !argPresent('--wait-fresh-data')) return false
   if (!topicsChoiceSatisfied()) return false
   const rk = explicitRunKind()
   return rk === 'dry' || rk === 'detach' || rk === 'foreground'
@@ -239,7 +235,6 @@ Non-interactive (CI, agents): pass **all** of the following (see example):
   • --diff-mode <off|previous|fixed|reference>
   • Topics: exactly one of --all-topics (incl. weekly)  |  --all-daily-topics  |  --topics <csv>
   • --skip-download <0|1>  --skip-unchanged <0|1>  --skip-warm-cache <0|1>
-  • If --skip-download 1: --wait-fresh-data <0|1>  (when --skip-download 0, flag optional)
   • Exactly one output mode: --dry-run  |  --detach (-d)  |  --foreground
     (--dry-run and --foreground both produce docker compose up processing; --detach uses up -d)
 
@@ -254,7 +249,6 @@ Example (preset, all daily topics; bun run injects skip defaults):
     --skip-download 1 \\
     --skip-unchanged 0 \\
     --skip-warm-cache 1 \\
-    --wait-fresh-data 0 \\
     --foreground
 
 Bbox presets: ${PRESET_SLUGS_FOR_HELP.join(', ')}
@@ -526,27 +520,6 @@ async function binaryFromCliOrPrompt(
   return selectBinaryFlag(message, initial, when1, when0)
 }
 
-function resolveWaitFreshData(skipDownload: '0' | '1') {
-  const message = 'Wait for fresh Geofabrik data? (WAIT_FOR_FRESH_DATA)'
-  const when1 = 'Yes — wait until extract is fresh'
-  const when0 = 'No — not waiting'
-
-  if (skipDownload === '0') {
-    if (argPresent('--wait-fresh-data') && values['wait-fresh-data'] !== '0') {
-      p.log.warn(
-        '--wait-fresh-data ignored when --skip-download 0 (download runs; fresh-data wait is disabled).',
-      )
-    }
-    return '0' as const
-  }
-  if (argPresent('--wait-fresh-data')) {
-    const v = parseBin('--wait-fresh-data', values['wait-fresh-data'], '0')
-    logCliResolvedBinary(message, '--wait-fresh-data', v, when1, when0)
-    return v
-  }
-  return '0' as const
-}
-
 type RunPlan = { overrides: Record<string, string>; detach: boolean }
 
 async function pickProcessOnlyTopics() {
@@ -637,8 +610,6 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
   )
   if (skipWarm === undefined) return undefined
 
-  const waitFresh = resolveWaitFreshData(skipDownload)
-
   let downloadUrl: string | undefined
   if (argPresent('--download-url')) {
     const u = values['download-url']?.trim() ?? ''
@@ -683,7 +654,6 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
     SKIP_DOWNLOAD: skipDownload,
     SKIP_UNCHANGED: skipUnchanged,
     SKIP_WARM_CACHE: skipWarm,
-    WAIT_FOR_FRESH_DATA: waitFresh,
   }
   if (downloadUrl) overrides.PROCESS_GEOFABRIK_DOWNLOAD_URL = downloadUrl
   if (logLevel) overrides.OSM2PGSQL_LOG_LEVEL = logLevel
@@ -743,8 +713,6 @@ function buildOverridesFromCliBatch() {
   const topicsStr = resolveTopicsFromCli()
 
   const skipDl = parseBin('--skip-download', values['skip-download'], '1')
-  const waitFresh =
-    skipDl === '0' ? '0' : parseBin('--wait-fresh-data', values['wait-fresh-data'], '0')
 
   const overrides: Record<string, string> = {
     PROCESSING_DIFFING_MODE: parseDiffMode(values['diff-mode']),
@@ -754,7 +722,6 @@ function buildOverridesFromCliBatch() {
     SKIP_DOWNLOAD: skipDl,
     SKIP_UNCHANGED: parseBin('--skip-unchanged', values['skip-unchanged'], '0'),
     SKIP_WARM_CACHE: parseBin('--skip-warm-cache', values['skip-warm-cache'], '1'),
-    WAIT_FOR_FRESH_DATA: waitFresh,
   }
 
   if (values['osm2pgsql-log-level']) {
@@ -799,7 +766,7 @@ if (!fullBatch) {
   }
   if (userArgs.length > 0) {
     console.warn(
-      'processing: incomplete CLI flag set — opening interactive prompts. Skip/wait/download-url/osm2pgsql-log-level flags on the command line are applied; pass a full non-interactive set (see --help) to avoid prompts.',
+      'processing: incomplete CLI flag set — opening interactive prompts. Skip/download-url/osm2pgsql-log-level flags on the command line are applied; pass a full non-interactive set (see --help) to avoid prompts.',
     )
   }
   p.intro('processing')

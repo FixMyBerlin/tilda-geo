@@ -20,7 +20,7 @@ bun run processing -- --help
 
 **Defaults:** `bun run processing` injects `--skip-download 1 --skip-warm-cache 1 --skip-unchanged 0` so those skip prompts are skipped. In interactive mode, flags already on the command line are shown as auto-answered steps (◇): the question, the chosen label, and the flag that was passed.
 
-**Partial flags (interactive):** skip/wait/download-url/osm2pgsql-log-level merge from argv; everything else still comes from prompts unless you pass a **full** non-interactive set.
+**Partial flags (interactive):** skip/download-url/osm2pgsql-log-level merge from argv; everything else still comes from prompts unless you pass a **full** non-interactive set.
 
 **Topics (interactive):** choose **All (incl. weekly)** (default; runs `landcover` etc.), **All daily** (nightly pipeline only), or **Only specific topics** (checkbox list, none selected by default).
 
@@ -34,7 +34,6 @@ bun run processing -- \
   --skip-download 1 \
   --skip-unchanged 0 \
   --skip-warm-cache 1 \
-  --wait-fresh-data 0 \
   --foreground
 ```
 
