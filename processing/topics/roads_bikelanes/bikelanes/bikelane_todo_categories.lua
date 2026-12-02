@@ -158,6 +158,8 @@ local missing_traffic_sign = BikelaneTodo.new({
       and result_tags.category ~= 'cyclewayLink'
       and result_tags.category ~= 'crossing'
       and result_tags.category ~= 'needsClarification'
+      -- The todo `advisory_or_exclusive` asks for the lane type first; an exclusive lane gets this todo afterwards.
+      and result_tags.category ~= 'cyclewayOnHighway_advisoryOrExclusive'
   end
 })
 local missing_traffic_sign__mapillary = BikelaneTodo.new({

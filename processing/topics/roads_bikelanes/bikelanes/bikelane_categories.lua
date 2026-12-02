@@ -588,6 +588,16 @@ local cyclewayOnHighway_advisory = BikelaneCategory.new({
         return true -- DE: Schutzstreifen
       end
     end
+  end,
+  process = function(tags)
+    -- Advisory lanes have no traffic sign. A DE:237 next to a dashed line has no legal effect,
+    -- the lane stays an advisory lane (https://github.com/FixMyBerlin/radinfra.de/issues/12).
+    local has_traffic_sign = tags.traffic_sign or tags['traffic_sign:both']
+      or tags['traffic_sign:forward'] or tags['traffic_sign:backward']
+    if not has_traffic_sign then
+      tags.traffic_sign = 'never'
+    end
+    return tags
   end
 })
 
