@@ -23,8 +23,8 @@ async function main() {
 
     logPadded('Processing: Download', berlinTimeString(new Date()))
     const freshData = await waitForFreshData()
-    let { fileName, fileChanged } = await downloadFile()
-    if (freshData === false && (await updateStaleFile(fileName))) fileChanged = true
+    let { fileName, fileChanged, stale } = await downloadFile()
+    if ((freshData === false || stale) && (await updateStaleFile(fileName))) fileChanged = true
     const sourceFileName = fileName
 
     logPadded('Processing: Filter', berlinTimeString(new Date()))

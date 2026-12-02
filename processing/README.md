@@ -20,7 +20,7 @@ See [`index.ts`](./index.ts) for more.
 ### Freshness of source data
 
 The data is updated daily based on OSM extracts provided by [Geofabrik for Germany](https://download.geofabrik.de/europe/germany/).
-It includes OSM changes up until ~20:00 h of teh previous day.
+It includes OSM changes up until ~20:00 h of the previous day.
 The processing should be finished at about 6:00 h of the current day (+/- 2 h).
 Which data is used in the app is visible in the download modal (Download-Icon on the bottom right of the map).
 
@@ -158,23 +158,18 @@ Additionally all tests are being run in the [husky](https://typicode.github.io/h
 
 - To use the `Log` helper (`require("Log")`) to inspect and print data ([Docs](https://github.com/kikito/inspect.lua?tab=readme-ov-file#installation))
 
-## Geofabrik OAuth
+## Geofabrik download
 
-Geofabrik provides two datasets. We use the internal download when possible and fall back to the public data.
-The internal download includes the osm username but more importantly it is ready a few hours before the public download is.
+`PROCESS_GEOFABRIK_DOWNLOAD_URL` sets the file to download, see [.env.example](../.env.example).
 
-More: https://osm-internal.download.geofabrik.de/
+- With `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` and `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD`, processing downloads an [internal extract](https://osm-internal.download.geofabrik.de/) (file name ends in `-internal`). It includes user metadata and is ready a few hours before the public extract.
+- Without them, processing downloads the URL as given, e.g. a public extract for local development.
 
-To use OAuth-protected downloads from Geofabrik, configure the `PROCESS_GEOFABRIK_*` environment variables and update the download URL, see [.env.example](../.env.example).
+On each run ([index.ts](/processing/index.ts)):
 
-The OAuth implementation uses [Geofabrik's official `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) which handles Cookie authentication automatically during processing.
-
-Our high level setup is:
-
-1. [processing.Dockerfile](/processing.Dockerfile) downloads the newest verion of the `oauth_cookie_client.py`
-2. On each processing-run ([processing/index.ts](/processing/index.ts))
-   1. We first [`initializeOAuth`](/processing/steps/initializeOAuth.ts) which gives us a **valid cookie** by running the python script or **falls back to the public URL**.
-   2. We [download](/processing/steps/download.ts) the either the public or internal pdf file.
+1. [`ensureOAuthReady`](/processing/utils/oauth.ts) logs in with [Geofabrik's `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) (installed by [processing.Dockerfile](/processing.Dockerfile)) and gets a fresh cookie.
+2. [download.ts](/processing/steps/download.ts) downloads the file when its ETag has changed.
+   If the login or the server fails, the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
 
 ## Deployment
 

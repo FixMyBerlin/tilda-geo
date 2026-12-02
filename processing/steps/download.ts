@@ -7,7 +7,7 @@ import { OSM_DOWNLOAD_DIR, replicationMarkerPath } from '../constants/directorie
 import { applyOsmChanges } from '../utils/applyOsmChanges'
 import { checkSkipDownload } from '../utils/checkSkipDownload'
 import { debugWgetCommand } from '../utils/debugWget'
-import { ensureOAuthReady, fallbackToPublicDownload, getAuthHeaders } from '../utils/oauth'
+import { ensureOAuthReady, getAuthHeaders, type OAuthCookieCheck } from '../utils/oauth'
 import { params } from '../utils/parameters'
 import { deleteHashForFile, readHashFromFile, writeHashForFile } from '../utils/persistentData'
 import { assertPbfResponse, isValidPbf } from '../utils/validatePbf'
@@ -74,24 +74,21 @@ export async function waitForFreshData() {
   let tries = 0
 
   while (true) {
-    // Ensure OAuth is ready before each iteration
-    const cookieCheck = await ensureOAuthReady()
-
-    // Debug logging for waitForFreshData wget command with redirect parameters
-    debugWgetCommand(cookieCheck, 'waitForFreshData')
-
     let response: Response
     try {
+      // Fresh OAuth cookie for each iteration
+      const cookieCheck = await ensureOAuthReady()
+      debugWgetCommand(cookieCheck, 'waitForFreshData')
       response = await headRequest(getAuthHeaders(cookieCheck?.httpCookie))
     } catch (error) {
-      // Server unreachable: count it as a try and check again after the timeout below.
+      // Login failed or server unreachable: count it as a try and check again after the timeout below.
       console.log(
-        `[WARN] Download: \`waitForFreshData\` try ${tries}: server unreachable:`,
+        `[WARN] Download: \`waitForFreshData\` try ${tries}: login or server failed:`,
         error instanceof Error ? error.message : error,
       )
       tries++
       if (tries >= maxTries) {
-        console.log('[WARN] Download: Server unreachable while waiting for fresh data.')
+        console.log('[WARN] Download: Login or server failed while waiting for fresh data.')
         return false
       }
       await new Promise((resolve) => setTimeout(resolve, timeoutMinutes * 1000 * 60))
@@ -150,7 +147,7 @@ export async function waitForFreshData() {
 }
 
 /**
- * Geofabrik has no fresh file: bring the file of `downloadFile` up to date with OSM changes.
+ * Bring the file of `downloadFile` up to date with OSM changes, when Geofabrik has no fresh file or the login or server failed.
  * Runs after the download, so a Geofabrik file that is not fresh but newer than ours is updated, not replaced.
  * A failed update is not fatal: the run continues with the file as it is.
  * @returns true if the file was updated
@@ -186,31 +183,34 @@ export async function downloadFile() {
   return result
 }
 
-async function downloadOrReuseFile() {
+/** `stale`: Geofabrik login or HEAD request failed, `index.ts` updates the existing file with OSM changes. */
+async function downloadOrReuseFile(): Promise<{
+  fileName: string
+  fileChanged: boolean
+  stale?: boolean
+}> {
   const { fileName, fileExists, filePath, skipDownload } = await checkSkipDownload()
   if (skipDownload) {
     console.log('Download: ⏩ Skipping download because file exists and `SKIP_DOWNLOAD` is active')
     return { fileName, fileChanged: await takeReplicationMarker(fileName) }
   }
 
-  // Ensure we have OAuth authentication if required and check if file has changed
-  const cookieCheck = await ensureOAuthReady()
+  // Get the OAuth cookie (with credentials) and check if the file has changed
+  let cookieCheck: OAuthCookieCheck
   let eTagResponse: Response
   try {
+    cookieCheck = await ensureOAuthReady()
     eTagResponse = await headRequest(getAuthHeaders(cookieCheck?.httpCookie))
+    if (!eTagResponse.ok) throw new Error(`HTTP ${eTagResponse.status} ${eTagResponse.statusText}`)
   } catch (error) {
     if (!fileExists) throw error
-    console.log('[WARN] Download: Server unreachable, continuing with the existing file:', error)
-    return { fileName, fileChanged: await takeReplicationMarker(fileName) }
-  }
-  if (!eTagResponse.ok) {
     console.log(
-      `Download: ⚠️ Failed to get ETag, HTTP ${eTagResponse.status}: ${eTagResponse.statusText}`,
-      eTagResponse,
+      '[WARN] Download: Login or server failed, continuing with the existing file:',
+      error,
     )
-  } else {
-    assertPbfResponse(eTagResponse, params.pbfDownloadUrl)
+    return { fileName, fileChanged: await takeReplicationMarker(fileName), stale: true }
   }
+  assertPbfResponse(eTagResponse, params.pbfDownloadUrl)
   const eTag = eTagResponse.headers.get('ETag')
 
   if (eTag && fileExists && eTag === (await readHashFromFile(fileName))) {
@@ -221,44 +221,23 @@ async function downloadOrReuseFile() {
   if (!eTag) {
     console.log(
       'Download: ⚠️ No ETag found, will download file regardless of cache',
-      JSON.stringify({ pbfDownloadUrl: params.pbfDownloadUrl, cookieCheck }),
+      params.pbfDownloadUrl,
     )
   }
 
   // Download file and write to disc
-  const downloadMethod = cookieCheck?.isValid ? 'internal (OAuth)' : 'public'
-  console.log(`Download: Downloading ${downloadMethod} ${params.pbfDownloadUrl}…`)
+  const downloadMethod = cookieCheck ? 'with OAuth cookie' : 'without OAuth'
+  console.log(`Download: Downloading ${params.pbfDownloadUrl} ${downloadMethod}…`)
 
   // Debug logging for wget command with redirect parameters
   debugWgetCommand(cookieCheck, 'Download')
 
   try {
-    if (cookieCheck?.isValid && cookieCheck.httpCookie) {
-      // Try OAuth download first
-      const result =
-        await $`wget --quiet --header ${`Cookie: ${cookieCheck.httpCookie}`} --output-document ${filePath} ${params.pbfDownloadUrl}`
-
-      // Check if wget succeeded (exit code 0)
-      if (result.exitCode !== 0) {
-        console.warn(
-          `[WARN] Download: OAuth download failed with exit code ${result.exitCode}, falling back to public download`,
-        )
-
-        // Fall back to public download
-        fallbackToPublicDownload()
-        console.log(`Download: Falling back to public download: ${params.pbfDownloadUrl}`)
-        await $`wget --quiet --output-document ${filePath} ${params.pbfDownloadUrl}`
-      }
-    } else {
-      // Public download
-      await $`wget --quiet --output-document ${filePath} ${params.pbfDownloadUrl}`
-    }
+    const cookieHeader = cookieCheck ? ['--header', `Cookie: ${cookieCheck.httpCookie}`] : []
+    await $`wget --quiet ${cookieHeader} --output-document ${filePath} ${params.pbfDownloadUrl}`
   } catch (error) {
-    console.error(
-      `[ERROR] Download: Failed to download ${downloadMethod} file: ${error}`,
-      JSON.stringify(cookieCheck),
-    )
-    throw new Error(`Download: Failed to download ${downloadMethod} file: ${error}`)
+    console.error(`[ERROR] Download: Failed to download ${downloadMethod}: ${error}`)
+    throw new Error(`Download: Failed to download ${downloadMethod}: ${error}`)
   }
 
   // The fresh download replaces any file `utils/applyOsmChanges.ts` had updated.
