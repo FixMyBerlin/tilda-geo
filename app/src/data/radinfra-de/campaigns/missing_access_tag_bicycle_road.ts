@@ -5,7 +5,7 @@ export const missing_access_tag_bicycle_road: CampaignType = {
   title: 'Fehlender Zugangs-Tag bei Fahrradstraßen',
   pubDate: new Date('2024-10-01T15:00'),
   category: 'traffic_signs',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description: 'Diese Kampagne enthält Fahrradstraße bei denen der Zugangs-Tag fehlt.',
   task: '**Bitte prüfe die Situation und ergänze den fehlenden Zugangs-Tag `bicycle=designated`.** Weitere Hinweise findet Du in der Aufgabenbeschreibung.',

@@ -5,7 +5,7 @@ export const missing_oneway__mapillary: CampaignType = {
   title: 'Ergänze Angaben zur Verkehrsrichtung (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Karte zeigt eigenständig erfasste Wege, bei denen die Angabe zur Verkehrsrichtung der Radinfrastruktur fehlt.',

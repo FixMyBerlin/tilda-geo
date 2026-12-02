@@ -5,7 +5,7 @@ export const needs_clarification: CampaignType = {
   title: 'Führungsform unklar',
   pubDate: new Date('2025-01-01T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'hidden',
   description:
     'Diese Kampagne enthält Radinfrastruktur, die nicht eindeutig kategorisiert werden konnte.',

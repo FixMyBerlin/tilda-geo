@@ -5,7 +5,7 @@ export const needs_clarification__mapillary: CampaignType = {
   title: 'Führungsform unklar (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'promote',
   description:
     'Diese Kampagne enthält Radinfrastruktur, die nicht eindeutig kategorisiert werden konnte.',

@@ -5,7 +5,7 @@ export const missing_access_tag_240: CampaignType = {
   title: 'Fehlende Zugangs-Tags bei Geh- & Radwege',
   pubDate: new Date('2025-01-01T15:00'),
   category: 'traffic_signs',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Kampagne enthält Geh- & Radwege bei denen die Zugangs-Tags fehlen. Es sind Wege mit Verkehrszeichen `240` (Gem. Geh- und Radweg) oder `241` (Getr. Rad- und Gehweg).',

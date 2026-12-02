@@ -5,7 +5,7 @@ export const unexpected_bicycle_access_on_footway__mapillary: CampaignType = {
   title: 'Straßenklasse Fußweg unerwartet (Mapillary)',
   pubDate: new Date('2024-05-28T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Kampagne enthält Fußwege, die gleichzeitig Angaben zur Radinfrastruktur haben.',

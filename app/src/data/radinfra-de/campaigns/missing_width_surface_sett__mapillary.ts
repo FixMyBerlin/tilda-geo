@@ -5,7 +5,7 @@ export const missing_width_surface_sett__mapillary: CampaignType = {
   title: 'Ergänze Angaben zur Breite (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'width',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Karte zeigt Wege, bei denen die Angabe zur Breite der Radinfrastruktur fehlt und die Oberfläche Pflastersteine sind.',

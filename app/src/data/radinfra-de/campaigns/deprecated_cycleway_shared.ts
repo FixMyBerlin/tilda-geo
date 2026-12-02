@@ -5,7 +5,7 @@ export const deprecated_cycleway_shared: CampaignType = {
   title: 'Veraltetes Tagging `shared`',
   pubDate: new Date('2025-01-01T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Kampagne enthält Wege, die die veraltete Angabe `cycleway=shared` verwenden, auch für eine Seite (`cycleway:both=shared`, `cycleway:left=shared`, `cycleway:right=shared`).',
