@@ -359,7 +359,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
     {
       description:
         'List map dataset uploads (static datasets), ordered by slug. Each item has slug, public, ' +
-        'createdBy, updatedAt, dataUpdatedNote, regionSlugs and configs [{ name, categoryKey }] — ' +
+        'createdBy, updatedAt, dataUpdatedNote, regionSlugs and configs [{ pretitle, title, subtitle, fullName, categoryKey }] — ' +
         'no layers. Optional filters: regionSlug (uploads linked to that region) and categoryKey ' +
         '(uploads with a config in that category, see map_dataset_categories_list). ' +
         'Use map_dataset_uploads_get for the full configs.',

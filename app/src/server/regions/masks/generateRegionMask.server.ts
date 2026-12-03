@@ -19,7 +19,7 @@ import {
 } from '@/server/uploads/mapDatasetUploadConfigs.schema'
 
 // Mask parameters live on Region; geometry + map packaging is a systemLayer MapDatasetUpload
-// (slug region-{regionSlug}). configs JSON only needs name, inspector, and layers for the map;
+// (slug region-{regionSlug}). configs JSON only needs title, inspector, and layers for the map;
 // attributionHtml is set on the upload row (map reads row-level attribution, not config-level).
 export function regionMaskUploadSlug(regionSlug: string) {
   return `region-${regionSlug}`
@@ -31,7 +31,7 @@ const MASK_ATTRIBUTION_HTML = 'OpenStreetMap'
 function buildMaskConfigs() {
   return [
     {
-      name: 'Maskierung',
+      title: 'Maskierung',
       inspector: { enabled: false as const },
       layers: regionMaskLayers,
     },

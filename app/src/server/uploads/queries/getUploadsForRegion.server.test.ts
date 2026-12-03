@@ -30,7 +30,7 @@ const regionB = { id: 2, status: RegionStatus.PRIVATE }
 
 const config = {
   id: 'layer',
-  name: 'Layer',
+  title: 'Layer',
   categoryKey: 'cat',
   attributionHtml: '',
 }

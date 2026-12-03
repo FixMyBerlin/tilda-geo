@@ -2,10 +2,13 @@ import { AdminTable, adminTableClasses } from '@/components/admin/AdminTable'
 import { AdminTableExternalLink } from '@/components/admin/AdminTableActions'
 import { AdminFormSection } from '@/components/admin/aside/AdminFormSection'
 import { createSourceKeyStaticDatasets } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
+import { staticDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 
 type LayerConfig = {
   id: number
-  name: string
+  pretitle: string | null
+  title: string
+  subtitle: string | null
   subId: string | null
   categoryKey: string | null
   styleGroupName: string | null
@@ -35,7 +38,7 @@ export const MapDatasetUploadLayersSection = ({
         return (
           <tr key={layerConfig.id}>
             <th scope="row" className={adminTableClasses.thRow}>
-              {layerConfig.name}
+              {staticDatasetFullName(layerConfig)}
             </th>
             <td className={adminTableClasses.td}>{layerConfig.styleGroupName ?? '—'}</td>
             <td className={adminTableClasses.td}>

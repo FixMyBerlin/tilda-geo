@@ -17,7 +17,11 @@ import type { translations } from '@/components/regionen/pageRegionSlug/SidebarI
 type MapDataDatasetsSourceBase = {
   /** @desc Whenever we have one dataset multiple time, we need a subid to make them unique */
   subId?: string
-  name: string
+  /**
+   * @desc Main title in the sidebar: what distinguishes this entry from its neighbours. Without a
+   * style group it is the row title; with a style group it is the radio label.
+   */
+  title: string
   layers: (
     | Omit<
         CircleLayerSpecification &
@@ -58,10 +62,14 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
   categoryKey: string | null
   /**
    * @desc `id` of an entry in `styleGroups` at the meta.ts root. Configs of one group show as one
-   * sidebar entry with a radio button per config (label: `name`; first config = default).
-   * Omit to show the config as its own entry.
+   * sidebar entry with a radio button per config (label: `title`, plus `subtitle`; first config =
+   * default). Omit to show the config as its own entry.
    */
   styleGroup?: string
+  /** @desc Small context line above `title`, shared by related datasets (source, network, district). Not used for style group members. */
+  pretitle?: string
+  /** @desc Small explanation line below `title`. Dates do not belong here, use `dataUpdatedNote`. */
+  subtitle?: string
   description?: string
   osmIdConfig?: MapDataOsmIdConfig
   inspector:
@@ -88,6 +96,8 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
 type MapDataDatasetsSourceSystemLayer = MapDataDatasetsSourceBase & {
   inspector: { enabled: false }
   categoryKey: undefined
+  pretitle?: undefined
+  subtitle?: undefined
   description?: undefined
   legends?: undefined
   styleGroup?: undefined
@@ -97,8 +107,12 @@ type MapDataDatasetsSourceSystemLayer = MapDataDatasetsSourceBase & {
 export type StaticDatasetStyleGroup = {
   /** @desc Speaking slug, e.g. `datensatz-b`; referenced by `configs[].styleGroup` */
   id: string
+  /** @desc Small context line above the title of the sidebar entry */
+  pretitle?: string
   /** @desc Title of the sidebar entry */
-  name: string
+  title: string
+  /** @desc Small explanation line below the title of the sidebar entry */
+  subtitle?: string
 }
 
 export type MapDataSourceExternalRenderFormat = 'pmtiles' | 'geojson'

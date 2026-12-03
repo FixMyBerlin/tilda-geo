@@ -9,14 +9,15 @@ import {
 
 const dataset = (
   id: string,
-  name: string,
+  title: string,
   subId?: string,
-  styleGroup?: { key: string; name: string; position: number },
-) => ({ id, name, subId, styleGroup: styleGroup ?? null }) as RegionDataset
+  styleGroup?: { key: string; title: string; position: number },
+  pretitle?: string,
+) => ({ id, pretitle, title, subId, styleGroup: styleGroup ?? null }) as RegionDataset
 
 describe('createStaticDatasetListItems', () => {
-  test('bundles the configs of a style group in meta.ts order and sorts entries by name', () => {
-    const group = { key: 'b-upload:datensatz-b', name: 'Datensatz B' }
+  test('bundles the configs of a style group in meta.ts order and sorts entries by full name', () => {
+    const group = { key: 'b-upload:datensatz-b', title: 'Datensatz B' }
     const items = createStaticDatasetListItems([
       dataset('b-upload', 'Oberflächenmaterial', 'ofm', { ...group, position: 1 }),
       dataset('z-upload', 'Zebra'),
@@ -24,12 +25,31 @@ describe('createStaticDatasetListItems', () => {
       dataset('a-upload', 'Anfang'),
     ])
 
-    expect(items.map((item) => item.name)).toEqual(['Anfang', 'Datensatz B', 'Zebra'])
+    expect(items.map((item) => item.fullName)).toEqual(['Anfang', 'Datensatz B', 'Zebra'])
     const styleGroup = items[1]
     expect(styleGroup?.type).toBe('styleGroup')
     if (styleGroup?.type !== 'styleGroup') return
     expect(styleGroup.styles.map(({ key }) => key)).toEqual(['b-upload', 'b-upload--ofm'])
     expect(listItemDefaultKey(styleGroup)).toBe('b-upload')
+  })
+
+  test('sorts by full name, numbers naturally and umlauts with their letter', () => {
+    const items = createStaticDatasetListItems([
+      dataset('a', 'Netz 10', undefined, undefined, 'Radnetz'),
+      dataset('b', 'Netz 2', undefined, undefined, 'Radnetz'),
+      dataset('c', 'Zählstellen'),
+      dataset('d', 'Ärzte', undefined, undefined, 'Radnetz'),
+      dataset('e', 'Zebra'),
+      dataset('f', 'Alles', undefined, undefined, 'Zukunft'),
+    ])
+    expect(items.map((item) => item.fullName)).toEqual([
+      'Radnetz – Ärzte',
+      'Radnetz – Netz 2',
+      'Radnetz – Netz 10',
+      'Zählstellen',
+      'Zebra',
+      'Zukunft – Alles',
+    ])
   })
 
   test('keeps configs without style group as their own entries', () => {

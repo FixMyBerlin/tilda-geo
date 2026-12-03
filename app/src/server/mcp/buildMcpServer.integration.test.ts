@@ -160,7 +160,9 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
   test('map_dataset_uploads_* list, get, remove region, delete', async () => {
     const categoryKey = `${CATEGORY_GROUP}/uploads`
     const config = {
-      name: 'Vitest view',
+      pretitle: 'Vitest',
+      title: 'view',
+      subtitle: 'MCP',
       categoryKey,
       layers: [{ id: 'vitest-layer', type: 'line' }],
       inspector: { enabled: false },
@@ -202,7 +204,15 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
       updatedAt: expect.any(String),
       dataUpdatedNote: '2026-01-01',
       regionSlugs: [REGION_SLUG, SECOND_REGION_SLUG],
-      configs: [{ name: 'Vitest view', categoryKey }],
+      configs: [
+        {
+          pretitle: 'Vitest',
+          title: 'view',
+          subtitle: 'MCP',
+          fullName: 'Vitest – view (MCP)',
+          categoryKey,
+        },
+      ],
     })
 
     const byRegion = await callTool(client, 'map_dataset_uploads_list', { regionSlug: REGION_SLUG })

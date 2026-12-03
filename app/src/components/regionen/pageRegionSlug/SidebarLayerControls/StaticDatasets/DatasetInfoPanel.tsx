@@ -8,7 +8,7 @@ import { Markdown } from '@/components/shared/text/Markdown'
 import { getStaticDatasetUrl } from '@/components/shared/utils/getStaticDatasetUrl'
 import type { RegionDataset } from '@/server/uploads/queries/getUploadsForRegion.server'
 import { createSourceKeyStaticDatasets } from '../../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
-import { staticDatasetDisplayName } from '../../utils/staticDatasetDisplayName'
+import { regionDatasetFullName } from '../../utils/staticDatasetFullName'
 import { LEGEND_COMPACT_THRESHOLD, LegendItems } from '../Legend/Legend'
 import { DatasetInfoRow } from './DatasetInfoRow'
 
@@ -36,7 +36,7 @@ export const DatasetInfoPanel = ({ dataset, children }: Props) => {
   } = dataset
   const userIsAdmin = useIsAdmin()
   const key = createSourceKeyStaticDatasets(id, subId)
-  const displayName = staticDatasetDisplayName(dataset)
+  const displayName = regionDatasetFullName(dataset)
   const [adminOpen, setAdminOpen] = useState(false)
   const showDownloadLink = dataset.hideDownloadLink === false && Boolean(geojsonUrl)
 

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { styleGroupProblems } from './mapDatasetUploadStyleGroups'
+import { styleGroupOfLayerConfig, styleGroupProblems } from './mapDatasetUploadStyleGroups'
 
-const group = { id: 'datensatz-b', name: 'Datensatz B' }
-const config = (name: string, styleGroup?: string, categoryKey = 'infravelo/ergebnisse') => ({
-  name,
-  subId: name.toLowerCase(),
+const group = { id: 'datensatz-b', title: 'Datensatz B' }
+const config = (title: string, styleGroup?: string, categoryKey = 'infravelo/ergebnisse') => ({
+  title,
+  subId: title.toLowerCase(),
   styleGroup,
   categoryKey,
 })
@@ -45,5 +45,26 @@ describe('styleGroupProblems', () => {
         })),
       ),
     ).toEqual(['styleGroup "datensatz-b": each config needs its own subId (one may omit it)'])
+  })
+})
+
+describe('styleGroupOfLayerConfig', () => {
+  const upload = {
+    configs: [
+      { title: 'Standard', styleGroup: 'datensatz-b' },
+      { title: 'OFM', subId: 'ofm', styleGroup: 'datensatz-b' },
+      { title: 'Andere', subId: 'andere' },
+    ],
+    styleGroups: [{ ...group, pretitle: 'Radnetz' }],
+  }
+
+  test('finds the group of a layer config by its subId', () => {
+    expect(styleGroupOfLayerConfig(upload, null)).toEqual({ ...group, pretitle: 'Radnetz' })
+    expect(styleGroupOfLayerConfig(upload, 'ofm')?.id).toBe('datensatz-b')
+  })
+
+  test('is null for configs without a group and datasets without style groups', () => {
+    expect(styleGroupOfLayerConfig(upload, 'andere')).toBeNull()
+    expect(styleGroupOfLayerConfig({ ...upload, styleGroups: null }, null)).toBeNull()
   })
 })

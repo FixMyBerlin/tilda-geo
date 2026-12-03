@@ -1,7 +1,7 @@
+import { staticDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 import { requireAdmin } from '@/server/auth/session.server'
 import db from '@/server/db.server'
-import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
-import { parseMapDatasetUploadStyleGroups } from '@/server/uploads/mapDatasetUploadStyleGroups'
+import { styleGroupOfLayerConfig } from '@/server/uploads/mapDatasetUploadStyleGroups'
 import { GetUploadSchema } from '../schema'
 
 export async function getUploadWithRegions(input: { slug: string }, headers: Headers) {
@@ -17,12 +17,9 @@ export async function getUploadWithRegions(input: { slug: string }, headers: Hea
     },
   })
 
-  // Layer-config rows have no style group; it lives on `configs[].styleGroup` and `styleGroups`.
-  const configs = parseMapDatasetUploadConfigs(upload.configs)
-  const styleGroups = parseMapDatasetUploadStyleGroups(upload.styleGroups)
   const styleGroupName = (subId: string | null) => {
-    const config = configs.find((entry) => (entry.subId ?? null) === subId)
-    return styleGroups.find(({ id }) => id === config?.styleGroup)?.name ?? null
+    const styleGroup = styleGroupOfLayerConfig(upload, subId)
+    return styleGroup ? staticDatasetFullName(styleGroup) : null
   }
 
   return {

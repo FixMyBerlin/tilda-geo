@@ -1,3 +1,4 @@
+import { staticDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 import { runWithAuditContextAsync, type AuditContext } from '@/server/audit/auditContext.server'
 import { auditRegionLinksChange } from '@/server/audit/auditRegionLinks.server'
 import db from '@/server/db.server'
@@ -29,7 +30,7 @@ export async function listMapDatasetUploads(input: ListMapDatasetUploadsInput = 
       dataUpdatedNote: true,
       regions: { select: { slug: true }, orderBy: { slug: 'asc' } },
       layerConfigs: {
-        select: { name: true, categoryKey: true },
+        select: { pretitle: true, title: true, subtitle: true, categoryKey: true },
         orderBy: [{ subId: 'asc' }, { id: 'asc' }],
       },
     },
@@ -38,7 +39,10 @@ export async function listMapDatasetUploads(input: ListMapDatasetUploadsInput = 
   return uploads.map(({ regions, layerConfigs, ...upload }) => ({
     ...upload,
     regionSlugs: regions.map((region) => region.slug),
-    configs: layerConfigs,
+    configs: layerConfigs.map((layerConfig) => ({
+      ...layerConfig,
+      fullName: staticDatasetFullName(layerConfig),
+    })),
   }))
 }
 

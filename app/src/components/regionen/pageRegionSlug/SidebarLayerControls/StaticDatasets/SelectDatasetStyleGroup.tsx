@@ -1,4 +1,3 @@
-import { LockClosedIcon } from '@heroicons/react/20/solid'
 import { twJoin } from 'tailwind-merge'
 import { useDataParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useDataParam'
 import { DatasetInfoPanel } from './DatasetInfoPanel'
@@ -9,6 +8,7 @@ import {
   selectStyle,
   type StaticDatasetListItem,
 } from './staticDatasetListItems'
+import { StaticDatasetRowLabel } from './StaticDatasetRowLabel'
 
 type Props = { item: Extract<StaticDatasetListItem, { type: 'styleGroup' }> }
 
@@ -33,25 +33,29 @@ export const SelectDatasetStyleGroup = ({ item }: Props) => {
       <button
         type="button"
         className={twJoin(
-          'relative w-full cursor-pointer p-2 text-left leading-tight text-gray-900 select-none',
+          'relative w-full cursor-pointer px-2 py-[5px] text-left leading-tight text-gray-900 select-none',
           activeStyle ? 'bg-yellow-400' : 'hover:bg-yellow-50',
         )}
         onClick={handleClick}
         aria-pressed={Boolean(activeStyle)}
+        // Tooltip only while a line is cut off
+        title={!activeStyle && (item.pretitle || item.subtitle) ? item.fullName : undefined}
       >
-        <div className="flex justify-between gap-1 font-medium">
-          <span>{item.name}</span>
-          {!isPublic && (
-            <LockClosedIcon
-              className="size-4 flex-none text-gray-400"
-              title="Datensatz nur für angemeldete Nutzer:innen mit Rechten für die Region sichtbar."
-            />
-          )}
-        </div>
+        <StaticDatasetRowLabel
+          pretitle={item.pretitle}
+          title={item.title}
+          subtitle={item.subtitle}
+          selected={Boolean(activeStyle)}
+          isPublic={isPublic}
+        />
       </button>
       {activeStyle && (
         <DatasetInfoPanel dataset={activeStyle.dataset}>
-          <div role="radiogroup" aria-label={`Stil: ${item.name}`} className="flex flex-col gap-1">
+          <div
+            role="radiogroup"
+            aria-label={`Stil: ${item.fullName}`}
+            className="flex flex-col gap-1"
+          >
             {item.styles.map(({ key, dataset }) => (
               <label key={key} className="flex cursor-pointer items-start gap-1.5">
                 <input
@@ -62,8 +66,17 @@ export const SelectDatasetStyleGroup = ({ item }: Props) => {
                   onChange={() => setDataParam(selectStyle(dataParam, styleKeys, key))}
                   className="mt-px size-3.5 shrink-0 border-gray-400 text-yellow-600 focus:ring-yellow-500"
                 />
-                <span className={key === activeKey ? 'font-medium text-gray-900' : 'text-gray-700'}>
-                  {dataset.name}
+                <span>
+                  <span
+                    className={key === activeKey ? 'font-medium text-gray-900' : 'text-gray-700'}
+                  >
+                    {dataset.title}
+                  </span>
+                  {dataset.subtitle && (
+                    <span className="block text-xs leading-[14px] text-gray-500">
+                      {dataset.subtitle}
+                    </span>
+                  )}
                 </span>
               </label>
             ))}
