@@ -2,6 +2,7 @@ local is_mtb_path = require('topics.roads_bikelanes.bikelanes.helper.is_mtb_path
 local has_mapillary_coverage = require('topics.roads_bikelanes.bikelanes.helper.has_mapillary_coverage')
 local contains_substring = require('topics.helper.contains_substring')
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
+local TRAFFIC_SIGN_KEYS = require('topics.helper.traffic_sign_keys')
 local SET = require('topics.helper.sets')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
 local is_adjoining_of_vs_csv = require('topics.roads_bikelanes.pseudo_tags_sidepath.is_adjoining_of_vs_csv')
@@ -61,10 +62,9 @@ local malformed_traffic_sign = TODO.new({
     if (result_tags.category == nil) then return false end
 
     -- Compare raw with sanitized tag and create 'todo' if different
-    if object_tags['traffic_sign'] ~= sanitize_traffic_sign(object_tags['traffic_sign']) then return true end
-    if object_tags['traffic_sign:both'] ~= sanitize_traffic_sign(object_tags['traffic_sign:both']) then return true end
-    if object_tags['traffic_sign:forward'] ~= sanitize_traffic_sign(object_tags['traffic_sign:forward']) then return true end
-    if object_tags['traffic_sign:backward'] ~= sanitize_traffic_sign(object_tags['traffic_sign:backward']) then return true end
+    for _, key in ipairs(TRAFFIC_SIGN_KEYS) do
+      if object_tags[key] ~= sanitize_traffic_sign(object_tags[key]) then return true end
+    end
     return false
   end
 })

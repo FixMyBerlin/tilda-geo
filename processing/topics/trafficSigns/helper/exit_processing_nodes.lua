@@ -1,10 +1,10 @@
+local TRAFFIC_SIGN_KEYS = require('topics.helper.traffic_sign_keys')
 
 ---@param object table
 ---@return boolean
 local function exit_processing_nodes(object)
-  local required_tags = { 'traffic_sign', 'traffic_sign:forward', 'traffic_sign:backward', 'traffic_sign:both' }
-  for _, tag in pairs(required_tags) do
-    if object.tags[tag] then
+  for _, key in ipairs(TRAFFIC_SIGN_KEYS) do
+    if object.tags[key] then
       return false
     end
   end

@@ -15,6 +15,12 @@ The todo priority sets the task priority with the reserved property `mr:priority
 
 The task properties fill the placeholders of the challenge instruction on MapRoulette (`{{osmIdentifier}}`, `{{task_markdown}}`, `{{data_updated_at}}`, `{{blank}}`). The instruction itself is set with [MaprouletteCreate](../../../scripts/MaprouletteCreate/README.md).
 
+## Tag fix campaigns
+
+A campaign with `maprouletteChallenge.tagFix` gets a tag fix challenge: each task carries a `cooperativeWork` with the tags to set, which the mapper can apply in MapRoulette. The rule in [`tagFixes.server.ts`](./tagFixes.server.ts) names the todo the tasks come from (e.g. `malformed_traffic_sign`) and computes the suggestion from the raw OSM values in an internal processing table. Only ways with a safe suggestion become tasks: API v3 takes a tag fix only if every task of the challenge has one, and the type of a challenge is fixed by its first upload. When the raw table is missing, the campaign is skipped, so a tag fix challenge never gets tasks without a fix.
+
+`cooperativeWork` uses the format of API v2 and is provisional in API v3 (https://github.com/maproulette/maproulette-backend/issues/1317).
+
 API v3 is still marked unstable, see https://maproulette.org/api/v3/openapi.json.
 
 ## Token

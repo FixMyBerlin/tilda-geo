@@ -28,8 +28,9 @@ type TaskProperties = {
 /**
  * One MapRoulette task per todo line of the campaign, as GeoJSON Features with the OSM id as feature id.
  * The properties fill the placeholders of the challenge instruction on MapRoulette (`{{task_markdown}}` …).
+ * `todoId` selects the lines; it is the campaign id unless the campaign is a tag fix campaign.
  */
-export async function campaignTaskFeatures(campaignId: TodoId) {
+export async function campaignTaskFeatures(campaignId: string, todoId: TodoId) {
   const osmDataFrom = (await getProcessingMeta())?.osm_data_from ?? null
   const dataUpdatedAt = osmDataFrom ? formatDateTimeBerlin(osmDataFrom) : 'Unknown'
 
@@ -49,7 +50,7 @@ export async function campaignTaskFeatures(campaignId: TodoId) {
         todos_lines.osm_type as osm_type,
         todos_lines.osm_id as osm_id,
         todos_lines.id as id,
-        todos_lines.tags->>${campaignId} as priority,
+        todos_lines.tags->>${todoId} as priority,
         todos_lines.meta->'category' AS kind,
         todos_lines.length as length,
         ST_SnapToGrid(
@@ -62,7 +63,7 @@ export async function campaignTaskFeatures(campaignId: TodoId) {
           0.000001
         ) AS geom
       FROM public.todos_lines as todos_lines
-      WHERE todos_lines.tags ? ${campaignId}
+      WHERE todos_lines.tags ? ${todoId}
       ORDER BY todos_lines.length DESC
       LIMIT ${MAX_TASKS}
     ) AS lines

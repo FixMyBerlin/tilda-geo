@@ -16,6 +16,7 @@ local roads_bikelanes_roads = require('topics.roads_bikelanes.roads_bikelanes_ro
 local exit_processing = require('topics.roads_bikelanes.helper.exit_processing')
 local ACCESS = require('topics.roads_bikelanes.helper.access_restriction')
 local result_tags = require('topics.roads_bikelanes.helper.result_tags')
+local RAW_TRAFFIC_SIGNS = require('topics.roads_bikelanes.bikelanes.raw_traffic_signs')
 
 ---@param object OsmObject
 local function process_roads_bikelanes_way(object)
@@ -23,6 +24,8 @@ local function process_roads_bikelanes_way(object)
 
   ---@type OsmTags
   local object_tags = object.tags
+  -- Read before the transforms below rewrite `object_tags` in place
+  local raw_traffic_signs = RAW_TRAFFIC_SIGNS.read(object_tags)
 
   -- REMINDER: Keep the transform order in sync with `bikelanes/__tests__/bikelanes_lifecycle.test.lua`
   transform_lifecycle_tags(object_tags)
@@ -71,6 +74,7 @@ local function process_roads_bikelanes_way(object)
     cycleways = shared_bikelane_state.cycleways,
     cycleway_presence = shared_bikelane_state.cycleway_presence,
     access = access,
+    raw_traffic_sign_tags = raw_traffic_signs,
   }
 
   roads_bikelanes_sidepath_source_paths(object_tags, object_geom)
