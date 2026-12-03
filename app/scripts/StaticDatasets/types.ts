@@ -81,8 +81,8 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
         editors?: MapDataSourceInspectorEditor[]
         /** @desc See `SidebarInspector/TagsTable/charts/README.md` */
         charts?: InspectorCharts
-        /** @desc `key` = property with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
-        relatedTildaFeatures?: { key: string }
+        /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
+        relatedTildaFeatures?: { keys: string[] }
       } & (
         | { disableTranslations?: false; translations: typeof translations }
         | { disableTranslations: true; translations?: never }

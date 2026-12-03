@@ -43,7 +43,7 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
           sourceDocumentedKeys={sourceData.inspector.documentedKeys}
           sourceId={sourceId}
           charts={sourceData.inspector.charts}
-          relatedTildaFeaturesKey={sourceData.inspector.relatedTildaFeatures?.key}
+          relatedTildaFeaturesKeys={sourceData.inspector.relatedTildaFeatures?.keys}
         />
 
         <ToolsWrapper>
