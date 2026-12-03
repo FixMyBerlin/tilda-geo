@@ -68,7 +68,7 @@ export const ModeFilterSelect = <T extends string>({
     >
       <ListboxButton
         aria-label={`${label}: ${selected.label}`}
-        title={label}
+        title={`${label}: ${selected.label}`}
         className={twJoin(modePanelFilterControlClassName, 'w-full justify-between gap-1 px-1.5')}
       >
         <span className="flex min-w-0 items-center gap-1">
