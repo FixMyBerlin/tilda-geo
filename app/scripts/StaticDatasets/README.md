@@ -60,7 +60,7 @@ Use `--keep-tmp` to keep the files for debugging.
 - By default every feature gets a hash of its whole JSON as `feature.id`. It changes with every edit of the data, so deep links (`f=` in the URL) break with the next upload.
 - For stable, readable ids set `featureIdKeys` in `meta.ts`, e.g. `['element_nr', 'ri']` → `0003_0124.01-0`. The upload writes the joined values to the property `_feature_id`, and the map reads it through MapLibre `promoteId`.
 - The upload stops when a value is missing, an id repeats, or it contains characters other than letters, digits and `_ . : ~ -`.
-- A deep link then is `f=<source checksum>|<feature id>|<minx>|<miny>|<maxx>|<maxy>` (points: `…|<lng>|<lat>`). The source checksum is the Adler-32 (uint32) of the dataset folder name, so it stays the same across uploads.
+- Link format: [Features-Parameter-Deeplinks.md](../../../docs/Features-Parameter-Deeplinks.md). Agents get a finished link from the MCP tool `map_dataset_feature_link`.
 
 ### Formatting & linting
 

@@ -268,5 +268,5 @@ Before completing:
 - Types: `app/scripts/StaticDatasets/types.ts`
 - Examples: `app/scripts/StaticDatasets/geojson/region-berlin/*/meta.ts`
 - Utils: `app/scripts/StaticDatasets/geojson/_utils/`
-- Docs: `docs/Features-Parameter-Deeplinks.md`
+- Deep links to single features: set `featureIdKeys` in `meta.ts` ([README](../../../app/scripts/StaticDatasets/README.md#feature-ids-and-deep-links)); links come from the MCP tool `map_dataset_feature_link`
 - Update script: `app/scripts/StaticDatasets/updateStaticDatasets.ts`

@@ -1,4 +1,6 @@
+import bbox from '@turf/bbox'
 import adler32 from 'adler-32'
+import type { Geometry } from 'geojson'
 import invariant from 'tiny-invariant'
 import { z } from 'zod'
 import type { UrlFeature } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/types'
@@ -19,6 +21,12 @@ function adlerChecksum(s: string) {
   )
   return value
 }
+
+/** `f` coordinates: the point itself, else the bbox; 6 decimals. */
+export const urlFeatureCoordinates = (geometry: Geometry) =>
+  (geometry.type === 'Point' ? geometry.coordinates : bbox(geometry)).map((v) =>
+    Number(v.toFixed(6)),
+  ) as UrlFeature['coordinates']
 
 export const serializeFeaturesParam = (urlFeatures: UrlFeature[]) => {
   return urlFeatures
