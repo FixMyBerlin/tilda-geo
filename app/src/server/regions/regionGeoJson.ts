@@ -1,12 +1,11 @@
 import type { BBox } from 'geojson'
 import { z } from 'zod'
+import { bboxSchema } from '@/lib/bboxSchema'
 import { SIMPLIFY_MAX_ZOOM, SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
 import { warmableTablesKeySet } from '@/server/regions/cacheWarmingSources'
 
 /** GeoJSON 2D bbox stored on Region: [minLng, minLat, maxLng, maxLat]. */
 export type RegionGeoJsonBBox = BBox & [number, number, number, number]
-
-export const regionGeoJsonBBoxSchema = z.tuple([z.number(), z.number(), z.number(), z.number()])
 
 const regionCacheWarmingSchema = z.object({
   minZoom: z.number().int(),
@@ -17,7 +16,7 @@ const regionCacheWarmingSchema = z.object({
 export type RegionCacheWarmingConfig = z.infer<typeof regionCacheWarmingSchema>
 
 export const parseRegionGeoJsonBBox = (value: unknown) => {
-  const parsed = regionGeoJsonBBoxSchema.safeParse(value)
+  const parsed = bboxSchema.safeParse(value)
   return parsed.success ? parsed.data : null
 }
 
