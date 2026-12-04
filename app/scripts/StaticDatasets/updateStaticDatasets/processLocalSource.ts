@@ -3,6 +3,7 @@ import { getStaticDatasetUrlForEnvironment } from '@/components/shared/utils/get
 import type { EnvironmentValues } from '@/server/envSchema'
 import { createUpload, type StaticDatasetsApiConfig } from '../api'
 import type { MetaData } from '../types'
+import { FEATURE_ID_PROPERTY } from './addUniqueIds'
 import { generatePMTilesFile } from './generatePMTilesFile'
 import { isCompressedSmallerThan } from './isCompressedSmallerThan'
 import { uploadFileToS3 } from './uploadFileToS3'
@@ -84,5 +85,6 @@ export async function processLocalSource(
     dataUpdatedNote: metaData.dataUpdatedNote ?? null,
     licence: metaData.licence ?? null,
     licenceOsmCompatible: metaData.licenceOsmCompatible ?? null,
+    promoteId: 'featureIdKeys' in metaData && metaData.featureIdKeys ? FEATURE_ID_PROPERTY : null,
   })
 }

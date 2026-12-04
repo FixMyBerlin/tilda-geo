@@ -99,7 +99,11 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
           </p>
         ) : null}
 
-        <div className="isolate inline-flex rounded-md shadow-sm" role="group" aria-label="Status">
+        <div
+          className="isolate inline-flex max-w-full rounded-md shadow-sm"
+          role="group"
+          aria-label="Status"
+        >
           {Object.values(ReviewEntryStatus).map((status) => (
             <button
               key={status}
@@ -108,11 +112,14 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
               onClick={() => setStatus.mutate(status)}
               className={twMerge(
                 entry.status === status ? buttonStylesOnYellow : buttonStyles,
-                '-ml-px rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
+                '-ml-px min-w-0 rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
               )}
               aria-pressed={entry.status === status}
+              title={statusStyles[status].label}
             >
-              {statusStyles[status].label}
+              <span className="min-w-0 truncate whitespace-nowrap">
+                {statusStyles[status].label}
+              </span>
             </button>
           ))}
         </div>

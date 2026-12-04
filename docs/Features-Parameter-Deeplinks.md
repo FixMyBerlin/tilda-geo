@@ -4,15 +4,16 @@ This document explains how to construct the `f` URL parameter to create deeplink
 
 ## Deeplink Components
 
-A working deeplink requires three URL parameters working together:
+A working deeplink needs these URL parameters together:
 
 | Parameter | Purpose                                                  |
 | --------- | -------------------------------------------------------- |
 | `map`     | Positions the viewport near the feature (`zoom/lat/lon`) |
 | `config`  | Ensures the referenced layers are visible                |
+| `data`    | Same for static datasets (instead of `config`)           |
 | `f`       | Selects the feature(s) to highlight and inspect          |
 
-All three must be set correctly for the deeplink to work. If the `config` doesn't have the layer visible, or the `map` viewport is too far away, the feature won't be shown.
+All must be set correctly for the deeplink to work. If the layer is not visible, or the `map` viewport is too far away, the feature won't be shown.
 
 **Example URL:**
 
@@ -50,9 +51,9 @@ The [mapping in `url.ts`](../app/src/components/regionen/pageRegionSlug/hooks/us
 
 ### For static data
 
-Deep links to static data sources are harder to create manually. The `sourceNumericId` is computed as an **Adler-32 checksum** of the dataset's `sourceId` string.
+Agents: build the link with the MCP tool `map_dataset_feature_link` instead of by hand.
 
-The `sourceId` is derived from the folder name via [`updateStaticDatasets.ts`](../app/scripts/StaticDatasets/updateStaticDatasets.ts) — see `uploadSlug`. See [`serializeFeaturesParam()` in `useFeaturesParam.ts`](../app/src/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/useFeaturesParam.ts) for the checksum fallback logic.
+The `sourceNumericId` is the Adler-32 (uint32) of the upload slug (= dataset folder name), see `serializeFeaturesParam()` in [`featuresParamCodec.ts`](../app/src/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/featuresParamCodec.ts). `data` takes `<upload slug>--<subId>` (just the slug for the primary view).
 
 ## `featureId`
 
@@ -67,11 +68,8 @@ TILDA sources use OSM-derived IDs:
 
 ### For static data
 
-The `featureId` is an **Adler-32 checksum** of the entire feature JSON (`JSON.stringify(feature)`), computed during upload.
-
-This makes deep links to static data features impractical to create manually.
-
-Note: In the future, we will validate that IDs are unique for a dataset and reuse those IDs. See [`addUniqueIds.ts`](../app/scripts/StaticDatasets/updateStaticDatasets/addUniqueIds.ts).
+- With `featureIdKeys` in `meta.ts`: the property `_feature_id` (e.g. `0003_0124.01-0`). Stable across uploads. See [StaticDatasets README](../app/scripts/StaticDatasets/README.md#feature-ids-and-deep-links).
+- Without: an Adler-32 hash of the feature JSON in `feature.id`. It changes with every upload, so links break.
 
 ## Coordinates (`coord1`, `coord2`, `coord3`, `coord4`)
 

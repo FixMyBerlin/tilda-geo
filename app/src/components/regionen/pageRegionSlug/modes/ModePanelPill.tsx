@@ -9,17 +9,26 @@ type Props = {
 } & ComponentPropsWithoutRef<'span'>
 
 /** Capsule chip for mode lists and headers (status, comments, open/closed). */
-export const ModePanelPill = ({ children, className, backgroundColor, style, ...props }: Props) => (
+/** Single line: grows with its text up to the cell width, then truncates text labels with `…` and a tooltip. */
+export const ModePanelPill = ({
+  children,
+  className,
+  backgroundColor,
+  style,
+  title,
+  ...props
+}: Props) => (
   <span
+    title={title ?? (typeof children === 'string' ? children : undefined)}
     className={twMerge(
-      'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
+      'inline-flex max-w-full shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
       backgroundColor ? 'text-white' : 'bg-gray-100 text-gray-700',
       className,
     )}
     style={backgroundColor ? { ...style, backgroundColor } : style}
     {...props}
   >
-    {children}
+    {typeof children === 'string' ? <span className="min-w-0 truncate">{children}</span> : children}
   </span>
 )
 

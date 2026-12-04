@@ -5,6 +5,7 @@ import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useR
 import { reviewEntriesQueryOptions } from '@/server/regions/regionQueryOptions'
 import type { ReviewStatus } from '@/shared/reviewLists/reviewListStatusStyles'
 import { useMapExtentFilter } from '../useMapExtentFilter'
+import { matchesReviewListFilters } from './reviewListsModeFilters'
 import { useReviewListsModeParam } from './useReviewListsModeParam'
 import { useSelectedReviewList } from './useSelectedReviewList'
 
@@ -33,7 +34,7 @@ const firstPosition = (geometry: Geometry) => {
 }
 
 /**
- * Entries of the selected review list: all of them (`features`), after the status/source/search
+ * Entries of the selected review list: all of them (`features`), after the status/source/search/property
  * filters (`matchingFilters`) and after the map extent filter as well (`entries`). The list rows
  * and the count in the filter bar both call it; React Query fetches once.
  */
@@ -46,7 +47,6 @@ export const useReviewListEntries = () => {
     enabled: selectedListId !== undefined,
   })
   const features: ReviewListEntryFeature[] = data?.featureCollection.features ?? []
-  const search = reviewListsMode.search ?? ''
   const passesExtent = useMapExtentFilter(reviewListsMode.extent ?? 'view')
 
   const matchingFilters = features
@@ -54,15 +54,7 @@ export const useReviewListEntries = () => {
     .filter(
       (entry): entry is { feature: ReviewListEntryFeature; coordinates: [number, number] } => {
         if (!entry.coordinates) return false // skip empty/degenerate geometry
-        const props = entry.feature.properties
-        if (reviewListsMode.status && props.status !== reviewListsMode.status) return false
-        if (reviewListsMode.source && props.source !== reviewListsMode.source) return false
-        if (search) {
-          const haystack =
-            `${props.id} ${props.authorName ?? ''} ${props.authorOsmName ?? ''} ${JSON.stringify(props.data ?? {})}`.toLowerCase()
-          if (!haystack.includes(search.toLowerCase())) return false
-        }
-        return true
+        return matchesReviewListFilters(entry.feature.properties, reviewListsMode)
       },
     )
     // The first vertex stays the hover/click position; the extent filter uses the whole

@@ -1,4 +1,6 @@
+import bbox from '@turf/bbox'
 import adler32 from 'adler-32'
+import type { Geometry } from 'geojson'
 import invariant from 'tiny-invariant'
 import { z } from 'zod'
 import type { UrlFeature } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/types'
@@ -20,6 +22,12 @@ function adlerChecksum(s: string) {
   return value
 }
 
+/** `f` coordinates: the point itself, else the bbox; 6 decimals. */
+export const urlFeatureCoordinates = (geometry: Geometry) =>
+  (geometry.type === 'Point' ? geometry.coordinates : bbox(geometry)).map((v) =>
+    Number(v.toFixed(6)),
+  ) as UrlFeature['coordinates']
+
 export const serializeFeaturesParam = (urlFeatures: UrlFeature[]) => {
   return urlFeatures
     .map((f) => {
@@ -30,7 +38,9 @@ export const serializeFeaturesParam = (urlFeatures: UrlFeature[]) => {
     .join(',')
 }
 
-const Ids = [z.coerce.number(), z.union([z.coerce.number(), z.string()])] as const
+// Readable feature ids (`promoteId`) such as "0123" or "1.10" stay strings; only round-trip numbers become numbers.
+const FeatureId = z.string().transform((s) => (String(Number(s)) === s ? Number(s) : s))
+const Ids = [z.coerce.number(), FeatureId] as const
 const Point = [longitude, latitude] as const
 const QuerySchema = z.union([z.tuple([...Ids, ...Point]), z.tuple([...Ids, ...Point, ...Point])])
 

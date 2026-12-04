@@ -23,9 +23,9 @@ export const ReviewEntryProperties = ({ properties }: Props) => {
               className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] items-baseline gap-x-2 px-2.5 py-1.5"
             >
               <dt className="flex min-w-0 items-center gap-1 font-medium text-gray-500">
-                <span className="truncate" title={label}>
+                <code className="truncate" title={label}>
                   {label}
-                </span>
+                </code>
                 {isMarkdown ? <SvgMarkdown className="size-3.5 shrink-0" /> : null}
               </dt>
               {isMarkdown ? (

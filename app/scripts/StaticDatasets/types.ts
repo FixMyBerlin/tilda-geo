@@ -164,6 +164,8 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         mapRenderFormat?: 'pmtiles' | 'geojson' | 'auto'
         /** @desc The GeoJSON was already checked (e.g. once with the check on). Skips the GeoJSON check and writes the intermediate file without indentation, so very large files fit into memory. Default: false */
         geojsonPrevalidated?: boolean
+        /** @desc Properties whose values, joined with `-`, form a readable feature id that survives re-uploads, e.g. for deep links. Without it, the id is a hash of the whole feature and changes with every edit. */
+        featureIdKeys?: [string, ...string[]]
         /** @desc Configuration for user-selectable datasets */
         configs: MapDataDatasetsSource[]
         /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */

@@ -55,6 +55,13 @@ Use `--keep-tmp` to keep the files for debugging.
   ```
 - The files are uncompressed and stored in the temp folder, then transformed, then processed (tippacanoe)
 
+### Feature ids and deep links
+
+- By default every feature gets a hash of its whole JSON as `feature.id`. It changes with every edit of the data, so deep links (`f=` in the URL) break with the next upload.
+- For stable, readable ids set `featureIdKeys` in `meta.ts`, e.g. `['element_nr', 'ri']` → `0003_0124.01-0`. The upload writes the joined values to the property `_feature_id`, and the map reads it through MapLibre `promoteId`.
+- The upload stops when a value is missing, an id repeats, or it contains characters other than letters, digits and `_ . : ~ -`.
+- Link format: [Features-Parameter-Deeplinks.md](../../../docs/Features-Parameter-Deeplinks.md). Agents get a finished link from the MCP tool `map_dataset_feature_link`.
+
 ### Formatting & linting
 
 - `bun run format` (Husky pre-commit) runs `format:static-datasets-code` — `oxfmt.static-datasets-code.config.mjs` on `scripts/StaticDatasets` and `scripts/StaticDatasets/geojson` (skips `*.geojson`, `*.json`, `_geojson_temp` via config). Second path is required: `geojson/` is gitignored, so oxfmt would not enter the symlink otherwise.

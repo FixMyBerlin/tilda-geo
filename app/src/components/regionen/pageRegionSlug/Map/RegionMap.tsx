@@ -155,7 +155,7 @@ export const RegionMap = () => {
     if (!isProd) {
       // Our app relies on a unique `feature.id`. Without it, the uniqueness check below fails as do the hover/select feautres on the map.
       // Remember that the `feature.id` has to be an integer, otherwise Maplibre will silently remove it.
-      // There is a workaround to use strings by using `promoteId` but for now we focus on fixing the source data.
+      // String ids need `promoteId`: static datasets with `featureIdKeys` in `meta.ts` use it, all others keep an integer hash.
       const featuresWithoutId = features?.filter((f) => f.id === undefined)
       if (featuresWithoutId?.length) {
         console.warn(
