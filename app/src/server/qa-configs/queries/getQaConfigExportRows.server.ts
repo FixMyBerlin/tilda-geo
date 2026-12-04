@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { currentUrlVersion } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/migrateUrl'
 import { serializeMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParam'
 import { formatDateTimeBerlin } from '@/components/shared/date/formatDateBerlin'
 import { getAppBaseUrl } from '@/components/shared/utils/getAppBaseUrl'
@@ -77,7 +78,7 @@ function buildTildaLink(input: {
     lng: input.centroidLng,
   })
   const qa = JSON.stringify({ key: input.configSlug })
-  const params = new URLSearchParams({ map, qa, v: '3' })
+  const params = new URLSearchParams({ map, qa, v: String(currentUrlVersion) })
   return `${origin}/regionen/${input.regionSlug}/qa?${params.toString()}`
 }
 
