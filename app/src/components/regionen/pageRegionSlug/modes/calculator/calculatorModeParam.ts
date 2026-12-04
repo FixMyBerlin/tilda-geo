@@ -15,6 +15,8 @@ import type { DrawArea } from './drawing/drawAreaTypes'
  *   dataset, so `{}` is "no filter" where a dataset has one.
  * - `style` colors the features by the values of one tag (a group-by key of the dataset).
  *   Without it all features have the color of their part.
+ * - `mapFilter: false` sums without the map filter (`filter` param); omitted the sums take the
+ *   conditions of the map filter they can (`useCalculatorMapFilter.ts`).
  * - `areas` are the drawn areas as one GeoJSON geometry: a `Polygon`, or a `MultiPolygon` for
  *   several areas. That is how Prüfeinträge store their geometry. Unlike `notes.new` /
  *   `review.new` the areas stay in the URL in other modes, so a look at the map does not
@@ -37,6 +39,7 @@ export const zodCalculatorModeParam = z.object({
     .catch(undefined),
   style: z.string().optional().catch(undefined),
   areas: zodAreasParam.optional().catch(undefined),
+  mapFilter: z.literal(false).optional().catch(undefined),
 })
 
 export type CalculatorModeParam = z.infer<typeof zodCalculatorModeParam>
@@ -63,6 +66,7 @@ export const compactCalculatorModeParam = (param: CalculatorModeParam) => {
   if (param.filter) next.filter = param.filter
   if (param.style) next.style = param.style
   if (param.areas) next.areas = param.areas
+  if (param.mapFilter === false) next.mapFilter = false
   return Object.keys(next).length > 0 ? next : undefined
 }
 

@@ -24,6 +24,7 @@ type Props = {
   dataset: NonNullable<ReturnType<typeof useCalculatorDatasets>['activeDataset']>
   filter: CalculatorFilter
   onToggleFilter: (key: string, value: string) => void
+  rowMatchesMapFilter: (properties: Record<string, string>) => boolean
 }
 
 const wholeNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
@@ -55,7 +56,12 @@ const percentFormatter = new Intl.NumberFormat('de-DE', {
  * Body of the Summieren panel: computes the per-area metric summary from the rows of the server
  * (`useCalculatorQuery`) and renders it with <CalculatorBreakdown>.
  */
-export const CalculatorResult = ({ dataset, filter, onToggleFilter }: Props) => {
+export const CalculatorResult = ({
+  dataset,
+  filter,
+  onToggleFilter,
+  rowMatchesMapFilter,
+}: Props) => {
   const { sumKeys, groupByKeys, parts } = dataset
   const { data, isPlaceholderData, isError } = useCalculatorQuery()
   const styleColors = useCalculatorStyleColors()
@@ -69,7 +75,7 @@ export const CalculatorResult = ({ dataset, filter, onToggleFilter }: Props) => 
 
   const summary = data
     ? calculateMetricSummaryForAreas({
-        rows: data.rows,
+        rows: data.rows.filter((row) => rowMatchesMapFilter(row.properties)),
         areaIds: drawAreas.map((area) => area.id),
         metrics,
         groupByKeys,
