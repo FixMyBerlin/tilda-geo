@@ -6,6 +6,10 @@ const mapOverlayRadiusClassName = 'rounded'
 /** Desktop category / layer-controls sheet. Fits subcategory dropdowns (`w-50` + `px-2`). */
 export const mapOverlayLayerControlsWidthClassName = 'w-54'
 
+/** Right of the open sheet with a small gap: inset + sheet width (`w-54`) + gap. */
+export const mapOverlayRightOfLayerControlsClassName =
+  'left-[calc(var(--map-overlay-inset)+13.5rem+0.5rem)]'
+
 /**
  * The same in pixels, with the overlay inset on both sides, for overlays that are placed by
  * pixel (the loupe of the Messen mode): the open sheet, and its button while it is closed.
