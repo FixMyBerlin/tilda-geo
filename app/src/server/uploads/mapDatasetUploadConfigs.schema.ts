@@ -4,7 +4,7 @@ import {
   inspectorChartsSchema,
 } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { Prisma } from '@/prisma/generated/client'
-import type { StaticDatasetLayer, StaticDatasetMapFilter } from '@/scripts/StaticDatasets/types'
+import type { StaticDatasetLayer } from '@/scripts/StaticDatasets/types'
 
 const osmIdConfigSchema = z.union([
   z.object({ osmType: z.string(), osmId: z.string() }),
@@ -53,17 +53,36 @@ const inspectorEnabledSchema = z.looseObject({
   relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
 
-/** The resolved `mapFilter` of a config (`StaticDatasetMapFilter`): the upload script reads the values from the data file. */
-const mapFilterSchema = z.object({
+/**
+ * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
+ * only), a text it contains (`text`), a range slider (`number`).
+ */
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'text', 'number'])
+
+export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
+
+/** The ends and the step of a range slider. */
+export const mapFilterRangeSchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive(),
+})
+
+/** The `mapFilter` of a config as the upload script stores it, resolved against the data file. */
+const staticDatasetMapFilterSchema = z.object({
   keys: z.array(
     z.object({
       key: z.string(),
-      kind: z.enum(['enum', 'text', 'number']),
+      kind: staticDatasetMapFilterKindSchema,
+      /** `enum`: the distinct values of the data file, as the map compares them (`to-string`). */
       values: z.array(z.string()).optional(),
-      range: z.object({ min: z.number(), max: z.number(), step: z.number().positive() }).optional(),
+      /** `number` */
+      range: mapFilterRangeSchema.optional(),
     }),
   ),
 })
+
+export type StaticDatasetMapFilter = z.infer<typeof staticDatasetMapFilterSchema>
 
 const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
 
@@ -98,7 +117,7 @@ const mapDatasetUploadConfigEntrySchema = z.looseObject({
   inspector: inspectorSchema.optional(),
   legends: z.array(legendSchema).nullish(),
   osmIdConfig: osmIdConfigSchema.nullish(),
-  mapFilter: mapFilterSchema.optional(),
+  mapFilter: staticDatasetMapFilterSchema.optional(),
 })
 
 export const mapDatasetUploadConfigsSchema = z

@@ -84,6 +84,13 @@ const mapOverlayInspectorAwareRightClassName =
   'right-[calc(var(--inspector-width)+var(--map-overlay-inset)+min(var(--inspector-width),var(--map-overlay-inset)))]'
 
 /**
+ * `right` for overlays in the top row that must end before the search/zoom column: its `right`
+ * (`mapOverlayInspectorAwareRightClassName`) + its width (`w-8.5`) + a gap.
+ */
+export const mapOverlayLeftOfTopRightControlsClassName =
+  'right-[calc(var(--inspector-width)+var(--map-overlay-inset)+min(var(--inspector-width),var(--map-overlay-inset))+2.125rem+0.5rem)]'
+
+/**
  * Open place-search / mode-filter search field: magnifier + input + X in one 40px bar.
  */
 export const mapOverlaySearchFieldClassName = twMerge(

@@ -22,7 +22,7 @@ describe('matchesReviewListFilters', () => {
   })
 
   it('filters by property conditions', () => {
-    expect(matchesReviewListFilters(entry, { by: { prioritaet: '1' } })).toBe(true)
+    expect(matchesReviewListFilters(entry, { by: { prioritaet: ['1'] } })).toBe(true)
     expect(matchesReviewListFilters(entry, { by: { prioritaet: ['2', '3'] } })).toBe(false)
     expect(matchesReviewListFilters(entry, { by: { laenge_m: { min: 100 } } })).toBe(true)
   })

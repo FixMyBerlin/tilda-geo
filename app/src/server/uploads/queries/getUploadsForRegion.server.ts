@@ -4,7 +4,6 @@ import type {
   MetaDataFileLevelMetadata,
   MetaDataSystemLayer,
   MetaDataUser,
-  StaticDatasetMapFilter,
 } from '@/scripts/StaticDatasets/types'
 import { getAppSession } from '@/server/auth/session.server'
 import { memberRegionIds } from '@/server/authorization/isAdminOrRegionMember.server'
@@ -13,7 +12,10 @@ import {
   categoryPresentationForConfigCategory,
   loadMapDatasetCategoryMap,
 } from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
-import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import {
+  parseMapDatasetUploadConfigs,
+  type StaticDatasetMapFilter,
+} from '@/server/uploads/mapDatasetUploadConfigs.schema'
 import { parseMapDatasetUploadStyleGroups } from '@/server/uploads/mapDatasetUploadStyleGroups'
 
 type UploadFields = {

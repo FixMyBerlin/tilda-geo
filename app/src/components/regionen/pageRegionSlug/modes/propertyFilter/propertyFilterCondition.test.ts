@@ -16,7 +16,7 @@ describe('matchesPropertyFilterConditions', () => {
 
   test('values are alternatives, keys must all match', () => {
     expect(matchesPropertyFilterConditions(data, { prioritaet: ['1', '2'] })).toBe(true)
-    expect(matchesPropertyFilterConditions(data, { prioritaet: '3' })).toBe(false)
+    expect(matchesPropertyFilterConditions(data, { prioritaet: ['3'] })).toBe(false)
     expect(
       matchesPropertyFilterConditions(data, { prioritaet: ['2'], laenge_m: { max: 100 } }),
     ).toBe(false)
@@ -50,15 +50,14 @@ describe('propertyFilterConditionSummary', () => {
 })
 
 describe('condition helpers', () => {
-  test('one value is a plain string, none is undefined', () => {
-    expect(valuesCondition(['a'])).toBe('a')
-    expect(valuesCondition(['a', 'b'])).toEqual(['a', 'b'])
+  test('values are a list, none is undefined', () => {
+    expect(valuesCondition(['a'])).toEqual(['a'])
     expect(valuesCondition([])).toBeUndefined()
   })
 
   test('compact drops empty conditions', () => {
-    expect(compactPropertyFilterConditions({ a: [], b: {}, c: { q: ' ' }, d: 'x' })).toEqual({
-      d: 'x',
+    expect(compactPropertyFilterConditions({ a: [], b: {}, c: { q: ' ' }, d: ['x'] })).toEqual({
+      d: ['x'],
     })
     expect(compactPropertyFilterConditions({ a: [] })).toBeUndefined()
   })

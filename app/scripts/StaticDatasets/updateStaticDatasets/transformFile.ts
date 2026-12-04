@@ -1,10 +1,9 @@
 import path from 'node:path'
 import { styleText } from 'node:util'
 import { getIssues } from '@placemarkio/check-geojson'
-import type { StaticDatasetMapFilterInput } from '../types'
 import { import_ } from '../utils/import_'
 import { addFeatureIdProperty, addUniqueIds } from './addUniqueIds'
-import { deriveMapFilter } from './deriveMapFilter'
+import { deriveMapFilter, type StaticDatasetMapFilterInput } from './deriveMapFilter'
 import { getDecompressedFilename } from './getDecompressedFilename'
 import { validateProjection } from './validateProjection'
 
@@ -70,9 +69,7 @@ export const transformFile = async (
 
   data = addUniqueIds(data)
   if (featureIdKeys) data = addFeatureIdProperty(data, featureIdKeys)
-  const resolvedMapFilter = mapFilter
-    ? deriveMapFilter((data as { features?: [] }).features ?? [], mapFilter)
-    : undefined
+  const resolvedMapFilter = mapFilter ? deriveMapFilter(data, mapFilter) : undefined
 
   const outputFullFilename = path.join(outputFolder, `${datasetFolderName}.transformed.geojson`)
   // Indentation only helps people read the file; tippecanoe does not need it

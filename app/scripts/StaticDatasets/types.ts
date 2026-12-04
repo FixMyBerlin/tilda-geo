@@ -12,38 +12,7 @@ import type {
 } from '@/components/regionen/pageRegionSlug/mapData/types'
 import type { InspectorCharts } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
-
-/** @desc How the map filter offers a property: checkboxes (`enum`), a text it contains (`text`), a range slider (`number`) */
-export type StaticDatasetMapFilterKind = 'enum' | 'text' | 'number'
-
-/** @desc A property of the data file the map filter offers, with optional overrides of what the upload script derives from the data */
-export type StaticDatasetMapFilterKeyInput =
-  | string
-  | {
-      key: string
-      /** @desc Default: `number` when every value is a number (also as a string like `"24.0"`), `enum` for up to 30 distinct values, else `text` */
-      kind?: StaticDatasetMapFilterKind
-      /** @desc `number` only: the ends and the step of the slider. Default: derived from the values */
-      min?: number
-      max?: number
-      step?: number
-    }
-
-/** @desc The map filter of a dataset as written in `meta.ts`: the properties of the data file that can be filtered */
-export type StaticDatasetMapFilterInput = { keys: StaticDatasetMapFilterKeyInput[] }
-
-/** @desc A property of the map filter as the upload script stores it with each config: everything the app needs is resolved */
-export type StaticDatasetMapFilterKey = {
-  key: string
-  kind: StaticDatasetMapFilterKind
-  /** @desc `enum`: the distinct values of the data file, as the map compares them (`to-string`) */
-  values?: string[]
-  /** @desc `number`: the ends and the step of the slider */
-  range?: { min: number; max: number; step: number }
-}
-
-/** @desc The map filter of a dataset as stored with each config on `MapDatasetUpload.configs` */
-export type StaticDatasetMapFilter = { keys: StaticDatasetMapFilterKey[] }
+import type { StaticDatasetMapFilterInput } from './updateStaticDatasets/deriveMapFilter'
 
 // a modified version of MapDataDatasetsSource from '../../src/regionen/[regionSlug]/_mapData/types'
 type MapDataDatasetsSourceBase = {

@@ -12,6 +12,7 @@ import { ModeFilterPopover } from '../ModeFilterPopover'
 import { modeFilterMenuHeadingClassName, modePanelFilterControlClassName } from '../modePanel.const'
 import {
   conditionRange,
+  classifyCondition,
   conditionValues,
   propertyFilterConditionSummary,
   rangeCondition,
@@ -106,8 +107,8 @@ const fitsKind = (
   condition: PropertyFilterCondition | undefined,
 ) => {
   if (condition === undefined) return true
-  const isValues = typeof condition === 'string' || Array.isArray(condition)
-  return filterKey.kind === 'enum' ? isValues : !isValues && !('q' in condition)
+  const { kind } = classifyCondition(condition)
+  return kind === (filterKey.kind === 'enum' ? 'values' : 'range')
 }
 
 type Props = {

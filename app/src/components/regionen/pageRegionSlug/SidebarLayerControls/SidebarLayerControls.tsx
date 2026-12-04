@@ -15,6 +15,7 @@ import { Categories } from './Categories/Categories'
 import { useLayerControlsActions, useLayerControlsOpen } from './layer-controls-store'
 import { LayerControlsCloseButton } from './LayerControlsCloseButton'
 import { LayerControlsOpenButton } from './LayerControlsOpenButton'
+import { LayerControlsTopRow } from './LayerControlsTopRow'
 import { StaticDatasetCategories } from './StaticDatasets/StaticDatasetCategories'
 import { StreetImageryControls } from './StreetImagery/StreetImageryControls'
 
@@ -57,41 +58,23 @@ export const SidebarLayerControls = () => {
   return (
     <>
       <AnimatePresence>
-        {!open && (
-          <motion.div
-            key="layer-controls-open"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            transition={{ duration: 0.15 }}
-            className="absolute top-[var(--map-overlay-inset)] left-[var(--map-overlay-inset)] z-30"
-          >
+        {open ? (
+          <LayerControlsTopRow key="open" className={mapOverlayRightOfLayerControlsClassName}>
+            <LayerControlsCloseButton
+              onClick={() => setOpenForMode(mode, false)}
+              aria-controls={PANEL_ID}
+              data-testid={playwrightTestId('sidebar-layer-controls-close')}
+            />
+          </LayerControlsTopRow>
+        ) : (
+          <LayerControlsTopRow key="closed" className="left-(--map-overlay-inset)">
             <LayerControlsOpenButton
               expanded={false}
               onClick={() => setOpenForMode(mode, true)}
               aria-controls={PANEL_ID}
               data-testid={playwrightTestId('sidebar-layer-controls-open')}
             />
-          </motion.div>
-        )}
-        {open && (
-          <motion.div
-            key="layer-controls-close"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            transition={{ duration: 0.15 }}
-            className={twJoin(
-              'absolute top-(--map-overlay-inset) z-30',
-              mapOverlayRightOfLayerControlsClassName,
-            )}
-          >
-            <LayerControlsCloseButton
-              onClick={() => setOpenForMode(mode, false)}
-              aria-controls={PANEL_ID}
-              data-testid={playwrightTestId('sidebar-layer-controls-close')}
-            />
-          </motion.div>
+          </LayerControlsTopRow>
         )}
       </AnimatePresence>
 

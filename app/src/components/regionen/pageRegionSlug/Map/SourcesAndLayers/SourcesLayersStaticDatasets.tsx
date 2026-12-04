@@ -2,6 +2,7 @@ import { Source } from 'react-map-gl/maplibre'
 import { useMapDebugDebugLayerStyles } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapDebugState'
 import { useDataParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useDataParam'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
+import { useMapFilterStaticLayerFilters } from '@/components/regionen/pageRegionSlug/mapFilter/useMapFilterLayerFilters'
 import {
   createDatasetSourceLayerKey,
   createSourceKeyStaticDatasets,
@@ -45,6 +46,9 @@ export const SourcesStaticDatasets = () => {
 export const LayersStaticDatasets = () => {
   const debugLayerStyles = useMapDebugDebugLayerStyles()
   const visibleDatasets = useSelectedDatasets()
+  const featureFilters = new Map(
+    useMapFilterStaticLayerFilters().map(({ sourceKey, matching }) => [sourceKey, matching]),
+  )
 
   const entries = visibleDatasets.flatMap(({ id, subId, mapRenderFormat, layers }) => {
     const sourceKey = createSourceKeyStaticDatasets(id, subId)
@@ -65,6 +69,7 @@ export const LayersStaticDatasets = () => {
           debugLayerStyles,
           beforeId: ('beforeId' in layer && layer.beforeId) || 'atlas-app-beforeid-fallback',
           ...(sourceLayer && { sourceLayer }),
+          featureFilter: featureFilters.get(sourceKey),
         }),
       }
     })

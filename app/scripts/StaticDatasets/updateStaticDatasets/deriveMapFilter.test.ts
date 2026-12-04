@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { deriveMapFilter } from './deriveMapFilter'
 
-const features = (key: string, values: unknown[]) =>
-  values.map((value) => ({ properties: { [key]: value } }))
+const features = (key: string, values: unknown[]) => ({
+  features: values.map((value) => ({ properties: { [key]: value } })),
+})
 
 describe('deriveMapFilter()', () => {
   test('a property with few distinct values is an enum with its sorted values', () => {
@@ -14,7 +15,14 @@ describe('deriveMapFilter()', () => {
 
   test('empty values and missing properties are not values', () => {
     const result = deriveMapFilter(
-      [{ properties: { a: 'x' } }, { properties: { a: '' } }, { properties: { a: '  ' } }, {}],
+      {
+        features: [
+          { properties: { a: 'x' } },
+          { properties: { a: '' } },
+          { properties: { a: '  ' } },
+          {},
+        ],
+      },
       { keys: ['a'] },
     )
     expect(result.keys[0]).toEqual({ key: 'a', kind: 'enum', values: ['x'] })
@@ -84,7 +92,7 @@ describe('deriveMapFilter()', () => {
   })
 
   test('keeps the order of the keys', () => {
-    const data = [{ properties: { a: 'x', b: 'y' } }]
+    const data = { features: [{ properties: { a: 'x', b: 'y' } }] }
     expect(deriveMapFilter(data, { keys: ['b', 'a'] }).keys.map(({ key }) => key)).toEqual([
       'b',
       'a',

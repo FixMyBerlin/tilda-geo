@@ -1,53 +1,87 @@
 import { z } from 'zod'
 
+const valuesConditionSchema = z.array(z.string())
+const rangeConditionSchema = z.strictObject({
+  min: z.number().optional(),
+  max: z.number().optional(),
+})
+const textConditionSchema = z.strictObject({ q: z.string() })
+
 /**
  * A filter condition on one property of a feature, as stored in the URL. Shared by the review list
- * filters (`review` param, `by`) and meant for the map filter (`filter` param), which uses the same
- * shape and rules:
+ * filters (`review` param, `by`) and the map filter (`filter` param, `mapFilter/`):
  *
- * - one value or several (`string | string[]`): the property is one of them (OR)
+ * - values (`string[]`): the property is one of them (OR)
  * - `{ min?, max? }`: the property is a number in the range, ends included
  * - `{ q }`: the property contains the text, ignoring case
  *
  * All conditions of a filter must match (AND). A missing property is the empty value `''`.
  */
-export const zodPropertyFilterCondition = z.union([
-  z.string(),
-  z.array(z.string()),
-  z.strictObject({ min: z.number().optional(), max: z.number().optional() }),
-  z.strictObject({ q: z.string() }),
+const zodPropertyFilterCondition = z.union([
+  valuesConditionSchema,
+  rangeConditionSchema,
+  textConditionSchema,
 ])
 
 export type PropertyFilterCondition = z.infer<typeof zodPropertyFilterCondition>
 
-/** Conditions by property key. */
-export type PropertyFilterConditions = Record<string, PropertyFilterCondition>
+/**
+ * Conditions by property key. A condition that does not parse is dropped on its own, so a stale
+ * link keeps the others.
+ */
+export const zodPropertyFilterConditions = z
+  .record(z.string(), zodPropertyFilterCondition.optional().catch(undefined))
+  .transform((conditions) =>
+    Object.fromEntries(
+      Object.entries(conditions).filter(
+        (entry): entry is [string, PropertyFilterCondition] => entry[1] !== undefined,
+      ),
+    ),
+  )
 
-export type PropertyFilterRange = { min?: number; max?: number }
+export type PropertyFilterConditions = z.infer<typeof zodPropertyFilterConditions>
 
-/** Plain numbers only, also as a string like `"507.6"`; `"1,5"` or `"2 m"` are text. */
-const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/
+export type PropertyFilterRange = z.infer<typeof rangeConditionSchema>
 
-export const isPropertyFilterNumber = (text: string) => NUMBER_PATTERN.test(text)
+/** A condition tagged with its kind. */
+export const classifyCondition = (condition: PropertyFilterCondition) => {
+  if (Array.isArray(condition)) return { kind: 'values' as const, values: condition }
+  if ('q' in condition) return { kind: 'text' as const, q: condition.q }
+  return { kind: 'range' as const, range: condition }
+}
+
+/**
+ * Plain numbers only, also as a string like `"507.6"`; `"1,5"` or `"2 m"` are text. The SQL of the
+ * map filter uses its `.source`, which Postgres reads the same.
+ */
+export const PROPERTY_FILTER_NUMBER_PATTERN = /^-?\d+(\.\d+)?$/
+
+export const isPropertyFilterNumber = (text: string) => PROPERTY_FILTER_NUMBER_PATTERN.test(text)
+
+/** Drops the floating point noise of a product like `0.1 * 3`. */
+export const withoutFloatNoise = (value: number) => Number(value.toPrecision(12))
+
+/** `value` rounded (`Math.floor`, `Math.ceil`) onto the grid of `step`. */
+export const roundToStep = (round: (value: number) => number, value: number, step: number) =>
+  withoutFloatNoise(round(withoutFloatNoise(value / step)) * step)
 
 /** A property as the text that is compared: trimmed, a missing property is `''`. */
 export const propertyFilterText = (value: unknown) =>
   value === null || value === undefined ? '' : String(value).trim()
 
 /** The checked values of a condition (none for a range or a text condition). */
-export const conditionValues = (condition: PropertyFilterCondition | undefined) =>
-  typeof condition === 'string' ? [condition] : Array.isArray(condition) ? condition : []
+export const conditionValues = (condition: PropertyFilterCondition | undefined) => {
+  const classified = condition === undefined ? undefined : classifyCondition(condition)
+  return classified?.kind === 'values' ? classified.values : []
+}
 
-export const conditionRange = (condition: PropertyFilterCondition | undefined) =>
-  condition !== undefined &&
-  typeof condition === 'object' &&
-  !Array.isArray(condition) &&
-  !('q' in condition)
-    ? condition
-    : ({} satisfies PropertyFilterRange)
+export const conditionRange = (condition: PropertyFilterCondition | undefined) => {
+  const classified = condition === undefined ? undefined : classifyCondition(condition)
+  return classified?.kind === 'range' ? classified.range : ({} satisfies PropertyFilterRange)
+}
 
-/** Checked values as a condition: one value as a plain string, none as `undefined`. */
-export const valuesCondition = (values: string[]) => (values.length > 1 ? values : values[0])
+/** Checked values as a condition; none is `undefined`. */
+export const valuesCondition = (values: string[]) => (values.length > 0 ? values : undefined)
 
 export const rangeCondition = (range: PropertyFilterRange) =>
   range.min === undefined && range.max === undefined ? undefined : range
@@ -56,10 +90,15 @@ export const toggleValue = (values: string[], value: string) =>
   values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value]
 
 const isEmptyCondition = (condition: PropertyFilterCondition) => {
-  if (typeof condition === 'string') return false
-  if (Array.isArray(condition)) return condition.length === 0
-  if ('q' in condition) return condition.q.trim() === ''
-  return condition.min === undefined && condition.max === undefined
+  const classified = classifyCondition(condition)
+  switch (classified.kind) {
+    case 'values':
+      return classified.values.length === 0
+    case 'text':
+      return classified.q.trim() === ''
+    case 'range':
+      return classified.range.min === undefined && classified.range.max === undefined
+  }
 }
 
 /** Drops empty conditions; `undefined` when none is left. */
@@ -73,18 +112,23 @@ export const compactPropertyFilterConditions = (
 }
 
 /** Whether a property (see `propertyFilterText`) matches one condition. */
-const matchesPropertyFilterCondition = (text: string, condition: PropertyFilterCondition) => {
-  if (typeof condition === 'string' || Array.isArray(condition)) {
-    const values = conditionValues(condition)
-    return values.length === 0 || values.includes(text)
+export const matchesPropertyFilterCondition = (
+  text: string,
+  condition: PropertyFilterCondition,
+) => {
+  const classified = classifyCondition(condition)
+  switch (classified.kind) {
+    case 'values':
+      return classified.values.length === 0 || classified.values.includes(text)
+    case 'text':
+      return text.toLowerCase().includes(classified.q.trim().toLowerCase())
+    case 'range': {
+      if (!isPropertyFilterNumber(text)) return false
+      const number = Number(text)
+      const { min, max } = classified.range
+      return (min === undefined || number >= min) && (max === undefined || number <= max)
+    }
   }
-  if ('q' in condition) return text.toLowerCase().includes(condition.q.trim().toLowerCase())
-  if (!isPropertyFilterNumber(text)) return false
-  const number = Number(text)
-  return (
-    (condition.min === undefined || number >= condition.min) &&
-    (condition.max === undefined || number <= condition.max)
-  )
 }
 
 /** Whether the properties of a feature match all conditions. */
@@ -120,15 +164,19 @@ export const propertyFilterConditionSummary = (
   }: SummaryOptions = {},
 ) => {
   if (condition === undefined) return 'Alle'
-  if (typeof condition === 'string' || Array.isArray(condition)) {
-    const values = conditionValues(condition)
-    return values.length === 0 ? 'Alle' : values.map(valueLabel).join(', ')
+  const classified = classifyCondition(condition)
+  switch (classified.kind) {
+    case 'values':
+      return classified.values.length === 0 ? 'Alle' : classified.values.map(valueLabel).join(', ')
+    case 'text':
+      return `enthält „${classified.q.trim()}“`
+    case 'range': {
+      const { min, max } = classified.range
+      if (min !== undefined && max !== undefined)
+        return `${formatNumber(min)} – ${formatNumber(max)}`
+      if (min !== undefined) return `ab ${formatNumber(min)}`
+      if (max !== undefined) return `bis ${formatNumber(max)}`
+      return 'Alle'
+    }
   }
-  if ('q' in condition) return `enthält „${condition.q.trim()}“`
-  if (condition.min !== undefined && condition.max !== undefined) {
-    return `${formatNumber(condition.min)} – ${formatNumber(condition.max)}`
-  }
-  if (condition.min !== undefined) return `ab ${formatNumber(condition.min)}`
-  if (condition.max !== undefined) return `bis ${formatNumber(condition.max)}`
-  return 'Alle'
 }
