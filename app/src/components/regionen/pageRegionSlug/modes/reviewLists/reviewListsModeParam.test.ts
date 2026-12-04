@@ -39,4 +39,18 @@ describe('reviewListsModeParam', () => {
     expect(compactReviewListsModeParam({ move: undefined })).toBeUndefined()
     expect(compactReviewListsModeParam({ key: 3 })).toEqual({ key: 3 })
   })
+
+  test('by keeps valid conditions and compact drops empty ones', () => {
+    expect(
+      zodReviewListsModeParam.parse({ by: { prioritaet: ['1'], laenge_m: { min: 10 } } }),
+    ).toEqual({ by: { prioritaet: ['1'], laenge_m: { min: 10 } } })
+    expect(zodReviewListsModeParam.parse({ key: 3, by: { prioritaet: 5 } })).toEqual({ key: 3 })
+    expect(zodReviewListsModeParam.parse({ by: { prioritaet: 5, typ: ['a'] } })).toEqual({
+      by: { typ: ['a'] },
+    })
+    expect(compactReviewListsModeParam({ by: { a: [], b: {}, c: { q: ' ' }, d: ['x'] } })).toEqual({
+      by: { d: ['x'] },
+    })
+    expect(compactReviewListsModeParam({ by: { a: [] } })).toBeUndefined()
+  })
 })
