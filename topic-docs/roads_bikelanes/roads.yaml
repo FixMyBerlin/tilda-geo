@@ -63,6 +63,10 @@ attributes:
         label: Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße
       - value: track
         label: Wald- / Feldweg
+      - value: trunk
+        label: Kraftfahrstraße
+      - value: trunk_link
+        label: Kraftfahrstraßen-Anschluss
       - value: unclassified
         label: Nebenstraße mit Verbindungscharakter
       - value: unspecified_road
