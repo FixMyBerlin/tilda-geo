@@ -175,6 +175,7 @@ export const transform = (data: FeatureCollection) => {
 - `dataSourceMarkdown`: string
 - `licence`: License type (see types.ts)
 - `licenceOsmCompatible`: 'licence' | 'waiver' | 'no'
+- `mapFilter`: `{ keys: [...] }` — makes the dataset filterable in the map filter (all its configs); list the properties of the data file (see `app/scripts/StaticDatasets/README.md`, "Make a dataset filterable"). Local datasets only.
 
 **Config required fields**:
 

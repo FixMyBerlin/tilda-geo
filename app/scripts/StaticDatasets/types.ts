@@ -13,6 +13,38 @@ import type {
 import type { InspectorCharts } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
 
+/** @desc How the map filter offers a property: checkboxes (`enum`), a text it contains (`text`), a range slider (`number`) */
+export type StaticDatasetMapFilterKind = 'enum' | 'text' | 'number'
+
+/** @desc A property of the data file the map filter offers, with optional overrides of what the upload script derives from the data */
+export type StaticDatasetMapFilterKeyInput =
+  | string
+  | {
+      key: string
+      /** @desc Default: `number` when every value is a number (also as a string like `"24.0"`), `enum` for up to 30 distinct values, else `text` */
+      kind?: StaticDatasetMapFilterKind
+      /** @desc `number` only: the ends and the step of the slider. Default: derived from the values */
+      min?: number
+      max?: number
+      step?: number
+    }
+
+/** @desc The map filter of a dataset as written in `meta.ts`: the properties of the data file that can be filtered */
+export type StaticDatasetMapFilterInput = { keys: StaticDatasetMapFilterKeyInput[] }
+
+/** @desc A property of the map filter as the upload script stores it with each config: everything the app needs is resolved */
+export type StaticDatasetMapFilterKey = {
+  key: string
+  kind: StaticDatasetMapFilterKind
+  /** @desc `enum`: the distinct values of the data file, as the map compares them (`to-string`) */
+  values?: string[]
+  /** @desc `number`: the ends and the step of the slider */
+  range?: { min: number; max: number; step: number }
+}
+
+/** @desc The map filter of a dataset as stored with each config on `MapDatasetUpload.configs` */
+export type StaticDatasetMapFilter = { keys: StaticDatasetMapFilterKey[] }
+
 // a modified version of MapDataDatasetsSource from '../../src/regionen/[regionSlug]/_mapData/types'
 type MapDataDatasetsSourceBase = {
   /** @desc Whenever we have one dataset multiple time, we need a subid to make them unique */
@@ -166,6 +198,13 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         geojsonPrevalidated?: boolean
         /** @desc Properties whose values, joined with `-`, form a readable feature id that survives re-uploads, e.g. for deep links. Without it, the id is a hash of the whole feature and changes with every edit. */
         featureIdKeys?: [string, ...string[]]
+        /**
+         * @desc Makes the dataset filterable in the map filter: names the properties of the data
+         * file to filter by. The upload script reads the values from the file and stores the result
+         * (`StaticDatasetMapFilter`) with every config. The filter applies to all configs of the
+         * dataset. Omit = not filterable.
+         */
+        mapFilter?: StaticDatasetMapFilterInput
         /** @desc Configuration for user-selectable datasets */
         configs: MapDataDatasetsSource[]
         /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */

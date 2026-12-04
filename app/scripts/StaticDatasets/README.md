@@ -36,6 +36,35 @@ These scripts manage geodata files, which are made public or semi-public in tild
    - `--folder-filter berlin-` to run only files where the Dataset-Folder includes "berlin-"
    - Example: `bun run static-datasets-update -- --env=staging --keep-tmp --folder-filter=berlin-`
 
+### Make a dataset filterable
+
+A dataset shows up in the map filter when its `meta.ts` has a `mapFilter` at the root that lists the properties of the data file to filter by (`dataSourceType: 'local'` only; an external source is not filterable). The filter belongs to the data, so it applies to every config (style) of the dataset:
+
+```ts
+export const data: MetaData = {
+  …
+  mapFilter: {
+    keys: [
+      'Bezirk',
+      'Status',
+      // Override what the script derives from the data
+      { key: 'Baujahr', kind: 'enum' },
+      { key: 'Anzahl_Stellplätze1', min: 0, max: 100, step: 5 },
+    ],
+  },
+  configs: [ … ],
+}
+```
+
+The upload script reads the values from the uploaded file and stores the result with every config; the app only reads it. Per key:
+
+- all values are numbers (also as a string like `"24.0"`) → `number`: a range slider with min, max and a step (1 for whole numbers up to a span of 500, else 1, 2 or 5 times a power of ten); `min`, `max` and `step` override these
+- up to 30 distinct values → `enum`: checkboxes with the sorted values
+- more → `text`: a text the value contains
+- `kind: 'enum' | 'text' | 'number'` overrides the guess
+
+A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
+
 ### Temporary files
 
 Temporary files are stored at `scripts/StaticDatasets/_geojson_temp` and deleted after each run.

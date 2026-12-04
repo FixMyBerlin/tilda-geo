@@ -206,7 +206,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
         if (!geojsonFullFilename) {
           continue
         }
-        const transformedFilepath = await transformFile(
+        const { outputFullFilename: transformedFilepath, mapFilter } = await transformFile(
           datasetFolderPath,
           geojsonFullFilename,
           tempFolder,
@@ -214,10 +214,12 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
             geojsonPrevalidated:
               'geojsonPrevalidated' in metaData && metaData.geojsonPrevalidated === true,
             featureIdKeys: 'featureIdKeys' in metaData ? metaData.featureIdKeys : undefined,
+            mapFilter: 'mapFilter' in metaData ? metaData.mapFilter : undefined,
           },
         )
         await processLocalSource(
           metaData,
+          mapFilter,
           uploadSlug,
           regionSlugs,
           transformedFilepath,

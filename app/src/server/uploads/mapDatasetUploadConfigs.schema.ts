@@ -4,7 +4,7 @@ import {
   inspectorChartsSchema,
 } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { Prisma } from '@/prisma/generated/client'
-import type { StaticDatasetLayer } from '@/scripts/StaticDatasets/types'
+import type { StaticDatasetLayer, StaticDatasetMapFilter } from '@/scripts/StaticDatasets/types'
 
 const osmIdConfigSchema = z.union([
   z.object({ osmType: z.string(), osmId: z.string() }),
@@ -53,6 +53,18 @@ const inspectorEnabledSchema = z.looseObject({
   relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
 
+/** The resolved `mapFilter` of a config (`StaticDatasetMapFilter`): the upload script reads the values from the data file. */
+const mapFilterSchema = z.object({
+  keys: z.array(
+    z.object({
+      key: z.string(),
+      kind: z.enum(['enum', 'text', 'number']),
+      values: z.array(z.string()).optional(),
+      range: z.object({ min: z.number(), max: z.number(), step: z.number().positive() }).optional(),
+    }),
+  ),
+})
+
 const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
 
 /**
@@ -86,6 +98,7 @@ const mapDatasetUploadConfigEntrySchema = z.looseObject({
   inspector: inspectorSchema.optional(),
   legends: z.array(legendSchema).nullish(),
   osmIdConfig: osmIdConfigSchema.nullish(),
+  mapFilter: mapFilterSchema.optional(),
 })
 
 export const mapDatasetUploadConfigsSchema = z
@@ -113,6 +126,7 @@ export type MapDatasetUploadConfigEntry = {
       }
   legends?: z.infer<typeof legendSchema>[] | null
   osmIdConfig?: z.infer<typeof osmIdConfigSchema> | null
+  mapFilter?: StaticDatasetMapFilter
 }
 
 export type MapDatasetUploadConfigs = MapDatasetUploadConfigEntry[]
