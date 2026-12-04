@@ -2,7 +2,7 @@ import path from 'node:path'
 import { styleText } from 'node:util'
 import { getIssues } from '@placemarkio/check-geojson'
 import { import_ } from '../utils/import_'
-import { addUniqueIds } from './addUniqueIds'
+import { addFeatureIdProperty, addUniqueIds } from './addUniqueIds'
 import { getDecompressedFilename } from './getDecompressedFilename'
 import { validateProjection } from './validateProjection'
 
@@ -11,7 +11,10 @@ export const transformFile = async (
   datasetFolderPath: string,
   geojsonFullFilename: string,
   outputFolder: string,
-  { geojsonPrevalidated }: { geojsonPrevalidated: boolean },
+  {
+    geojsonPrevalidated,
+    featureIdKeys,
+  }: { geojsonPrevalidated: boolean; featureIdKeys: [string, ...string[]] | undefined },
 ) => {
   const datasetFolderName = datasetFolderPath.split('/').at(-1) ?? ''
   const filenameToRead = getDecompressedFilename({
@@ -56,6 +59,7 @@ export const transformFile = async (
   }
 
   data = addUniqueIds(data)
+  if (featureIdKeys) data = addFeatureIdProperty(data, featureIdKeys)
 
   const outputFullFilename = path.join(outputFolder, `${datasetFolderName}.transformed.geojson`)
   // Indentation only helps people read the file; tippecanoe does not need it

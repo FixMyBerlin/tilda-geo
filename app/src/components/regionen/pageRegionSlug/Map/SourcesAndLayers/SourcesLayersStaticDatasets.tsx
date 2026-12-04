@@ -24,19 +24,22 @@ const useSelectedDatasets = () => {
 
 export const SourcesStaticDatasets = () => {
   const datasets = useSelectedDatasets()
-  return datasets.map(({ id, subId, mapRenderFormat, mapRenderUrl, attributionHtml }) => {
-    const sourceKey = createSourceKeyStaticDatasets(id, subId)
-    return (
-      <Source
-        id={sourceKey}
-        key={sourceKey}
-        attribution={attributionHtml}
-        {...(mapRenderFormat === 'geojson'
-          ? { type: 'geojson' as const, data: mapRenderUrl }
-          : { type: 'vector' as const, url: createPmtilesUrl(mapRenderUrl) })}
-      />
-    )
-  })
+  return datasets.map(
+    ({ id, subId, mapRenderFormat, mapRenderUrl, attributionHtml, promoteId }) => {
+      const sourceKey = createSourceKeyStaticDatasets(id, subId)
+      return (
+        <Source
+          id={sourceKey}
+          key={sourceKey}
+          attribution={attributionHtml}
+          promoteId={promoteId ?? undefined}
+          {...(mapRenderFormat === 'geojson'
+            ? { type: 'geojson' as const, data: mapRenderUrl }
+            : { type: 'vector' as const, url: createPmtilesUrl(mapRenderUrl) })}
+        />
+      )
+    },
+  )
 }
 
 export const LayersStaticDatasets = () => {

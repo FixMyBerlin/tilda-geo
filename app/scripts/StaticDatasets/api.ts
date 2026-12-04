@@ -53,6 +53,7 @@ type UploadData = {
   | 'dataUpdatedNote'
   | 'licence'
   | 'licenceOsmCompatible'
+  | 'promoteId'
 >
 
 export const createUpload = async (api: StaticDatasetsApiConfig, data: UploadData) => {

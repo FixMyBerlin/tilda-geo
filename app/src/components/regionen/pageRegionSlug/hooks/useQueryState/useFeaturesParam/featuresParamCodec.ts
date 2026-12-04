@@ -30,7 +30,9 @@ export const serializeFeaturesParam = (urlFeatures: UrlFeature[]) => {
     .join(',')
 }
 
-const Ids = [z.coerce.number(), z.union([z.coerce.number(), z.string()])] as const
+// Readable feature ids (`promoteId`) such as "0123" or "1.10" stay strings; only round-trip numbers become numbers.
+const FeatureId = z.string().transform((s) => (String(Number(s)) === s ? Number(s) : s))
+const Ids = [z.coerce.number(), FeatureId] as const
 const Point = [longitude, latitude] as const
 const QuerySchema = z.union([z.tuple([...Ids, ...Point]), z.tuple([...Ids, ...Point, ...Point])])
 

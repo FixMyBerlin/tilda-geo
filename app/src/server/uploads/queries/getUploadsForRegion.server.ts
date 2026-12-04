@@ -25,6 +25,7 @@ type UploadFields = {
   geojsonUrl: string | null
   pmtilesUrl: string | null
   systemLayer: boolean
+  promoteId: string | null
 }
 
 type CategoryPresentationFields = {
@@ -148,6 +149,7 @@ function uploadFieldsFromRow(upload: UploadShapeForFields) {
     geojsonUrl: upload.geojsonUrl,
     pmtilesUrl: upload.pmtilesUrl,
     systemLayer: upload.systemLayer,
+    promoteId: upload.promoteId,
   } satisfies UploadFields
 }
 
