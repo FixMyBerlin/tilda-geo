@@ -4,8 +4,8 @@ import type { Geometry } from 'geojson'
 import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useRegion'
 import { reviewEntriesQueryOptions } from '@/server/regions/regionQueryOptions'
 import type { ReviewStatus } from '@/shared/reviewLists/reviewListStatusStyles'
-import { matchesPropertyFilterConditions } from '../propertyFilter/propertyFilterCondition'
 import { useMapExtentFilter } from '../useMapExtentFilter'
+import { matchesReviewListFilters } from './reviewListsModeFilters'
 import { useReviewListsModeParam } from './useReviewListsModeParam'
 import { useSelectedReviewList } from './useSelectedReviewList'
 
@@ -47,7 +47,6 @@ export const useReviewListEntries = () => {
     enabled: selectedListId !== undefined,
   })
   const features: ReviewListEntryFeature[] = data?.featureCollection.features ?? []
-  const search = reviewListsMode.search ?? ''
   const passesExtent = useMapExtentFilter(reviewListsMode.extent ?? 'view')
 
   const matchingFilters = features
@@ -55,16 +54,7 @@ export const useReviewListEntries = () => {
     .filter(
       (entry): entry is { feature: ReviewListEntryFeature; coordinates: [number, number] } => {
         if (!entry.coordinates) return false // skip empty/degenerate geometry
-        const props = entry.feature.properties
-        if (reviewListsMode.status && props.status !== reviewListsMode.status) return false
-        if (reviewListsMode.source && props.source !== reviewListsMode.source) return false
-        if (!matchesPropertyFilterConditions(props.data, reviewListsMode.by)) return false
-        if (search) {
-          const haystack =
-            `${props.id} ${props.authorName ?? ''} ${props.authorOsmName ?? ''} ${JSON.stringify(props.data ?? {})}`.toLowerCase()
-          if (!haystack.includes(search.toLowerCase())) return false
-        }
-        return true
+        return matchesReviewListFilters(entry.feature.properties, reviewListsMode)
       },
     )
     // The first vertex stays the hover/click position; the extent filter uses the whole

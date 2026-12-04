@@ -13,6 +13,7 @@ import {
   reviewHighlightCirclePaint,
   reviewHighlightLinePaint,
 } from '@/components/regionen/pageRegionSlug/modes/reviewLists/reviewHighlightPaint'
+import { matchesReviewListFilters } from '@/components/regionen/pageRegionSlug/modes/reviewLists/reviewListsModeFilters'
 import { useReviewListsModeValue } from '@/components/regionen/pageRegionSlug/modes/reviewLists/useReviewListsModeParam'
 import { useReviewListStatusStyles } from '@/components/regionen/pageRegionSlug/modes/reviewLists/useReviewListStatusStyles'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
@@ -41,13 +42,15 @@ const statusColor = (styles: ReviewListStatusStyles): ExpressionSpecification =>
 
 /**
  * Map source + layers for the review lists mode. Renders the selected list's entries (points,
- * lines, polygons, and their Multi* variants) from a GeoJSON source, colored by status. Only
+ * lines, polygons, and their Multi* variants) that pass the list filters from a GeoJSON source,
+ * colored by status. Only
  * active in the review lists mode.
  */
 export const SourcesLayersReviewEntries = () => {
   const currentMode = useCurrentMode()
   const regionSlug = useRegionSlug()
-  const { key, new: isComposing, move: isMoveArmed } = useReviewListsModeValue()
+  const reviewListsMode = useReviewListsModeValue()
+  const { key, new: isComposing, move: isMoveArmed } = reviewListsMode
   const { featuresParam } = useFeaturesParam()
   const hoveredListItem = useHoveredListItem()
   const hoveredMapItemId = useHoveredMapItemId()
@@ -75,6 +78,17 @@ export const SourcesLayersReviewEntries = () => {
     (id) => id !== editingId,
   )
 
+  // Same filters as the list (without the map extent). Selected entries stay, so the open
+  // detail keeps its geometry on the map after a filter change.
+  const featureCollection = {
+    ...data.featureCollection,
+    features: data.featureCollection.features.filter(
+      (feature) =>
+        selectedIds.includes(feature.properties.id) ||
+        matchesReviewListFilters(feature.properties, reviewListsMode),
+    ),
+  }
+
   const statusColorExpression = statusColor(statusStyles)
 
   const notEditing = (filter: ExpressionSpecification) =>
@@ -84,12 +98,7 @@ export const SourcesLayersReviewEntries = () => {
 
   return (
     <>
-      <Source
-        id={reviewEntriesSourceId}
-        type="geojson"
-        data={data.featureCollection}
-        promoteId="id"
-      />
+      <Source id={reviewEntriesSourceId} type="geojson" data={featureCollection} promoteId="id" />
       {/* Selection and hover use the same shadow under status colors. */}
       <Layer
         id={`${reviewEntriesLayerId}-halo-area`}
