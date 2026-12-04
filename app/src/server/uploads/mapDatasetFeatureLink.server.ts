@@ -2,6 +2,7 @@ import turfBbox from '@turf/bbox'
 import type { Feature, FeatureCollection, Geometry } from 'geojson'
 import { z } from 'zod'
 import { currentUrlVersion } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/migrateUrl'
+import { featureIdsEqual } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/featureIdsEqual'
 import {
   serializeFeaturesParam,
   urlFeatureCoordinates,
@@ -42,7 +43,7 @@ export function pickFeature(
   }
   const [match, ...rest] = features.filter(
     (feature) =>
-      (featureId === undefined || String(featureIdOf(feature, stable)) === featureId) &&
+      (featureId === undefined || featureIdsEqual(featureIdOf(feature, stable), featureId)) &&
       // String(): `ri: 0` matches "0"
       filters.every(([key, value]) => String(feature.properties[key]) === String(value)),
   )
