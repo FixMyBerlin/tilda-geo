@@ -141,6 +141,7 @@
     "eslint-plugin-compat",
     "@headlessui/react",
     "framer-motion",
+    "nitro-nightly",
   ],
   "patchedDependencies": {
     "pmtiles@4.4.1": "patches/pmtiles@4.4.1.patch",
