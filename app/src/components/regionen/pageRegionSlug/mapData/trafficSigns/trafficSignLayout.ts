@@ -28,7 +28,7 @@ const ignoredSignValues = new Set(['none', 'never'])
  * own SVG (`274.1[20]` parses to `274.1-20`, `325.1[30]` has its own SVG).
  */
 const svgKeyOf = (sign: SignStateType) =>
-  sign.recodgnizedSign && hasBundledSvg(trafficSignCountryPrefix, sign.osmValuePart)
+  sign.recognized && hasBundledSvg(trafficSignCountryPrefix, sign.osmValuePart)
     ? sign.osmValuePart
     : undefined
 
