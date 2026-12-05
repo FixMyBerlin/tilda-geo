@@ -784,9 +784,6 @@ const data = {
     traffic_sign: {
       type: 'sanitized_strings',
     },
-    offset: {
-      type: 'meter',
-    },
     direction: {
       type: 'number',
     },
@@ -794,31 +791,25 @@ const data = {
       type: 'string',
       purpose: 'qa',
     },
+    sign_source: {
+      type: 'string',
+      purpose: 'qa',
+    },
+    road_ids: {
+      type: 'string',
+    },
+    grouped_ids: {
+      type: 'string',
+    },
+    columns: {
+      type: 'string',
+      purpose: 'rendering',
+    },
     description: {
       type: 'sanitized_strings',
     },
     mapillary: {
       type: 'sanitized_strings',
-    },
-    'osm_traffic_sign:direction': {
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
-    },
-    'osm_traffic_sign:forward': {
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
-    },
-    'osm_traffic_sign:backward': {
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
-    },
-    'osm_traffic_sign:both': {
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
-    },
-    osm_direction: {
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
     },
   },
   tilda_highwayAreas: {
@@ -1528,6 +1519,26 @@ const data = {
     },
     traffic_sign: {
       type: 'sanitized_strings',
+    },
+  },
+  trafficSignZones: {
+    kind: {
+      type: 'string',
+    },
+    zone_class: {
+      type: 'string',
+    },
+    traffic_sign: {
+      type: 'sanitized_strings',
+    },
+    zone_value: {
+      type: 'sanitized_strings',
+    },
+    zone_source: {
+      type: 'string',
+    },
+    streets: {
+      type: 'number',
     },
   },
 } as const satisfies TopicDocInspectorAttributes

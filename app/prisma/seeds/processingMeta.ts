@@ -33,6 +33,7 @@ const topicDurationsMs = {
   routes: { lua: 8 * 60_000, sql: 3 * 60_000, diff: 2 * 60_000 },
   bicycleParking: { lua: 6 * 60_000, sql: 2 * 60_000, diff: 60_000 },
   trafficSigns: { lua: 10 * 60_000, sql: 4 * 60_000, diff: 2 * 60_000 },
+  trafficSignZones: { lua: 0, sql: 6 * 60_000, diff: 0 },
   boundaries: { lua: 5 * 60_000, sql: 2 * 60_000, diff: 60_000 },
   places: { lua: 8 * 60_000, sql: 3 * 60_000, diff: 2 * 60_000 },
   publicTransport: { lua: 12 * 60_000, sql: 5 * 60_000, diff: 3 * 60_000 },

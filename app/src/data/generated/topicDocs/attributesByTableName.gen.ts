@@ -4625,7 +4625,7 @@ const data = {
     {
       key: 'source_table',
       type: 'string',
-      values: ['roads', 'bikelanes'],
+      values: ['roads', 'bikelanes', 'trafficSigns'],
     },
     {
       key: 'length',
@@ -4643,10 +4643,6 @@ const data = {
       type: 'sanitized_strings',
     },
     {
-      key: 'offset',
-      type: 'meter',
-    },
-    {
       key: 'direction',
       type: 'number',
     },
@@ -4654,7 +4650,26 @@ const data = {
       key: 'direction_source',
       type: 'string',
       purpose: 'qa',
-      values: ['tag_degrees', 'tag_cardinal', 'way_orientation'],
+      values: ['tag_degrees', 'tag_cardinal', 'way_orientation', 'assigned_road', 'way_derived'],
+    },
+    {
+      key: 'sign_source',
+      type: 'string',
+      purpose: 'qa',
+      values: ['node_on', 'node_beside', 'way_derived'],
+    },
+    {
+      key: 'road_ids',
+      type: 'string',
+    },
+    {
+      key: 'grouped_ids',
+      type: 'string',
+    },
+    {
+      key: 'columns',
+      type: 'string',
+      purpose: 'rendering',
     },
     {
       key: 'description',
@@ -4664,31 +4679,34 @@ const data = {
       key: 'mapillary',
       type: 'sanitized_strings',
     },
+  ],
+  trafficSignZones: [
     {
-      key: 'osm_traffic_sign:direction',
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
-      values: ['forward', 'backward', 'both'],
+      key: 'kind',
+      type: 'string',
+      values: ['zone', 'gap'],
     },
     {
-      key: 'osm_traffic_sign:forward',
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
+      key: 'zone_class',
+      type: 'string',
+      values: ['speed', 'bicycle', 'living', 'pedestrian', 'parking'],
     },
     {
-      key: 'osm_traffic_sign:backward',
+      key: 'traffic_sign',
       type: 'sanitized_strings',
-      purpose: 'experimentation',
     },
     {
-      key: 'osm_traffic_sign:both',
+      key: 'zone_value',
       type: 'sanitized_strings',
-      purpose: 'experimentation',
     },
     {
-      key: 'osm_direction',
-      type: 'sanitized_strings',
-      purpose: 'experimentation',
+      key: 'zone_source',
+      type: 'string',
+      values: ['tag', 'maxspeed'],
+    },
+    {
+      key: 'streets',
+      type: 'number',
     },
   ],
 } as const satisfies TopicDocTableAttributes

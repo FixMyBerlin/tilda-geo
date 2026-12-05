@@ -1,0 +1,45 @@
+title: Zonen
+summary: Flächen der Tempo-, Fahrrad-, Wohn-, Fußgänger- und Parkzonen aus dem Straßennetz. Eine Lücke markiert eine Straße ohne Zonen-Tag, die zwischen zwei Abschnitten derselben Zone liegt. Tempo-Zonen, die nur aus einem Tempolimit ohne Zonen-Tag vermutet werden, sind über `zone_source` gekennzeichnet.
+sourceIds:
+  - trafficSignZones
+attributes:
+  - key: kind
+    label: Art
+    values:
+      - value: zone
+        label: Zone
+      - value: gap
+        label: 'Lücke: Straße ohne Zonen-Tag'
+  - key: zone_class
+    label: Zonenart
+    values:
+      - value: speed
+        label: Tempo-Zone
+      - value: bicycle
+        label: Fahrradzone
+      - value: living
+        label: Verkehrsberuhigter Bereich
+      - value: pedestrian
+        label: Fußgängerzone
+      - value: parking
+        label: Parkzone
+  - key: traffic_sign
+    label: Verkehrszeichen der Zone
+    format: sanitized_strings
+    description: Das Zonenzeichen der Zonenart, z. B. `DE:274.1-20` bei einer Tempo-20-Zone. Bei vermuteten Zonen steht das Zeichen der vermuteten Zone; Lücken haben kein Zeichen.
+  - key: zone_value
+    label: Wert
+    description: Der Teil der Zonenklasse nach dem Doppelpunkt, z. B. `30` bei `speed:30` oder `yes` bei `parking:yes`.
+    format: sanitized_strings
+  - key: zone_source
+    label: Quelle der Zone
+    description: '`maxspeed`: kein Zonen-Tag und kein Zonenschild, sondern ein Tempolimit von 30, 20 oder 10 km/h als einfacher `maxspeed`-Tag an einer Wohn-, Anlieger- oder unklassifizierten Straße.'
+    values:
+      - value: tag
+        label: Zonen-Tag oder Zonenschild
+      - value: maxspeed
+        label: 'Vermutet: Tempolimit ohne Zonen-Tag'
+  - key: streets
+    label: Straßenabschnitte
+    description: Anzahl der Straßenabschnitte der Zone in der Fläche. Bei einer Lücke ist es immer 1.
+    format: number

@@ -20,6 +20,7 @@ export async function getTopicTables(topic: Topic) {
       'routes_errors',
       'bicycleParking_errors',
       'poiClassification_errors',
+      'trafficSigns_errors',
     ]
 
     const tables = await $`lua /processing/utils/TableNames.lua ${topic}`.text().then(

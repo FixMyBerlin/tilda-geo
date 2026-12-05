@@ -1,7 +1,8 @@
 
 ---@param tags OsmTags
+---@param direction_tag string|nil The effective `direction` value: `direction`, else `traffic_sign:direction`
 ---@return table
-local function split_directions(tags)
+local function split_directions(tags, direction_tag)
   local direction_offsets = { ['forward'] = 0, ['backward'] = 180, }
   local traffic_signs = {}
   for direction, offset in pairs(direction_offsets) do
@@ -9,7 +10,7 @@ local function split_directions(tags)
     local both_tag = 'traffic_sign:both'
     if tags[directed_tag] or tags[both_tag] then
       traffic_signs[direction] = { ['traffic_sign'] = tags[directed_tag] or tags[both_tag], ['offset'] = offset, }
-    elseif tags.direction == direction or tags.direction == 'both' then
+    elseif direction_tag == direction or direction_tag == 'both' then
       traffic_signs[direction] = { ['traffic_sign'] = tags.traffic_sign, ['offset'] = offset, }
     end
   end

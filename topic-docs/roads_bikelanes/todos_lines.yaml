@@ -10,6 +10,8 @@ attributes:
         label: Straßen
       - value: bikelanes
         label: Radinfrastruktur
+      - value: trafficSigns
+        label: Verkehrszeichen
   - key: length
     format: meter
     label: Länge

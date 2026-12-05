@@ -26,4 +26,5 @@ groups:
       - publicTransport
       - bicycleParking_points
       - trafficSigns
+      - trafficSignZones
       - todos_lines
