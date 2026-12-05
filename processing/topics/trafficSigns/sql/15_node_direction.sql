@@ -4,7 +4,8 @@
 --   one, then a way that continues from the node in the row's direction (forward: the node is not the
 --   way's last vertex, backward: not its first), then a way on which the node is a vertex inside rather
 --   than at its end, then the lowest way id.
---   The direction is the bearing of the parent at the node, turned by 180 degrees for the forward row.
+--   The direction is the bearing of the parent over 10 m to either side of the node, turned by 180 degrees
+--   for the forward row.
 --   A node where three or more road legs meet keeps only its tagged direction.
 -- * Sign beside the road: the parent is a road-class way within 20 m. The one whose tags state the sign wins
 --   (`sign_support`, from the converter catalogue), then the one that runs parallel to a tagged direction
@@ -161,15 +162,30 @@ FROM
 DROP TABLE IF EXISTS _trafficSigns_sign_result;
 
 CREATE TEMP TABLE _trafficSigns_sign_result AS
-WITH on_way AS (
+WITH on_way_located AS (
+  -- The position of the node on its parent. The first and last vertex are set, so a closed way does not
+  -- locate its last vertex at the start.
+  SELECT
+    o.*,
+    ST_Length(o.line) AS length_m,
+    CASE
+      WHEN o.idx = 1 THEN 0
+      WHEN o.idx = ST_NPoints(o.line) THEN 1
+      ELSE ST_LineLocatePoint(o.line, ST_PointN(o.line, o.idx))
+    END AS fraction
+  FROM
+    _trafficSigns_sign_on_way o
+),
+on_way AS (
+  -- The bearing over 10 m to either side of the node, so a short kink next to it does not turn the sign.
   SELECT
     o.*,
     ROUND(DEGREES(ST_Azimuth(
-      ST_PointN(o.line, GREATEST(o.idx - 1, 1)),
-      ST_PointN(o.line, LEAST(o.idx + 1, ST_NPoints(o.line)))))
+      ST_LineInterpolatePoint(o.line, GREATEST(o.fraction - 10 / NULLIF(o.length_m, 0), 0)),
+      ST_LineInterpolatePoint(o.line, LEAST(o.fraction + 10 / NULLIF(o.length_m, 0), 1))))
     )::int % 360 AS bearing
   FROM
-    _trafficSigns_sign_on_way o
+    on_way_located o
 ),
 beside AS (
   SELECT

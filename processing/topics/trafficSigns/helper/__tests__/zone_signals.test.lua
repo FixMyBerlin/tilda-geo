@@ -154,6 +154,7 @@ describe('zone_signals', function()
     }, { forward = 'DE:244.3', backward = nil })
     assert.are.same(zones, {
       speed = nil,
+      speed_by_sign = false,
       bicycle = true,
       living = false,
       pedestrian = true,
@@ -169,6 +170,7 @@ describe('zone_signals', function()
     assert.are.same(zones, {
       speed = '30',
       speed_source = 'tag',
+      speed_by_sign = false,
       bicycle = false,
       living = true,
       pedestrian = false,

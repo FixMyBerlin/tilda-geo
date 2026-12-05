@@ -46,14 +46,23 @@ local function parking_zone_name(value)
   return name:sub(1, max_parking_zone_length)
 end
 
+--- The speed limit is stated by a sign along the road (`maxspeed:type=sign`, `source:maxspeed=sign`), so the
+--- way is not part of a zone.
+---@param tags table
+---@return boolean
+local function speed_by_sign(tags)
+  return tags['maxspeed:type'] == 'sign' or tags['source:maxspeed'] == 'sign'
+end
+
 local assumed_speed_by_maxspeed = { [10] = '10', [20] = '20', [30] = '30' }
 local assumed_speed_highways = { residential = true, living_street = true, unclassified = true }
 
---- Speed of a residential-type way without a zone signal: its plain `maxspeed` tag, when that is 30, 20 or 10.
+--- Speed of a residential-type way without a zone signal: its plain `maxspeed` tag, when that is 30, 20 or 10,
+--- and no sign states it.
 ---@param tags table
 ---@return string|nil
 local function assumed_speed(tags)
-  if not assumed_speed_highways[tags.highway] or tags.maxspeed == nil then return nil end
+  if not assumed_speed_highways[tags.highway] or tags.maxspeed == nil or speed_by_sign(tags) then return nil end
   return assumed_speed_by_maxspeed[tonumber(tags.maxspeed)]
 end
 
@@ -62,7 +71,8 @@ end
 --- `speed_source` is `tag` when a zone signal states the speed, `maxspeed` when the speed is only assumed.
 ---@param tags table
 ---@param slots { forward: string|nil, backward: string|nil }
----@return { speed: string|nil, speed_source: string|nil, bicycle: boolean, living: boolean, pedestrian: boolean, parking: string|nil }
+--- `speed_limit` is the plain `maxspeed` as a whole number, `speed_by_sign` whether a sign along the road states it.
+---@return { speed: string|nil, speed_source: string|nil, speed_limit: integer|nil, speed_by_sign: boolean, bicycle: boolean, living: boolean, pedestrian: boolean, parking: string|nil }
 local function zone_signals(tags, slots)
   local speed = speed_by_type[tags['maxspeed:type']]
     or speed_by_zone[tags['zone:maxspeed']]
@@ -81,9 +91,14 @@ local function zone_signals(tags, slots)
     parking = 'yes'
   end
 
+  local speed_limit = tonumber(tags.maxspeed)
+  if speed_limit ~= nil and speed_limit ~= math.floor(speed_limit) then speed_limit = nil end
+
   return {
     speed = speed,
     speed_source = speed_source,
+    speed_limit = speed_limit and math.floor(speed_limit) or nil,
+    speed_by_sign = speed_by_sign(tags),
     bicycle = tags['source:maxspeed'] == 'DE:bicycle_zone' or has_zone_class(slots, 'bicycle'),
     living = tags.highway == 'living_street' or has_zone_class(slots, 'living'),
     pedestrian = tags.highway == 'pedestrian' or has_zone_class(slots, 'pedestrian'),

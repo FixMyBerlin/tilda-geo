@@ -11,6 +11,8 @@
 --   therefore shows as a hole in the area, and a main road as the border of the area.
 -- * Gap: a residential-type segment in no speed, bicycle, living or pedestrian zone whose both ends touch
 --   segments of the same zone. A living street inside a Tempo-30 zone is its own zone, not a gap.
+--   A way whose speed limit a sign states (`maxspeed:type=sign`, `source:maxspeed=sign`), or whose `maxspeed`
+--   differs from the speed of the zone, is no gap: its tags say it is not part of the zone.
 --   A segment in an assumed zone (`speed_assumed:*`, speed from `maxspeed` only) is no zone for this rule.
 -- * Assumed zones get areas like tagged zones, with `zone_source` `maxspeed`; they get no gaps. An assumed
 --   zone needs at least one whole block (90 % zone border): a part without one is a street with a speed limit,
@@ -352,6 +354,13 @@ FROM
   CROSS JOIN zones
 WHERE
   h.highway IN ('residential', 'living_street', 'unclassified', 'pedestrian', 'road')
+  -- A speed limit by a sign along the road, or one that differs from the speed of the zone, states that
+  -- the street is not part of the zone.
+  AND NOT h.speed_by_sign
+  AND NOT (
+    starts_with(zones.zone, 'speed:')
+    AND h.speed_limit IS NOT NULL
+    AND h.speed_limit::text <> split_part(zones.zone, ':', 2))
   AND NOT EXISTS (
     SELECT
       1

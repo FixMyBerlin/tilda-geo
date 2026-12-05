@@ -31,6 +31,10 @@ local highways_table = osm2pgsql.define_table({
     { column = 'sign_malformed', type = 'boolean', not_null = true },
     { column = 'zone_speed', type = 'text' },
     { column = 'zone_speed_source', type = 'text' },
+    -- The plain `maxspeed` as a whole number, and whether a sign along the road states it. A way with
+    -- either that does not fit a zone is no gap of it.
+    { column = 'speed_limit', type = 'int' },
+    { column = 'speed_by_sign', type = 'boolean', not_null = true },
     { column = 'zone_bicycle', type = 'boolean', not_null = true },
     { column = 'zone_living', type = 'boolean', not_null = true },
     { column = 'zone_pedestrian', type = 'boolean', not_null = true },
@@ -110,6 +114,8 @@ local function highways(object)
     sign_malformed = slots.malformed,
     zone_speed = zones.speed,
     zone_speed_source = zones.speed_source,
+    speed_limit = zones.speed_limit,
+    speed_by_sign = zones.speed_by_sign,
     zone_bicycle = zones.bicycle,
     zone_living = zones.living,
     zone_pedestrian = zones.pedestrian,
