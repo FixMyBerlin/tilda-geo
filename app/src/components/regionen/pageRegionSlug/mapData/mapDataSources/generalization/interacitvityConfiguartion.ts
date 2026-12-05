@@ -98,7 +98,14 @@ export const interactivityConfiguration: InteracitvityConfiguartion = {
     stylingKeys: ['category'],
     minzoom: 11,
   },
-  trafficSigns: { stylingKeys: [], minzoom: 0 },
+  trafficSigns: {
+    stylingKeys: ['columns'],
+    minzoom: 0,
+  },
+  trafficSignZones: {
+    stylingKeys: ['kind', 'zone_class', 'zone_value', 'zone_source'],
+    minzoom: 9,
+  },
   // aggregated_lengths: { // Does not work, see https://github.com/FixMyBerlin/private-issues/issues/2240
   //   stylingKeys: [],
   //   minzoom: 0,

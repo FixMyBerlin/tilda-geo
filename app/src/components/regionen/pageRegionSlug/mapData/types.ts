@@ -63,6 +63,8 @@ type MapDataSourceInspector =
        * (Keys that are not mentioned here are for debugging only.) */
       documentedKeys?: (string | `composit_${string}` | `${string}__if_present`)[]
       editors?: MapDataSourceInspectorEditor[]
+      /** @desc Each property `key` lists TILDA feature ids separated by `;`; the Inspector links and highlights them. `description` explains why they belong to the feature. */
+      relatedTildaFeatures?: { key: string; description: string }[]
     }
   | {
       enabled: false
@@ -200,6 +202,8 @@ export type FileMapDataSubcategoryStyleLayer = (
   'source-layer': string
   /** @desc Override default layer stacking when using the default background map. */
   beforeId?: TBeforeIds
+  /** @desc Stack the highlight of a selected or hovered feature here instead of with its layer, e.g. above the buildings for areas drawn below them. */
+  highlightBeforeId?: TBeforeIds
   /**
    * @default `true`
    * @desc optional `false` will hide the layer from `interactiveLayerIds` */

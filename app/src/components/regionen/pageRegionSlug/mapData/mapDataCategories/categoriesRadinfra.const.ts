@@ -10,6 +10,7 @@ import { subcat_radinfra_oneway } from '../mapDataSubcategories/subcat_radinfra_
 import { subcat_radinfra_smoothness } from '../mapDataSubcategories/subcat_radinfra_smoothness.const'
 import { subcat_radinfra_trafficSigns } from '../mapDataSubcategories/subcat_radinfra_trafficSigns.const'
 import { subcat_radinfra_width } from '../mapDataSubcategories/subcat_radinfra_width.const'
+import { subcat_trafficSignPositions } from '../mapDataSubcategories/subcat_trafficSignPositions.const'
 import type { StaticMapDataCategory } from '../types'
 
 export const categoriesRadinfra: StaticMapDataCategory[] = [
@@ -68,7 +69,10 @@ export const categoriesRadinfra: StaticMapDataCategory[] = [
     id: 'radinfra_trafficSigns',
     name: 'Verkehrszeichen',
     desc: 'Ausschilderung der Infrastruktur',
-    subcategories: [{ ...subcat_radinfra_trafficSigns, defaultStyle: 'default' }],
+    subcategories: [
+      { ...subcat_radinfra_trafficSigns, defaultStyle: 'default' },
+      { ...subcat_trafficSignPositions, defaultStyle: 'hidden' },
+    ],
   },
   {
     id: 'radinfra_bicycleParking',

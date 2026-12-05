@@ -114,7 +114,7 @@
     "@osm-editor-kit/react-map-gl-draw": "1.0.0",
     "@osm-editor-kit/street-imagery": "1.0.0",
     "@osm-editor-kit/street-imagery-react": "1.2.0",
-    "@osm-traffic-signs/converter": "0.6.0",
+    "@osm-traffic-signs/converter": "0.7.1",
     "@prisma/adapter-pg": "7.8.0",
     "@prisma/client": "7.8.0",
     "@tanstack/form-core": "^1.33.2",

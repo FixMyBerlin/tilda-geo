@@ -18,7 +18,8 @@ export const TagsTableRowRelatedTildaFeatures = ({
   sourceId,
   tagKey,
   properties,
-}: CompositTableRow) => {
+  description,
+}: CompositTableRow & { description?: string }) => {
   const highlightHover = useInspectorHighlightHover()
   const [showAll, setShowAll] = useState(false)
   const elements = parseTildaFeatureIds(properties[tagKey])
@@ -44,8 +45,8 @@ export const TagsTableRowRelatedTildaFeatures = ({
           </ValueDisclosureButton>
           <ValueDisclosurePanel>
             <p>
-              Diese OSM-Elemente gehören zum ausgewählten Abschnitt: Der Netzabgleich hat sie ihm
-              zugeordnet. Die Liste hilft, seine Werte in den Daten nachzuvollziehen.
+              {description ??
+                'Diese OSM-Elemente gehören zum ausgewählten Abschnitt: Der Netzabgleich hat sie ihm zugeordnet. Die Liste hilft, seine Werte in den Daten nachzuvollziehen.'}
             </p>
             <p>
               Wenn Sie mit der Maus über einen Eintrag fahren, hebt die Karte das Element hervor.

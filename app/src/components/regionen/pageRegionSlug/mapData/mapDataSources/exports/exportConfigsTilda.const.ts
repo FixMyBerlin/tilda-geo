@@ -90,6 +90,14 @@ export const exportConfigsTilda: MapDataExportConfig[] = [
     licence: 'ODbL',
   },
   {
+    id: 'trafficSignZones',
+    title: 'Zonen',
+    desc: 'Tempo-, Fahrradzonen, verkehrsberuhigte Bereiche, Fußgängerzonen und Parkzonen aus Verkehrszeichen. Lücken zeigen Straßen innerhalb einer Zone ohne Zonen-Tag.',
+    attributionHtml:
+      '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
+    licence: 'ODbL',
+  },
+  {
     id: 'todos_lines',
     title: 'Aufgaben',
     desc: 'Hinweise zu Aufgaben in den Fahrrad und Straßendaten.',

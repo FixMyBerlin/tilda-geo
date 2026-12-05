@@ -76,6 +76,8 @@ export const LayerHighlight = ({
   if (layerProps.type === 'line') {
     if (!layerProps.paint) layerProps.paint = {}
     delete layerProps.paint['line-blur']
+    // The highlight stays a solid line, also for a dashed layer.
+    delete layerProps.paint['line-dasharray']
     layerProps.paint = {
       ...layerProps.paint,
       'line-color': color,

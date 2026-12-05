@@ -19,7 +19,11 @@ function signToDisplayItem(sign: SignStateType) {
   } satisfies TrafficSignDisplayItem
 }
 
+export function parseTrafficSignTagSigns(raw: string) {
+  return trafficSignTagToSigns(raw, trafficSignCountryPrefix)
+}
+
 export function parseTrafficSignTag(raw: string | undefined) {
   if (raw === undefined) return undefined
-  return trafficSignTagToSigns(raw, trafficSignCountryPrefix).map(signToDisplayItem)
+  return parseTrafficSignTagSigns(raw).map(signToDisplayItem)
 }
