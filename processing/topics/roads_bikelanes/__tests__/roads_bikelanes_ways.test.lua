@@ -4,7 +4,7 @@ require('topics.helper.osm2pgsql')
 -- osm2pgsql.define_table). Everything else of the way pipeline is the real code.
 local table_names = {
   'roads', 'roadsPathClasses', 'bikelanes', 'bikelanesPresence', 'bikeSuitability', 'routing',
-  'todos_lines', 'highwayAreas',
+  'todos_lines', 'todosTrafficSignRaw', 'highwayAreas',
 }
 local rows = {}
 local function fake_table(name)
@@ -22,6 +22,7 @@ package.loaded['topics.roads_bikelanes.roads_bikelanes_tables'] = {
   bike_suitability_table = fake_table('bikeSuitability'),
   routing_infra_table = fake_table('routing'),
   todo_lines_table = fake_table('todos_lines'),
+  todo_traffic_sign_raw_table = fake_table('todosTrafficSignRaw'),
   highway_areas_table = fake_table('highwayAreas'),
 }
 
@@ -221,6 +222,33 @@ describe('process_roads_bikelanes_way and access restrictions', function()
     it('access=private is written nowhere', function()
       run({ highway = 'residential', access = 'private', name = 'Weg' })
       assert_empty_except({})
+    end)
+  end)
+
+  describe('raw traffic signs of `malformed_traffic_sign` todos', function()
+    it('stores the untransformed values of the way itself', function()
+      run({ highway = 'cycleway', traffic_sign = 'DE:239;DE:1022-10', ['traffic_sign:forward'] = 'DE:237' })
+      assert.is_not_nil(rows.todos_lines[1].tags.malformed_traffic_sign)
+      assert.are.equal(1, #rows.todosTrafficSignRaw)
+      assert.are.equal('way/7', rows.todosTrafficSignRaw[1].id)
+      assert.are.same(
+        { traffic_sign = 'DE:239;DE:1022-10', ['traffic_sign:forward'] = 'DE:237' },
+        rows.todosTrafficSignRaw[1].tags
+      )
+    end)
+
+    it('stores nothing for a side lane', function()
+      run({
+        highway = 'residential',
+        ['cycleway:right'] = 'track',
+        ['cycleway:right:traffic_sign'] = 'DE:239;DE:1022-10',
+      })
+      assert.are.equal(0, #rows.todosTrafficSignRaw)
+    end)
+
+    it('stores nothing without the todo', function()
+      run({ highway = 'cycleway', traffic_sign = 'DE:237' })
+      assert.are.equal(0, #rows.todosTrafficSignRaw)
     end)
   end)
 end)

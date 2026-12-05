@@ -10,12 +10,19 @@ import { formatDateTimeBerlin } from '@/components/shared/date/formatDateBerlin'
 import { isProd } from '@/components/shared/utils/isEnv'
 import { todoIds } from '@/data/processingTypes/todoId.generated.const'
 import { buildTaskInstructions } from '@/data/radinfra-de/utils/buildTaskInstructions'
+import { trafficSignTagFix } from '@/data/radinfra-de/utils/suggestTrafficSignFix'
 import { getProcessingMeta } from '@/server/api/util/getProcessingMeta.server'
 import { geoDataClient } from '@/server/prisma-client.server'
 
 const maprouletteParamsSchema = z.strictObject({
   projectKey: z.enum(todoIds),
 })
+
+// Tasks of these campaigns get a tag fix (cooperative challenge) when the fix is safe
+const trafficSignTagFixProjectKeys = new Set<string>([
+  'malformed_traffic_sign',
+  'malformed_traffic_sign__mapillary',
+])
 
 const maprouletteSearchSchema = z.strictObject({
   download: z
@@ -75,6 +82,15 @@ export const Route = createFileRoute('/api/maproulette/data/$projectKey')({
             LIMIT 40000;
           `
 
+          // Internal table with the raw `traffic_sign*` values, written by processing (`roads_bikelanes`)
+          const rawTrafficSignsById = new Map<string, Record<string, string>>()
+          if (trafficSignTagFixProjectKeys.has(projectKey)) {
+            const rows = await geoDataClient.$queryRaw<
+              { id: string; tags: Record<string, string> }[]
+            >`SELECT id, tags FROM public."_todos_lines_traffic_sign_raw"`
+            for (const row of rows) rawTrafficSignsById.set(row.id, row.tags)
+          }
+
           const outputFilePath = path.resolve(
             'public',
             'temp',
@@ -116,7 +132,11 @@ export const Route = createFileRoute('/api/maproulette/data/$projectKey')({
               blank: '',
             }
 
-            const geojsonResult = featureCollection([feature(geometry, properties, { id })])
+            const cooperativeWork = trafficSignTagFix(osmTypeId, rawTrafficSignsById.get(id))
+            const geojsonResult = {
+              ...featureCollection([feature(geometry, properties, { id })]),
+              ...(cooperativeWork ? { cooperativeWork } : {}),
+            }
             const rsChar = String.fromCharCode(0x1e)
             fileStream.write(`${rsChar}${JSON.stringify(geojsonResult)}\n`)
           }

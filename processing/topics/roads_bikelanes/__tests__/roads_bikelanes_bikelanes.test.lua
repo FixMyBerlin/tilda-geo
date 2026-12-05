@@ -12,6 +12,7 @@ package.loaded['topics.roads_bikelanes.roads_bikelanes_tables'] = {
   bikelanes_table = fake_table('bikelanes'),
   bikelanes_presence_table = fake_table('bikelanes_presence'),
   todo_lines_table = fake_table('todos_lines'),
+  todo_traffic_sign_raw_table = fake_table('todos_traffic_sign_raw'),
 }
 
 local bikelanes = require('topics.roads_bikelanes.bikelanes.extract_bikelanes')
