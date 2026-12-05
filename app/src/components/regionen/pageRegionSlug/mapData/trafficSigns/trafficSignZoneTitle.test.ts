@@ -58,4 +58,15 @@ describe('trafficSignZoneTitle', () => {
   test('an unknown class falls back to a generic title', () => {
     expect(trafficSignZoneTitle({ kind: 'zone', zone_class: 'something_new' })).toBe('Zone')
   })
+
+  test('a candidate names the zone it may belong to', () => {
+    expect(
+      trafficSignZoneTitle({
+        kind: 'candidate',
+        zone_class: 'speed',
+        zone_value: '30',
+        zone_source: 'maxspeed',
+      }),
+    ).toBe('Kandidat für eine Tempo-30-Zone')
+  })
 })

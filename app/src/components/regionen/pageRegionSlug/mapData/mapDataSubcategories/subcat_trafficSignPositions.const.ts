@@ -28,6 +28,8 @@ const zoneClassColors = {
 } satisfies Record<TrafficSignZoneClass, string>
 
 const zoneGapColor = '#F97316'
+// A street with a speed limit near a zone of that speed, without a zone tag.
+const zoneCandidateColor = '#1D4ED8'
 const zoneGapOutlineColor = '#C2410C'
 const zoneClassColorExpression = [
   'match',
@@ -139,6 +141,36 @@ const zoneGapOutlineLayer = {
   },
 } satisfies StyleLayer
 
+const zoneCandidateFillLayer = {
+  id: 'zones-candidates-fill',
+  type: 'fill',
+  minzoom: 9,
+  beforeId: zoneLayerBeforeId,
+  highlightBeforeId: zoneHighlightBeforeId,
+  filter: ['==', ['get', 'kind'], 'candidate'],
+  paint: {
+    'fill-color': zoneCandidateColor,
+    'fill-opacity': 0.15,
+  },
+} satisfies StyleLayer
+
+const zoneCandidateOutlineLayer = {
+  id: 'zones-candidates-outline',
+  type: 'line',
+  minzoom: 9,
+  beforeId: zoneLayerBeforeId,
+  highlightBeforeId: zoneHighlightBeforeId,
+  filter: ['==', ['get', 'kind'], 'candidate'],
+  layout: {
+    'line-join': 'round',
+  },
+  paint: {
+    'line-color': zoneCandidateColor,
+    'line-width': 1.5,
+    'line-dasharray': [1, 1],
+  },
+} satisfies StyleLayer
+
 // The legend swatch is a lighter tint of the speed colour, as the assumed fill is paler on the map.
 const zoneAssumedLegendColor = '#BFDBFE'
 
@@ -182,6 +214,14 @@ const zoneLegends: FileMapDataSubcategoryStyleLegend[] = [
     desc: ['Straße innerhalb einer Zone, der der Zonen-Tag fehlt.'],
     style: { type: 'fill', color: zoneGapColor },
   },
+  {
+    id: 'zone-candidate',
+    name: 'Kandidat: Tempolimit nah an einer Zone',
+    desc: [
+      'Straßen mit Tempolimit ohne Zonen-Tag, die allein keine Zone bilden, aber nah an einer Zone gleichen Tempos liegen.',
+    ],
+    style: { type: 'fill', color: zoneCandidateColor },
+  },
 ]
 
 export const subcat_trafficSignPositions: FileMapDataSubcategory = {
@@ -203,6 +243,8 @@ export const subcat_trafficSignPositions: FileMapDataSubcategory = {
             zoneAssumedOutlineLayer,
             zoneGapFillLayer,
             zoneGapOutlineLayer,
+            zoneCandidateFillLayer,
+            zoneCandidateOutlineLayer,
           ],
           source: trafficSignsSource,
           sourceLayer: trafficSignZonesSourceLayer,

@@ -15394,6 +15394,10 @@ const data = {
             value: 'gap',
             label: 'Lücke: Straße ohne Zonen-Tag',
           },
+          {
+            value: 'candidate',
+            label: 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag',
+          },
         ],
       },
       {

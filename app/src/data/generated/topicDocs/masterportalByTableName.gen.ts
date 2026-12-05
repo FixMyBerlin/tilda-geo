@@ -5557,6 +5557,7 @@ const data = {
         format: {
           zone: 'Zone',
           gap: 'Lücke: Straße ohne Zonen-Tag',
+          candidate: 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag',
         },
       },
       zone_class: {

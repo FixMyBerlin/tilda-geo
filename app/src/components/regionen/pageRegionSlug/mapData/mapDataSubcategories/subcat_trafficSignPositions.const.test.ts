@@ -63,13 +63,15 @@ describe('subcat_trafficSignPositions styles', () => {
     }
   })
 
-  test('the zones style draws zones and gaps under the sign layers', () => {
+  test('the zones style draws zones, gaps and candidates under the sign layers', () => {
     expect(layerIds('zones')).toEqual([
       'zones-fill',
       'zones-outline',
       'zones-outline-assumed',
       'zones-gaps-fill',
       'zones-gaps-outline',
+      'zones-candidates-fill',
+      'zones-candidates-outline',
       'signs-dots',
       'signs-cards',
     ])

@@ -10,6 +10,8 @@ attributes:
         label: Zone
       - value: gap
         label: 'Lücke: Straße ohne Zonen-Tag'
+      - value: candidate
+        label: 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag'
   - key: zone_class
     label: Zonenart
     values:

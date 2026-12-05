@@ -12,10 +12,13 @@
 -- * Gap: a residential-type segment in no speed, bicycle, living or pedestrian zone whose both ends touch
 --   segments of the same zone. A living street inside a Tempo-30 zone is its own zone, not a gap.
 --   A segment in an assumed zone (`speed_assumed:*`, speed from `maxspeed` only) is no zone for this rule.
--- * Assumed zones get areas like tagged zones, with `zone_source` `maxspeed`; they get no gaps.
+-- * Assumed zones get areas like tagged zones, with `zone_source` `maxspeed`; they get no gaps. An assumed
+--   zone needs at least one whole block (90 % zone border): a part without one is a street with a speed limit,
+--   not a zone. Such a part stays as a candidate (kind `candidate`) when it lies within 50 m of an area of the
+--   same speed (tagged, or assumed with a whole block), so a mapper can check whether it belongs to that zone.
 -- INPUT: `_trafficSigns_segments` (linestring 5243), `_trafficSigns_segment_ends`, `_trafficSigns_segment_zones`,
 --   `_trafficSigns_highways`, `public.boundaries` (admin level 4, 3857)
--- OUTPUT: `"trafficSignZones"` (replaced: `DELETE` + `INSERT`), one row per area and per gap
+-- OUTPUT: `"trafficSignZones"` (replaced: `DELETE` + `INSERT`), one row per area, gap and candidate
 
 \timing on
 
@@ -186,6 +189,7 @@ zone_cells AS (
 SELECT
   sh.block_id,
   sh.zone,
+  TRUE AS whole,
   sh.geom
 FROM
   shares sh
@@ -195,6 +199,7 @@ UNION ALL
 SELECT
   sh.block_id,
   sh.zone,
+  FALSE,
   -- A face of the road network can touch itself; ST_MakeValid keeps the intersection from failing on it.
   ST_CollectionExtract(ST_Intersection(ST_MakeValid(sh.geom), ST_UnaryUnion(ST_Collect(zc.cell))), 3)
 FROM
@@ -218,12 +223,14 @@ DROP TABLE IF EXISTS "_trafficSignZones_part";
 CREATE TABLE "_trafficSignZones_part" AS
 SELECT
   zone,
+  whole,
   geom
 FROM
   "_trafficSignZones_block_zone"
 UNION ALL
 SELECT
   zone,
+  FALSE,
   ST_Buffer(ST_Collect(geom), 15, 'quad_segs=3')
 FROM (
   SELECT
@@ -242,10 +249,12 @@ DROP TABLE IF EXISTS "_trafficSignZones_merged";
 CREATE TABLE "_trafficSignZones_merged" AS
 SELECT
   zone,
+  bool_or(whole) AS has_whole_block,
   ST_UnaryUnion(ST_Collect(geom)) AS geom
 FROM (
   SELECT
     zone,
+    whole,
     geom,
     ST_ClusterDBSCAN(geom, 0, 1) OVER (PARTITION BY zone) AS part
   FROM
@@ -253,6 +262,33 @@ FROM (
 GROUP BY
   zone,
   part;
+
+-- An assumed part without a whole block is no zone. Near an area of the same speed it is a candidate.
+DROP TABLE IF EXISTS "_trafficSignZones_candidate";
+
+CREATE TABLE "_trafficSignZones_candidate" AS
+SELECT
+  f.zone,
+  f.geom
+FROM
+  "_trafficSignZones_merged" f
+WHERE
+  starts_with(f.zone, 'speed_assumed:')
+  AND NOT f.has_whole_block
+  AND EXISTS (
+    SELECT
+      1
+    FROM
+      "_trafficSignZones_merged" z
+    WHERE
+      z.zone IN ('speed:' || split_part(f.zone, ':', 2), f.zone)
+      AND (z.has_whole_block OR NOT starts_with(z.zone, 'speed_assumed:'))
+      AND ST_DWithin(z.geom, f.geom, 50));
+
+DELETE FROM "_trafficSignZones_merged"
+WHERE
+  starts_with(zone, 'speed_assumed:')
+  AND NOT has_whole_block;
 
 -- 4. Cut out the roads that are not part of the zone, shrink and grow by 6 m, drop slivers, simplify.
 \echo 'trafficSignZones: 4 cut out roads outside the zone'
@@ -346,7 +382,7 @@ WHERE
       AND e.segment_id <> s.id
       AND ez.zone = zones.zone);
 
--- 6. Output: one row per area and per gap. A gap is the 16 m buffer of its segment and counts one street.
+-- 6. Output: one row per area, gap and candidate. A gap is the 16 m buffer of its segment and counts one street.
 -- An assumed zone (`speed_assumed:<speed>`) is written as zone_class `speed` with zone_source `maxspeed`.
 -- An area gets `traffic_sign`: the sign of its zone class.
 \echo 'trafficSignZones: 6 output'
@@ -369,6 +405,22 @@ WITH elements AS (
         AND ST_Intersects(s.geom, a.geom)) AS streets
   FROM
     "_trafficSignZones_area" a
+  UNION ALL
+  SELECT
+    'candidate',
+    c.zone,
+    ST_Transform(c.geom, 3857),
+    (
+      SELECT
+        count(*)
+      FROM
+        "_trafficSigns_segments" s
+        JOIN "_trafficSigns_segment_zones" z ON z.segment_id = s.id
+      WHERE
+        z.zone = c.zone
+        AND ST_Intersects(s.geom, c.geom))
+  FROM
+    "_trafficSignZones_candidate" c
   UNION ALL
   SELECT
     'gap',
@@ -442,6 +494,8 @@ ANALYZE "trafficSignZones";
 DROP TABLE "_trafficSignZones_output";
 
 DROP TABLE "_trafficSignZones_gap";
+
+DROP TABLE "_trafficSignZones_candidate";
 
 DROP TABLE "_trafficSignZones_area";
 

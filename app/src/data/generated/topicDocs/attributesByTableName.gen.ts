@@ -4684,7 +4684,7 @@ const data = {
     {
       key: 'kind',
       type: 'string',
-      values: ['zone', 'gap'],
+      values: ['zone', 'gap', 'candidate'],
     },
     {
       key: 'zone_class',

@@ -51,5 +51,6 @@ export const trafficSignZoneTitle = ({
 }) => {
   if (kind === 'gap') return 'Lücke in der Zone'
   const title = zoneClassTitle(zone_class, zone_value)
+  if (kind === 'candidate') return `Kandidat für eine ${title}`
   return zone_source === trafficSignZoneAssumedSource ? `${title} (vermutet)` : title
 }

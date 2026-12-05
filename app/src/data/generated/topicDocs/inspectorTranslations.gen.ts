@@ -3315,6 +3315,7 @@ const data = {
   'tilda_parkings--way_reversed--key': 'Way-Richtung',
   'tilda_parkings--zone--key': 'Parkzone',
   'trafficSignZones--kind--key': 'Art',
+  'trafficSignZones--kind=candidate': 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag',
   'trafficSignZones--kind=gap': 'Lücke: Straße ohne Zonen-Tag',
   'trafficSignZones--kind=zone': 'Zone',
   'trafficSignZones--streets--key': 'Straßenabschnitte',
