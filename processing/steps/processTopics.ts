@@ -27,8 +27,15 @@ import {
 const mainFilePath = (topic: Topic) => join(topicPath(topic), topic)
 
 type TopicRunTimings = {
-  lua: { start: Date; end: Date }
+  lua?: { start: Date; end: Date }
   sql?: { start: Date; end: Date }
+}
+
+/**
+ * A topic without `<topic>.lua` is SQL-only: it runs no osm2pgsql pass and has no tables to diff.
+ */
+async function hasLuaFile(topic: Topic) {
+  return Bun.file(`${mainFilePath(topic)}.lua`).exists()
 }
 
 /**
@@ -74,30 +81,32 @@ async function runLua(fileName: string, topic: Topic) {
 }
 
 /**
- * Run the given topic with osm2pgsql and the sql post-processing
+ * Run the given topic with osm2pgsql (when it has a lua file) and the sql post-processing (when it has a sql file)
  * @param fileName
  * @param topic
+ * @param hasLua whether the topic has a lua file, see `hasLuaFile`
  */
-async function runTopic(fileName: string, topic: Topic) {
-  const luaStart = new Date()
-  await runLua(fileName, topic)
-  const luaEnd = new Date()
-
-  const psqlFile = `${mainFilePath(topic)}.sql`
-  const hasSql = await Bun.file(psqlFile).exists()
-
-  if (!hasSql) {
-    return { lua: { start: luaStart, end: luaEnd } } satisfies TopicRunTimings
+async function runTopic(fileName: string, topic: Topic, hasLua: boolean) {
+  const hasSql = await Bun.file(`${mainFilePath(topic)}.sql`).exists()
+  if (!hasLua && !hasSql) {
+    throw new Error(`Topic "${topic}" has neither a lua nor a sql file in ${topicPath(topic)}`)
   }
 
-  const sqlStart = new Date()
-  await runSQL(topic)
-  const sqlEnd = new Date()
+  const timings: TopicRunTimings = {}
 
-  return {
-    lua: { start: luaStart, end: luaEnd },
-    sql: { start: sqlStart, end: sqlEnd },
-  } satisfies TopicRunTimings
+  if (hasLua) {
+    const luaStart = new Date()
+    await runLua(fileName, topic)
+    timings.lua = { start: luaStart, end: new Date() }
+  }
+
+  if (hasSql) {
+    const sqlStart = new Date()
+    await runSQL(topic)
+    timings.sql = { start: sqlStart, end: new Date() }
+  }
+
+  return timings
 }
 
 /**
@@ -183,18 +192,20 @@ export async function processTopics(
       continue
     }
 
-    // Resolve schedule PBF (nightly vs weekend) and optional topic bbox extract.
-    innerFileName = await resolveTopicInputFile({
-      schedule: entry.schedule,
-      topic,
-      pipelineFileName: fileName,
-      sourceFileName,
-      fileChanged,
-      topicBboxes: entry.bboxes,
-    })
-
+    const hasLua = await hasLuaFile(topic)
+    // Resolve schedule PBF (nightly vs weekend) and optional topic bbox extract. A SQL-only topic reads no PBF.
+    if (hasLua) {
+      innerFileName = await resolveTopicInputFile({
+        schedule: entry.schedule,
+        topic,
+        pipelineFileName: fileName,
+        sourceFileName,
+        fileChanged,
+        topicBboxes: entry.bboxes,
+      })
+    }
     // Get all tables related to `topic`
-    const topicTables = await getTopicTables(topic)
+    const topicTables = hasLua ? await getTopicTables(topic) : new Set<string>()
 
     logStart(`Topics: ${topic}`)
     const processedTopicTables = topicTables.intersection(tableListPublic)
@@ -223,9 +234,11 @@ export async function processTopics(
       console.log(`${createRefLabel} – Took ${formatTimestamp(Date.now() - createRefStart)}`)
     }
 
-    // Run the topic with osm2pgsql (LUA) and the sql processing
-    const runTimings = await runTopic(innerFileName, topic)
-    ranEntry.lua = toIsoWindow(runTimings.lua.start, runTimings.lua.end)
+    // Run the topic with osm2pgsql (LUA, if the topic has it) and the sql processing
+    const runTimings = await runTopic(innerFileName, topic, hasLua)
+    if (runTimings.lua) {
+      ranEntry.lua = toIsoWindow(runTimings.lua.start, runTimings.lua.end)
+    }
     if (runTimings.sql) {
       ranEntry.sql = toIsoWindow(runTimings.sql.start, runTimings.sql.end)
     }

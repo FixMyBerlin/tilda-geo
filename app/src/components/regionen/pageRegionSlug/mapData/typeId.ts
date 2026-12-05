@@ -165,6 +165,10 @@ import type {
   SubcatSurfaceRoadsId,
   SubcatSurfaceRoadsStyleIds,
 } from './mapDataSubcategories/subcat_surface_roads.const'
+import type {
+  SubcatTrafficSignPositionsId,
+  SubcatTrafficSignPositionsStyleIds,
+} from './mapDataSubcategories/subcat_trafficSignPositions.const'
 import type { StaticMapDataCategory } from './types'
 
 export type SubcategoryId =
@@ -208,6 +212,7 @@ export type SubcategoryId =
   | SubcatRoadsPlusLabelId
   | SubcatRoadsPlusOnewayId
   | SubcatSignsId
+  | SubcatTrafficSignPositionsId
   | SubcatSurfaceBikelaneId
   | SubcatSurfaceHighwayAreasId
   | SubcatSurfacePathClassesId
@@ -259,6 +264,7 @@ export type StyleId =
   | SubcatRoadsPlusOnewayStyleIds
   | SubcatRoadsStyleIds
   | SubcatSignsStyleIds
+  | SubcatTrafficSignPositionsStyleIds
   | SubcatSurfaceBikelaneStyleIds
   | SubcatSurfaceHighwayAreasStyleIds
   | SubcatSurfacePathClassesStyleIds

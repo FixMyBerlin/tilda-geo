@@ -11,4 +11,7 @@ export const translationsSources = {
   'atlas_roads--part--key': 'Netz',
   'atlas_roads--part=roads': 'Straßen',
   'atlas_roads--part=paths': 'Wege',
+  // Sign position with signs in both directions: the Inspector shows its `columns`, forward first.
+  'atlas_trafficSigns--traffic_sign:forward--key': 'In Richtung des Weges',
+  'atlas_trafficSigns--traffic_sign:backward--key': 'Gegen die Richtung des Weges',
 }

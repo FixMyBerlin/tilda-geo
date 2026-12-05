@@ -65,8 +65,8 @@ type Props = {
   sourceDocumentedKeys: string[] | undefined | false
   sourceId: SourcesId | string // string = StaticDatasetsIds
   charts?: InspectorCharts
-  /** Property with TILDA feature ids, see `inspector.relatedTildaFeatures` */
-  relatedTildaFeaturesKey?: string
+  /** Properties with TILDA feature ids, see `inspector.relatedTildaFeatures`. Without `description` the row explains the network matching. */
+  relatedTildaFeatures?: { key: string; description?: string }[]
 }
 
 export const TagsTable = ({
@@ -74,7 +74,7 @@ export const TagsTable = ({
   sourceDocumentedKeys,
   sourceId,
   charts,
-  relatedTildaFeaturesKey,
+  relatedTildaFeatures,
 }: Props) => {
   const keys = sourceDocumentedKeys === false ? Object.keys(properties) : sourceDocumentedKeys
 
@@ -115,14 +115,18 @@ export const TagsTable = ({
 
           {keys?.map((key) => {
             const cleanedKey = cleanKey(key)
+            // Hide all properties that should only be shown if a value is present.
+            if (key.includes(KEY_IF_PRESENCE) && !properties[cleanedKey]) return null
 
-            if (relatedTildaFeaturesKey === cleanedKey) {
+            const related = relatedTildaFeatures?.find((entry) => entry.key === cleanedKey)
+            if (related) {
               return (
                 <TagsTableRowRelatedTildaFeatures
                   key={cleanedKey}
                   sourceId={sourceId}
                   tagKey={cleanedKey}
                   properties={properties}
+                  description={related.description}
                 />
               )
             }
@@ -247,7 +251,7 @@ export const TagsTable = ({
                   <TagsTableRowCompositTrafficSign
                     key={cleanedKey}
                     sourceId={sourceId}
-                    tagKey={key}
+                    tagKey={cleanedKey}
                     properties={properties}
                   />
                 )
@@ -287,11 +291,6 @@ export const TagsTable = ({
                       properties={properties}
                     />
                   )
-                }
-
-                // Hide all properties that should only be shown if a value is present.
-                if (!properties[cleanedKey] && key.includes(KEY_IF_PRESENCE)) {
-                  return null
                 }
 
                 const value = properties[cleanedKey]

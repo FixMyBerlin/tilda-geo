@@ -16,6 +16,7 @@ export const exportApiIdentifier = [
   'bikelanesPresence', // based on `roads`
   'bikeSuitability', // based on `roads`
   'trafficSigns',
+  'trafficSignZones',
   'barrierAreas',
   'barrierLines',
   'highwayAreas',

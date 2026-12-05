@@ -190,3 +190,5 @@ On each run ([index.ts](/processing/index.ts)):
 - Thank you [Geofabrik](https://download.geofabrik.de/)
 
 The first iteration of the processing pipeline was inspired by [gislars/osm-parking-processing](https://github.com/gislars/osm-parking-processing)
+
+The rules of topic `trafficSigns` (which sign points to derive from way tags, the direction of signs beside the road, when a sign node replaces a derived point) follow [SupaplexOSM/traffic_sign_processing](https://github.com/SupaplexOSM/traffic_sign_processing).

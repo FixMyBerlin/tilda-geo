@@ -30,6 +30,7 @@ import {
   interactivityConfiguration,
   type InteracitvityConfiguartion,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/interacitvityConfiguartion'
+import { useTrafficSignCardImages } from '@/components/regionen/pageRegionSlug/mapData/trafficSigns/useTrafficSignCardImages'
 import { useMeasureDraw } from '@/components/regionen/pageRegionSlug/modes/measure/drawing/useMeasureDraw'
 import { MeasureMap } from '@/components/regionen/pageRegionSlug/modes/measure/MeasureMap'
 import { createInspectorFeatureKey } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/createInspectorFeatureKey'
@@ -124,6 +125,7 @@ export const RegionMap = () => {
     useModeListActions()
 
   const { mainMap } = useMap()
+  useTrafficSignCardImages(mainMap?.getMap())
 
   const containMaskFeature = (features: MapLayerMouseEvent['features']) => {
     if (!features) return false

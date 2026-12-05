@@ -21,11 +21,6 @@ local function result_tags_traffic_signs(tags, traffic_sign, direction, directio
     direction_source = direction_source,
     description = SANITIZE_TAGS.safe_string(tags.description or tags.note),
     mapillary = SANITIZE_TAGS.safe_string(tags.mapillary),
-    ['osm_traffic_sign:direction'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:direction']),
-    ['osm_traffic_sign:forward'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:forward']),
-    ['osm_traffic_sign:backward'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:backward']),
-    ['osm_traffic_sign:both'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:both']),
-    osm_direction = SANITIZE_TAGS.safe_string(tags.direction),
   }
 
   local public_result_tags = extract_public_tags(result_tags)

@@ -21,7 +21,7 @@ const budgets: Budget[] = [
   { routeId: '/_pages/datenschutz', maxJsKiB: 330, maxPreloads: 92 },
   { routeId: '/_pages/docs/$tableName', maxJsKiB: 435, maxPreloads: 106 },
   { routeId: '/regionen/', maxJsKiB: 330, maxPreloads: 95 },
-  { routeId: '/regionen/$regionSlug', maxJsKiB: 1130, maxPreloads: 192 },
+  { routeId: '/regionen/$regionSlug', maxJsKiB: 1140, maxPreloads: 192 },
 ]
 
 const appRoot = join(import.meta.dir, '../..')

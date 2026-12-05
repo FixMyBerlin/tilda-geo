@@ -20,6 +20,7 @@ export type TableId =
   | 'bikeSuitability' // based on `roads`
   | 'bikelanes'
   | 'trafficSigns'
+  | 'trafficSignZones'
   // | 'aggregated_lengths' // Statistik; Does not work, see https://github.com/FixMyBerlin/private-issues/issues/2240
   | 'todos_lines'
   | 'parkings'

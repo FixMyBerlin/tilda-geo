@@ -10,6 +10,8 @@ type Props = {
   entries: (DirectionArrowLineEntry & {
     layerId: string
     highlightLayerId: string
+    /** Stacks the highlight here instead of with its layer. */
+    highlightBeforeId?: string
     layerProps: LayerProps
   })[]
 }
@@ -24,8 +26,13 @@ export const LayersWithHighlights = ({ entries }: Props) => {
       {entries.map(({ layerId, layerProps }) => (
         <Layer key={layerId} {...layerProps} />
       ))}
-      {entries.map(({ highlightLayerId, layerProps }) => (
-        <LayerHighlight key={highlightLayerId} {...layerProps} id={highlightLayerId} />
+      {entries.map(({ highlightLayerId, highlightBeforeId, layerProps }) => (
+        <LayerHighlight
+          key={highlightLayerId}
+          {...layerProps}
+          id={highlightLayerId}
+          {...(highlightBeforeId ? { beforeId: highlightBeforeId } : {})}
+        />
       ))}
       {buildDirectionArrowLayers(entries).map((layerProps) => (
         <Layer key={layerProps.id} {...layerProps} />

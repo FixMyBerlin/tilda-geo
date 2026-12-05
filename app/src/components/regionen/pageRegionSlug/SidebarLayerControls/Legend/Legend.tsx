@@ -12,6 +12,7 @@ import { LegendIconArea } from './LegendIcons/LegendIconArea'
 import { LegendIconCircle } from './LegendIcons/LegendIconCircle'
 import { LegendIconHeatmap } from './LegendIcons/LegendIconHeatmap'
 import { LegendIconLine } from './LegendIcons/LegendIconLine'
+import { LegendIconSignCard } from './LegendIcons/LegendIconSignCard'
 import { LegendIconText } from './LegendIcons/LegendIconText'
 import type { LegendIconTypes } from './LegendIcons/types'
 import { LegendNameDesc } from './LegendNameDesc'
@@ -75,6 +76,8 @@ const iconByStyle = ({
       return <LegendIconHeatmap color={color} />
     case 'symbol':
       return <LegendIconText color={color} />
+    case 'signCard':
+      return <LegendIconSignCard color={color} />
     default:
       return <>TODO</>
   }

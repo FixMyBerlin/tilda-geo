@@ -27,7 +27,6 @@ export default {
     // Used in symlinked tilda-static-data geojson scripts (gitignored; see static-datasets-link)
     'papaparse',
     '@types/papaparse',
-    '@maplibre/maplibre-gl-style-spec',
     // Direct deps for `update-browserslist-db` (not imported in app code)
     'baseline-browser-mapping',
     'caniuse-lite',

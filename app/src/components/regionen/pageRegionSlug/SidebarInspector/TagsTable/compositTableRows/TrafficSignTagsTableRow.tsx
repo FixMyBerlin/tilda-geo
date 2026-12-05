@@ -1,5 +1,6 @@
 import { loadTrafficSignSvg } from '@osm-traffic-signs/converter'
 import { Suspense, use } from 'react'
+import { parseTrafficSignColumns } from '@/components/regionen/pageRegionSlug/mapData/trafficSigns/trafficSignCardImageId'
 import { Img } from '@/components/shared/Img'
 import { tagsTableLeadingClass } from '../tagsTableLayout'
 import { TagsTableRow } from '../TagsTableRow'
@@ -25,11 +26,21 @@ export default function TrafficSignTagsTableRow({
     forward: ReturnType<typeof parseTrafficSignTag>
     backward: ReturnType<typeof parseTrafficSignTag>
   }
-  const receivedSigns: Signs = {
-    both: parseTrafficSignTag(properties.traffic_sign),
-    forward: parseTrafficSignTag(properties['traffic_sign:forward']),
-    backward: parseTrafficSignTag(properties['traffic_sign:backward']),
-  }
+  // A sign position of topic `trafficSigns` with signs in both directions lists them in `columns`,
+  // forward first; its `traffic_sign` holds the forward signs only.
+  const columns = parseTrafficSignColumns(properties.columns)
+  const receivedSigns: Signs =
+    columns?.length === 2
+      ? {
+          both: undefined,
+          forward: parseTrafficSignTag(columns[0]?.s),
+          backward: parseTrafficSignTag(columns[1]?.s),
+        }
+      : {
+          both: parseTrafficSignTag(properties.traffic_sign),
+          forward: parseTrafficSignTag(properties['traffic_sign:forward']),
+          backward: parseTrafficSignTag(properties['traffic_sign:backward']),
+        }
 
   const anySigns = Object.values(receivedSigns).flat().filter(Boolean).length > 0
   if (!anySigns) {
@@ -105,11 +116,12 @@ function Signs({
       firstKey === 'none' || firstKey === 'never' ? (
         <ConditionalFormattedValue sourceId={sourceId} tagKey="traffic_sign" tagValue={firstKey} />
       ) : (
-        <div className="flex divide-x">
+        // One sign per line, like the sign cards on the map: main sign on top, Zusatzzeichen below.
+        <ul className="mt-0.5 flex flex-col gap-1.5">
           {items.map((item) => (
             <Sign key={item.key} item={item} />
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
@@ -119,29 +131,24 @@ function TrafficSignImg({ osmValuePart }: { osmValuePart: string }) {
   const src = use(loadTrafficSignSvg(trafficSignCountryPrefix, osmValuePart))
   if (!src) return null
   return (
-    <Img
-      src={src}
-      width={48}
-      height={48}
-      alt=""
-      className="h-auto max-h-12 w-12 object-contain object-left"
-    />
+    <Img src={src} width={48} height={48} alt="" className="h-auto max-h-12 w-12 object-contain" />
   )
 }
 
 function Sign({ item }: { item: TrafficSignDisplayItem }) {
-  const showImage = item.recognized && item.svgName
-
   return (
-    <div className="flex flex-col items-start justify-center px-3 first:pl-0 last:pr-0">
-      <p className={showImage ? `mb-0.5 ${tagsTableLeadingClass}` : tagsTableLeadingClass}>
+    <li className="flex items-center gap-2">
+      {/* Fixed column, so the names line up also for signs without an image. */}
+      <div className="flex w-12 shrink-0 justify-center">
+        {item.svgName && (
+          <Suspense fallback={null}>
+            <TrafficSignImg osmValuePart={item.key} />
+          </Suspense>
+        )}
+      </div>
+      <p title={item.label} className={`line-clamp-2 min-w-0 break-words ${tagsTableLeadingClass}`}>
         {item.label}
       </p>
-      {item.svgName && (
-        <Suspense fallback={null}>
-          <TrafficSignImg osmValuePart={item.key} />
-        </Suspense>
-      )}
-    </div>
+    </li>
   )
 }
