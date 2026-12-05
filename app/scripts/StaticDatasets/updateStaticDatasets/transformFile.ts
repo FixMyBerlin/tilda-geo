@@ -3,10 +3,14 @@ import { styleText } from 'node:util'
 import { getIssues } from '@placemarkio/check-geojson'
 import { import_ } from '../utils/import_'
 import { addFeatureIdProperty, addUniqueIds } from './addUniqueIds'
+import { deriveMapFilter, type StaticDatasetMapFilterInput } from './deriveMapFilter'
 import { getDecompressedFilename } from './getDecompressedFilename'
 import { validateProjection } from './validateProjection'
 
-/** @returns geojson outputFullFilename which is either the initial geojson or the transformed geojson  */
+/**
+ * @returns the transformed geojson file, and the `mapFilter` of the dataset resolved against the
+ * data that is uploaded (`deriveMapFilter.ts`)
+ */
 export const transformFile = async (
   datasetFolderPath: string,
   geojsonFullFilename: string,
@@ -14,7 +18,12 @@ export const transformFile = async (
   {
     geojsonPrevalidated,
     featureIdKeys,
-  }: { geojsonPrevalidated: boolean; featureIdKeys: [string, ...string[]] | undefined },
+    mapFilter,
+  }: {
+    geojsonPrevalidated: boolean
+    featureIdKeys: [string, ...string[]] | undefined
+    mapFilter: StaticDatasetMapFilterInput | undefined
+  },
 ) => {
   const datasetFolderName = datasetFolderPath.split('/').at(-1) ?? ''
   const filenameToRead = getDecompressedFilename({
@@ -60,6 +69,7 @@ export const transformFile = async (
 
   data = addUniqueIds(data)
   if (featureIdKeys) data = addFeatureIdProperty(data, featureIdKeys)
+  const resolvedMapFilter = mapFilter ? deriveMapFilter(data, mapFilter) : undefined
 
   const outputFullFilename = path.join(outputFolder, `${datasetFolderName}.transformed.geojson`)
   // Indentation only helps people read the file; tippecanoe does not need it
@@ -67,5 +77,5 @@ export const transformFile = async (
     outputFullFilename,
     JSON.stringify(data, null, geojsonPrevalidated ? undefined : 2),
   )
-  return outputFullFilename
+  return { outputFullFilename, mapFilter: resolvedMapFilter }
 }

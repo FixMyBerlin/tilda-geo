@@ -1123,6 +1123,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1254,6 +1262,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -1404,6 +1420,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -3193,6 +3217,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -3596,12 +3628,36 @@ const data = {
         label: 'Grenzen Level',
         values: [
           {
+            value: '4',
+            label: 'Level 4 — Meistens Bundesland',
+          },
+          {
+            value: '5',
+            label: 'Level 5 — Meistens Regierungsbezirk',
+          },
+          {
+            value: '6',
+            label: 'Level 6 — Meistens Landkreis, kreisfreie Stadt',
+          },
+          {
             value: '7',
             label: 'Level 7 — Meistens Verwaltungsgemeinschaft, Amt',
           },
           {
             value: '8',
             label: 'Level 8 — Meistens (Kreisangehörige) Gemeinde / Stadt',
+          },
+          {
+            value: '9',
+            label: 'Level 9 — Meistens Stadtbezirk, Ortsteil',
+          },
+          {
+            value: '10',
+            label: 'Level 10 — Meistens Ortsteil, Stadtteil',
+          },
+          {
+            value: '11',
+            label: 'Level 11 — Meistens Stadtviertel',
           },
         ],
       },
@@ -3627,7 +3683,48 @@ const data = {
         key: 'name_prefix',
         type: 'sanitized_strings',
         label: 'Namenspräfix',
-        values: [],
+        values: [
+          {
+            value: 'Ortsteil',
+            label: 'Ortsteil',
+          },
+          {
+            value: 'Stadt',
+            label: 'Stadt',
+          },
+          {
+            value: 'Kernstadt',
+            label: 'Kernstadt',
+          },
+          {
+            value: 'Amt',
+            label: 'Amt',
+          },
+          {
+            value: 'Amtsfreie Stadt',
+            label: 'Amtsfreie Stadt',
+          },
+          {
+            value: 'Bezirk',
+            label: 'Bezirk',
+          },
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Gemeindeteil',
+            label: 'Gemeindeteil',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'wikidata',
@@ -3651,13 +3748,31 @@ const data = {
         key: 'category_municipality',
         type: 'string',
         label: 'Gemeindekategorie',
-        values: [],
+        values: [
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'category_district',
         type: 'string',
         label: 'Kreiskategorie',
-        values: [],
+        values: [
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -3947,6 +4062,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -4763,6 +4886,14 @@ const data = {
             value: 'no',
             label: 'Kein Zugang',
           },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei',
+          },
         ],
       },
       {
@@ -4925,10 +5056,6 @@ const data = {
           {
             value: 'carport',
             label: 'Carport',
-          },
-          {
-            value: 'carports',
-            label: 'Carports',
           },
           {
             value: 'garage_boxes',
@@ -6317,6 +6444,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -7092,7 +7227,7 @@ const data = {
           },
           {
             value: 'traffic_calming_choker',
-            label: 'Angelegte Fahrbahnverengung',
+            label: 'Fahrbahnverengung',
           },
           {
             value: 'traffic_sign',
@@ -7239,14 +7374,66 @@ const data = {
       {
         key: 'amenity',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "amenity"',
-        values: [],
+        label: 'Einrichtung',
+        description: 'Aus dem OSM-Tag `amenity`.',
+        values: [
+          {
+            value: 'bicycle_parking',
+            label: 'Fahrradparkplatz',
+          },
+          {
+            value: 'bicycle_rental',
+            label: 'Fahrradverleih',
+          },
+          {
+            value: 'loading_ramp',
+            label: 'Transportüberweg',
+          },
+          {
+            value: 'mobility_hub',
+            label: 'Mobilitätsstation',
+          },
+          {
+            value: 'motorcycle_parking',
+            label: 'Motorradparkplatz',
+          },
+          {
+            value: 'recycling',
+            label: 'Recyclingstation',
+          },
+          {
+            value: 'small_electric_vehicle_parking',
+            label: 'Abstellfläche für Elektrokleinstfahrzeuge',
+          },
+          {
+            value: 'vending_machine',
+            label: 'Parkscheinautomat',
+          },
+        ],
       },
       {
         key: 'barrier',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "barrier"',
-        values: [],
+        label: 'Barriere',
+        description: 'Aus dem OSM-Tag `barrier`.',
+        values: [
+          {
+            value: 'kerb',
+            label: 'Bordstein',
+          },
+          {
+            value: 'collision_protection',
+            label: 'Baumschutzbügel',
+          },
+          {
+            value: 'bollard',
+            label: 'Poller',
+          },
+          {
+            value: 'fence',
+            label: 'Zaun',
+          },
+        ],
       },
       {
         key: 'capacity',
@@ -7264,13 +7451,32 @@ const data = {
         key: 'direction',
         type: 'sanitized_strings',
         label: 'Richtung (OSM)',
-        values: [],
+        values: [
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen Linienrichtung',
+          },
+        ],
       },
       {
         key: 'emergency',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "emergency"',
-        values: [],
+        label: 'Notfall',
+        description: 'Aus dem OSM-Tag `emergency`.',
+        values: [
+          {
+            value: 'fire_hydrant',
+            label: 'Hydrant',
+          },
+        ],
       },
       {
         key: 'geom_sources',
@@ -7285,25 +7491,56 @@ const data = {
         type: 'sanitized_strings',
         label: 'Geometrieherkunft',
         purpose: 'qa',
-        values: [],
+        values: [
+          {
+            value: 'original',
+            label: 'Geometrie aus OSM',
+          },
+          {
+            value: 'generated',
+            label: 'Erzeugte Geometrie',
+          },
+        ],
       },
       {
         key: 'kerb',
         type: 'sanitized_strings',
-        label: 'Bordstein (OSM-Kategorie "kerb")',
-        values: [],
+        label: 'Bordstein',
+        description: 'Aus dem OSM-Tag `kerb`.',
+        values: [
+          {
+            value: 'lowered',
+            label: 'Abgesenkter Bordstein',
+          },
+          {
+            value: 'flush',
+            label: 'Bündiger Bordstein',
+          },
+        ],
       },
       {
         key: 'landuse',
         type: 'sanitized_strings',
-        label: 'Flächennutzung (OSM-Kategorie "landuse")',
-        values: [],
+        label: 'Flächennutzung',
+        description: 'Aus dem OSM-Tag `landuse`.',
+        values: [
+          {
+            value: 'tree_pit',
+            label: 'Baumscheibe',
+          },
+        ],
       },
       {
         key: 'man_made',
         type: 'sanitized_strings',
-        label: 'Künstliche Objekte (OSM-Kategorie "man_made")',
-        values: [],
+        label: 'Künstliche Objekte',
+        description: 'Aus dem OSM-Tag `man_made`.',
+        values: [
+          {
+            value: 'water_well',
+            label: 'Straßenbrunnen / Wasserstelle',
+          },
+        ],
       },
       {
         key: 'name',
@@ -7314,8 +7551,18 @@ const data = {
       {
         key: 'natural',
         type: 'sanitized_strings',
-        label: 'Natur (OSM-Kategorie "natural")',
-        values: [],
+        label: 'Natur',
+        description: 'Aus dem OSM-Tag `natural`.',
+        values: [
+          {
+            value: 'tree',
+            label: 'Baum',
+          },
+          {
+            value: 'tree_stump',
+            label: 'Baumstumpf',
+          },
+        ],
       },
       {
         key: 'operator',
@@ -7326,14 +7573,24 @@ const data = {
       {
         key: 'ref',
         type: 'sanitized_strings',
-        label: 'Referenz (OSM-Kategorie "ref")',
+        label: 'Referenz',
+        description: 'Aus dem OSM-Tag `ref`.',
         values: [],
       },
       {
         key: 'separate_parking',
         type: 'sanitized_strings',
         label: 'Separater Parkplatz (OSM-Bezug)',
-        values: [],
+        values: [
+          {
+            value: 'true',
+            label: 'Ja',
+          },
+          {
+            value: 'false',
+            label: 'Nein',
+          },
+        ],
       },
       {
         key: 'tag_sources',
@@ -7346,8 +7603,18 @@ const data = {
       {
         key: 'traffic_calming',
         type: 'sanitized_strings',
-        label: 'Verkehrsberuhigung (OSM-Kategorie "traffic_calming")',
-        values: [],
+        label: 'Verkehrsberuhigung',
+        description: 'Aus dem OSM-Tag `traffic_calming`.',
+        values: [
+          {
+            value: 'choker',
+            label: 'Fahrbahnverengung',
+          },
+          {
+            value: 'kerb_extension',
+            label: 'Gehwegvorstreckung',
+          },
+        ],
       },
       {
         key: 'osm_area:highway',
@@ -7798,6 +8065,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -9267,6 +9542,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -10370,6 +10653,10 @@ const data = {
             label: 'Veranstaltungsstätte',
           },
           {
+            value: 'amenity-exhibition_centre',
+            label: 'Ausstellungszentrum',
+          },
+          {
             value: 'shop-yes',
             label: 'Geschäft (nicht spezifizierter Typ)',
           },
@@ -11180,7 +11467,16 @@ const data = {
         key: 'network_short',
         type: 'sanitized_strings',
         label: 'Verkehrsnetz (Kurzname)',
-        values: [],
+        values: [
+          {
+            value: 'VBB',
+            label: 'Verkehrsverbund Berlin-Brandenburg (VBB)',
+          },
+          {
+            value: 'VVS',
+            label: 'Verkehrs- und Tarifverbund Stuttgart (VVS)',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -11317,6 +11613,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -12700,6 +13004,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -13795,6 +14107,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -14113,6 +14433,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -14244,6 +14572,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -14378,6 +14714,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -14949,6 +15293,10 @@ const data = {
             value: 'tag_cardinal',
             label: 'Aus OSM-Tag als Himmelsrichtung',
           },
+          {
+            value: 'way_orientation',
+            label: 'Aus Richtung der Linie',
+          },
         ],
       },
       {
@@ -14970,7 +15318,20 @@ const data = {
         type: 'sanitized_strings',
         label: 'OSM `traffic_sign:direction`',
         purpose: 'experimentation',
-        values: [],
+        values: [
+          {
+            value: 'forward',
+            label: 'Vorwärts',
+          },
+          {
+            value: 'backward',
+            label: 'Rückwärts',
+          },
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+        ],
       },
       {
         key: 'osm_traffic_sign:forward',

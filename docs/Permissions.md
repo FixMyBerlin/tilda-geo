@@ -110,13 +110,13 @@ The mode routes (`app/src/routes/regionen/$regionSlug/*.tsx`) first require regi
 
 | Mode                        | Opens for                                                                                                                                     | Shown in navigation when                                                              |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Map (default)               | Everyone with region access                                                                                                                   | Always                                                                                |
+| Map (default)               | Everyone with region access, also for the counts of the map filter (`getMapFilterValueCountsFn`). Nothing is stored; the filter is URL only   | Always                                                                                |
 | Hinweise (`/hinweise`)      | Region access. Member-only when the region has internal notes and no OSM notes                                                                | Region has OSM or internal notes enabled. Otherwise the route redirects to the map    |
 | Qualitätssicherung (`/qa`)  | Members and admins                                                                                                                            | Member/admin and at least one QA config                                               |
 | Prüflisten (`/prueflisten`) | Members and admins                                                                                                                            | Member/admin (also before the first list exists)                                      |
 | Summieren (`/summieren`)    | Everyone with region access, also for the sums the server computes (`getCalculatorSumsFn`). Nothing is stored; areas and dataset are URL only | Region has a category with a dataset to sum. Otherwise the route redirects to the map |
 
-Tests: `availableModes.test.ts`, `app/tests/smoke/region-modes.spec.ts` (guests denied; Summieren open to guests), `app/tests/pages/modes-access.stubbed-auth.spec.ts` (signed-in non-member denied, plain member allowed), `canAccessMemberModeForRegion.server.test.ts`.
+Tests: `availableModes.test.ts`, `app/tests/smoke/region-modes.spec.ts` (guests denied; Summieren open to guests), `app/tests/smoke/map-filter.spec.ts` (filter and its counts open to guests), `app/tests/pages/modes-access.stubbed-auth.spec.ts` (signed-in non-member denied, plain member allowed), `canAccessMemberModeForRegion.server.test.ts`.
 
 ### Hinweise: OSM notes
 

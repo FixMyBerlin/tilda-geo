@@ -17,9 +17,10 @@ These scripts manage geodata files, which are made public or semi-public in tild
 - [Install Bun](https://bun.sh/docs/installation)
   - macOS `brew tap oven-sh/bun && brew install bun`
   - Archlinux `yay -S bun-bin`
-- [Install felt/tippecanoe](https://github.com/felt/tippecanoe/blob/main/README.md#installation) — also listed under [Host binaries](../../README.md#host-binaries-local-vs-server)
-  - macOS `brew install tippecanoe`
-  - Archlinux `yay -S tippecanoe`
+- [Install manby](https://github.com/birkskyum/manby), a more modern Rust alternative to [tippecanoe](https://github.com/felt/tippecanoe), with MLT support — also listed under [Host binaries](../../README.md#host-binaries-local-vs-server)
+  - `rustup toolchain install 1.98.1 && cargo +1.98.1 install manby --features mlt`
+  - manby takes tippecanoe's options and makes the same tiles. We use it because it writes [MapLibre Tiles (MLT)](https://github.com/birkskyum/manby#maplibre-tiles), which tippecanoe cannot. The PMTiles files are smaller; the app reads the tile type from the PMTiles header.
+  - `tileEncoding` in `meta.ts` picks the tiles per dataset: `'mlt'` (MapLibre Tiles, about 20 % smaller) or `'mvt'` (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Without `tileEncoding` the PMTiles stay MVT, and the script lists those datasets at the end with what to do.
 - [GDAL](https://gdal.org) 3.8+ (`ogr2ogr`) for GeoPackage → GeoJSON and CRS/precision. Not needed for `bun run dev`.
   - macOS `brew install gdal`
 - Setup [`tilda-static-data`](https://github.com/FixMyBerlin/tilda-static-data), see README.
@@ -35,6 +36,35 @@ These scripts manage geodata files, which are made public or semi-public in tild
    - `--keep-tmp` to keep temporary files for debugging
    - `--folder-filter berlin-` to run only files where the Dataset-Folder includes "berlin-"
    - Example: `bun run static-datasets-update -- --env=staging --keep-tmp --folder-filter=berlin-`
+
+### Make a dataset filterable
+
+A dataset shows up in the map filter when its `meta.ts` has a `mapFilter` at the root that lists the properties of the data file to filter by (`dataSourceType: 'local'` only; an external source is not filterable). The filter belongs to the data, so it applies to every config (style) of the dataset:
+
+```ts
+export const data: MetaData = {
+  …
+  mapFilter: {
+    keys: [
+      'Bezirk',
+      'Status',
+      // Override what the script derives from the data
+      { key: 'Baujahr', kind: 'enum' },
+      { key: 'Anzahl_Stellplätze1', min: 0, max: 100, step: 5 },
+    ],
+  },
+  configs: [ … ],
+}
+```
+
+The upload script reads the values from the uploaded file and stores the result with every config; the app only reads it. Per key:
+
+- all values are numbers (also as a string like `"24.0"`) → `number`: a range slider with min, max and a step (1 for whole numbers up to a span of 500, else 1, 2 or 5 times a power of ten); `min`, `max` and `step` override these
+- up to 30 distinct values → `enum`: checkboxes with the sorted values
+- more → `text`: a text the value contains
+- `kind: 'enum' | 'text' | 'number'` overrides the guess
+
+A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 
 ### Temporary files
 

@@ -1,0 +1,144 @@
+import type { ExpressionSpecification } from 'maplibre-gl'
+import {
+  classifyCondition,
+  matchesPropertyFilterCondition,
+  type PropertyFilterConditions,
+  propertyFilterText,
+} from '../modes/propertyFilter/propertyFilterCondition'
+import { type MapFilterKey, withSubKeys } from './mapFilterKeys'
+import { mapFilterMissingValue, mapFilterOtherValue } from './mapFilterParam'
+
+/**
+ * One condition on one tag, checked and ready to evaluate. The map (`mapFilterExpression`), the
+ * count on the server (`mapFilterSql.server.ts`) and `mapFilterMatches` are built from the same
+ * list, so they select the same features.
+ */
+export type MapFilterCondition =
+  | {
+      kind: 'values'
+      key: string
+      /** The values that match; `''` is a missing tag. */
+      values: string[]
+      /** Also matches every value that is neither missing nor one of `documented`. */
+      other: boolean
+      documented: string[]
+    }
+  | { kind: 'range'; key: string; min?: number; max?: number }
+  /** `q` as typed; compared without its outer spaces and whatever the case (`mapFilterNeedle`). */
+  | { kind: 'text'; key: string; q: string }
+
+export const mapFilterNeedle = (q: string) => q.trim().toLowerCase()
+
+/** All tags of a dataset by their key, sub-keys included. */
+export const mapFilterKeyIndex = (keys: MapFilterKey[]) =>
+  new Map(keys.flatMap(withSubKeys).map((entry) => [entry.key, entry]))
+
+/** A tag as the text the map compares; a missing tag is `''`. */
+export const tagTextExpression = (key: string) =>
+  ['to-string', ['coalesce', ['get', key], '']] satisfies ExpressionSpecification
+
+/**
+ * The conditions of a dataset from its URL param. A condition on an unknown tag, or one of a
+ * shape the tag does not take, is dropped: a stale or hand-written link must not hide everything.
+ */
+export const mapFilterConditions = (
+  keyIndex: Map<string, MapFilterKey>,
+  param: PropertyFilterConditions | undefined,
+) => {
+  const conditions: MapFilterCondition[] = []
+  for (const [key, raw] of Object.entries(param ?? {})) {
+    const filterKey = keyIndex.get(key)
+    if (!filterKey) continue
+    const condition = classifyCondition(raw)
+    switch (condition.kind) {
+      case 'values': {
+        if (filterKey.kind !== 'enum' && filterKey.kind !== 'mixed') continue
+        const other = filterKey.kind === 'mixed' && condition.values.includes(mapFilterOtherValue)
+        const documented = filterKey.values.map((entry) => entry.value)
+        const values = [...new Set(condition.values)].filter(
+          (value) => value === mapFilterMissingValue || documented.includes(value),
+        )
+        if (values.length === 0 && !other) continue
+        conditions.push({ kind: 'values', key, values, other, documented })
+        break
+      }
+      case 'text':
+        if (filterKey.kind !== 'text' || condition.q.trim() === '') continue
+        conditions.push({ kind: 'text', key, q: condition.q })
+        break
+      case 'range': {
+        const { min, max } = condition.range
+        if (filterKey.kind !== 'number' || (min === undefined && max === undefined)) continue
+        conditions.push({ kind: 'range', key, min, max })
+        break
+      }
+    }
+  }
+  return conditions
+}
+
+/**
+ * Whether a feature matches all conditions. The reference for map and server. "Other" is the map
+ * filter's own; the rest is the rule of the review list filters.
+ */
+export const mapFilterMatches = (conditions: MapFilterCondition[], tags: Record<string, unknown>) =>
+  conditions.every((condition) => {
+    const text = propertyFilterText(tags[condition.key])
+    switch (condition.kind) {
+      case 'values':
+        return (
+          condition.values.includes(text) ||
+          (condition.other && text !== '' && !condition.documented.includes(text))
+        )
+      case 'text':
+        return matchesPropertyFilterCondition(text, { q: condition.q })
+      case 'range':
+        return matchesPropertyFilterCondition(text, { min: condition.min, max: condition.max })
+    }
+  })
+
+// Far outside of every tag; what `to-number` returns for a value that is no number, so the
+// comparison fails.
+const NOT_A_NUMBER_LOW = -1e300
+const NOT_A_NUMBER_HIGH = 1e300
+
+const conditionExpression = (condition: MapFilterCondition) => {
+  const text = tagTextExpression(condition.key)
+  switch (condition.kind) {
+    case 'values': {
+      const listed: ExpressionSpecification = ['in', text, ['literal', condition.values]]
+      if (!condition.other) return listed
+      const other: ExpressionSpecification = [
+        'all',
+        ['!=', text, ''],
+        ['!', ['in', text, ['literal', condition.documented]]],
+      ]
+      return condition.values.length > 0
+        ? (['any', listed, other] satisfies ExpressionSpecification)
+        : other
+    }
+    case 'text':
+      return [
+        'in',
+        mapFilterNeedle(condition.q),
+        ['downcase', text],
+      ] satisfies ExpressionSpecification
+    case 'range': {
+      // `to-number` turns a missing tag into 0, so it is ruled out first.
+      const parts: ExpressionSpecification[] = [['!=', text, '']]
+      if (condition.min !== undefined) {
+        parts.push(['>=', ['to-number', ['get', condition.key], NOT_A_NUMBER_LOW], condition.min])
+      }
+      if (condition.max !== undefined) {
+        parts.push(['<=', ['to-number', ['get', condition.key], NOT_A_NUMBER_HIGH], condition.max])
+      }
+      return ['all', ...parts] satisfies ExpressionSpecification
+    }
+  }
+}
+
+/** The conditions as a MapLibre expression; `true` where nothing narrows the dataset. */
+export const mapFilterExpression = (conditions: MapFilterCondition[]) => {
+  if (conditions.length === 0) return true
+  return ['all', ...conditions.map(conditionExpression)] satisfies ExpressionSpecification
+}

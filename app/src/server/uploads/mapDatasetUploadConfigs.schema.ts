@@ -53,6 +53,37 @@ const inspectorEnabledSchema = z.looseObject({
   relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
 
+/**
+ * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
+ * only), a text it contains (`text`), a range slider (`number`).
+ */
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'text', 'number'])
+
+export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
+
+/** The ends and the step of a range slider. */
+export const mapFilterRangeSchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive(),
+})
+
+/** The `mapFilter` of a config as the upload script stores it, resolved against the data file. */
+const staticDatasetMapFilterSchema = z.object({
+  keys: z.array(
+    z.object({
+      key: z.string(),
+      kind: staticDatasetMapFilterKindSchema,
+      /** `enum`: the distinct values of the data file, as the map compares them (`to-string`). */
+      values: z.array(z.string()).optional(),
+      /** `number` */
+      range: mapFilterRangeSchema.optional(),
+    }),
+  ),
+})
+
+export type StaticDatasetMapFilter = z.infer<typeof staticDatasetMapFilterSchema>
+
 const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
 
 /**
@@ -86,6 +117,7 @@ const mapDatasetUploadConfigEntrySchema = z.looseObject({
   inspector: inspectorSchema.optional(),
   legends: z.array(legendSchema).nullish(),
   osmIdConfig: osmIdConfigSchema.nullish(),
+  mapFilter: staticDatasetMapFilterSchema.optional(),
 })
 
 export const mapDatasetUploadConfigsSchema = z
@@ -113,6 +145,7 @@ export type MapDatasetUploadConfigEntry = {
       }
   legends?: z.infer<typeof legendSchema>[] | null
   osmIdConfig?: z.infer<typeof osmIdConfigSchema> | null
+  mapFilter?: StaticDatasetMapFilter
 }
 
 export type MapDatasetUploadConfigs = MapDatasetUploadConfigEntry[]

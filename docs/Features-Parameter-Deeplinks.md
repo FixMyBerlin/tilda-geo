@@ -55,6 +55,10 @@ Agents: build the link with the MCP tool `map_dataset_feature_link` instead of b
 
 The `sourceNumericId` is the Adler-32 (uint32) of the upload slug (= dataset folder name), see `serializeFeaturesParam()` in [`featuresParamCodec.ts`](../app/src/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/featuresParamCodec.ts). `data` takes `<upload slug>--<subId>` (just the slug for the primary view).
 
+### Matching
+
+The map selects the feature whose source **and** `featureId` match, so two visible sources with the same id do not mix. If no rendered source matches, the id alone counts only when one data source has it.
+
 ## `featureId`
 
 The `featureId` is the feature's unique identifier.

@@ -11,6 +11,7 @@ import type {
   UnionTiles,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import { EN_DECIMAL_HELP, isValidEnDecimalInput } from '@/components/shared/form/enDecimalInput'
+import { bboxSchema } from '@/lib/bboxSchema'
 import { slugSchema } from '@/lib/slugSchema'
 import { RegionProduct, RegionStatus } from '@/prisma/generated/enums'
 import { SIMPLIFY_MAX_ZOOM, SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
@@ -25,7 +26,6 @@ import { parseOsmRelationIds } from '@/server/regions/masks/parseOsmRelationIds'
 import {
   formFieldsToGeoJsonBbox,
   geoJsonBboxToFormFields,
-  regionGeoJsonBBoxSchema,
   type RegionCacheWarmingConfig,
 } from '@/server/regions/regionGeoJson'
 import { newClientListKey } from '@/shared/orderedList/clientListKey'
@@ -170,7 +170,7 @@ export const RegionWriteSchema = z
     backgroundStyle: BackgroundStyleSchema,
     logoWhiteBackgroundRequired: z.boolean(),
     headerLogoId: z.number().int().positive().nullable(),
-    bbox: regionGeoJsonBBoxSchema.nullable(),
+    bbox: bboxSchema.nullable(),
     cacheWarming: regionCacheWarmingWriteSchema.nullable(),
     categories: z.array(catalogIdSchema('Kategorie', categoryIdSet)).min(1),
     backgroundSources: z.array(catalogIdSchema('Hintergrund', backgroundIdSet)),
@@ -406,6 +406,22 @@ export const RegionFormRawSchema = z
   })
   .superRefine(refineCacheWarmingForm)
   .superRefine(refineMaskForm)
+  .superRefine((form, ctx) => {
+    if (!form.downloadsEnabled) return
+    const bbox = formFieldsToGeoJsonBbox(
+      parseEnDecimalString(form.bboxMinLng),
+      parseEnDecimalString(form.bboxMinLat),
+      parseEnDecimalString(form.bboxMaxLng),
+      parseEnDecimalString(form.bboxMaxLat),
+    )
+    if (bbox && !bboxSchema.safeParse(bbox).success) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bboxMaxLng'],
+        message: 'Min. muss kleiner als Max. sein (Längen- und Breitengrad, WGS84).',
+      })
+    }
+  })
   .superRefine((form, ctx) => {
     if (!form.welcomeEnabled) return
     if (!form.welcomeTitle.trim()) {

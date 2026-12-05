@@ -1,4 +1,4 @@
-import type { FilterSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import { getDebugStyleForLayerType } from '@/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/layers/debugLayerStyles'
 import type { RenderableLayerType } from '@/components/regionen/pageRegionSlug/mapData/types'
@@ -15,6 +15,7 @@ type BuildUploadLayerPropsParams = {
   debugLayerStyles: boolean
   beforeId?: string
   sourceLayer?: 'default'
+  featureFilter?: ExpressionSpecification
 }
 
 /** Build LayerProps from upload config layer. Same switch-on-type rhythm as buildTildaLayerProps; shared by Static and System dataset layers. */
@@ -25,10 +26,15 @@ export function buildUploadLayerProps({
   debugLayerStyles,
   beforeId,
   sourceLayer,
+  featureFilter,
 }: BuildUploadLayerPropsParams) {
-  const filter: FilterSpecification = debugLayerStyles
+  const layerFilter: FilterSpecification = debugLayerStyles
     ? (['all'] as const)
     : wrapFilterWithAll(layer.filter)
+  // The filters of the layers are expressions (see `wrapFilterWithAll`), so they combine with one.
+  const filter: FilterSpecification = featureFilter
+    ? (['all', layerFilter, featureFilter] as FilterSpecification)
+    : layerFilter
   const base = {
     id: layerId,
     source: sourceId,

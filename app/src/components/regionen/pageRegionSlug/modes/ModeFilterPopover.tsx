@@ -23,6 +23,10 @@ type Props = {
   loading?: boolean
   /** Width of the closed control. */
   className?: string
+  /** Look of the closed control, merged over the one of the mode filter row (e.g. a map button). */
+  triggerClassName?: string
+  /** The tooltip of the closed control, when `{label}: {value}` does not say enough. */
+  title?: string
   panelClassName?: string
   /**
    * Open once when mounted, e.g. a filter the user just added. Headless UI has no prop for an open
@@ -30,6 +34,9 @@ type Props = {
    * focus (that focus change would close the Popover again).
    */
   openOnMount?: boolean
+  onOpenedOnMount?: () => void
+  /** The icon in front of the heading of the open panel too. */
+  headingIcon?: boolean
   /** A small control at the end of the heading, e.g. a mode toggle. */
   headingAction?: ReactNode
   children: ReactNode
@@ -50,9 +57,13 @@ export const ModeFilterPopover = ({
   active = false,
   loading = false,
   className,
+  triggerClassName,
+  title,
   panelClassName,
   headingAction,
+  headingIcon = true,
   openOnMount = false,
+  onOpenedOnMount,
   children,
 }: Props) => {
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -65,10 +76,11 @@ export const ModeFilterPopover = ({
       const timeout = setTimeout(() => {
         openedOnMountRef.current = true
         buttonRef.current?.click()
+        onOpenedOnMount?.()
       }, MENU_CLOSE_DELAY_MS)
       return () => clearTimeout(timeout)
     },
-    [openOnMount],
+    [openOnMount, onOpenedOnMount],
   )
 
   return (
@@ -76,11 +88,12 @@ export const ModeFilterPopover = ({
       <PopoverButton
         ref={buttonRef}
         aria-label={`${label}: ${value}`}
-        title={`${label}: ${value}`}
-        className={twJoin(
+        title={title ?? `${label}: ${value}`}
+        className={twMerge(
           modePanelFilterControlClassName,
           'w-full justify-between gap-1 px-1.5',
           active && 'border-gray-500',
+          triggerClassName,
         )}
       >
         <span className="flex min-w-0 items-center gap-1">
@@ -106,7 +119,7 @@ export const ModeFilterPopover = ({
         )}
       >
         <div className={twJoin(modeFilterMenuHeadingClassName, '-mx-2')}>
-          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+          {headingIcon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
           {/* The button already names the filter; a second name would be read twice. */}
           <span className="min-w-0 flex-1 truncate" aria-hidden="true">
             {heading ?? label}

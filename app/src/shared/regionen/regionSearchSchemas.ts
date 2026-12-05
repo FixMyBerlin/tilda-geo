@@ -9,6 +9,7 @@ import {
   type MapParam,
 } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParam'
 import { mapParamFallback } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParamFallback.const'
+import { zodMapFilterParam } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterParam'
 import { zodCalculatorModeParam } from '@/components/regionen/pageRegionSlug/modes/calculator/calculatorModeParam'
 import { zodMeasureModeParam } from '@/components/regionen/pageRegionSlug/modes/measure/measureModeParam'
 import { zodNotesModeParam } from '@/components/regionen/pageRegionSlug/modes/notes/notesModeParam'
@@ -83,6 +84,7 @@ export const regionSearchSchema = z.object({
   [searchParamsRegistry.review]: optionalSearchJson(zodReviewListsModeParam),
   [searchParamsRegistry.sum]: optionalSearchJson(zodCalculatorModeParam),
   [searchParamsRegistry.measure]: optionalSearchJson(zodMeasureModeParam),
+  [searchParamsRegistry.filter]: optionalSearchJson(zodMapFilterParam),
   [searchParamsRegistry.photos]: optionalSearchJson(zodStreetImageryParam),
 })
 

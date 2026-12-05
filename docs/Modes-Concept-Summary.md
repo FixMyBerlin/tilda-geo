@@ -17,6 +17,12 @@ URL keys and filters: [Modes-URL-State-Contract-And-Optimizations.md](./Modes-UR
 
 Switching modes keeps map position and layer configuration. Each mode stores its filters in one JSON search object (`notes`, `qa`, `review`, `sum`, `measure`) and restores them when you come back.
 
+## Karte
+
+The map has a filter that belongs to the data, not to a mode, like the layer selection: it applies in every mode. The filter button next to the button of the categories lists the data on the map by data set (one per table, or one static dataset), then the attributes of one; its search finds an attribute in all of them. A pick adds a chip on the map; the chip opens the values (checkboxes with how many elements of the map view have each), a text field or a range. Attributes are combined with AND, the values of one attribute with OR. What does not match is greyed out on the map. A chip of a data set that is switched off turns grey and stays. The mode panels keep their own filters for their own layers (QA cells, Hinweise, Prüfeinträge). Details: [`mapFilter/README.md`](../app/src/components/regionen/pageRegionSlug/mapFilter/README.md).
+
+Summieren takes the map filter into its sums by default ("Kartenfilter berücksichtigen" in its filter line); its own filter stays separate.
+
 ## Shared panel
 
 The right `ModePanel` has a heading, a collection selector (QA config, Prüfliste, or — for internal Hinweise — Ordner; read-only only for OSM Hinweise), a filter bar (search, chips or status, current map view vs all), and a list of compact previews. On desktop the panel sits on the map edge and is resizable.

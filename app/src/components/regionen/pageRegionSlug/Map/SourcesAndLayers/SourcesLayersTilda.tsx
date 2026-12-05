@@ -9,6 +9,7 @@ import { useBackgroundParam } from '@/components/regionen/pageRegionSlug/hooks/u
 import { useCategoriesConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/useCategoriesConfig'
 import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
+import { useMapFilterLayerFilters } from '@/components/regionen/pageRegionSlug/mapFilter/useMapFilterLayerFilters'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { createSourceKeyTilda } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { getCachelessTilesUrl } from '@/components/shared/utils/getCachelessTilesUrl'
@@ -83,6 +84,7 @@ export const LayersTilda = () => {
   // The Summieren mode shows the dataset that is summed with its own layers. A category on top
   // of it would show other data, or the same data a second time in another style.
   const { isCalculator } = useCurrentMode()
+  const mapFilterLayerFilters = useMapFilterLayerFilters()
 
   if (!categoriesConfig?.length || !layerOrder) return null
 
@@ -92,6 +94,9 @@ export const LayersTilda = () => {
     backgroundParam,
     debugLayerStyles,
     hidden: isCalculator,
+    featureFilterByTable: new Map(
+      mapFilterLayerFilters.map(({ table, matching }) => [table.table, matching]),
+    ),
   })
 
   return (

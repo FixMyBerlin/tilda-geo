@@ -141,7 +141,7 @@
     "caniuse-lite": "^1.0.30001806",
     "crossws": "0.4.10",
     "date-fns": "4.4.0",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "es-toolkit": "^1.49.0",
     "geojson": "0.5.0",
     "h3": "^2.0.1-rc.32",
@@ -243,7 +243,8 @@
     "node": ">=26.0.0"
   },
   "patchedDependencies": {
-    "maplibre-gl@6.13.0": "patches/maplibre-gl@6.13.0.patch"
+    "maplibre-gl@6.13.0": "patches/maplibre-gl@6.13.0.patch",
+    "pmtiles@4.4.1": "patches/pmtiles@4.4.1.patch"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

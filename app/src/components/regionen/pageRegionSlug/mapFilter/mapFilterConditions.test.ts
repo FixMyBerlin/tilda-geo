@@ -1,0 +1,138 @@
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec'
+import { describe, expect, test } from 'vitest'
+import {
+  type MapFilterCondition,
+  mapFilterConditions,
+  mapFilterExpression,
+  mapFilterMatches,
+} from './mapFilterConditions'
+import type { MapFilterKey } from './mapFilterKeys'
+
+const key = (partial: Pick<MapFilterKey, 'key' | 'kind'> & Partial<MapFilterKey>) =>
+  ({
+    label: partial.key,
+    values: [],
+    format: 'string',
+    subKeys: [],
+    ...partial,
+  }) satisfies MapFilterKey
+
+const keyIndex = new Map(
+  [
+    key({
+      key: 'surface',
+      kind: 'enum',
+      values: ['asphalt', 'paving_stones'].map((value) => ({ value, label: value })),
+    }),
+    key({
+      key: 'width_source',
+      kind: 'mixed',
+      values: ['ALKIS', 'ARCore'].map((value) => ({ value, label: value })),
+    }),
+    key({ key: 'name', kind: 'text' }),
+    key({ key: 'width', kind: 'number', format: 'meter' }),
+  ].map((entry) => [entry.key, entry]),
+)
+
+describe('mapFilterConditions', () => {
+  test('drops unknown tags, unknown values and conditions of the wrong shape', () => {
+    expect(
+      mapFilterConditions(keyIndex, {
+        unknown: ['x'],
+        surface: ['asphalt', 'nope', ''],
+        name: ['a'],
+        width: { q: 'a' },
+        width_source: { min: 1 },
+      }),
+    ).toEqual([
+      {
+        kind: 'values',
+        key: 'surface',
+        values: ['asphalt', ''],
+        other: false,
+        documented: ['asphalt', 'paving_stones'],
+      },
+    ])
+  })
+
+  test('"other" is only known to a tag of any value', () => {
+    expect(mapFilterConditions(keyIndex, { surface: ['*'] })).toEqual([])
+    expect(mapFilterConditions(keyIndex, { width_source: ['*'] })).toMatchObject([
+      { values: [], other: true },
+    ])
+  })
+
+  test('text is kept as typed, an empty one narrows nothing', () => {
+    expect(mapFilterConditions(keyIndex, { name: { q: ' Haupt ' } })).toEqual([
+      { kind: 'text', key: 'name', q: ' Haupt ' },
+    ])
+    expect(mapFilterConditions(keyIndex, { name: { q: ' ' } })).toEqual([])
+  })
+})
+
+const features: Record<string, unknown>[] = [
+  {},
+  { surface: 'asphalt', width: 2.5, name: 'Hauptstraße', width_source: 'ALKIS' },
+  { surface: 'paving_stones', width: 1, name: 'Nebenweg', width_source: 'survey' },
+  { surface: 'gravel', width: '3', name: '', width_source: '' },
+  { surface: null, width: 'wide', name: 'HAUPTWEG' },
+  { width: 0 },
+]
+
+const filters: Record<string, Parameters<typeof mapFilterConditions>[1]> = {
+  none: {},
+  oneValue: { surface: ['asphalt'] },
+  twoValues: { surface: ['asphalt', 'paving_stones'] },
+  missing: { surface: [''] },
+  missingOrValue: { surface: ['', 'asphalt'] },
+  other: { width_source: ['*'] },
+  otherOrValue: { width_source: ['*', 'ALKIS'] },
+  otherOrMissing: { width_source: ['*', ''] },
+  text: { name: { q: ' Haupt ' } },
+  min: { width: { min: 2 } },
+  max: { width: { max: 2 } },
+  minMax: { width: { min: 0, max: 1 } },
+  and: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'str' } },
+  andNoMatch: { surface: ['asphalt'], width: { max: 2 } },
+}
+
+describe('mapFilterExpression', () => {
+  test.each(Object.entries(filters))(
+    '%s selects the same features as mapFilterMatches',
+    (_, param) => {
+      const conditions: MapFilterCondition[] = mapFilterConditions(keyIndex, param)
+      const expression = mapFilterExpression(conditions)
+      const matches =
+        typeof expression === 'boolean'
+          ? () => expression
+          : (properties: Record<string, unknown>) =>
+              featureFilter(expression, 'filter').filter(
+                { zoom: 12 },
+                // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a feature for the test, only its properties are read
+                { type: 2, properties } as unknown as Parameters<
+                  ReturnType<typeof featureFilter>['filter']
+                >[1],
+              )
+
+      expect(features.map((tags) => matches(tags))).toEqual(
+        features.map((tags) => mapFilterMatches(conditions, tags)),
+      )
+    },
+  )
+
+  test('selects what is expected', () => {
+    const selected = (name: string) => {
+      const conditions = mapFilterConditions(keyIndex, filters[name])
+      return features.flatMap((tags, index) => (mapFilterMatches(conditions, tags) ? [index] : []))
+    }
+    expect(selected('none')).toEqual([0, 1, 2, 3, 4, 5])
+    expect(selected('twoValues')).toEqual([1, 2])
+    expect(selected('missing')).toEqual([0, 4, 5])
+    expect(selected('other')).toEqual([2])
+    expect(selected('otherOrMissing')).toEqual([0, 2, 3, 4, 5])
+    expect(selected('text')).toEqual([1, 4])
+    expect(selected('min')).toEqual([1, 3])
+    expect(selected('minMax')).toEqual([2, 5])
+    expect(selected('and')).toEqual([1])
+  })
+})
