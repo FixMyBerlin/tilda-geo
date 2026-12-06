@@ -27,7 +27,7 @@ local function bikelanes_presence(object_tags, cycleways)
     'pedestrian',
   })
   if no_infrastructure_on_sides_expected[object_tags.highway] or presence.self then
-    for _, side in pairs(sides) do presence[side] = presence[side] or 'not_expected' end
+    for _, side in ipairs(sides) do presence[side] = presence[side] or 'not_expected' end
   end
 
   if presence.right or presence.left then
@@ -62,7 +62,7 @@ local function bikelanes_presence(object_tags, cycleways)
     end
   end
 
-  for _, side in pairs(sides) do presence[side] = presence[side] or 'missing' end
+  for _, side in ipairs(sides) do presence[side] = presence[side] or 'missing' end
 
   return {
     bikelane_left = presence.left,

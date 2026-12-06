@@ -961,7 +961,7 @@ local categoryDefinitions = {
 ---@param tags OsmTags
 ---@return BikelaneCategory|nil
 local function categorize_bikelane(tags)
-  for _, category in pairs(categoryDefinitions) do
+  for _, category in ipairs(categoryDefinitions) do
     if category:is_active(tags) then
       if category.process then
         category.process(tags)

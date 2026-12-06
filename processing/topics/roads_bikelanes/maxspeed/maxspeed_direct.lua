@@ -8,7 +8,7 @@ local function maxspeed_direct(tags)
   local confidence = nil
   local speed_tags = { 'maxspeed:forward', 'maxspeed:backward', 'maxspeed' }
 
-  for _, tag in pairs(speed_tags) do
+  for _, tag in ipairs(speed_tags) do
     if tags[tag] then
       local val = tags[tag] == 'walk' and MAXSPEED_VALUES.walk or tonumber(tags[tag])
 

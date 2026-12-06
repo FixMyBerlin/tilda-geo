@@ -11,7 +11,7 @@ bike_suitability_category.__index = bike_suitability_category
 local function bike_suitability_new(args)
   local self = setmetatable({}, bike_suitability_category)
   local fields = { 'id', 'desc', 'condition' }
-  for _, v in pairs(fields) do
+  for _, v in ipairs(fields) do
     if args[v] == nil then
       error('Missing field \'' .. v .. '\' for bike_suitability \'' .. args.id .. '\'')
     end
@@ -108,7 +108,7 @@ local category_definitions = {
 ---@param tags OsmTags
 ---@return table|nil
 local function categorize_bike_suitability(tags)
-  for _, category in pairs(category_definitions) do
+  for _, category in ipairs(category_definitions) do
     if category:is_active(tags) then
       return category
     end

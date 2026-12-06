@@ -17,7 +17,7 @@ CenterLineTransformation.__index = CenterLineTransformation
 function CenterLineTransformation.new(args)
   local self = setmetatable({}, CenterLineTransformation)
   local mandatory = { 'highway', 'prefix', 'direction_reference' }
-  for k, v in pairs(mandatory) do
+  for _, v in ipairs(mandatory) do
     if args[v] == nil then
       error('Missing mandatory argument ' .. v .. ' for CenterLineTransformation')
     end
@@ -115,12 +115,12 @@ local function convert_directed_tags(cycleway, direction_reference)
   local parent = cycleway._parent
   local side = cycleway._side
   -- project directed keys from the center line
-  for _, key in pairs(directedTags.parent) do
+  for _, key in ipairs(directedTags.parent) do
     local directedKey = key .. sideToDirection[side]
     cycleway[key] = cycleway[key] or parent[key] or parent[directedKey]
   end
   -- project directed keys from the side
-  for _, key in pairs(directedTags.self) do
+  for _, key in ipairs(directedTags.self) do
     if direction_reference == 'self' then
       cycleway[key] = cycleway[key] or cycleway[key .. ':forward']
     elseif direction_reference == 'parent' then
