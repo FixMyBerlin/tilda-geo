@@ -1,6 +1,6 @@
-require('topics.helper.time_utils')
+local TIME_UTILS = require('topics.helper.time_utils')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-require('topics.roads_bikelanes.bikelanes.transformations')
+local TRANSFORMATIONS = require('topics.roads_bikelanes.bikelanes.transformations')
 local merge_table = require('topics.helper.merge_table')
 local road_width = require('topics.helper.road_width')
 local bikelane_todo_categories = require('topics.roads_bikelanes.bikelanes.bikelane_todo_categories')
@@ -24,7 +24,7 @@ local derive_bikelane_maxspeed = require('topics.roads_bikelanes.bikelanes.helpe
 local adjoining_context = require('topics.roads_bikelanes.pseudo_tags_sidepath.adjoining_context')
 local HIGHWAYS = require('topics.helper.highway_classes')
 
-local footway_transformation = CenterLineTransformation.new({
+local footway_transformation = TRANSFORMATIONS.new({
   highway = 'footway',
   prefix = 'sidewalk',
   filter = function(tags)
@@ -41,7 +41,7 @@ local footway_transformation = CenterLineTransformation.new({
   end,
   direction_reference = 'parent',
 })
-local cycleway_transformation = CenterLineTransformation.new({
+local cycleway_transformation = TRANSFORMATIONS.new({
   highway = 'cycleway',
   prefix = 'cycleway',
   direction_reference = 'self',
@@ -58,7 +58,7 @@ local function bikelanes(object_tags)
   local result_bikelanes = {}
 
   ---@type TransformedObject[]
-  local transformed_objects = get_transformed_objects(object_tags, transformations)
+  local transformed_objects = TRANSFORMATIONS.get_transformed_objects(object_tags, transformations)
 
   -- Categorize all sides first: the oneway fallback of a track on the road reads the other side.
   local categories = {}
@@ -80,7 +80,7 @@ local function bikelanes(object_tags)
         _side = transformed_tags._side,
         _infrastructureExists = category.infrastructureExists,
         _implicitOneWayConfidence = category.implicitOneWayConfidence,
-        _age_in_days = age_in_days(object_tags._timestamp),
+        _age_in_days = TIME_UTILS.age_in_days(object_tags._timestamp),
         category = category.id,
       }
 

@@ -9,7 +9,7 @@ local road_classification_road_value = require('topics.roads_bikelanes.roads.roa
 ---@field direction_reference 'self' | 'parent'
 ---@field filter fun(tags: OsmTags): boolean
 
-CenterLineTransformation = {}
+local CenterLineTransformation = {}
 CenterLineTransformation.__index = CenterLineTransformation
 
 ---@param args table
@@ -144,7 +144,7 @@ end
 ---@param tags OsmTags input tags to transform
 ---@param transformations CenterLineTransformation[] array of CenterLineTransformation objects
 ---@return TransformedObject[] array of transformed objects in order: [self, left, right, ...]
-function get_transformed_objects(tags, transformations)
+local function get_transformed_objects(tags, transformations)
   local center = merge_table({}, tags)
   center._side = 'self'
 
@@ -212,3 +212,8 @@ function get_transformed_objects(tags, transformations)
 
   return results
 end
+
+return {
+  new = CenterLineTransformation.new,
+  get_transformed_objects = get_transformed_objects,
+}
