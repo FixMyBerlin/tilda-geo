@@ -32,6 +32,11 @@ local SANITIZE_BARRIER_TAGS = {
     allowed = { 'culvert', 'yes', 'building_passage', 'flooded', 'avalanche_protector' },
     ignored = { 'no' },
   }),
+  -- `barrier_lines` keeps only these classes; areas may carry any `highway` value.
+  highway = SANITIZE_TAGS.allowlist({
+    key = 'highway',
+    allowed = { 'motorway', 'motorway_link', 'trunk', 'trunk_link' },
+  }),
   aerodrome = SANITIZE_TAGS.allowlist({
     key = 'aerodrome',
     allowed = { 'international', 'regional', 'gliding', 'airsport', 'private' },

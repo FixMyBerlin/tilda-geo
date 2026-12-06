@@ -4,6 +4,15 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `barrierLines`, `barrierAreas`: `highway` only from an allowlist
+
+- `highway` is published only as `motorway`, `motorway_link`, `trunk` or `trunk_link`; any other value stays empty and shows up in `barriers_errors`. Before, the raw OSM value was passed through. Berlin and Brandenburg (DEV data, 2026-12-06): no change, lines already held only these classes and no area had `highway`.
+
+### Error tables: rejected values under the OSM key
+
+- `SANITIZED_VALUE` rows in the `*_errors` tables name the OSM key that was read (for example `cargo_bike`, `bicycle_parking`, `separation:both`, `network:type`) instead of the published attribute (`access_cargo_bike`, `stand_type`, `separation_left`, `network_type`). They also list rejected values that were dropped without a log before: `surface` and `surface:colour` of roads and parkings, `traffic_mode` of bikelanes, `oneway` of the road next to a parking, `amenity` and `operator:type` of off-street parkings.
+- `bikelanes`: `operator_type` and `informal` no longer hold the text `DISALLOWED_VALUE` for unknown values; they stay empty.
+
 ### `bikelanes`: two lines with bollards or parking towards the road are a segregated foot and cycle path
 
 - A way of its own (not a road side `cycleway:<side>=*`) with the footway right next to it on the side away from the road (`traffic_mode:right=foot`, no separation there or `separation:right=no`) is no longer `cyclewayOnHighwayProtected` but `footAndCyclewaySegregated_*`, also with bollards or parking towards the road. Before, only `segregated` ended the PBL reading here. A PBL lies on the carriageway and has the kerb on that side (`separation:right=kerb` keeps a separate way a PBL).

@@ -14,7 +14,7 @@ local function result_tags_barriers(tags)
     railway = SANITIZE.railway(tags, rejected),
     usage = SANITIZE.usage(tags, rejected),
     area = tags._computed_area,
-    highway = tags.highway,
+    highway = SANITIZE.highway(tags, rejected),
     bridge = SANITIZE.bridge(tags, rejected),
   }
   return result_tags, rejected
