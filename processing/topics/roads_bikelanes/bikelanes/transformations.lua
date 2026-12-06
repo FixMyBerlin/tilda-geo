@@ -179,7 +179,7 @@ local function get_transformed_objects(tags, transformations)
           _side = side,
           _parent = tags,
           parent_road = road_classification_road_value(tags),
-          -- REFACOTRING: This should be `_highway`, see https://github.com/FixMyBerlin/private-issues/issues/2236
+          -- REFACTORING: This should be `_highway`, see https://github.com/FixMyBerlin/private-issues/issues/2236
           highway = transformation.highway
         }
 

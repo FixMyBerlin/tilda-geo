@@ -9,11 +9,8 @@ local is_unusual_width = require('topics.roads_bikelanes.helper.is_unusual_width
 local BikelaneTodo = {}
 BikelaneTodo.__index = BikelaneTodo
 
--- @param args table
--- @param args.id string
--- @param args.desc string
--- @param args.todoTableOnly boolean -- If true: hidden from Inspector; If false: visible in Inspector and Campaign-Dropdown
--- @param args.conditions function
+-- `todoTableOnly`: true is hidden from the Inspector; false is visible in the Inspector and the Campaign-Dropdown
+---@param args { id: string, desc: string, todoTableOnly: boolean, priority: function, conditions: function }
 function BikelaneTodo.new(args)
   local self = setmetatable({}, BikelaneTodo)
   self.id = args.id
@@ -305,7 +302,7 @@ local needs_clarification = BikelaneTodo.new({
   conditions = function(object_tags, result_tags)
     return result_tags.category == 'needsClarification'
       and not (
-        object_tags.cycleway == 'shared' -- Handled by RoadTodos.lua `deprecated_cycleway_shared`
+        object_tags.cycleway == 'shared' -- Handled by `roads/road_todo_categories.lua` `deprecated_cycleway_shared`
         or unexpected_bicycle_access_on_footway(object_tags, result_tags)
         or crossing_too_long(object_tags, result_tags)
         or missing_segregated(object_tags, result_tags)
@@ -322,7 +319,7 @@ local needs_clarification__mapillary = BikelaneTodo.new({
   end
 })
 
--- Name is not precise anymore since we only include one sub-category here.
+-- The name is broader than the todo: only one sub-category is included here.
 -- Background: https://github.com/FixMyBerlin/private-issues/issues/2081#issuecomment-2656458701
 local adjoining_or_isolated = BikelaneTodo.new({
   id = 'adjoining_or_isolated',
@@ -537,7 +534,7 @@ local missing_oneway = BikelaneTodo.new({
     -- Lanes and tracks tagged on the road are left out: asking for the direction there led to
     -- `cycleway:both:oneway=yes`, which is wrong for the left side of a two-way road.
     if object_tags._parent ~= nil then return false end
-    -- We rely on `_implicitOneWayConfidence` from `processing/topics/roads_bikelanes/bikelanes/BikelaneCategories.lua`
+    -- We rely on `_implicitOneWayConfidence` from `processing/topics/roads_bikelanes/bikelanes/bikelane_categories.lua`
     -- But some infra it not relevant enough for now:
     if result_tags.category == 'crossing' then return false end
     if result_tags.category == 'cyclewayLink' then return false end

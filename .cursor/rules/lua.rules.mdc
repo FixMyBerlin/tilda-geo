@@ -15,7 +15,7 @@ alwaysApply: false
   - `penlight` is to add python like helpers to lua https://lunarmodules.github.io/Penlight/
   - `ftcsv` is to read CSV files https://github.com/FourierTransformer/ftcsv, https://luarocks.org/modules/fouriertransformer/ftcsv
   - We can add more helpers if this makes our code cleaner; make a suggestion if that applies.
-- We use camel_case for our file names and functions and variables.
+- We use snake_case for our file names and functions and variables.
   - However, there are legacy functions that are still using MixedCase. Don't change this during an unrelated edit.
   - Our linter does not accept lower case global functions but we ignore that because we cannot configure the linter properly.
 - We use dotted module requires that mirror the file system under `processing/`, e.g. `require('topics.parking.roads.helper.result_tags')`.

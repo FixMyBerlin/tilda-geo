@@ -22,13 +22,12 @@ local function has_cycleway_on_highway_between_lanes_conditions(tags)
     if contains_substring(tags['bicycle:lanes'], '|designated|') then return true end
     -- `cycleway:lanes=*|lane|*` gets unnested to `tags.lanes`
     if contains_substring(tags.lanes, '|lane|') then return true end
-    -- `bicycle:lanes=*|designated|*` does not get copied during transformation, so we need to look at the `_parent`
+    -- The transformation copies `bicycle:lanes` from the parent unless the side has its own value, so we look at the `_parent` as well
     if tags._parent and contains_substring(tags._parent['bicycle:lanes'], '|designated|') then return true end
   end
   return false
 end
 
----@meta
 ---@class BikelaneCategory
 local BikelaneCategory = {}
 BikelaneCategory.__index = BikelaneCategory
@@ -228,8 +227,7 @@ local footAndCyclewayShared = BikelaneCategory.new({
     -- This makes sure 'living_street' is not included in this category https://www.openstreetmap.org/way/25219816
     -- Example highway=service https://www.openstreetmap.org/way/440072364, https://www.openstreetmap.org/way/1154311563, https://www.openstreetmap.org/way/37760785, https://www.openstreetmap.org/way/201687946
     -- Example highway=track https://github.com/FixMyBerlin/radinfra.de/issues/13#issuecomment-3347262698
-    -- REMINDER: Also check `CreateSubcategoriesAdjoiningOrIsolated`; `service|track` required special treatment
-    -- REMINDER: Also check `DeriveOneway`; `service|track` required special treatment
+    -- REMINDER: Also check `categories/create_subcategories_adjoining_or_isolated.lua` and `derive_oneway.lua`; `service|track` required special treatment
     local allowed_highways = SET.set({ 'cycleway', 'path', 'footway', 'service', 'track' })
     if allowed_highways[tags.highway] then
       if tags.segregated == 'no' and tags.bicycle == 'designated' and tags.foot == 'designated'  then
@@ -500,7 +498,7 @@ local crossing = BikelaneCategory.new({
   desc = 'Crossings with relevance for bicycles.' ..
       ' There is no split into more specific infrastrucute categories for now.',
   infrastructureExists = true,
-  implicitOneWay = true, -- 'oneway=implicit_yet' but actually unknown so lets be cautions
+  implicitOneWay = true, -- 'oneway=implicit_yes' but actually unknown so lets be cautions
   implicitOneWayConfidence = 'low',
   copySurfaceSmoothnessFromParent = true,
   condition = function(tags)
@@ -518,7 +516,7 @@ local cyclewayLink = BikelaneCategory.new({
       ' `cycleway=link` is used to connect the road network for routing use cases' ..
       ' when no physical infrastructure is present.',
   infrastructureExists = true,
-  implicitOneWay = true, -- 'oneway=implicit_yet' but actually unknown so lets be cautions
+  implicitOneWay = true, -- 'oneway=implicit_yes' but actually unknown so lets be cautions
   implicitOneWayConfidence = 'low',
   condition = function(tags)
     if tags.highway == 'cycleway' and tags.cycleway == 'link' then
@@ -787,9 +785,6 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
 -- 'Fahrrad frei, Taxi frei' traffic_sign=DE:245,1022-10,1026-30
 --   - https://trafficsigns.osm-verkehrswende.org/?signs=DE%3A245%7CDE%3A1022-10%7CDE%3A1026-30
 -- 'Fahrrad & Mofa frei' traffic_sign=DE:245,1022-14
--- HISTORY:
--- - Until 2023-03-2: This was `cyclewayAlone`
--- - Until 2024-05-02: This was `sharedBusLane` until we introduced `sharedBusLaneBikeWithBus`
 local sharedBusLaneBusWithBike = BikelaneCategory.new({
   id = 'sharedBusLaneBusWithBike',
   desc = 'Bus lane with explicit allowance for bicycles (`cycleway=share_busway`).' ..
@@ -881,8 +876,8 @@ local needsClarification = BikelaneCategory.new({
   implicitOneWayConfidence = 'low',
   copySurfaceSmoothnessFromParent = false,
   condition = function(tags)
-    -- HACK: because `cyclewayOnHighwayBetweenLanes` is now detected on the `self` object we need to filter out the sides here
-    -- The fix this properly we would need to double classify objects
+    -- HACK: `cyclewayOnHighwayBetweenLanes` is detected on the `self` object, so we need to filter out the sides here
+    -- To fix this properly we would need to double classify objects
     if has_cycleway_on_highway_between_lanes_conditions(tags) then
       return false
     end
@@ -902,7 +897,7 @@ local needsClarification = BikelaneCategory.new({
       -- NOTE: We could allow some cases later (if needed) when certain traffic_sigsn are present.
       -- See https://github.com/FixMyBerlin/radinfra.de/issues/14
       --
-      -- REMINDER: Also update `BikelaneTodos.lua` > `unexpected_highway_path`
+      -- REMINDER: Also update `bikelane_todo_categories.lua` > `unexpected_highway_path`
       if tags.foot == 'no' then
         local excluded_surfaces = SET.set({ 'ground', 'dirt', 'fine_gravel', 'gravel', 'pebblestone', 'earth' })
         if has_tag_with_prefix(tags, 'mtb:') or

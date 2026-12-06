@@ -1,7 +1,8 @@
 local parse_width = require('topics.helper.parse_width')
 
--- * @desc TODO
--- * @returns TODO
+---Width of a road in meters: `width`, then `est_width`, then an estimate by `highway`, then 8
+---@param tags OsmTags
+---@return number
 local function road_width(tags)
   local width = parse_width(tags['width']) or parse_width(tags['est_width'])
   if width then return width end

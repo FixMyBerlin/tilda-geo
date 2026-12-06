@@ -116,5 +116,5 @@ local function categorize_bike_suitability(tags)
   return nil
 end
 
--- Match parking helpers: export a single function (not multiple parts).
+-- Export a single function, like the parking helpers.
 return categorize_bike_suitability
