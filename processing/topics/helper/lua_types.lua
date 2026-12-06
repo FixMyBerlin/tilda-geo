@@ -52,6 +52,7 @@
 ---@field cycleway_presence CyclewayPresence|nil
 
 ---@class RoadsBikelanesWayContext
+---@field id string `default_id` of the way, e.g. `way/42`: the id of its rows
 ---@field object_meta ObjectMeta
 ---@field object_tags OsmTags
 ---@field object_geom OsmGeometry

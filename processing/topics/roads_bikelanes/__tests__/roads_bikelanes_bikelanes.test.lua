@@ -32,11 +32,12 @@ describe('roads_bikelanes_bikelanes `oneway=-1`', function()
       return reversed_geom
     end
     roads_bikelanes_bikelanes({
+      id = 'way/42',
       object_meta = {},
       object_tags = object_tags,
       object_geom = object_geom,
       shared_result_tags = result_tags(object_tags),
-      cycleways = bikelanes(object_tags, object_geom),
+      cycleways = bikelanes(object_tags, 'way/42'),
       cycleway_presence = cycleway_presence,
     })
     return reversed_geom
@@ -106,11 +107,12 @@ describe('roads_bikelanes_bikelanes `todos_lines`', function()
     local object_geom = {}
     function object_geom:reverse() return object_geom end
     roads_bikelanes_bikelanes({
+      id = 'way/42',
       object_meta = {},
       object_tags = object_tags,
       object_geom = object_geom,
       shared_result_tags = result_tags(object_tags),
-      cycleways = bikelanes(object_tags, object_geom),
+      cycleways = bikelanes(object_tags, 'way/42'),
     })
   end
 

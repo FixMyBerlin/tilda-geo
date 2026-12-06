@@ -21,6 +21,7 @@ describe('build_public_tags', function()
     object_tags._id = 42
     object_tags._length = 100
     local context = {
+      id = 'way/42',
       object_tags = object_tags,
       object_geom = line_geom,
       cycleways = cycleways or {},

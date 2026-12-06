@@ -8,7 +8,6 @@ local collect_todos = require('topics.helper.collect_todos')
 local derive_oneway = require('topics.roads_bikelanes.bikelanes.derive_oneway')
 local LINE_DIRECTION = require('topics.roads_bikelanes.helper.line_direction')
 local DIRECTION_SIDE = require('topics.helper.direction_side')
-local default_id = require('topics.helper.default_id')
 local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
 local to_markdown_list = require('topics.helper.to_markdown_list')
 local to_todo_tags = require('topics.helper.to_todo_tags')
@@ -52,8 +51,9 @@ local transformations = { cycleway_transformation, footway_transformation }
 local categorize_bikelane = bikelane_categories.categorize_bikelane
 
 ---@param object_tags OsmTags
+---@param way_id string `default_id` of the way, the prefix of the row ids
 ---@return OsmTags[]
-local function bikelanes(object_tags)
+local function bikelanes(object_tags, way_id)
   ---@type OsmTags[]
   local result_bikelanes = {}
 
@@ -88,7 +88,7 @@ local function bikelanes(object_tags)
         -- Unknown OSM values the sanitizers rejected, for the bikelanes writer to log.
         local rejected = {}
         merge_table(result_tags, {
-          _id = default_id({ type = object_tags._type, id = object_tags._id }),
+          _id = way_id,
           prefix = transformed_tags._prefix,
           -- The side's own lifecycle wins, else it gets the lifecycle of its road
           lifecycle = transformed_tags.lifecycle or object_tags.lifecycle,
@@ -146,7 +146,7 @@ local function bikelanes(object_tags)
         end
         result_tags.description = DESC.build(transformed_tags, surface_hints)
         if transformed_tags._side ~= 'self' then
-          result_tags._id = default_id({ type = object_tags._type, id = object_tags._id }) .. '/' .. transformed_tags._prefix .. '/' .. transformed_tags._side
+          result_tags._id = way_id .. '/' .. transformed_tags._prefix .. '/' .. transformed_tags._side
           result_tags.parent_road = transformed_tags.parent_road
           -- Recommended sideways offset in meters, signed relative to the published line
           -- (+ left / - right of its direction). The geometry itself stays on the road

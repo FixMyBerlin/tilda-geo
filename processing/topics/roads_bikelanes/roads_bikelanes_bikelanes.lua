@@ -1,7 +1,6 @@
 local bikelane_generalization = require('topics.roads_bikelanes.bikelanes.bikelane_generalization')
 local merge_table = require('topics.helper.merge_table')
 local extract_public_tags = require('topics.helper.extract_public_tags')
-local default_id = require('topics.helper.default_id')
 local roads_bikelanes_tables = require('topics.roads_bikelanes.roads_bikelanes_tables')
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local LINE_DIRECTION = require('topics.roads_bikelanes.helper.line_direction')
@@ -84,7 +83,7 @@ local function roads_bikelanes_bikelanes(context)
       mapillary_coverage = object_tags.mapillary_coverage,
     }
     todo_lines_table:insert({
-      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      id = context.id,
       source_table = 'bikelanes',
       tags = side_todos.todo_list,
       meta = merge_table(todo_meta, object_meta),
@@ -105,7 +104,7 @@ local function roads_bikelanes_bikelanes(context)
 
   local presence_geom, presence_tags = LINE_DIRECTION.way_line(object_tags, object_geom, cycleway_presence)
   bikelanes_presence_table:insert({
-    id = default_id({ type = object_tags._type, id = object_tags._id }),
+    id = context.id,
     tags = presence_tags,
     meta = object_meta,
     geom = presence_geom,

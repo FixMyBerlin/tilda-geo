@@ -1,9 +1,10 @@
 local ACCESS = require('topics.roads_bikelanes.helper.access_restriction')
 local build_segments_of_context = require('topics.roads_bikelanes.routing_infra.build_segments')
 
---- Most tests are about ways in all tables; they leave `access` out.
+--- Most tests are about ways in all tables; they leave `access` out. `id` is the `default_id` of `_type` and `_id`.
 local function build_segments(context)
   context.access = context.access or ACCESS.IN_ALL_TABLES
+  context.id = context.id or ('way/' .. context.object_tags._id)
   return build_segments_of_context(context)
 end
 

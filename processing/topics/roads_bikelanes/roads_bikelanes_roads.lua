@@ -2,7 +2,6 @@ local highway_classes = require('topics.helper.highway_classes')
 local maxspeed = require('topics.roads_bikelanes.maxspeed.maxspeed')
 local merge_table = require('topics.helper.merge_table')
 local extract_public_tags = require('topics.helper.extract_public_tags')
-local default_id = require('topics.helper.default_id')
 local paths_generalization = require('topics.roads_bikelanes.paths.paths_generalization')
 local road_generalization = require('topics.roads_bikelanes.roads.road_generalization')
 local road_todo_categories = require('topics.roads_bikelanes.roads.road_todo_categories')
@@ -81,7 +80,7 @@ local function roads_bikelanes_roads(context)
 
     local geom, tags = LINE_DIRECTION.way_line(object_tags, object_geom, extract_public_tags(bike_suitability_tags))
     bike_suitability_table:insert({
-      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      id = context.id,
       tags = tags,
       meta = object_meta,
       geom = geom,
@@ -96,7 +95,7 @@ local function roads_bikelanes_roads(context)
       if cycleway._side == 'right' then result_tags['bikelane_right'] = cycleway.category end
     end
 
-    local path_id = default_id({ type = object_tags._type, id = object_tags._id })
+    local path_id = context.id
     local path_tags = merge_table(extract_public_tags(result_tags), {
       _is_sidepath = object_tags._is_sidepath,
       _in_settlement_area = object_tags._in_settlement_area,
@@ -117,7 +116,7 @@ local function roads_bikelanes_roads(context)
     })
   else
     result_tags.name_ref = object_tags.ref
-    local road_id = default_id({ type = object_tags._type, id = object_tags._id })
+    local road_id = context.id
     local geom, tags = LINE_DIRECTION.way_line(object_tags, object_geom, merge_table(extract_public_tags(result_tags), {
       _in_settlement_area = object_tags._in_settlement_area,
       route_relations = pseudo_route_relations(object_tags, road_id),
@@ -138,7 +137,7 @@ local function roads_bikelanes_roads(context)
       mapillary_coverage = object_tags.mapillary_coverage,
     }
     todo_lines_table:insert({
-      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      id = context.id,
       source_table = 'roads',
       tags = result_tags._todo_list,
       meta = merge_table(todo_meta, object_meta),

@@ -10,7 +10,7 @@ describe('bikelane_todos', function()
   local function run_bikelanes(input_object)
     input_object.tags._id = input_object.id
     input_object.tags._type = input_object.type
-    return bikelanes(input_object.tags)
+    return bikelanes(input_object.tags, input_object.type .. '/' .. input_object.id)
   end
 
   describe('`missing_access_tag_240`:', function()
