@@ -42,6 +42,7 @@ Topic flags (exactly one):
 - `--all-daily-topics` — nightly topics only; weekend topics skipped unless Saturday (usual diff-test default)
 - `--all-topics` — all topic IDs incl. weekly (`landcover`); longer runs
 - `--topics csv` — e.g. `trafficSigns,parking`
+- `--topics-changed-since <rev>` — only the topics whose code differs from `<rev>` (working tree, incl. untracked files); follows Lua `require`s and known table reads across topics, any other change under `processing/` or to `processing.Dockerfile` / `docker-compose*.yml` selects all topics. Reasons go to stderr. Run it on the branch checkout and reuse the printed line for reference and fixed.
 
 Pass exactly one of `--dry-run`, `--detach` (`-d`), or `--foreground` (`--dry-run` and `--foreground` both yield `docker compose up processing` in the printed line; `--detach` yields `up -d`).
 

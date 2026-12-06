@@ -19,7 +19,7 @@ Use after changing Lua/SQL under `processing/` (especially `processing/topics/`)
 
 - **Bbox:** `--preset <slug>` **or** both `--only-bbox` and `--diff-bbox` (optional: `--distinct-diff-bbox`, `--diff-bbox` with `--preset`).
 - **`--diff-mode`** `off` | `previous` | `fixed` | `reference`.
-- **Topics:** exactly one of `--all-daily-topics` (nightly only; usual for diff tests) **or** `--all-topics` (incl. weekly) **or** `--topics <csv>`.
+- **Topics:** exactly one of `--topics-changed-since <baseline>` (only the topics your change affects, see below) **or** `--all-daily-topics` (nightly only) **or** `--all-topics` (incl. weekly) **or** `--topics <csv>`.
 - **Skips:** `--skip-download`, `--skip-unchanged`, `--skip-warm-cache` each with `0` or `1`.
 - **Exactly one** of `--dry-run`, `--detach` (`-d`), or `--foreground` (controls the printed `docker compose` line; `--dry-run` and `--foreground` both use attached `up processing`).
 
@@ -58,6 +58,8 @@ bun run processing -- \
 **Generate fixed line:** same as above with `--diff-mode fixed`.
 
 Paste each printed line to run the container. **Limited topics:** `--topics trafficSigns,parking`. **Include weekly (`landcover`):** `--all-topics` or list `landcover` in `--topics`.
+
+**Only the topics your change affects (fastest):** `--topics-changed-since <baseline>` instead of a topics flag. Run it on your branch checkout (it compares `<baseline>` with the working tree, which is the code processing runs) and reuse the printed line for both runs. It lists every topic whose folder has a changed file or whose Lua requires a changed module, also across topics (`parking` requires `topics.roads_bikelanes.roads.*`, `roads_bikelanes` requires `topics.parking.helper.*`); a change in `landcover` also selects `roads_bikelanes`, which reads landcover's `_settlement_areas` for its settlement pseudo-tags; any other change under `processing/` (utils, steps, constants, dataTables, …) or to `processing.Dockerfile` / `docker-compose*.yml` selects all topics. Markdown and test files do not count. The reasons go to stderr. Apart from that, topics do not read each other's tables, so skipping the others leaves the `*_diff` tables of the selected topics unchanged; the skipped topics have no `*_diff` tables, as if their diff were empty. Example: a change in `roads_bikelanes` only on Berlin-Brandenburg skips `parking` (about 16 min per run).
 
 **Common presets (`--preset <slug>`):** same bbox on **both** `PROCESS_ONLY_BBOX` and `PROCESSING_DIFFING_BBOX` unless you use `--distinct-diff-bbox` or separate `--only-bbox` / `--diff-bbox`. See `--help` for the full slug list.
 
