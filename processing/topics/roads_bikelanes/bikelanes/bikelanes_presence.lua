@@ -1,6 +1,23 @@
 local highway_classes = require('topics.helper.highway_classes')
 local SET = require('topics.helper.sets')
 
+local SIDES = { 'left', 'self', 'right' }
+
+local NO_INFRASTRUCTURE_ON_SIDES_EXPECTED = SET.set({
+  'residential',
+  'road',
+  'living_street',
+  'service',
+  'pedestrian',
+})
+
+local NO_INFRASTRUCTURE_ON_SELF_ASSUMED = SET.set({
+  'unclassified',
+  'primary', 'primary_link',
+  'tertiary', 'tertiary_link',
+  'secondary', 'secondary_link',
+})
+
 ---@param object_tags OsmTags
 ---@param cycleways table
 ---@return table|nil
@@ -13,34 +30,20 @@ local function bikelanes_presence(object_tags, cycleways)
   end
 
   local presence = {}
-  local sides = { 'left', 'self', 'right' }
   for _, cycleway in ipairs(cycleways) do
     local side = cycleway._side
     presence[side] = presence[side] or cycleway.category
   end
 
-  local no_infrastructure_on_sides_expected = SET.set({
-    'residential',
-    'road',
-    'living_street',
-    'service',
-    'pedestrian',
-  })
-  if no_infrastructure_on_sides_expected[object_tags.highway] or presence.self then
-    for _, side in ipairs(sides) do presence[side] = presence[side] or 'not_expected' end
+  if NO_INFRASTRUCTURE_ON_SIDES_EXPECTED[object_tags.highway] or presence.self then
+    for _, side in ipairs(SIDES) do presence[side] = presence[side] or 'not_expected' end
   end
 
   if presence.right or presence.left then
     presence.self = presence.self or 'not_expected'
   end
 
-  local no_infrastructure_on_self_assumed = SET.set({
-    'unclassified',
-    'primary', 'primary_link',
-    'tertiary', 'tertiary_link',
-    'secondary', 'secondary_link',
-  })
-  if no_infrastructure_on_self_assumed[object_tags.highway] then
+  if NO_INFRASTRUCTURE_ON_SELF_ASSUMED[object_tags.highway] then
     presence.self = presence.self or 'not_expected'
 
     if (
@@ -62,7 +65,7 @@ local function bikelanes_presence(object_tags, cycleways)
     end
   end
 
-  for _, side in ipairs(sides) do presence[side] = presence[side] or 'missing' end
+  for _, side in ipairs(SIDES) do presence[side] = presence[side] or 'missing' end
 
   return {
     bikelane_left = presence.left,

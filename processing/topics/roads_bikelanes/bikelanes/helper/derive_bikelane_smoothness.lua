@@ -12,6 +12,8 @@ local derive_smoothness = require('topics.helper.derive_smoothness')
 ---@field smoothness_confidence DeriveBikelaneSmoothnessConfidence
 ---@alias DeriveBikelaneSmoothnessResult DeriveBikelaneSmoothnessResultEmpty|DeriveBikelaneSmoothnessResultValue
 
+local TRUSTED_SMOOTHNESS_SOURCES = SET.set({ 'tag', 'tag_normalized' })
+
 ---@param tags OsmTags
 ---@param category BikelaneCategory
 ---@return DeriveBikelaneSmoothnessResult
@@ -34,8 +36,7 @@ local function derive_bikelane_smoothness(tags, category)
       end
     end
 
-    local ok_sources = SET.set({ 'tag', 'tag_normalized' })
-    local smoothness_source_is_not_trusted = ok_sources[smoothness_source] ~= true
+    local smoothness_source_is_not_trusted = TRUSTED_SMOOTHNESS_SOURCES[smoothness_source] ~= true
     local surface_matches_parent = tags.surface ~= nil and tags.surface == parent_tags.surface
     local parent_has_smoothness = parent_smoothness_result.smoothness ~= nil
 

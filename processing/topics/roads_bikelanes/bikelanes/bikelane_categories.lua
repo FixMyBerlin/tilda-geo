@@ -75,6 +75,8 @@ function BikelaneCategory:is_active(tags)
   return self.condition(tags)
 end
 
+local DATA_NO_VALUES = SET.set({ 'no', 'none' })
+
 local dataNo = BikelaneCategory.new({
   id = 'data_no',
   desc = 'The explicit absence of bike infrastrucute',
@@ -83,8 +85,7 @@ local dataNo = BikelaneCategory.new({
   implicitOneWayConfidence = 'not_applicable',
   copySurfaceSmoothnessFromParent = false,
   condition = function(tags)
-    local nos = SET.set({ 'no', 'none' })
-    if nos[tags.cycleway] then
+    if DATA_NO_VALUES[tags.cycleway] then
       return true
     end
   end
@@ -204,6 +205,8 @@ local bicycleRoad_vehicleDestination = BikelaneCategory.new({
   end
 })
 
+local FOOT_AND_CYCLEWAY_SHARED_HIGHWAYS = SET.set({ 'cycleway', 'path', 'footway', 'service', 'track' })
+
 -- Case: 'Gemeinsamer Geh- und Radweg'
 -- traffic_sign=DE:240, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:240
 local footAndCyclewayShared = BikelaneCategory.new({
@@ -234,8 +237,7 @@ local footAndCyclewayShared = BikelaneCategory.new({
     -- Example highway=service https://www.openstreetmap.org/way/440072364, https://www.openstreetmap.org/way/1154311563, https://www.openstreetmap.org/way/37760785, https://www.openstreetmap.org/way/201687946
     -- Example highway=track https://github.com/FixMyBerlin/radinfra.de/issues/13#issuecomment-3347262698
     -- REMINDER: Also check `categories/create_subcategories_adjoining_or_isolated.lua` and `derive_oneway.lua`; `service|track` required special treatment
-    local allowed_highways = SET.set({ 'cycleway', 'path', 'footway', 'service', 'track' })
-    if allowed_highways[tags.highway] then
+    if FOOT_AND_CYCLEWAY_SHARED_HIGHWAYS[tags.highway] then
       if tags.segregated == 'no' and tags.bicycle == 'designated' and tags.foot == 'designated'  then
         return true
       end
@@ -392,6 +394,17 @@ local footwayBicycleYes = BikelaneCategory.new({
 })
 local footwayBicycleYes_adjoining, footwayBicycleYes_isolated, footwayBicycleYes_adjoiningOrIsolated = create_subcategories_adjoining_or_isolated(footwayBicycleYes)
 
+local CYCLEWAY_SEPARATED_SIGN_HIGHWAYS = SET.set({
+  'living_street',
+  'pedestrian',
+  'service',
+  'track',
+  'bridleway',
+  'path',
+  'footway',
+  'cycleway',
+})
+
 -- Handle different cases for separated bikelanes ('baulich abgesetzte Radwege')
 -- The sub-tagging specifies if the cycleway is part of a road or a separate way.
 -- This part relies heavly on the `is_sidepath` tagging.
@@ -446,16 +459,6 @@ local cyclewaySeparated = BikelaneCategory.new({
     -- Sometimes users add a `traffic_sign=DE:237` right on the `highway=secondard` but it should be `cycleway:right:traffic_sign`
     -- We only allow the follow highway tags. This will still produce false positives but less so.
     -- And looking at the parent_road and left|right|nil|both tags for this is way to complex.
-    local allowed_highways = SET.set({
-      'living_street',
-      'pedestrian',
-      'service',
-      'track',
-      'bridleway',
-      'path',
-      'footway',
-      'cycleway',
-    })
     -- adjoining:
     -- This could be PBLs 'Protected Bike Lanes'
     -- Eg https://www.openstreetmap.org/way/964476026
@@ -464,7 +467,7 @@ local cyclewaySeparated = BikelaneCategory.new({
     -- Case: 'frei geführte Radwege', dedicated cycleways that are not next to a road
     -- Eg https://www.openstreetmap.org/way/27701956
     local traffic_sign = sanitize_traffic_sign(tags.traffic_sign)
-    if allowed_highways[tags.highway] and contains_substring(traffic_sign, '237') then
+    if CYCLEWAY_SEPARATED_SIGN_HIGHWAYS[tags.highway] and contains_substring(traffic_sign, '237') then
       return true
     end
   end
@@ -704,6 +707,11 @@ local cyclewayOnHighwayBetweenLanes = BikelaneCategory.new({
   end
 })
 
+-- We exclude separation that signals that the cycleway is not on the street but on the sidewalk
+local PHYSICAL_SEPARATION_VALUES = SET.set({
+  'bollard', 'flex_post', 'vertical_panel', 'studs', 'bump', 'planter', 'fence', 'jersey_barrier', 'guard_rail'
+})
+
 local cyclewayOnHighwayProtected = BikelaneCategory.new({
   id = 'cyclewayOnHighwayProtected',
   desc = 'Protected bikelanes (PBL) e.g. bikelanes with physical separation from motorized traffic.',
@@ -729,18 +737,13 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
     -- Share busways should not be PBLs
     if tags.cycleway == 'share_busway' or tags.cycleway == 'opposite_share_busway' then return false end
 
-    -- We exclude separation that signals that the cycleway is not on the street but on the sidewalk
-    local allowed_separation_values = SET.set({
-      'bollard', 'flex_post', 'vertical_panel', 'studs', 'bump', 'planter', 'fence', 'jersey_barrier', 'guard_rail'
-    })
-
     -- The second left/right (`separation:left`, `traffic_mode:left`) is relative to the riding direction.
     -- The carriageway usually lies left of the lane but right of it e.g. for `cycleway:left` on `oneway=yes`.
     local road_side, far_side = carriageway_side(tags)
 
     ---@param side 'left'|'right'
     local function physically_separated(side)
-      return allowed_separation_values[SANITIZE_ROAD_TAGS.separation[side](tags)] ~= nil
+      return PHYSICAL_SEPARATION_VALUES[SANITIZE_ROAD_TAGS.separation[side](tags)] ~= nil
     end
     local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode[far_side](tags) == 'motor_vehicle'
 

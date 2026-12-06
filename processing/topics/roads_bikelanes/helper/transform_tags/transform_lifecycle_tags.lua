@@ -14,17 +14,18 @@ local function restricted_access_tag_keys(tags)
   return restricted_tags
 end
 
+local CONSTRUCTION_NO_ACCESS_TERMS = {
+  'construction',
+  'baustelle',
+}
+
 ---@param tags OsmTags
 ---@return boolean
 local function has_construction_no_access_text(tags)
-  local construction_no_access_terms = {
-    'construction',
-    'baustelle',
-  }
   -- Mappers often keep the reason only in `fixme`, e.g. `fixme=Nach Beendigung der Baustelle access prüfen`
   local combined_text = (tags['access:reason'] or '') .. ' ' .. (tags.description or '') .. ' ' .. (tags.note or '') .. ' ' .. (tags.fixme or '')
   local combined_text_lower = string.lower(combined_text)
-  for _, term in ipairs(construction_no_access_terms) do
+  for _, term in ipairs(CONSTRUCTION_NO_ACCESS_TERMS) do
     if contains_substring(combined_text_lower, term) then
       return true
     end
@@ -33,21 +34,22 @@ local function has_construction_no_access_text(tags)
   return false
 end
 
+local BLOCKED_TERMS = {
+  'sperrung',
+  'gesperrt',
+  'blockiert',
+  'blocked',
+  'closure',
+  'closed',
+  'blocked off',
+}
+
 ---@param tags OsmTags
 ---@return boolean
 local function has_blocked_text(tags)
-  local blocked_terms = {
-    'sperrung',
-    'gesperrt',
-    'blockiert',
-    'blocked',
-    'closure',
-    'closed',
-    'blocked off',
-  }
   local combined_text = (tags.description or '') .. ' ' .. (tags.note or '') .. ' ' .. (tags.fixme or '')
   local combined_text_lower = string.lower(combined_text)
-  for _, term in ipairs(blocked_terms) do
+  for _, term in ipairs(BLOCKED_TERMS) do
     if contains_substring(combined_text_lower, term) then
       return true
     end
