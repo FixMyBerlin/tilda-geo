@@ -38,20 +38,50 @@ end
 --   `<prefix>:<infix>:SUFFIX` -> `SUFFIX`
 -- - `source:cycleway:left:width` -> `source:width`
 --   `<metaPrefix>:<prefix>:<infix>:SUFFIX` -> `<metaPrefix>:SUFFIX`
+local SIDE_INFIXES = SET.set({ 'left', 'right', 'both' })
+
+-- Meta-prefixes that get transformed along with the main prefix (e.g., source:cycleway:width -> source:width)
+local META_PREFIXES = { 'source:', 'note:' }
+
+-- The tags whose key starts with `prefix`, `source:<prefix>` or `note:<prefix>`, as parallel arrays in
+-- `pairs` order. `unnest_prefixed_tags` only ever matches these, so it runs over this short list
+-- instead of all tags.
 ---@param tags OsmTags
+---@param prefix string
+---@return string[] keys
+---@return string[] values
+local function collect_prefixed_tags(tags, prefix)
+  local keys, values, count = {}, {}, 0
+  local source_prefix = META_PREFIXES[1] .. prefix
+  local note_prefix = META_PREFIXES[2] .. prefix
+  local has_prefix = osm2pgsql.has_prefix
+  for key, val in pairs(tags) do
+    if has_prefix(key, prefix) or has_prefix(key, source_prefix) or has_prefix(key, note_prefix) then
+      count = count + 1
+      keys[count] = key
+      values[count] = val
+    end
+  end
+  return keys, values
+end
+
+---@param keys string[] tag keys from `collect_prefixed_tags`
+---@param values string[] tag values from `collect_prefixed_tags`
 ---@param prefix string prefix to look for e.g. `cycleway`
 ---@param infix string? infix to look for either a side e.g. `:left`, `:right`, `:both` or `''`
 ---@param dest OsmTags? destination table to write to
 ---@param metaPrefix string? optional meta-prefix to look for e.g. `source:` or `note:`
 ---@return OsmTags
-local function unnest_prefixed_tags(tags, prefix, infix, dest, metaPrefix)
+local function unnest_prefixed_tags(keys, values, prefix, infix, dest, metaPrefix)
   dest = dest or {}
   local metaPrefixString = metaPrefix or ''
   local fullPrefix = metaPrefixString .. prefix .. infix
   local prefixLen = string.len(fullPrefix)
 
-  for key, val in pairs(tags) do
+  for index = 1, #keys do
+    local key = keys[index]
     if osm2pgsql.has_prefix(key, fullPrefix) then
+      local val = values[index]
       if key == fullPrefix then
         -- Case 1: Main key - the primary key itself with its side
         -- Examples:
@@ -69,7 +99,7 @@ local function unnest_prefixed_tags(tags, prefix, infix, dest, metaPrefix)
         local extractedSuffix = string.sub(key, prefixLen + 2)
         local suffixKey = string.match(extractedSuffix, '[^:]*')
         -- Validate: make sure that the first part of the suffix (`suffixKey`) is not an `infix`
-        if infix ~= '' or not SET.set({ 'left', 'right', 'both' })[suffixKey] then
+        if infix ~= '' or not SIDE_INFIXES[suffixKey] then
           local destinationKey = metaPrefix and (metaPrefixString .. extractedSuffix) or extractedSuffix
           dest[destinationKey] = val
           dest._infix = infix
@@ -140,6 +170,8 @@ end
 ---@field highway string highway value for the transformed object
 --- Additional tags from unnesting (e.g., width, source:width, note, traffic_sign, etc.) are also present
 
+local SIDES = { 'left', 'right' }
+
 -- Returns an array of transformed objects in order: [self, left, right, ...]
 ---@param tags OsmTags input tags to transform
 ---@param transformations CenterLineTransformation[] array of CenterLineTransformation objects
@@ -148,14 +180,12 @@ local function get_transformed_objects(tags, transformations)
   local center = merge_table({}, tags)
   center._side = 'self'
 
-  -- Meta-prefixes that get transformed along with the main prefix (e.g., source:cycleway:width -> source:width)
-  local metaPrefixes = { 'source:', 'note:' }
-
   -- Don't transform paths only unnest tags prefixed with `cycleway`
   if highway_classes.sidepath_highway_classes[tags.highway] then
-    unnest_prefixed_tags(tags, 'cycleway', '', center)
-    for _, metaPrefix in ipairs(metaPrefixes) do
-      unnest_prefixed_tags(tags, 'cycleway', '', center, metaPrefix)
+    local keys, values = collect_prefixed_tags(tags, 'cycleway')
+    unnest_prefixed_tags(keys, values, 'cycleway', '', center)
+    for _, metaPrefix in ipairs(META_PREFIXES) do
+      unnest_prefixed_tags(keys, values, 'cycleway', '', center, metaPrefix)
     end
 
     if tags['oneway:bicycle'] ~= 'no' then
@@ -170,33 +200,37 @@ local function get_transformed_objects(tags, transformations)
   end
 
   local results = { center }
+  local parent_road = nil
   for _, transformation in ipairs(transformations) do
-    for _, side in ipairs({ 'left', 'right' }) do
-      if tags.highway ~= transformation.highway then
-        local prefix = transformation.prefix
+    if tags.highway ~= transformation.highway then
+      local prefix = transformation.prefix
+      local keys, values = collect_prefixed_tags(tags, prefix)
+      parent_road = parent_road or road_classification_road_value(tags)
+      for _, side in ipairs(SIDES) do
         local new_obj = {
           _prefix = prefix,
           _side = side,
           _parent = tags,
-          parent_road = road_classification_road_value(tags),
+          parent_road = parent_road,
           -- REFACTORING: This should be `_highway`, see https://github.com/FixMyBerlin/private-issues/issues/2236
           highway = transformation.highway
         }
 
         -- We look for tags with the following hierarchy: `prefix:side` > `prefix:both` > `prefix`
         -- thus a more specific tag will always overwrite a more general one
-        unnest_prefixed_tags(tags, prefix, '', new_obj)
-        unnest_prefixed_tags(tags, prefix, ':both', new_obj)
-        unnest_prefixed_tags(tags, prefix, ':' .. side, new_obj)
+        local side_infix = ':' .. side
+        unnest_prefixed_tags(keys, values, prefix, '', new_obj)
+        unnest_prefixed_tags(keys, values, prefix, ':both', new_obj)
+        unnest_prefixed_tags(keys, values, prefix, side_infix, new_obj)
 
         -- Also unnest meta-prefixed tags like `source:cycleway:left:width` -> `source:width`
         -- Meta-prefixed tags are processed after regular tags and will overwrite them.
         -- Example: `cycleway:left:source:width=foo` -> `source:width=foo`, then
         --          `source:cycleway:left:width=bar` -> `source:width=bar` (overwrites foo)
-        for _, metaPrefix in ipairs(metaPrefixes) do
-          unnest_prefixed_tags(tags, prefix, '', new_obj, metaPrefix)
-          unnest_prefixed_tags(tags, prefix, ':both', new_obj, metaPrefix)
-          unnest_prefixed_tags(tags, prefix, ':' .. side, new_obj, metaPrefix)
+        for _, metaPrefix in ipairs(META_PREFIXES) do
+          unnest_prefixed_tags(keys, values, prefix, '', new_obj, metaPrefix)
+          unnest_prefixed_tags(keys, values, prefix, ':both', new_obj, metaPrefix)
+          unnest_prefixed_tags(keys, values, prefix, side_infix, new_obj, metaPrefix)
         end
 
         -- This condition checks if we actually projected something
