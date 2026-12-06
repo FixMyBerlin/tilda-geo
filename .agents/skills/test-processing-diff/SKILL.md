@@ -1,6 +1,6 @@
 ---
 name: test-processing-diff
-description: Run local Docker processing in reference then fixed diffing mode to validate Lua/SQL topic changes via public.*_diff tables. From app/, use `processing` (interactive Clack on a TTY: show or run the compose line; agents/CI pass the full non-interactive flag set and capture stdout). Triggers on processing verification, bbox/topic-limited runs, diff regression after editing processing/topics, or noisy diffs from pseudo-tag CSVs (sidepath, settlement, Mapillary) that must be pinned between runs.
+description: Run local Docker processing in reference then fixed diffing mode to validate Lua/SQL topic changes via public.*_diff tables. From app/, use `processing` (interactive Clack on a TTY: show or run the compose line; agents/CI pass the full non-interactive flag set and capture stdout). Triggers on processing verification, bbox/topic-limited runs, diff regression after editing processing/topics, or noisy diffs from pseudo-tag CSVs (`is_sidepath_estimation.csv`, only when roads_bikelanes is in the diff) that must be pinned between runs.
 ---
 
 # Test processing with diffing (local Docker)
@@ -89,17 +89,24 @@ Do **not** change other diff-related flags between reference and fixed unless yo
 
 **Mapillary pseudo-tags:** With `reference`, processing always re-downloads `mapillary_coverage.csv`. With `fixed`, it reuses that file (no re-download) so `mapillary_coverage` diffs reflect Lua changes only. Run reference before fixed on the same Docker volume.
 
-### Pseudo-tag CSVs: pin them, or the diff is noisy
+### Pseudo-tag CSV: pin `is_sidepath_estimation.csv` (only if `roads_bikelanes` is in the diff)
 
-Afterthoughts write `is_sidepath_estimation.csv` (and `settlement_area_estimation.csv` when landcover runs) into `/data/pseudoTagsData` **for the next run**; `roads_bikelanes` reads them at the start. So reference and fixed read different inputs unless you pin them. Symptom: `_is_sidepath` / `in_settlement_area` / `adjoining_*` diffs your code did not cause.
+**Why:** `roads_bikelanes` reads `/data/pseudoTagsData/is_sidepath_estimation.csv` at the start of a run. After every run that included `roads_bikelanes`, an afterthought overwrites that file **for the next run**. So the reference run changes the input of the fixed run, and the diff shows `_is_sidepath` / `adjoining_*` changes your code did not cause. Pinning means: save the file before the reference run, put it back before the fixed run.
 
-Clean sequence (same generated line, only `PROCESSING_DIFFING_MODE` changes):
+**Do you need this?**
 
-1. Baseline checkout → **warm-up** run with `off` (inputs now come from baseline code on this bbox).
-2. **Pin:** copy the CSVs out of the volume.
-3. **Reference** run → save its output CSVs.
-4. **Restore** the pinned CSVs into the volume.
-5. Branch checkout → **fixed** run → save its output CSVs.
+- The diff includes `roads_bikelanes` → yes, follow the steps below.
+- The diff has only other topics (`parking`, `barriers`, `landcover`, …) → no. Run reference, then fixed, nothing else. No other topic reads any file in `/data/pseudoTagsData` or any `roads_bikelanes` table.
+
+**Steps** (same bbox and skip flags throughout; only `--diff-mode` changes):
+
+1. Baseline checkout → **warm-up** run: `--diff-mode off --topics roads_bikelanes`. It creates the CSV from baseline code. Pass only this topic: the export needs nothing else, and the other topics cost time for nothing (Berlin-Brandenburg, 2026-12-06: `parking` 17:27 min, `roads_bikelanes` 2:57 min, every other topic under 1:10 min). Skip the warm-up if the volume already holds a CSV from baseline code on this bbox, for example from your previous diff run.
+2. **Pin:** copy `is_sidepath_estimation.csv` out of the volume.
+3. **Reference** run with all topics of your diff → save its output CSV.
+4. **Restore:** copy the pinned CSV back into the volume.
+5. Branch checkout → **fixed** run with the same topics → save its output CSV.
+
+**Other CSVs: nothing to do.** `mapillary_coverage.csv`: `reference` downloads it, `fixed` reuses it, so never restore it. `infravelo_netz.csv` and `cycleway_oneway_corrections.csv`: downloaded on every run. `settlement_area_estimation.csv`: no afterthought writes it at the moment (`exportSettlementAreaData` is not wired into `steps/afterthoughts.ts`).
 
 The volume is `<compose project>_osmfiles` (`tilda-geo_osmfiles` for the default stack). Copy with the local processing image (no pull). Use a shell **function**, not a command stored in a string (zsh does not word-split `$VAR`):
 
@@ -107,13 +114,15 @@ The volume is `<compose project>_osmfiles` (`tilda-geo_osmfiles` for the default
 OUT=../tilda-geo--diff-runs/$(date +%F)   # from repo root; persistent (/tmp is wiped on reboot)
 mkdir -p "$OUT"
 vol() { docker run --rm --entrypoint sh -v tilda-geo_osmfiles:/data -v "$(cd "$OUT" && pwd)":/out processing:latest -c "$1"; }
-# step 2 (same pattern with /out/<step-name> to save each run's output)
-vol 'mkdir -p /out/1-pinned-input && cp /data/pseudoTagsData/is_sidepath_estimation.csv /data/pseudoTagsData/settlement_area_estimation.csv /out/1-pinned-input/ 2>/dev/null; ls /out/1-pinned-input'
-# step 4
-vol 'cp /out/1-pinned-input/*.csv /data/pseudoTagsData/'
+# step 2: pin (same pattern with /out/<step-name> to save each run's output)
+vol 'mkdir -p /out/1-pinned-input && cp /data/pseudoTagsData/is_sidepath_estimation.csv /out/1-pinned-input/ && ls /out/1-pinned-input'
+# step 4: restore
+vol 'cp /out/1-pinned-input/is_sidepath_estimation.csv /data/pseudoTagsData/'
 ```
 
-Compare the saved outputs (`md5 -q …/*.csv` on macOS, `md5sum` on Linux): identical reference and fixed outputs mean your change does not affect the estimation. A `fixed` rerun (e.g. after a code fix) must restore the pinned input first; the reference snapshot stays valid.
+Example, change in `roads_bikelanes` and `landcover` on Berlin-Brandenburg: warm-up `--diff-mode off --topics roads_bikelanes` → pin → reference `--diff-mode reference --topics roads_bikelanes,landcover` → restore → fixed `--diff-mode fixed --topics roads_bikelanes,landcover`.
+
+Compare the saved outputs (`md5 -q …/*.csv` on macOS, `md5sum` on Linux): identical reference and fixed outputs mean your change does not affect the estimation. A `fixed` rerun (e.g. after a code fix) must restore the pinned CSV first; the reference snapshot stays valid.
 
 **Worktrees:** the post-checkout hook removes `.env.local` when you switch between baseline and branch. Re-add `DEV_ATTACH_STACK=default` afterwards if you attached to the develop stack.
 
@@ -139,7 +148,7 @@ Map topics → table names via topic Lua/SQL or `processing/utils/TableNames.lua
 
 - Diffs compare **`tags` JSON** vs the reference snapshot (`processing/README.md`).
 - Large diff ⇒ possible regression or broad tag changes; tiny/empty ⇒ often in-bounds or out of bbox/topic scope.
-- **Noise:** first rule out unpinned pseudo-tag CSVs (above); then rerun reference + fixed with `--skip-unchanged 0` and stable bbox/topics.
+- **Noise:** if `roads_bikelanes` is in the diff, first rule out an unpinned `is_sidepath_estimation.csv` (above); then rerun reference + fixed with `--skip-unchanged 0` and stable bbox/topics.
 - **Reference is bbox-clipped:** `diffing_reference.*` only holds rows matched by the diff bbox, while `public.*` keeps everything processing wrote (including lines that cross the bbox edge, even with identical bboxes). Compare totals inside the bbox only (`geom && ST_Transform(ST_MakeEnvelope(…, 4326), 3857)`).
 - **Tables new on the branch:** the baseline does not write them, so the reference snapshot copies whatever stale `public` table an earlier run left. Its `_diff` is not baseline-vs-branch; ignore it, or drop the table before the reference run.
 
