@@ -168,6 +168,7 @@ export const transform = (data: FeatureCollection) => {
 - `dataSourceType`: 'local' (required)
 - `attributionHtml`: string (required)
 - `configs`: Array with at least one config (required)
+- `tileEncoding`: ask the user. `'mlt'` (MapLibre Tiles, about 20 % smaller) when only tilda-geo shows the dataset; `'mvt'` (Mapbox Vector Tiles) when another app loads the PMTiles file (nudafa, Trassenscout, infravelo-apps, iD radnetz editor cannot read MLT yet). Optional in `types.ts` because older datasets have no value (they stay MVT); always set it for new datasets. When you update an existing dataset without `tileEncoding`, ask the user and set it too, so the script's list of datasets without `tileEncoding` gets shorter
 
 **Optional on `export const data`**:
 
@@ -175,6 +176,7 @@ export const transform = (data: FeatureCollection) => {
 - `dataSourceMarkdown`: string
 - `licence`: License type (see types.ts)
 - `licenceOsmCompatible`: 'licence' | 'waiver' | 'no'
+- `mapFilter`: `{ keys: [...] }` — makes the dataset filterable in the map filter (all its configs); list the properties of the data file (see `app/scripts/StaticDatasets/README.md`, "Make a dataset filterable"). Local datasets only.
 
 **Config required fields**:
 
@@ -210,6 +212,7 @@ export const data: MetaData = {
   regions: ['infravelo'], // From user or infer from group folder
   public: true,
   dataSourceType: 'local',
+  tileEncoding: 'mlt', // Ask the user; 'mvt' if another app loads the PMTiles file
   attributionHtml: 'Source Name', // Ask if unclear
   licence: 'DL-DE/ZERO-2.0', // Infer from similar datasets
   configs: [

@@ -1,18 +1,8 @@
 import { z } from 'zod'
 import {
   compactPropertyFilterConditions,
-  zodPropertyFilterCondition,
-  type PropertyFilterCondition,
+  zodPropertyFilterConditions,
 } from '../propertyFilter/propertyFilterCondition'
-
-const compactDefinedConditions = (
-  conditions: Record<string, PropertyFilterCondition | undefined>,
-) => {
-  const defined = Object.entries(conditions).filter(
-    (entry): entry is [string, PropertyFilterCondition] => entry[1] !== undefined,
-  )
-  return defined.length > 0 ? Object.fromEntries(defined) : undefined
-}
 
 /**
  * Single JSON param for the review lists mode (`review`). `key` is the review-list Prisma id.
@@ -31,9 +21,8 @@ export const zodReviewListsModeParam = z.object({
   new: z.literal(true).optional().catch(undefined),
   move: z.literal(true).optional().catch(undefined),
   // Per condition, like the fields: a bad one is dropped, the others stay.
-  by: z
-    .record(z.string(), zodPropertyFilterCondition.optional().catch(undefined))
-    .transform(compactDefinedConditions)
+  by: zodPropertyFilterConditions
+    .transform((conditions) => (Object.keys(conditions).length > 0 ? conditions : undefined))
     .optional()
     .catch(undefined),
 })

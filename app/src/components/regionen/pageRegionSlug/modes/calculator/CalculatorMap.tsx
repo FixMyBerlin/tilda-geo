@@ -3,6 +3,7 @@ import { CalculatorMapDrawing } from './drawing/CalculatorMapDrawing'
 import { useCalculatorLiveAreas } from './drawing/useCalculatorDraw'
 import { SourcesLayersCalculator } from './SourcesLayersCalculator'
 import { useCalculatorDatasets } from './useCalculatorDatasets'
+import { useCalculatorMapFilter } from './useCalculatorMapFilter'
 import { useCalculatorStyleColors } from './utils/calculatorStyleColors'
 
 /**
@@ -16,6 +17,7 @@ export const CalculatorMap = () => {
   const styleColors = useCalculatorStyleColors()
   // Includes a drag in progress; only the labels follow it.
   const liveAreas = useCalculatorLiveAreas()
+  const { expressionByPart } = useCalculatorMapFilter(activeDataset)
 
   if (!activeDataset) return null
 
@@ -23,7 +25,12 @@ export const CalculatorMap = () => {
   // style (`LAYER_POSITIONS`), the drawing lies on top of the style.
   return (
     <>
-      <SourcesLayersCalculator dataset={activeDataset} filter={filter} styleColors={styleColors} />
+      <SourcesLayersCalculator
+        dataset={activeDataset}
+        filter={filter}
+        mapFilterByPart={expressionByPart}
+        styleColors={styleColors}
+      />
       <CalculatorAreasMask />
       <CalculatorMapDrawing
         areas={liveAreas}

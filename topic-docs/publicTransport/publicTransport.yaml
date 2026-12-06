@@ -38,3 +38,8 @@ attributes:
   - key: network_short
     label: Verkehrsnetz (Kurzname)
     format: sanitized_strings
+    values:
+      - value: VBB
+        label: Verkehrsverbund Berlin-Brandenburg (VBB)
+      - value: VVS
+        label: Verkehrs- und Tarifverbund Stuttgart (VVS)

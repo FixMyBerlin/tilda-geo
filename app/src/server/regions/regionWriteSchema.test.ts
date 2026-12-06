@@ -396,6 +396,19 @@ describe('RegionFormSchema', () => {
     expect(result.success).toBe(false)
   })
 
+  test('reversed bbox form fields → error on the field', () => {
+    const result = RegionFormSchema.safeParse({
+      ...regionFormBase,
+      downloadsEnabled: 'true',
+      exports: 'parkings',
+      bboxMinLng: '13.8',
+      bboxMinLat: '52.3',
+      bboxMaxLng: '13.0',
+      bboxMaxLat: '52.7',
+    })
+    expect(result.error?.issues.map((issue) => issue.path)).toContainEqual(['bboxMaxLng'])
+  })
+
   test('disabled + empty → cacheWarming null', () => {
     const parsed = RegionFormSchema.parse(regionFormBase)
     expect(parsed.cacheWarming).toBeNull()

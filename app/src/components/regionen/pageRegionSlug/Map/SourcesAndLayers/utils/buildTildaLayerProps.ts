@@ -1,4 +1,4 @@
-import type { FilterSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import { getDebugStyleForLayerType } from '@/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/layers/debugLayerStyles'
 import type {
@@ -38,6 +38,7 @@ type BuildTildaLayerPropsParams = {
   backgroundId: string | undefined
   /** See `layerPosition`. */
   position: LayerPosition
+  featureFilter?: ExpressionSpecification
 }
 
 /** Build LayerProps by switching on layer.type so each branch returns a single coherent layer type (no assertion). */
@@ -49,10 +50,17 @@ export function buildTildaLayerProps({
   debugLayerStyles,
   backgroundId,
   position,
+  featureFilter,
 }: BuildTildaLayerPropsParams) {
-  const layerFilter: FilterSpecification | undefined = debugLayerStyles
+  const styleFilter: FilterSpecification | undefined = debugLayerStyles
     ? (['all'] as const)
     : layer.filter
+  // The filters of the styles are expressions (`mapFilterLayerFilters.test.ts` checks all of
+  // them), so they can be combined with another expression.
+  const layerFilter: FilterSpecification | undefined =
+    featureFilter && styleFilter && styleFilter !== true
+      ? (['all', styleFilter, featureFilter] as FilterSpecification)
+      : (featureFilter ?? styleFilter)
   const base = {
     id: layerId,
     source: sourceKey,

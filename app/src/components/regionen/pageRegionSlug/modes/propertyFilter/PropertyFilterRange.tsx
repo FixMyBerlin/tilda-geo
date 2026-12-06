@@ -2,6 +2,7 @@ import { RangeSlider } from '@/components/shared/RangeSlider/RangeSlider'
 import {
   formatPropertyFilterNumber,
   type PropertyFilterRange as Range,
+  roundToStep,
 } from './propertyFilterCondition'
 
 export type PropertyFilterRangeMode = 'slider' | 'numbers'
@@ -12,8 +13,12 @@ type Props = {
   bounds: { min: number; max: number }
   value: Range
   onChange: (range: Range) => void
-  /** `slider`: whole numbers, `numbers`: inputs that take any precision. */
+  /** `slider`: steps of `step`, `numbers`: inputs that take any precision. */
   mode: PropertyFilterRangeMode
+  /** The step of the slider; whole numbers by default. */
+  step?: number
+  /** The numbers of the slider, e.g. with a unit. */
+  formatValue?: (value: number) => string
 }
 
 const parseNumberInput = (raw: string) => {
@@ -23,17 +28,25 @@ const parseNumberInput = (raw: string) => {
 }
 
 /** A range on a number property; an open end (`undefined`) means no limit. */
-export const PropertyFilterRange = ({ label, bounds, value, onChange, mode }: Props) =>
+export const PropertyFilterRange = ({
+  label,
+  bounds,
+  value,
+  onChange,
+  mode,
+  step = 1,
+  formatValue = formatPropertyFilterNumber,
+}: Props) =>
   mode === 'slider' ? (
     <div className="px-1 pt-2 pb-1">
       <RangeSlider
         label={label}
-        min={Math.floor(bounds.min)}
-        max={Math.ceil(bounds.max)}
-        step={1}
+        min={roundToStep(Math.floor, bounds.min, step)}
+        max={roundToStep(Math.ceil, bounds.max, step)}
+        step={step}
         value={value}
         onCommit={onChange}
-        formatValue={formatPropertyFilterNumber}
+        formatValue={formatValue}
       />
     </div>
   ) : (

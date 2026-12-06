@@ -268,6 +268,20 @@ local footAndCyclewayShared_adjoining, footAndCyclewayShared_isolated, footAndCy
 -- Case: 'Getrennter Rad- und Gehweg'
 -- traffic_sign=DE:241-30, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:241-30
 -- traffic_sign=DE:241-31, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:241-31
+
+-- The footway right next to the way on `side` (`traffic_mode:<side>=foot`) without a separation there
+-- (a given separation has to be 'no'): the cycle half of a segregated foot and cycle path mapped as two lines.
+---@param tags table
+---@param side 'left'|'right'
+local function foot_next_to_it(tags, side)
+  local separation = SANITIZE_ROAD_TAGS.separation(tags, side)
+  local separation_condition = true
+  if separation ~= nil and separation ~= SANITIZE_VALUES.disallowed then
+    separation_condition = separation == 'no'
+  end
+  return SANITIZE_ROAD_TAGS.traffic_mode(tags, side) == 'foot' and separation_condition
+end
+
 local footAndCyclewaySegregated = BikelaneCategory.new({
   id = 'footAndCyclewaySegregated',
   desc = 'Shared bike and foot path (DE: Getrennter Geh- und Radweg)',
@@ -314,16 +328,7 @@ local footAndCyclewaySegregated = BikelaneCategory.new({
     -- But in some cases, it is OK to map traffic_mode:<side>=foot but there is a separation.
     -- Those cases are not `footAndCyclewaySegregated`. So if a separation is given on that side, it has to be 'no'.
     -- Eg. https://www.openstreetmap.org/way/244549219
-    local function foot_next_to_it(side)
-      local separation = SANITIZE_ROAD_TAGS.separation(tags, side)
-      local separation_condition = true
-      if separation ~= nil and separation ~= SANITIZE_VALUES.disallowed then
-        separation_condition = separation == 'no'
-      end
-      return SANITIZE_ROAD_TAGS.traffic_mode(tags, side) == 'foot' and separation_condition
-    end
-
-    if tags.highway == 'cycleway' and (foot_next_to_it('right') or foot_next_to_it('left')) then
+    if tags.highway == 'cycleway' and (foot_next_to_it(tags, 'right') or foot_next_to_it(tags, 'left')) then
       return true
     end
   end
@@ -738,6 +743,16 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
       return allowed_separation_values[SANITIZE_ROAD_TAGS.separation(tags, side)] ~= nil
     end
     local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode(tags, far_side) == 'motor_vehicle'
+
+    -- A way of its own with the footway right next to it on the far side lies in the side space ('Seitenraum'):
+    -- the cycle half of a segregated foot and cycle path mapped as two lines, also with bollards or parking
+    -- towards the road. A PBL is on the carriageway and has the kerb on that side.
+    -- Road sides (`cycleway:<side>=*`) are always on the road and keep their reading.
+    local is_road_side = tags._side == 'left' or tags._side == 'right'
+    -- `highway=cycleway` only, as the two-line branch of `footAndCyclewaySegregated`
+    if not is_road_side and is_cycleway and foot_next_to_it(tags, far_side) then
+      return false
+    end
 
     -- Has to have physical separation towards the carriageway
     if physically_separated(road_side) then

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
+import type { TopicDocTableAttributes } from '../../src/data/topicDocs/inspector'
 import { compileAttributesForDoc } from './attributeResolution'
 import { compileChapters } from './chapters'
 import { addInspectorTranslationsForSource } from './inspector'
@@ -109,8 +110,18 @@ export const main = async () => {
   // so "first table wins" for a source's attribute matches a lookup over `byTableName.gen.ts`.
   const titlesByTableName: Record<string, string> = {}
   const inspectorAttributes: InspectorAttributes = {}
+  const attributesByTableName: TopicDocTableAttributes = {}
   for (const doc of Object.values(sortRecordByKey(byTableName))) {
     titlesByTableName[doc.tableName] = doc.title
+    // The attributes of the table without texts: the labels are in `inspectorTranslations`.
+    attributesByTableName[doc.tableName] = doc.attributes
+      .filter((attribute) => attribute.type !== 'ignore')
+      .map(({ key, type, purpose, values }) => ({
+        key,
+        type,
+        ...(purpose ? { purpose } : {}),
+        ...(values?.length ? { values: values.map((value) => value.value) } : {}),
+      }))
     for (const sourceId of doc.sourceIds) {
       const bySourceKey = (inspectorAttributes[sourceId] ??= {})
       // Type and purpose each come from the first table that sets them.
@@ -141,6 +152,12 @@ export const main = async () => {
     filePath: path.resolve(outputRoot, 'titlesByTableName.gen.ts'),
     data: titlesByTableName,
     satisfiesType: 'Record<string, string>',
+  })
+  await writeTsModule({
+    filePath: path.resolve(outputRoot, 'attributesByTableName.gen.ts'),
+    data: attributesByTableName,
+    typeImport: "import type { TopicDocTableAttributes } from '../../topicDocs/inspector'",
+    satisfiesType: 'TopicDocTableAttributes',
   })
   await writeTsModule({
     filePath: path.resolve(outputRoot, 'inspectorAttributes.gen.ts'),

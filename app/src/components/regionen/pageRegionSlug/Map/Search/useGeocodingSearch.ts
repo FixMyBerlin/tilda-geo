@@ -1,7 +1,8 @@
+import { useDebouncedValue } from '@tanstack/react-pacer'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import bbox from '@turf/bbox'
 import type { Geometry } from 'geojson'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import { MAPTILER_API_KEY } from '../utils/maptilerApiKey.const'
 import { useSearchResultStore } from './useSearchResultStore'
@@ -60,21 +61,6 @@ const fetchFeatureById = async (
   return json.features?.[0]
 }
 
-/** Debounce a value via a timer (a legitimate external-timing effect; see react-useeffect skill). */
-const useDebouncedValue = (value: string, delayMs: number) => {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(
-    function syncDebouncedValue() {
-      const timer = setTimeout(() => setDebounced(value), delayMs)
-      return function cancelDebounce() {
-        clearTimeout(timer)
-      }
-    },
-    [value, delayMs],
-  )
-  return debounced
-}
-
 /**
  * Shared place search for the desktop and mobile search UIs. Geocoding runs through
  * TanStack Query — the query's `signal` cancels stale in-flight requests (race-safe)
@@ -89,7 +75,7 @@ export const useGeocodingSearch = () => {
   const setResultFeature = useSearchResultStore((state) => state.setFeature)
   const [query, setQuery] = useState('')
   const trimmed = query.trim()
-  const debouncedQuery = useDebouncedValue(trimmed, 300)
+  const [debouncedQuery] = useDebouncedValue(trimmed, { wait: 300 })
 
   const { data } = useQuery({
     queryKey: ['geocoding', debouncedQuery],

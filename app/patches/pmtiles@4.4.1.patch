@@ -1,0 +1,57 @@
+diff --git a/src/adapters.ts b/src/adapters.ts
+index bd89255fbdbf6b228be183f933043266eb21164a..85725ccedeb4e6eb94c3ac2a6c7990dd844737c1 100644
+--- a/src/adapters.ts
++++ b/src/adapters.ts
+@@ -5,7 +5,7 @@ declare const window: any;
+ declare const document: DocumentLike;
+ 
+ import type { Coords } from "leaflet";
+-import { PMTiles, TileType } from "./index";
++import { PMTiles, TileType, tileTypeEncoding } from "./index";
+ 
+ interface DocumentLike {
+   // biome-ignore lint: we don't want to bring in the entire document type
+@@ -241,6 +241,9 @@ export class Protocol {
+           minzoom: h.minZoom,
+           maxzoom: h.maxZoom,
+           bounds: [h.minLon, h.minLat, h.maxLon, h.maxLat],
++          ...(tileTypeEncoding(h.tileType) && {
++            encoding: tileTypeEncoding(h.tileType),
++          }),
+         },
+       };
+     }
+diff --git a/src/index.ts b/src/index.ts
+index 5631517842aff0263272306a2b3db98c421abcdd..0cf5cd8cad27b88e8677eb1c401fa7f4a59d32be 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -218,6 +218,19 @@ export function tileTypeExt(t: TileType): string {
+   return "";
+ }
+ 
++/**
++ * The TileJSON `encoding` for a vector tile type, as read by MapLibre GL JS.
++ * Returns undefined for raster and unknown tile types.
++ *
++ * tilda-geo patch (upstream protomaps/PMTiles#693): remove it together with the `pmtiles` alias in
++ * `app/vite.config.ts` once a pmtiles release sets `encoding` itself.
++ */
++export function tileTypeEncoding(t: TileType): "mvt" | "mlt" | undefined {
++  if (t === TileType.Mvt) return "mvt";
++  if (t === TileType.Mlt) return "mlt";
++  return undefined;
++}
++
+ const HEADER_SIZE_BYTES = 127;
+ 
+ /**
+@@ -1029,6 +1042,9 @@ export class PMTiles {
+       center: [header.centerLon, header.centerLat, header.centerZoom],
+       minzoom: header.minZoom,
+       maxzoom: header.maxZoom,
++      ...(tileTypeEncoding(header.tileType) && {
++        encoding: tileTypeEncoding(header.tileType),
++      }),
+     };
+   }
+ }

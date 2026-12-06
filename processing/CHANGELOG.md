@@ -4,6 +4,12 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `bikelanes`: two lines with bollards or parking towards the road are a segregated foot and cycle path
+
+- A way of its own (not a road side `cycleway:<side>=*`) with the footway right next to it on the side away from the road (`traffic_mode:right=foot`, no separation there or `separation:right=no`) is no longer `cyclewayOnHighwayProtected` but `footAndCyclewaySegregated_*`, also with bollards or parking towards the road. Before, only `segregated` ended the PBL reading here. A PBL lies on the carriageway and has the kerb on that side (`separation:right=kerb` keeps a separate way a PBL).
+- Road sides keep their reading (Hermannstraße w29892616 stays a PBL).
+- Berlin (DEV data, mid November 2026): 19 separate ways change from PBL to segregated; they are checked by hand in a MAID list (infravelo-radnetz `osm-cleanup/pbl-two-lines-2026-12`).
+
 ### `bikelanes`: `traffic_sign=never` for advisory lanes
 
 - Advisory lanes (`category=cyclewayOnHighway_advisory`, Schutzstreifen) without any `traffic_sign`, `traffic_sign:forward|backward` get `traffic_sign=never` (no sign expected), like `cyclewayOnHighwayBetweenLanes`. A DE:237 next to a dashed line has no legal effect, the lane stays an advisory lane ([radinfra.de#12](https://github.com/FixMyBerlin/radinfra.de/issues/12)). A mapped sign is kept. Berlin: 2369 lanes get `never`; 3763 with `traffic_sign=none` and 490 with `DE:237` stay as mapped.

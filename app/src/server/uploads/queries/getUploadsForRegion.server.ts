@@ -12,7 +12,10 @@ import {
   categoryPresentationForConfigCategory,
   loadMapDatasetCategoryMap,
 } from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
-import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import {
+  parseMapDatasetUploadConfigs,
+  type StaticDatasetMapFilter,
+} from '@/server/uploads/mapDatasetUploadConfigs.schema'
 import { parseMapDatasetUploadStyleGroups } from '@/server/uploads/mapDatasetUploadStyleGroups'
 
 type UploadFields = {
@@ -55,7 +58,12 @@ type RegionDatasetStyleGroup = {
 
 type StyleGroupFields = { styleGroup: RegionDatasetStyleGroup | null }
 
-export type RegionDatasetUser = Omit<MetaDataUser['configs'][number], 'styleGroup'> &
+/** A config as stored: the upload script adds the `mapFilter` of the dataset, resolved against the data file (`deriveMapFilter.ts`). */
+type StoredUserConfig = MetaDataUser['configs'][number] & {
+  mapFilter?: StaticDatasetMapFilter
+}
+
+export type RegionDatasetUser = Omit<StoredUserConfig, 'styleGroup'> &
   StyleGroupFields &
   RegionDatasetFileLevelFields &
   UploadFields &
@@ -83,7 +91,7 @@ type UploadRow = Awaited<ReturnType<typeof queryUploadsForRegion>>[number]
 
 /** Script-written metadata.json: user uploads use MetaDataUser.configs. */
 type UploadRowWithUserConfigs = Omit<UploadRow, 'configs'> & {
-  configs: MetaDataUser['configs']
+  configs: StoredUserConfig[]
 }
 
 /** Script-written metadata.json: system layers use MetaDataSystemLayer.configs. */
@@ -165,7 +173,7 @@ function fileLevelFieldsFromRow(upload: UploadShapeForFields) {
 }
 
 /** Style group of each config (same order as `configs`); parses `styleGroups` once per upload. */
-function styleGroupsForConfigs(upload: UploadShapeForFields, configs: MetaDataUser['configs']) {
+function styleGroupsForConfigs(upload: UploadShapeForFields, configs: StoredUserConfig[]) {
   const groups = parseMapDatasetUploadStyleGroups(upload.styleGroups)
   return configs.map((config) => {
     const group = groups.find(({ id }) => id === config.styleGroup)
@@ -186,7 +194,7 @@ function transformUserUploadsToRegionDatasets(
   categoryMap: CategoryMap,
 ) {
   return uploads.flatMap((upload) => {
-    const configs = parseMapDatasetUploadConfigs(upload.configs) as MetaDataUser['configs']
+    const configs = parseMapDatasetUploadConfigs(upload.configs) as StoredUserConfig[]
     const styleGroups = styleGroupsForConfigs(upload, configs)
     return configs.map(
       (config, index) =>

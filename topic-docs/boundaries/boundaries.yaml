@@ -6,10 +6,22 @@ attributes:
     format: number
     label: Grenzen Level
     values:
+      - value: '4'
+        label: Level 4 — Meistens Bundesland
+      - value: '5'
+        label: Level 5 — Meistens Regierungsbezirk
+      - value: '6'
+        label: Level 6 — Meistens Landkreis, kreisfreie Stadt
       - value: '7'
         label: Level 7 — Meistens Verwaltungsgemeinschaft, Amt
       - value: '8'
         label: Level 8 — Meistens (Kreisangehörige) Gemeinde / Stadt
+      - value: '9'
+        label: Level 9 — Meistens Stadtbezirk, Ortsteil
+      - value: '10'
+        label: Level 10 — Meistens Ortsteil, Stadtteil
+      - value: '11'
+        label: Level 11 — Meistens Stadtviertel
   - key: population
     format: population_label
     label: Bevölkerung
@@ -22,6 +34,27 @@ attributes:
   - key: name_prefix
     label: Namenspräfix
     format: sanitized_strings
+    values:
+      - value: Ortsteil
+        label: Ortsteil
+      - value: Stadt
+        label: Stadt
+      - value: Kernstadt
+        label: Kernstadt
+      - value: Amt
+        label: Amt
+      - value: Amtsfreie Stadt
+        label: Amtsfreie Stadt
+      - value: Bezirk
+        label: Bezirk
+      - value: Landkreis
+        label: Landkreis
+      - value: Gemeinde
+        label: Gemeinde
+      - value: Gemeindeteil
+        label: Gemeindeteil
+      - value: Kreisfreie Stadt
+        label: Kreisfreie Stadt
   - key: wikidata
     label: Wikidata
     format: sanitized_strings
@@ -33,5 +66,15 @@ attributes:
     format: sanitized_strings
   - key: category_municipality
     label: Gemeindekategorie
+    values:
+      - value: Gemeinde
+        label: Gemeinde
+      - value: Kreisfreie Stadt
+        label: Kreisfreie Stadt
   - key: category_district
     label: Kreiskategorie
+    values:
+      - value: Landkreis
+        label: Landkreis
+      - value: Kreisfreie Stadt
+        label: Kreisfreie Stadt

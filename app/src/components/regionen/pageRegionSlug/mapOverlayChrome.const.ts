@@ -6,6 +6,10 @@ const mapOverlayRadiusClassName = 'rounded'
 /** Desktop category / layer-controls sheet. Fits subcategory dropdowns (`w-50` + `px-2`). */
 export const mapOverlayLayerControlsWidthClassName = 'w-54'
 
+/** Right of the open sheet with a small gap: inset + sheet width (`w-54`) + gap. */
+export const mapOverlayRightOfLayerControlsClassName =
+  'left-[calc(var(--map-overlay-inset)+13.5rem+0.5rem)]'
+
 /**
  * The same in pixels, with the overlay inset on both sides, for overlays that are placed by
  * pixel (the loupe of the Messen mode): the open sheet, and its button while it is closed.
@@ -78,6 +82,13 @@ export const mapOverlayAnchoredMenuMaxHeightClassName = 'max-h-(--map-chrome-max
  */
 const mapOverlayInspectorAwareRightClassName =
   'right-[calc(var(--inspector-width)+var(--map-overlay-inset)+min(var(--inspector-width),var(--map-overlay-inset)))]'
+
+/**
+ * `right` for overlays in the top row that must end before the search/zoom column: its `right`
+ * (`mapOverlayInspectorAwareRightClassName`) + its width (`w-8.5`) + a gap.
+ */
+export const mapOverlayLeftOfTopRightControlsClassName =
+  'right-[calc(var(--inspector-width)+var(--map-overlay-inset)+min(var(--inspector-width),var(--map-overlay-inset))+2.125rem+0.5rem)]'
 
 /**
  * Open place-search / mode-filter search field: magnifier + input + X in one 40px bar.

@@ -134,3 +134,14 @@ describe('Test inspector url params', () => {
     // expect(parsed).toStrictEqual(urlFeatures)
   })
 })
+
+describe('convertToUrlFeature for static datasets', () => {
+  test('writes the upload slug without `--<subId>`', () => {
+    const feature = {
+      id: '0003_0124.01-0',
+      source: 'infravelo-datensatz-b--wege',
+      geometry: { type: 'Point', coordinates: [13.4, 52.5] },
+    } as unknown as MapGeoJSONFeature
+    expect(convertToUrlFeature(feature).sourceId).toBe('infravelo-datensatz-b')
+  })
+})

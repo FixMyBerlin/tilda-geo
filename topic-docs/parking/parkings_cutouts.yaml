@@ -72,7 +72,7 @@ attributes:
       - value: street_lamp
         label: Straßenlaterne
       - value: traffic_calming_choker
-        label: Angelegte Fahrbahnverengung
+        label: Fahrbahnverengung
       - value: traffic_sign
         label: Verkehrszeichen
       - value: tram_stop
@@ -154,11 +154,39 @@ attributes:
 
   - key: amenity
     format: sanitized_strings
-    label: OSM-Kategorie "amenity"
+    label: Einrichtung
+    description: Aus dem OSM-Tag `amenity`.
+    values:
+      - value: bicycle_parking
+        label: Fahrradparkplatz
+      - value: bicycle_rental
+        label: Fahrradverleih
+      - value: loading_ramp
+        label: Transportüberweg
+      - value: mobility_hub
+        label: Mobilitätsstation
+      - value: motorcycle_parking
+        label: Motorradparkplatz
+      - value: recycling
+        label: Recyclingstation
+      - value: small_electric_vehicle_parking
+        label: Abstellfläche für Elektrokleinstfahrzeuge
+      - value: vending_machine
+        label: Parkscheinautomat
 
   - key: barrier
     format: sanitized_strings
-    label: OSM-Kategorie "barrier"
+    label: Barriere
+    description: Aus dem OSM-Tag `barrier`.
+    values:
+      - value: kerb
+        label: Bordstein
+      - value: collision_protection
+        label: Baumschutzbügel
+      - value: bollard
+        label: Poller
+      - value: fence
+        label: Zaun
 
   - key: capacity
     format: number
@@ -171,10 +199,21 @@ attributes:
   - key: direction
     format: sanitized_strings
     label: Richtung (OSM)
+    values:
+      - value: both
+        label: Beide Richtungen
+      - value: forward
+        label: In Linienrichtung
+      - value: backward
+        label: Gegen Linienrichtung
 
   - key: emergency
     format: sanitized_strings
-    label: OSM-Kategorie "emergency"
+    label: Notfall
+    description: Aus dem OSM-Tag `emergency`.
+    values:
+      - value: fire_hydrant
+        label: Hydrant
 
   - key: geom_sources
     format: sanitized_strings
@@ -186,18 +225,37 @@ attributes:
     format: sanitized_strings
     purpose: qa
     label: Geometrieherkunft
+    values:
+      - value: original
+        label: Geometrie aus OSM
+      - value: generated
+        label: Erzeugte Geometrie
 
   - key: kerb
     format: sanitized_strings
-    label: Bordstein (OSM-Kategorie "kerb")
+    label: Bordstein
+    description: Aus dem OSM-Tag `kerb`.
+    values:
+      - value: lowered
+        label: Abgesenkter Bordstein
+      - value: flush
+        label: Bündiger Bordstein
 
   - key: landuse
     format: sanitized_strings
-    label: Flächennutzung (OSM-Kategorie "landuse")
+    label: Flächennutzung
+    description: Aus dem OSM-Tag `landuse`.
+    values:
+      - value: tree_pit
+        label: Baumscheibe
 
   - key: man_made
     format: sanitized_strings
-    label: Künstliche Objekte (OSM-Kategorie "man_made")
+    label: Künstliche Objekte
+    description: Aus dem OSM-Tag `man_made`.
+    values:
+      - value: water_well
+        label: Straßenbrunnen / Wasserstelle
 
   - key: name
     format: sanitized_strings
@@ -205,7 +263,13 @@ attributes:
 
   - key: natural
     format: sanitized_strings
-    label: Natur (OSM-Kategorie "natural")
+    label: Natur
+    description: Aus dem OSM-Tag `natural`.
+    values:
+      - value: tree
+        label: Baum
+      - value: tree_stump
+        label: Baumstumpf
 
   - key: operator
     format: sanitized_strings
@@ -213,11 +277,17 @@ attributes:
 
   - key: ref
     format: sanitized_strings
-    label: Referenz (OSM-Kategorie "ref")
+    label: Referenz
+    description: Aus dem OSM-Tag `ref`.
 
   - key: separate_parking
     format: sanitized_strings
     label: Separater Parkplatz (OSM-Bezug)
+    values:
+      - value: 'true'
+        label: Ja
+      - value: 'false'
+        label: Nein
 
   - key: tag_sources
     format: sanitized_strings
@@ -227,7 +297,13 @@ attributes:
 
   - key: traffic_calming
     format: sanitized_strings
-    label: Verkehrsberuhigung (OSM-Kategorie "traffic_calming")
+    label: Verkehrsberuhigung
+    description: Aus dem OSM-Tag `traffic_calming`.
+    values:
+      - value: choker
+        label: Fahrbahnverengung
+      - value: kerb_extension
+        label: Gehwegvorstreckung
 
   - key: 'osm_area:highway'
     purpose: experimentation
