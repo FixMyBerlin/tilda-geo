@@ -10,7 +10,6 @@ local derive_smoothness = require('topics.helper.derive_smoothness')
 local highway_classes = require('topics.helper.highway_classes')
 local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local SANITIZE_VALUES = require('topics.helper.sanitize_values')
 local inspect = require('inspect')
 local extract_value_from_lanes = require('topics.roads_bikelanes.bikelanes.helper.extract_value_from_lanes')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
@@ -274,12 +273,12 @@ local footAndCyclewayShared_adjoining, footAndCyclewayShared_isolated, footAndCy
 ---@param tags table
 ---@param side 'left'|'right'
 local function foot_next_to_it(tags, side)
-  local separation = SANITIZE_ROAD_TAGS.separation(tags, side)
+  local separation = SANITIZE_ROAD_TAGS.separation[side](tags)
   local separation_condition = true
-  if separation ~= nil and separation ~= SANITIZE_VALUES.disallowed then
+  if separation ~= nil then
     separation_condition = separation == 'no'
   end
-  return SANITIZE_ROAD_TAGS.traffic_mode(tags, side) == 'foot' and separation_condition
+  return SANITIZE_ROAD_TAGS.traffic_mode[side](tags) == 'foot' and separation_condition
 end
 
 local footAndCyclewaySegregated = BikelaneCategory.new({
@@ -740,9 +739,9 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
 
     ---@param side 'left'|'right'
     local function physically_separated(side)
-      return allowed_separation_values[SANITIZE_ROAD_TAGS.separation(tags, side)] ~= nil
+      return allowed_separation_values[SANITIZE_ROAD_TAGS.separation[side](tags)] ~= nil
     end
-    local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode(tags, far_side) == 'motor_vehicle'
+    local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode[far_side](tags) == 'motor_vehicle'
 
     -- A way of its own with the footway right next to it on the far side lies in the side space ('Seitenraum'):
     -- the cycle half of a segregated foot and cycle path mapped as two lines, also with bollards or parking
@@ -769,7 +768,7 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
     end
 
     -- Parked cars are treated as physical separation when between the bikelane and the carriageway
-    if SANITIZE_ROAD_TAGS.traffic_mode(tags, road_side) == 'parking' then
+    if SANITIZE_ROAD_TAGS.traffic_mode[road_side](tags) == 'parking' then
       -- But not when `segregated` is present, as it indicates infrastructure that is
       -- not on the road ('Seitenraum'), in which case the parking condition does not apply
       if tags.segregated ~= nil then

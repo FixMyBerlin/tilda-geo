@@ -154,6 +154,15 @@ describe('derive_traffic_mode', function()
     end)
   end)
 
+  describe('rejected values', function()
+    it('records an unknown traffic_mode and infers from parking instead', function()
+      local rejected = {}
+      local result = derive_traffic_mode({ ['traffic_mode:right'] = 'unknown_value' }, { ['parking:right'] = 'lane' }, 'bicycleRoad', rejected)
+      assert.are.same({ traffic_mode_right = 'parking' }, result)
+      assert.are.same({ ['traffic_mode:right'] = 'unknown_value' }, rejected)
+    end)
+  end)
+
   describe('parking value handling', function()
     it('does not infer when parking is no', function()
       local bikelaneTags = {}

@@ -2,7 +2,6 @@ describe('categorize_bikelane sanitizer-dependent behavior', function()
   require('topics.helper.osm2pgsql')
   local DESC = require('topics.helper.tilda_description')
   local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-  local SANITIZE_VALUES = require('topics.helper.sanitize_values')
   local categorize_bikelane = bikelane_categories.categorize_bikelane
 
   it('excludes cyclewayOnHighwayProtected when traffic_mode:right=motorized is sanitized to motor_vehicle', function()
@@ -18,11 +17,11 @@ describe('categorize_bikelane sanitizer-dependent behavior', function()
     assert.are.not_equal('cyclewayOnHighwayProtected', category.id)
   end)
 
-  it('treats disallowed separation as missing for footAndCyclewaySegregated', function()
+  it('treats an unknown separation as missing for footAndCyclewaySegregated', function()
     local tags = {
       highway = 'cycleway',
       ['traffic_mode:right'] = 'foot',
-      separation_right = SANITIZE_VALUES.disallowed,
+      ['separation:right'] = 'unknown_value',
     }
 
     local category = categorize_bikelane(tags)

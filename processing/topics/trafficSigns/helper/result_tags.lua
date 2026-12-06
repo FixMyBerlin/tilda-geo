@@ -1,7 +1,7 @@
-local extract_public_tags = require('topics.helper.extract_public_tags')
-local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
+
+-- Shared sanitizers of this result builder.
+local SANITIZE = { safe_string = SANITIZE_TAGS.safe_string, traffic_sign = SANITIZE_TAGS.traffic_sign }
 
 ---@param tags OsmTags
 ---@param traffic_sign table
@@ -15,21 +15,20 @@ local function result_tags_traffic_signs(tags, traffic_sign, direction, directio
   end
 
   local result_tags = {
-    traffic_sign = sanitize_traffic_sign(raw_traffic_sign),
+    traffic_sign = SANITIZE.traffic_sign(raw_traffic_sign),
     offset = traffic_sign.offset,
     direction = direction,
     direction_source = direction_source,
-    description = SANITIZE_TAGS.safe_string(tags.description or tags.note),
-    mapillary = SANITIZE_TAGS.safe_string(tags.mapillary),
-    ['osm_traffic_sign:direction'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:direction']),
-    ['osm_traffic_sign:forward'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:forward']),
-    ['osm_traffic_sign:backward'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:backward']),
-    ['osm_traffic_sign:both'] = SANITIZE_TAGS.safe_string(tags['traffic_sign:both']),
-    osm_direction = SANITIZE_TAGS.safe_string(tags.direction),
+    description = SANITIZE.safe_string(tags.description or tags.note),
+    mapillary = SANITIZE.safe_string(tags.mapillary),
+    ['osm_traffic_sign:direction'] = SANITIZE.safe_string(tags['traffic_sign:direction']),
+    ['osm_traffic_sign:forward'] = SANITIZE.safe_string(tags['traffic_sign:forward']),
+    ['osm_traffic_sign:backward'] = SANITIZE.safe_string(tags['traffic_sign:backward']),
+    ['osm_traffic_sign:both'] = SANITIZE.safe_string(tags['traffic_sign:both']),
+    osm_direction = SANITIZE.safe_string(tags.direction),
   }
 
-  local public_result_tags = extract_public_tags(result_tags)
-  return CLEANER.separate_tags(public_result_tags, tags, {})
+  return result_tags, {}
 end
 
 return result_tags_traffic_signs

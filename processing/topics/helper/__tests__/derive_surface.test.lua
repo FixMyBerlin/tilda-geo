@@ -14,4 +14,18 @@ describe('derive_surface', function()
       { surface = nil, surface_source = nil, surface_confidence = nil }
     )
   end)
+
+  it('records an unknown surface and returns no source', function()
+    local rejected = {}
+    local result = derive_surface({ surface = 'unknown_value' }, rejected)
+    assert.are.same({ surface = nil, surface_source = nil, surface_confidence = nil }, result)
+    assert.are.same({ surface = 'unknown_value' }, rejected)
+  end)
+
+  it('keeps the source for an ignored surface without recording it', function()
+    local rejected = {}
+    local result = derive_surface({ surface = 'ice' }, rejected)
+    assert.are.same({ surface = nil, surface_source = 'tag', surface_confidence = 'high' }, result)
+    assert.are.same({}, rejected)
+  end)
 end)

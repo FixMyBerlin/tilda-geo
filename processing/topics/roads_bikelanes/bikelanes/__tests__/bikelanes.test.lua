@@ -11,6 +11,21 @@ describe('bikelanes', function()
     return bikelanes(input_object.tags)
   end
 
+  describe('Rejected values:', function()
+    it('are not published and are recorded under the OSM key that was read', function()
+      local result = run_bikelanes({
+        tags = { highway = 'cycleway', ['separation:left'] = 'unknown_value', ['surface:colour'] = 'purple', bridge = 'maybe' },
+        id = 1,
+        type = 'way',
+      })
+
+      assert.is_nil(result[1].separation_left)
+      assert.is_nil(result[1].surface_color)
+      assert.is_nil(result[1].bridge)
+      assert.are.same({ ['separation:left'] = 'unknown_value', ['surface:colour'] = 'purple', bridge = 'maybe' }, result[1]._replaced_tags)
+    end)
+  end)
+
   describe('Handle `traffic_sign`:', function()
     it('processes descriptive German traffic signs', function()
       local input_object = {

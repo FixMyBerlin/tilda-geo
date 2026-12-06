@@ -1,5 +1,4 @@
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_VALUES = require('topics.helper.sanitize_values')
 
 ---@alias DeriveSurfaceSource 'tag'
 ---@alias DeriveSurfaceConfidence 'high'
@@ -13,17 +12,23 @@ local SANITIZE_VALUES = require('topics.helper.sanitize_values')
 ---@field surface_confidence DeriveSurfaceConfidence
 ---@alias DeriveSurfaceResult DeriveSurfaceResultEmpty|DeriveSurfaceResultTag
 
+-- Tells a rejected `surface` from an ignored one (`ice`, `snow`, `salt`): both are `nil`, but only the ignored
+-- value keeps `surface_source` and `surface_confidence`.
+local rejected_scratch = {}
+
 ---@param tags OsmTags
+---@param rejected OsmTags|nil unknown `surface` values are recorded here
 ---@return DeriveSurfaceResult
-local function surface_direct(tags)
+local function surface_direct(tags, rejected)
   if tags.surface ~= nil then
     local surface_source = 'tag'
     local surface_confidence = 'high'
 
-    -- We use the same sanitizer but we dont have a setup to handle the disallowed values, yet, so we remove them right away.
-    -- In the future, we want to setup a system similar to _parking_errors.
-    local surface = SANITIZE_TAGS.surface(tags)
-    if surface == SANITIZE_VALUES.disallowed then
+    local surface = SANITIZE_TAGS.surface(tags, rejected_scratch)
+    local rejected_value = rejected_scratch.surface
+    if rejected_value ~= nil then
+      rejected_scratch.surface = nil
+      if rejected then rejected.surface = rejected_value end
       return { surface = nil, surface_source = nil, surface_confidence = nil, }
     end
 
@@ -34,9 +39,10 @@ local function surface_direct(tags)
 end
 
 ---@param tags OsmTags
+---@param rejected OsmTags|nil unknown `surface` values are recorded here
 ---@return DeriveSurfaceResult
-local function derive_surface(tags)
-  return surface_direct(tags)
+local function derive_surface(tags, rejected)
+  return surface_direct(tags, rejected)
 end
 
 return derive_surface

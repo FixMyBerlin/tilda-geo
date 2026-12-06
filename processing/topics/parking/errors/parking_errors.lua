@@ -33,7 +33,7 @@ local db_table = osm2pgsql.define_table({
 
 -- Called right before other tables are inserted.
 -- Handles point, line and area data but stores them as points (centroid)
--- `tags` are based on sanitize_for_logging.lua and sanitize_cleaner.lua
+-- `tags` are the `rejected` table of a result builder (see `topics/helper/sanitize_tags.lua`)
 return {
   SANITIZED_VALUE = function(object, geom, tags, caller_name)
     insert_topic_error_row(

@@ -1,6 +1,5 @@
 local class_public_transport_category = require('topics.parking.public_transport.stops.helper.class_public_transport_category')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
+local SANITIZE = require('topics.parking.helper.sanitize_parking_tags')
 
 public_transport_stop_categories = {
   class_public_transport_category.new({
@@ -11,10 +10,10 @@ public_transport_stop_categories = {
     end,
     tags = function(tags)
       return {
-        name = SANITIZE_TAGS.safe_string(tags.name),
-        ref = SANITIZE_TAGS.safe_string(tags.ref),
-        opening_hours = SANITIZE_TAGS.safe_string(tags.opening_hours),
-        side = SANITIZE_PARKING_TAGS.direction_to_side(tags.direction),
+        name = SANITIZE.safe_string(tags.name),
+        ref = SANITIZE.safe_string(tags.ref),
+        opening_hours = SANITIZE.safe_string(tags.opening_hours),
+        side = SANITIZE.direction_to_side(tags.direction),
       }
     end,
   }),
@@ -31,9 +30,9 @@ public_transport_stop_categories = {
     end,
     tags = function(tags)
       return {
-        name = SANITIZE_TAGS.safe_string(tags.name),
-        ref = SANITIZE_TAGS.safe_string(tags.ref),
-        side = SANITIZE_PARKING_TAGS.direction_to_side(tags.direction),
+        name = SANITIZE.safe_string(tags.name),
+        ref = SANITIZE.safe_string(tags.ref),
+        side = SANITIZE.direction_to_side(tags.direction),
       }
     end,
   }),
@@ -48,9 +47,9 @@ public_transport_stop_categories = {
     end,
     tags = function(tags)
       return {
-        name = SANITIZE_TAGS.safe_string(tags.name),
-        ref = SANITIZE_TAGS.safe_string(tags.ref),
-        side = SANITIZE_PARKING_TAGS.direction_to_side(tags.direction),
+        name = SANITIZE.safe_string(tags.name),
+        ref = SANITIZE.safe_string(tags.ref),
+        side = SANITIZE.direction_to_side(tags.direction),
       }
     end,
   }),
@@ -63,8 +62,8 @@ public_transport_stop_categories = {
     end,
     tags = function(tags)
       return {
-        name = SANITIZE_TAGS.safe_string(tags.name),
-        ref = SANITIZE_TAGS.safe_string(tags.ref),
+        name = SANITIZE.safe_string(tags.name),
+        ref = SANITIZE.safe_string(tags.ref),
       }
     end,
   }),

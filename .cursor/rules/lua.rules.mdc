@@ -24,6 +24,11 @@ alwaysApply: false
 - Preserve code comments that are still relevant.
 - Add typescript like code comments for VS Code intellisense for each function that is created or updated.
 
+## Sanitizers
+
+- Every published value passes a sanitizer; never publish raw OSM values. Contract and building blocks (`allowlist`, `check`) are in the header of `processing/topics/helper/sanitize_tags.lua`, the topic layout in `processing/topics/TOPIC_STRUCTURE_GUIDE.md`.
+- A sanitizer reads its key from the tags: `sanitizer(tags, rejected)`. Result builders pass `rejected`; decision code omits it and gets `nil` for unknown values, nothing else to check.
+
 ## Software tests
 
 - To run tests, use `bun run test` in `processing/` (wrapper around Docker+busted). Do this to evaluate test results yourself. You cannot run single files, you always run the full suite.
@@ -48,7 +53,14 @@ alwaysApply: false
 - Use 2 spaces for indentation.
 - Use single quotes in lua files whenever possible.
 - Update code to use single quotes whenever a line of code is touched.
-- In tables, always have a comma at the last entry.
+- We have no formatter: keep code compact. An options table has one property per line; a list stays on one line unless there is a good reason to wrap (for example grouping comments).
+  ```lua
+  reason = SANITIZE_TAGS.allowlist({
+    key = 'reason',
+    allowed = { 'narrow', 'cycleway', 'turn_lane' },
+  }),
+  ```
+- In a table that spans several lines, always have a comma at the last entry.
   **Example:**
   ```lua
   table_foo = {

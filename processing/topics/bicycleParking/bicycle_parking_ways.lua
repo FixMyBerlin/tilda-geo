@@ -10,19 +10,19 @@ local function process_way(object)
   local parts = kind_parts(object.tags)
   if #parts == 0 then return end
 
-  local shared_tags, replaced_tags = result_tags(object.tags)
+  local shared_tags, rejected = result_tags(object.tags)
   local id = default_id(object)
   local meta = metadata(object)
 
   if object.is_closed then
     local poly = object:as_polygon()
-    LOG_ERROR.SANITIZED_VALUE(object, poly, replaced_tags, 'bicycleParking_way_area')
+    LOG_ERROR.SANITIZED_VALUE(object, poly, rejected, 'bicycleParking_way_area')
     parts_rows.areas(parts, shared_tags, meta, poly, id)
     return
   end
 
   local line = object:as_linestring()
-  LOG_ERROR.SANITIZED_VALUE(object, line, replaced_tags, 'bicycleParking_way_line')
+  LOG_ERROR.SANITIZED_VALUE(object, line, rejected, 'bicycleParking_way_line')
   parts_rows.points(parts, shared_tags, meta, line:centroid(), id, 'line_halves')
   if #parts > 1 then
     insert_bicycle_parking_line(id, line)

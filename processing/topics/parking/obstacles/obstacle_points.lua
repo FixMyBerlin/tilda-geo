@@ -20,10 +20,10 @@ local function obstacle_points(object)
 
   local result = categorize_obstacle_points(object)
   if result.object then
-    local row_data, replaced_tags = result_tags(result)
+    local row_data, rejected = result_tags(result)
     local row = merge_table({ geom = result.object:as_point() }, row_data)
 
-    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, replaced_tags, 'parking_obstacle_points')
+    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, rejected, 'parking_obstacle_points')
     db_table:insert(row)
   end
 end

@@ -1,7 +1,6 @@
 local SET = require('topics.helper.sets')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
 
 local DIRECTIONAL_PARKING_INFERENCE_CATEGORIES = SET.set({
@@ -31,9 +30,9 @@ local DIRECTIONAL_PARKING_INFERENCE_CATEGORIES = SET.set({
 ---@return 'parking'|nil
 local function infer_traffic_mode_from_parking(centerlineTags, side)
   local raw_value = centerlineTags['parking:' .. side] or centerlineTags['parking:both']
-  local value = SANITIZE_PARKING_TAGS.parking(raw_value)
+  local value = SANITIZE_PARKING_TAGS.parking_value(raw_value)
 
-  if CLEANER.remove_disallowed_value(value) == nil then return nil end
+  if value == nil then return nil end
   if value == 'no' then return nil end
   return 'parking'
 end
@@ -41,10 +40,11 @@ end
 ---@param bikelaneTags OsmTags
 ---@param centerlineTags OsmTags
 ---@param categoryId string|nil
+---@param rejected OsmTags|nil unknown `traffic_mode` values are recorded here
 ---@return DeriveTrafficModeResult
-local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId)
-  local traffic_mode_left = CLEANER.remove_disallowed_value(SANITIZE_ROAD_TAGS.traffic_mode(bikelaneTags, 'left'))
-  local traffic_mode_right = CLEANER.remove_disallowed_value(SANITIZE_ROAD_TAGS.traffic_mode(bikelaneTags, 'right'))
+local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId, rejected)
+  local traffic_mode_left = SANITIZE_ROAD_TAGS.traffic_mode.left(bikelaneTags, rejected)
+  local traffic_mode_right = SANITIZE_ROAD_TAGS.traffic_mode.right(bikelaneTags, rejected)
 
   local has_explicit_traffic_mode = traffic_mode_left ~= nil or traffic_mode_right ~= nil
   if has_explicit_traffic_mode then

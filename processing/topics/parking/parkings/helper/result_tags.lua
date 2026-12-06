@@ -5,9 +5,7 @@ local log = require('topics.helper.log')
 local road_width_tags = require('topics.parking.roads.helper.road_width_tags')
 local capacity_tags = require('topics.parking.helper.capacity_tags')
 local THIS_OR_THAT = require('topics.parking.parkings.helper.this_or_that')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
+local SANITIZE = require('topics.parking.helper.sanitize_parking_tags')
 local classify_parking_conditions = require('topics.parking.helper.classify_parking_conditions')
 local operator_type = require('topics.parking.helper.operator_type_for_road_parking')
 local nested_parking_key = require('topics.parking.parkings.helper.nested_parking_key')
@@ -38,7 +36,11 @@ local SURFACE_TAGS = require('topics.parking.helper.surface_tags')
 -- ['restriction:conditional'] = 'loading_only @ (Mo-Fr 08:00-18:00)',
 -- side = 'right'
 
+---@return table row_data
+---@return OsmTags rejected raw values for `SANITIZED_VALUE`, with the original `parking:*` keys
+---@return OsmTags rewritten_tags
 local function result_tags_parkings(object)
+  local rejected = {}
   local id = default_id(object) .. '/' .. object.tags.side
 
   local road_width_tags_result = road_width_tags(object.tags)
@@ -64,15 +66,15 @@ local function result_tags_parkings(object)
 
     -- Road properties
     road = road_classification_road_value(object._parent_tags),
-    road_name = THIS_OR_THAT.value(SANITIZE_TAGS.road_name(object.tags), SANITIZE_TAGS.road_name(object._parent_tags)),
+    road_name = THIS_OR_THAT.value(SANITIZE.road_name(object.tags), SANITIZE.road_name(object._parent_tags)),
     road_width = road_width_tags_result.value,
     road_width_confidence = road_width_tags_result.confidence,
     road_width_source = road_width_tags_result.source,
-    road_oneway = SANITIZE_TAGS.oneway_road(object._parent_tags),
+    road_oneway = SANITIZE.oneway_road(object._parent_tags, rejected),
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE_TAGS.safe_string(object.tags.mapillary) or SANITIZE_TAGS.safe_string(object._parent_tags.mapillary),
+    mapillary = SANITIZE.safe_string(object.tags.mapillary) or SANITIZE.safe_string(object._parent_tags.mapillary),
 
     -- Capacity & Area
     capacity = capacity_tags_result.value,
@@ -85,20 +87,20 @@ local function result_tags_parkings(object)
     -- Parking properties
     condition_category = conditional_categories_result.condition_category,
     condition_category_primary = conditional_categories_result.condition_category_primary,
-    covered = SANITIZE_TAGS.covered(object.tags.covered),
-    direction = SANITIZE_PARKING_TAGS.direction(object.tags.direction),
-    informal = SANITIZE_TAGS.informal(object.tags.informal),
-    location = SANITIZE_PARKING_TAGS.location(object.tags.location),
-    markings = SANITIZE_PARKING_TAGS.markings(object.tags.markings),
-    orientation = SANITIZE_PARKING_TAGS.orientation(object.tags.orientation),
-    parking = SANITIZE_PARKING_TAGS.parking_extended(object.tags.parking, object._parent_tags.dual_carriageway),
-    reason = SANITIZE_PARKING_TAGS.reason(object.tags.reason),
-    staggered = SANITIZE_PARKING_TAGS.staggered(object.tags.staggered),
-    traffic_sign = SANITIZE_TAGS.traffic_sign(object.tags.traffic_sign),
-    zone = SANITIZE_TAGS.safe_string(object.tags.zone),
+    covered = SANITIZE.covered(object.tags, rejected),
+    direction = SANITIZE.direction(object.tags, rejected),
+    informal = SANITIZE.informal(object.tags, rejected),
+    location = SANITIZE.location(object.tags, rejected),
+    markings = SANITIZE.markings(object.tags, rejected),
+    orientation = SANITIZE.orientation(object.tags, rejected),
+    parking = SANITIZE.parking_extended(object.tags, rejected, object._parent_tags.dual_carriageway),
+    reason = SANITIZE.reason(object.tags, rejected),
+    staggered = SANITIZE.staggered(object.tags, rejected),
+    traffic_sign = SANITIZE.traffic_sign(object.tags.traffic_sign),
+    zone = SANITIZE.safe_string(object.tags.zone),
 
     -- Access
-    access = SANITIZE_TAGS.access(object.tags.access),
+    access = SANITIZE.access(object.tags, rejected),
 
     -- Surface
     surface = surface_tags_result.value,
@@ -106,14 +108,13 @@ local function result_tags_parkings(object)
     surface_source = surface_tags_result.source,
   }
 
-  local cleaned_tags, unnested_replaced_tags = CLEANER.separate_tags(result_tags, object.tags)
   for key, value in pairs(conditional_categories_result.dropped_tags or {}) do
-    unnested_replaced_tags[key] = value
+    rejected[key] = value
   end
   -- Log with the original OSM keys (`parking:left:orientation`), not the unnested ones
-  local replaced_tags = {}
-  for key, value in pairs(unnested_replaced_tags) do
-    replaced_tags[nested_parking_key(object._parent_tags, object.tags.side, key, value)] = value
+  local nested_rejected = {}
+  for key, value in pairs(rejected) do
+    nested_rejected[nested_parking_key(object._parent_tags, object.tags.side, key, value)] = value
   end
   local rewritten_tags = {}
   for key, value in pairs(conditional_categories_result.rewritten_tags or {}) do
@@ -123,9 +124,9 @@ local function result_tags_parkings(object)
   return {
     id = id,
     side = object.tags.side,
-    tags = cleaned_tags,
+    tags = result_tags,
     meta = metadata(object),
-  }, replaced_tags, rewritten_tags
+  }, nested_rejected, rewritten_tags
 end
 
 return result_tags_parkings

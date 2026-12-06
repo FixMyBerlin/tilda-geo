@@ -15,10 +15,7 @@ local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
 local to_markdown_list = require('topics.helper.to_markdown_list')
 local to_todo_tags = require('topics.helper.to_todo_tags')
 local parse_width = require('topics.helper.parse_width')
-local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local extract_public_tags = require('topics.helper.extract_public_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
+local SANITIZE = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local to_semicolon_list = require('topics.helper.to_semicolon_list')
 local DESC = require('topics.helper.tilda_description')
 local derive_traffic_mode = require('topics.roads_bikelanes.bikelanes.helper.derive_traffic_mode')
@@ -56,20 +53,6 @@ local transformations = { cycleway_transformation, footway_transformation }
 
 local categorize_bikelane = bikelane_categories.categorize_bikelane
 
----@param result_tags OsmTags
----@param object_tags OsmTags
----@param log_overrides OsmTags
-local function merge_bikelane_public_tags(result_tags, object_tags, log_overrides)
-  local public_result_tags = extract_public_tags(result_tags)
-  local cleaned_public, replaced_tags =
-    CLEANER.separate_tags(public_result_tags, object_tags, log_overrides)
-  for k in pairs(public_result_tags) do
-    result_tags[k] = cleaned_public[k]
-  end
-  -- Tags that were replaced by their sanitised value, for the bikelanes writer to log.
-  result_tags._replaced_tags = replaced_tags
-end
-
 ---@param object_tags OsmTags
 ---@return OsmTags[]
 local function bikelanes(object_tags)
@@ -104,6 +87,8 @@ local function bikelanes(object_tags)
       }
 
       if category.infrastructureExists then
+        -- Unknown OSM values the sanitizers rejected, for the bikelanes writer to log.
+        local rejected = {}
         merge_table(result_tags, {
           _id = default_id({ type = object_tags._type, id = object_tags._id }),
           _infrastructureExists = true,
@@ -116,15 +101,15 @@ local function bikelanes(object_tags)
           oneway = derive_oneway(transformed_tags, category, {
             other_side_has_cycling = side_has_cycling[DIRECTION_SIDE.opposite_side(transformed_tags._side)],
           }),
-          bridge = SANITIZE_TAGS.boolean_yes(object_tags.bridge),
-          tunnel = SANITIZE_TAGS.tunnel(object_tags.tunnel),
-          surface_color = SANITIZE_ROAD_TAGS.surface_color(transformed_tags),
-          separation_left = SANITIZE_ROAD_TAGS.separation(transformed_tags, 'left'),
-          separation_right = SANITIZE_ROAD_TAGS.separation(transformed_tags, 'right'),
-          buffer_left = SANITIZE_ROAD_TAGS.buffer(transformed_tags, 'left'),
-          buffer_right = SANITIZE_ROAD_TAGS.buffer(transformed_tags, 'right'),
-          marking_left = SANITIZE_ROAD_TAGS.marking(transformed_tags, 'left'),
-          marking_right = SANITIZE_ROAD_TAGS.marking(transformed_tags, 'right'),
+          bridge = SANITIZE.bridge(object_tags, rejected),
+          tunnel = SANITIZE.tunnel(object_tags, rejected),
+          surface_color = SANITIZE.surface_color(transformed_tags, rejected),
+          separation_left = SANITIZE.separation.left(transformed_tags, rejected),
+          separation_right = SANITIZE.separation.right(transformed_tags, rejected),
+          buffer_left = SANITIZE.buffer.left(transformed_tags),
+          buffer_right = SANITIZE.buffer.right(transformed_tags),
+          marking_left = SANITIZE.marking.left(transformed_tags, rejected),
+          marking_right = SANITIZE.marking.right(transformed_tags, rejected),
           mapillary = to_semicolon_list({
             transformed_tags.mapillary,
             transformed_tags['source:mapillary'],
@@ -149,7 +134,7 @@ local function bikelanes(object_tags)
           }),
         })
 
-        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category.id))
+        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category.id, rejected))
         merge_table(result_tags, derive_traffic_signs(transformed_tags))
         local surface_tags = SURFACE_TAGS.derive(transformed_tags, category)
         merge_table(result_tags, derive_bikelane_surface(surface_tags, category))
@@ -183,11 +168,7 @@ local function bikelanes(object_tags)
         end
         merge_table(result_tags, derive_bikelane_maxspeed(object_tags, transformed_tags, category))
 
-        merge_bikelane_public_tags(
-          result_tags,
-          object_tags,
-          SANITIZE_ROAD_TAGS.log_source_overrides(transformed_tags)
-        )
+        result_tags._replaced_tags = rejected
 
         local todos = collect_todos(bikelane_todo_categories, transformed_tags, result_tags)
         result_tags._todo_list = to_todo_tags(todos)

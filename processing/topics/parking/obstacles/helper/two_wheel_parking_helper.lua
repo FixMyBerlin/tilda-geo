@@ -1,5 +1,5 @@
 local capacity_normalization = require('topics.helper.capacity_normalization')
-local sanitize_for_logging = require('topics.helper.sanitize_for_logging')
+local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local merge_table = require('topics.helper.merge_table')
 local log = require('topics.helper.log')
 
@@ -15,8 +15,19 @@ function two_wheel_parking_buffer(tags)
   return fallback
 end
 
-function two_wheel_parking_tags(tags, value)
-  return merge_table({ amenity = sanitize_for_logging(tags.amenity, { value }) }, capacity_normalization(tags))
+-- One `amenity` sanitizer per category value, built on first use.
+local AMENITY_SANITIZERS = {}
+
+function two_wheel_parking_tags(tags, value, rejected)
+  local amenity = AMENITY_SANITIZERS[value]
+  if amenity == nil then
+    amenity = SANITIZE_TAGS.allowlist({
+      key = 'amenity',
+      allowed = { value },
+    })
+    AMENITY_SANITIZERS[value] = amenity
+  end
+  return merge_table({ amenity = amenity(tags, rejected) }, capacity_normalization(tags))
 end
 
 function two_wheel_parking_tags_cc(value)

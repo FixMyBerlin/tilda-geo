@@ -3,20 +3,22 @@ local default_id = require('topics.helper.default_id')
 local metadata = require('topics.helper.metadata')
 local log = require('topics.helper.log')
 local capacity_tags = require('topics.parking.helper.capacity_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local classify_parking_conditions = require('topics.parking.helper.classify_parking_conditions')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
+local SANITIZE = require('topics.parking.helper.sanitize_parking_tags')
 local SURFACE_TAGS = require('topics.parking.helper.surface_tags')
 local operator_type = require('topics.parking.helper.operator_type_for_road_parking')
 
+---@return table row_data
+---@return OsmTags rejected raw values for `SANITIZED_VALUE`
+---@return OsmTags rewritten_tags
 local function result_tags_separate_parking(category, object, area)
+  local rejected = {}
   local id = default_id(object)
 
   local capacity_tags_result = capacity_tags(object.tags)
-  local surface_tags_result = SURFACE_TAGS.surface_tags(object.tags)
+  local surface_tags_result = SURFACE_TAGS.surface_tags(object.tags, rejected)
   local conditional_categories_result = classify_parking_conditions(object.tags, 'assumed_free')
-  local operator_type_result = operator_type.operator_type_for_area(object.tags, object.type, object.id, 'public')
+  local operator_type_result = operator_type.operator_type_for_area(object.tags, object.type, object.id, 'public', rejected)
 
   -- CRITICAL: Keep these lists in sync:
   -- 1. `result_tags` in `processing/topics/parking/parkings/helper/result_tags_parkings.lua`
@@ -29,7 +31,7 @@ local function result_tags_separate_parking(category, object, area)
 
     -- Road properties
     road = nil,
-    road_name = SANITIZE_TAGS.road_name(object.tags),
+    road_name = SANITIZE.road_name(object.tags),
     road_width = nil,
     road_width_confidence = nil,
     road_width_source = nil,
@@ -37,7 +39,7 @@ local function result_tags_separate_parking(category, object, area)
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE_TAGS.safe_string(object.tags.mapillary),
+    mapillary = SANITIZE.safe_string(object.tags.mapillary),
 
     -- Area
     capacity = capacity_tags_result.value,
@@ -50,20 +52,20 @@ local function result_tags_separate_parking(category, object, area)
     -- Parking properties
     condition_category = conditional_categories_result.condition_category,
     condition_category_primary = conditional_categories_result.condition_category_primary,
-    covered = SANITIZE_TAGS.covered(object.tags.covered),
-    direction = SANITIZE_PARKING_TAGS.direction(object.tags.direction),
-    informal = SANITIZE_TAGS.informal(object.tags.informal),
-    location = SANITIZE_PARKING_TAGS.location(object.tags.location),
-    markings = SANITIZE_PARKING_TAGS.markings(object.tags.markings),
-    orientation = SANITIZE_PARKING_TAGS.orientation(object.tags.orientation),
-    parking = SANITIZE_PARKING_TAGS.parking_extended(object.tags.parking, nil),
-    reason = SANITIZE_PARKING_TAGS.reason(object.tags.reason),
+    covered = SANITIZE.covered(object.tags, rejected),
+    direction = SANITIZE.direction(object.tags, rejected),
+    informal = SANITIZE.informal(object.tags, rejected),
+    location = SANITIZE.location(object.tags, rejected),
+    markings = SANITIZE.markings(object.tags, rejected),
+    orientation = SANITIZE.orientation(object.tags, rejected),
+    parking = SANITIZE.parking_extended(object.tags, rejected),
+    reason = SANITIZE.reason(object.tags, rejected),
     staggered = nil,
-    traffic_sign = SANITIZE_TAGS.traffic_sign(object.tags.traffic_sign),
-    zone = SANITIZE_TAGS.safe_string(object.tags.zone),
+    traffic_sign = SANITIZE.traffic_sign(object.tags.traffic_sign),
+    zone = SANITIZE.safe_string(object.tags.zone),
 
     -- Access
-    access = SANITIZE_TAGS.access(object.tags.access),
+    access = SANITIZE.access(object.tags, rejected),
 
     -- Surface
     surface = surface_tags_result.value,
@@ -71,16 +73,15 @@ local function result_tags_separate_parking(category, object, area)
     surface_source = surface_tags_result.source,
   }
 
-  local cleaned_tags, replaced_tags = CLEANER.separate_tags(result_tags, object.tags)
   for key, value in pairs(conditional_categories_result.dropped_tags or {}) do
-    replaced_tags[key] = value
+    rejected[key] = value
   end
 
   return {
     id = id,
-    tags = cleaned_tags,
+    tags = result_tags,
     meta = metadata(object),
-  }, replaced_tags, conditional_categories_result.rewritten_tags or {}
+  }, rejected, conditional_categories_result.rewritten_tags or {}
 end
 
 return result_tags_separate_parking

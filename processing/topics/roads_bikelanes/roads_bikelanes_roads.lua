@@ -14,8 +14,6 @@ local road_classification_road_value = require('topics.roads_bikelanes.roads.roa
 local transform_highway_path_with_foot_or_bicycle_no = require('topics.roads_bikelanes.helper.transform_tags.transform_highway_path_with_foot_or_bicycle_no')
 local SIDEPATH = require('topics.roads_bikelanes.bikelanes.categories.category_is_sidepath')
 local self_bikelane_has_todo = require('topics.roads_bikelanes.helper.self_bikelane_has_todo')
-local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local LOG_ERROR = require('topics.roads_bikelanes.roads_bikelanes_errors')
 local pseudo_route_relations = require('topics.roads_bikelanes.route_relations.pseudo_route_relations')
 local roads_bikelanes_tables = require('topics.roads_bikelanes.roads_bikelanes_tables')
@@ -69,17 +67,7 @@ local function roads_bikelanes_roads(context)
   transform_highway_path_with_foot_or_bicycle_no(object_tags)
   result_tags.road = road_classification_road_value(object_tags)
 
-  local public_result_tags = extract_public_tags(result_tags)
-  local cleaned_public, replaced_tags =
-    CLEANER.separate_tags(
-      public_result_tags,
-      object_tags,
-      SANITIZE_ROAD_TAGS.log_source_overrides(object_tags)
-    )
-  for k in pairs(public_result_tags) do
-    result_tags[k] = cleaned_public[k]
-  end
-  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, replaced_tags, 'roads_bikelanes_roads')
+  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, context.shared_rejected, 'roads_bikelanes_roads')
 
   -- Lines of the way point in the direction of travel (`LINE_DIRECTION.way_line`); the todo line
   -- below keeps the drawing direction, like the todos of bikelanes.

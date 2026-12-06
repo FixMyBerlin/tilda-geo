@@ -50,7 +50,7 @@ local function process_roads_bikelanes_way(object)
   transform_cycleway_both_postfix(object_tags)
 
   ---@type SharedResultTags
-  local shared_result_tags = result_tags(object_tags)
+  local shared_result_tags, shared_rejected = result_tags(object_tags)
   ---@type BikelaneState
   local shared_bikelane_state = prepare_shared_bikelane_state_roads_bikelanes(object_tags)
 
@@ -64,6 +64,7 @@ local function process_roads_bikelanes_way(object)
     object_tags = object_tags,
     object_geom = object_geom,
     shared_result_tags = shared_result_tags,
+    shared_rejected = shared_rejected,
     cycleways = shared_bikelane_state.cycleways,
     cycleway_presence = shared_bikelane_state.cycleway_presence,
     access = access,
