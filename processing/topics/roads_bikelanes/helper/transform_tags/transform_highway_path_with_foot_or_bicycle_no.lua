@@ -6,42 +6,27 @@
 -- - highway=path + foot=no + bicycle=designated/yes/nil → highway=cycleway
 -- - highway=path + foot=yes/designated/nil + bicycle=no → highway=footway
 --
----@param destTags OsmTags The input table of OSM tags to mutate in-place
----@return OsmTags unmodified_tags A table containing the original values that were overwritten
-local function transform_highway_path_with_foot_or_bicycle_no(destTags)
-  local unmodified_tags = {}
-
-  if destTags.highway ~= 'path' then
-    return unmodified_tags
+---@param dest_tags OsmTags The input table of OSM tags to mutate in-place
+local function transform_highway_path_with_foot_or_bicycle_no(dest_tags)
+  if dest_tags.highway ~= 'path' then
+    return
   end
 
   -- Transform highway=path + foot=no + bicycle=designated/yes/nil -> highway=cycleway
-  if destTags.foot == 'no' and (destTags.bicycle == 'designated' or destTags.bicycle == 'yes' or destTags.bicycle == nil) then
-    -- Store the original values for debugging
-    unmodified_tags.highway = destTags.highway
-    unmodified_tags.foot = destTags.foot
-    unmodified_tags.bicycle = destTags.bicycle
-
-    destTags.highway = 'cycleway'
-    destTags.foot = nil
-    destTags.bicycle = nil
-    return unmodified_tags
+  if dest_tags.foot == 'no' and (dest_tags.bicycle == 'designated' or dest_tags.bicycle == 'yes' or dest_tags.bicycle == nil) then
+    dest_tags.highway = 'cycleway'
+    dest_tags.foot = nil
+    dest_tags.bicycle = nil
+    return
   end
 
   -- Transform highway=path + foot=yes/designated/nil + bicycle=no -> highway=footway
-  if destTags.bicycle == 'no' and (destTags.foot == 'yes' or destTags.foot == 'designated' or destTags.foot == nil) then
-    -- Store the original values for debugging
-    unmodified_tags.highway = destTags.highway
-    unmodified_tags.foot = destTags.foot
-    unmodified_tags.bicycle = destTags.bicycle
-
-    destTags.highway = 'footway'
-    destTags.foot = nil
-    destTags.bicycle = nil
-    return unmodified_tags
+  if dest_tags.bicycle == 'no' and (dest_tags.foot == 'yes' or dest_tags.foot == 'designated' or dest_tags.foot == nil) then
+    dest_tags.highway = 'footway'
+    dest_tags.foot = nil
+    dest_tags.bicycle = nil
+    return
   end
-
-  return unmodified_tags
 end
 
 return transform_highway_path_with_foot_or_bicycle_no

@@ -61,10 +61,8 @@ end
 -- - `cycleway:right:temporary=yes` -> `cycleway:right:lifecycle=temporary` (same for `sidewalk` and all sides)
 -- An existing lifecycle wins. The `temporary` key is removed.
 ---@param dest_tags OsmTags
----@param unmodified_tags OsmTags
-local function transform_temporary(dest_tags, unmodified_tags)
+local function transform_temporary(dest_tags)
   if dest_tags.temporary == 'yes' then
-    unmodified_tags.temporary = dest_tags.temporary
     dest_tags.temporary = nil
     if not dest_tags.lifecycle then dest_tags.lifecycle = 'temporary' end
   end
@@ -73,7 +71,6 @@ local function transform_temporary(dest_tags, unmodified_tags)
     local temporary_key = side_key .. ':temporary'
     if dest_tags[temporary_key] == 'yes' then
       local lifecycle_key = side_key .. ':lifecycle'
-      unmodified_tags[temporary_key] = dest_tags[temporary_key]
       dest_tags[temporary_key] = nil
       if not dest_tags[lifecycle_key] then dest_tags[lifecycle_key] = 'temporary' end
     end
@@ -82,16 +79,10 @@ end
 
 -- Mutate the input tags to normalize lifecycle-related OSM tagging before filtering.
 ---@param dest_tags OsmTags
----@return OsmTags unmodified_tags Original values overwritten by the transform.
 local function transform_lifecycle_tags(dest_tags)
-  local unmodified_tags = {}
-
-  if not dest_tags.highway then return unmodified_tags end
+  if not dest_tags.highway then return end
 
   if highway_classes.road_and_path_classes[dest_tags.construction] then
-    unmodified_tags.highway = dest_tags.highway
-    unmodified_tags.lifecycle = dest_tags.lifecycle
-
     dest_tags.highway = dest_tags.construction
     dest_tags.lifecycle = 'construction'
     dest_tags.construction = nil
@@ -99,11 +90,6 @@ local function transform_lifecycle_tags(dest_tags)
 
   local construction_restricted_tags = restricted_access_tag_keys(dest_tags)
   if #construction_restricted_tags > 0 and has_construction_no_access_text(dest_tags) then
-    for _, tag in ipairs(construction_restricted_tags) do
-      unmodified_tags[tag] = dest_tags[tag]
-    end
-    unmodified_tags.lifecycle = dest_tags.lifecycle
-
     dest_tags.lifecycle = 'construction_no_access'
     DESC.add_hint(dest_tags, DESC.token('closed_construction'))
     for _, tag in ipairs(construction_restricted_tags) do
@@ -113,11 +99,6 @@ local function transform_lifecycle_tags(dest_tags)
 
   local blocked_restricted_tags = restricted_access_tag_keys(dest_tags)
   if #blocked_restricted_tags > 0 and has_blocked_text(dest_tags) then
-    for _, tag in ipairs(blocked_restricted_tags) do
-      unmodified_tags[tag] = dest_tags[tag]
-    end
-    unmodified_tags.lifecycle = dest_tags.lifecycle
-
     dest_tags.lifecycle = 'blocked'
     DESC.add_hint(dest_tags, DESC.token('closed_blocked'))
     for _, tag in ipairs(blocked_restricted_tags) do
@@ -125,9 +106,7 @@ local function transform_lifecycle_tags(dest_tags)
     end
   end
 
-  transform_temporary(dest_tags, unmodified_tags)
-
-  return unmodified_tags
+  transform_temporary(dest_tags)
 end
 
 return transform_lifecycle_tags
