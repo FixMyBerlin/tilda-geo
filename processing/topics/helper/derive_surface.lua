@@ -19,7 +19,7 @@ local rejected_scratch = {}
 ---@param tags OsmTags
 ---@param rejected OsmTags|nil unknown `surface` values are recorded here
 ---@return DeriveSurfaceResult
-local function surface_direct(tags, rejected)
+local function derive_surface(tags, rejected)
   if tags.surface ~= nil then
     local surface_source = 'tag'
     local surface_confidence = 'high'
@@ -29,20 +29,13 @@ local function surface_direct(tags, rejected)
     if rejected_value ~= nil then
       rejected_scratch.surface = nil
       if rejected then rejected.surface = rejected_value end
-      return { surface = nil, surface_source = nil, surface_confidence = nil, }
+      return {}
     end
 
     return { surface = surface, surface_source = surface_source, surface_confidence = surface_confidence, }
   end
 
-  return { surface = nil, surface_source = nil, surface_confidence = nil, }
-end
-
----@param tags OsmTags
----@param rejected OsmTags|nil unknown `surface` values are recorded here
----@return DeriveSurfaceResult
-local function derive_surface(tags, rejected)
-  return surface_direct(tags, rejected)
+  return {}
 end
 
 return derive_surface

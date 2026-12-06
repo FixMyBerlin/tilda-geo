@@ -23,7 +23,7 @@ local function derive_bikelane_smoothness(tags, category)
 
   local apply_parent_smoothness = false
 
-  local parent_tags = rawget(tags, '_parent')
+  local parent_tags = tags._parent
   if category.copySurfaceSmoothnessFromParent and type(parent_tags) == 'table' then
     ---@cast parent_tags OsmTags
     local parent_smoothness_result = derive_smoothness(parent_tags)
@@ -58,7 +58,7 @@ local function derive_bikelane_smoothness(tags, category)
     }
   end
 
-  return { smoothness = nil, smoothness_source = nil, smoothness_confidence = nil, }
+  return {}
 end
 
 return derive_bikelane_smoothness
