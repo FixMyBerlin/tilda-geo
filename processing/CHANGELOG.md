@@ -4,6 +4,13 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `todos_lines` (bikelanes): one line per way
+
+- `bikelanes` writes one `todos_lines` line per OSM way instead of one per side (`self`, `cycleway:left|right`, `sidewalk:left|right`). A MapRoulette task and a campaign count are per way; before, a way with the same todo on both sides showed up twice in a challenge when the sides differed in category or other todos.
+- `tags` holds the todo ids of all sides, per id the most urgent priority. `meta.todos` lists them in the order of the todo categories. `meta.category` is the category of the sides with todos, `;`-joined when they differ.
+- `id` is the id of the way (`way/123`). Before, a way with lanes only had ids like `way/123/cycleway/right`; MapRoulette replaces those open tasks once on the next rebuild.
+- The SQL step `3_cleanup_todos_lines.sql`, which removed identical lines of two sides afterwards, is gone.
+
 ### `barrierLines`, `barrierAreas`: `highway` only from an allowlist
 
 - `highway` is published only as `motorway`, `motorway_link`, `trunk` or `trunk_link`; any other value stays empty and shows up in `barriers_errors`. Before, the raw OSM value was passed through. Berlin and Brandenburg (DEV data, 2026-12-06): no change, lines already held only these classes and no area had `highway`.

@@ -8,6 +8,7 @@ local LINE_DIRECTION = require('topics.roads_bikelanes.helper.line_direction')
 local reverse_linestring = require('topics.roads_bikelanes.routing_infra.reverse_linestring')
 local pseudo_route_relations = require('topics.roads_bikelanes.route_relations.pseudo_route_relations')
 local LOG_ERROR = require('topics.roads_bikelanes.roads_bikelanes_errors')
+local merge_side_todos = require('topics.roads_bikelanes.bikelanes.merge_side_todos')
 
 local bikelanes_table = roads_bikelanes_tables.bikelanes_table
 local bikelanes_presence_table = roads_bikelanes_tables.bikelanes_presence_table
@@ -71,24 +72,26 @@ local function roads_bikelanes_bikelanes(context)
         geom = geom,
         minzoom = bikelane_generalization(object_tags, result_tags)
       })
-
-      if next(cycleway._todo_list) ~= nil then
-        local todo_meta = {
-          todos = cycleway.todos,
-          category = cycleway.category,
-          mapillary_coverage = object_tags.mapillary_coverage,
-        }
-        todo_lines_table:insert({
-          id = cycleway._id,
-          source_table = 'bikelanes',
-          tags = cycleway._todo_list,
-          meta = merge_table(todo_meta, meta),
-          length = math.floor(result_tags.length),
-          geom = object_geom,
-          minzoom = 0
-        })
-      end
     end
+  end
+
+  -- Todo lines keep the drawing direction of the way.
+  local side_todos = merge_side_todos(cycleways)
+  if side_todos then
+    local todo_meta = {
+      todos = side_todos.todos,
+      category = side_todos.category,
+      mapillary_coverage = object_tags.mapillary_coverage,
+    }
+    todo_lines_table:insert({
+      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      source_table = 'bikelanes',
+      tags = side_todos.todo_list,
+      meta = merge_table(todo_meta, object_meta),
+      length = math.floor(shared_result_tags.length),
+      geom = object_geom,
+      minzoom = 0
+    })
   end
 
   if cycleway_presence == nil then return end

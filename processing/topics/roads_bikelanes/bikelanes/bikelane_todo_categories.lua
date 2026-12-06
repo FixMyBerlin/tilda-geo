@@ -38,11 +38,6 @@ function BikelaneTodo:__call(object_tags, result_tags)
 end
 
 
--- ========
--- REMINDER
--- ========
--- Cleanup function is part of `processing/topics/roads_bikelanes/roads_bikelanes.sql`
-
 -- === Bicycle Roads ===
 local missing_traffic_sign_vehicle_destination = BikelaneTodo.new({
   id = 'missing_traffic_sign_vehicle_destination',

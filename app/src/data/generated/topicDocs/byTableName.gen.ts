@@ -15183,7 +15183,7 @@ const data = {
     sourceIds: ['atlas_todos_lines'],
     title: 'Kampagnen',
     summary:
-      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap.',
+      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap. Pro OSM-Weg und Quelle gibt es eine Linie; bei Radinfrastruktur stehen die Todos aller Straßenseiten zusammen darin.',
     groups: [
       {
         id: 'atlas',
