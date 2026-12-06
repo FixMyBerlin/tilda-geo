@@ -1,14 +1,13 @@
 local SET = require('topics.helper.sets')
 local is_roundabout = require('topics.helper.is_roundabout')
+local SIDE_KEYS = require('topics.helper.side_keys')
 
 -- `1` and `true` mean `yes`: https://wiki.openstreetmap.org/wiki/Key:oneway
 local YES_ALIASES = SET.set({ '1', 'true' })
 
 local ONEWAY_KEYS = { 'oneway', 'oneway:bicycle' }
-for _, prefix in ipairs({ 'cycleway', 'sidewalk' }) do
-  for _, infix in ipairs({ '', ':left', ':right', ':both' }) do
-    table.insert(ONEWAY_KEYS, prefix .. infix .. ':oneway')
-  end
+for _, side_key in ipairs(SIDE_KEYS.side_keys) do
+  table.insert(ONEWAY_KEYS, side_key .. ':oneway')
 end
 -- `construction:*` tags become the main tags later (`transform_construction_prefix`).
 for index = 1, #ONEWAY_KEYS do

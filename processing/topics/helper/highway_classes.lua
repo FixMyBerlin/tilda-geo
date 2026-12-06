@@ -35,6 +35,9 @@ local path_classes = SET.set({
   'steps',
 })
 
+-- Every class that roads_bikelanes processes (everything else, like 'construction' or 'platform', is skipped)
+local road_and_path_classes = SET.join_sets({ trunk_motorway_classes, major_road_classes, minor_road_classes, path_classes })
+
 -- Path-like for sidepath / presence / maxspeed logic: PathClasses + pedestrian
 local sidepath_highway_classes_local = SET.join_sets({ path_classes, SET.set({ 'pedestrian' }) })
 
@@ -43,5 +46,6 @@ return {
   major_road_classes = major_road_classes,
   minor_road_classes = minor_road_classes,
   path_classes = path_classes,
+  road_and_path_classes = road_and_path_classes,
   sidepath_highway_classes = sidepath_highway_classes_local,
 }

@@ -1,9 +1,9 @@
+local is_mtb_path = require('topics.roads_bikelanes.bikelanes.helper.is_mtb_path')
 local has_mapillary_coverage = require('topics.roads_bikelanes.bikelanes.helper.has_mapillary_coverage')
 local contains_substring = require('topics.helper.contains_substring')
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local SET = require('topics.helper.sets')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local is_adjoining_of_vs_csv = require('topics.roads_bikelanes.pseudo_tags_sidepath.is_adjoining_of_vs_csv')
 local is_unusual_width = require('topics.roads_bikelanes.helper.is_unusual_width')
 local BikelaneTodo = {}
@@ -252,16 +252,11 @@ local unexpected_highway_path = BikelaneTodo.new({
     return '2'
   end,
   conditions = function(object_tags, result_tags)
-    local excluded_surfaces = SET.set({ 'ground', 'dirt', 'fine_gravel', 'gravel', 'pebblestone', 'earth' })
     return object_tags.highway == 'path'
       and object_tags.bicycle == 'designated'
       and object_tags.foot == 'no'
-      -- REFERENCE: See conditions in `needsClarification` category
-      and not (
-        has_tag_with_prefix(object_tags, 'mtb:') or
-        object_tags.mtb == 'yes' or
-        excluded_surfaces[object_tags.surface]
-      )
+      -- REFERENCE: `needsClarification` category uses `is_mtb_path` as well
+      and not is_mtb_path(object_tags)
   end
 })
 local unexpected_highway_path__mapillary = BikelaneTodo.new({

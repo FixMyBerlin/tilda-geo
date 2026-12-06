@@ -1,16 +1,8 @@
 local DESC = require('topics.helper.tilda_description')
-local SET = require('topics.helper.sets')
 local highway_classes = require('topics.helper.highway_classes')
 local contains_substring = require('topics.helper.contains_substring')
 local SIDE_LIFECYCLE = require('topics.roads_bikelanes.helper.transform_tags.side_lifecycle')
 local restricting_access_keys = require('topics.roads_bikelanes.helper.access_restriction').restricting_access_keys
-
-local ALLOWED_HIGHWAYS = SET.join_sets({
-  highway_classes.trunk_motorway_classes,
-  highway_classes.major_road_classes,
-  highway_classes.minor_road_classes,
-  highway_classes.path_classes,
-})
 
 ---@param tags OsmTags
 ---@return string[]
@@ -96,7 +88,7 @@ local function transform_lifecycle_tags(dest_tags)
 
   if not dest_tags.highway then return unmodified_tags end
 
-  if ALLOWED_HIGHWAYS[dest_tags.construction] then
+  if highway_classes.road_and_path_classes[dest_tags.construction] then
     unmodified_tags.highway = dest_tags.highway
     unmodified_tags.lifecycle = dest_tags.lifecycle
 

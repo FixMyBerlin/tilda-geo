@@ -1,4 +1,3 @@
-local SET = require('topics.helper.sets')
 local highway_classes = require('topics.helper.highway_classes')
 
 local exclude_highways = {
@@ -26,14 +25,7 @@ local exclude_highways = {
     if not tags.highway then return true end
 
     -- Skip stuff like 'construction' (some), 'proposed', 'platform' (Haltestellen), 'rest_area' (https://wiki.openstreetmap.org/wiki/DE:Tag:highway=rest%20area)
-    -- REMINDER: Keep in sync with `processing/topics/roads_bikelanes/helper/transform_tags/transform_lifecycle_tags.lua`
-    local allowed_highways = SET.join_sets({
-      highway_classes.trunk_motorway_classes,
-      highway_classes.major_road_classes,
-      highway_classes.minor_road_classes,
-      highway_classes.path_classes,
-    })
-    if allowed_highways[tags.highway] then
+    if highway_classes.road_and_path_classes[tags.highway] then
       return false
     end
 

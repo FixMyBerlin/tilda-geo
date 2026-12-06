@@ -6,10 +6,10 @@ local create_subcategories_adjoining_or_isolated = require('topics.roads_bikelan
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local is_bicycle_road = require('topics.roads_bikelanes.helper.is_bicycle_road')
 local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
-local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local extract_value_from_lanes = require('topics.roads_bikelanes.bikelanes.helper.extract_value_from_lanes')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
+local is_mtb_path = require('topics.roads_bikelanes.bikelanes.helper.is_mtb_path')
 
 local is_crossing_pattern -- forward declaration for use in category conditions below
 
@@ -861,6 +861,7 @@ local sharedBusLaneBikeWithBus = BikelaneCategory.new({
   end
 })
 
+
 -- This is where we collect bike lanes that do not have sufficient tagging to be categorized well.
 -- They are in OSM, but they need to be improved, which we show in the UI.
 -- GOTCHA:
@@ -897,13 +898,9 @@ local needsClarification = BikelaneCategory.new({
       -- NOTE: We could allow some cases later (if needed) when certain traffic_sigsn are present.
       -- See https://github.com/FixMyBerlin/radinfra.de/issues/14
       --
-      -- REMINDER: Also update `bikelane_todo_categories.lua` > `unexpected_highway_path`
+      -- The todo `unexpected_highway_path` shares `is_mtb_path`.
       if tags.foot == 'no' then
-        local excluded_surfaces = SET.set({ 'ground', 'dirt', 'fine_gravel', 'gravel', 'pebblestone', 'earth' })
-        if has_tag_with_prefix(tags, 'mtb:') or
-          tags.mtb == 'yes' or
-          excluded_surfaces[tags.surface]
-        then
+        if is_mtb_path(tags) then
           return false
         end
 
