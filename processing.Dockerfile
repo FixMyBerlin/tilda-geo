@@ -1,3 +1,15 @@
+# osm2pgsql built with LuaJIT instead of Lua 5.3: the topic Lua (most of the nightly run) is about
+# twice as fast. Debian only ships a Lua 5.3 build. Bump the tag together with the backports
+# package below. Benchmark and data check: processing/profiling/README.md
+FROM debian:trixie AS osm2pgsql_luajit
+ARG OSM2PGSQL_VERSION=2.3.1
+RUN apt update && apt install -y --no-install-recommends ca-certificates git cmake make g++ libboost-dev \
+  libexpat1-dev zlib1g-dev libbz2-dev libpq-dev libproj-dev libluajit-5.1-dev nlohmann-json3-dev \
+  libosmium2-dev libprotozero-dev libfmt-dev
+RUN git clone --depth 1 --branch ${OSM2PGSQL_VERSION} https://github.com/osm2pgsql-dev/osm2pgsql.git /src && \
+  cmake -S /src -B /build -DWITH_LUAJIT=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF && \
+  cmake --build /build -j"$(nproc)" --target osm2pgsql
+
 FROM debian:trixie AS testing
 WORKDIR /processing
 
@@ -38,11 +50,16 @@ LABEL maintainer="FixMyCity - https://fixmycity.de"
 # Needed for :as_point(n) and n_points() in flex Lua (downstream error-table work).
 # curl is pinned to backports alongside osm2pgsql to avoid libcurl4 version collision.
 RUN echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+# The LuaJIT osm2pgsql in /usr/local/bin comes before the Debian one in PATH. `lua-filesystem` is the
+# LuaJIT build of LuaFileSystem (penlight); the pure-Lua rocks above are found through LUA_PATH.
 RUN apt update && \
   apt install -y -t trixie-backports osm2pgsql osmium-tool curl && \
   apt install -y wget python3 python3-requests python3-pyosmium && \
+  apt install -y --no-install-recommends libluajit-5.1-2 lua-filesystem && \
   ln -s /usr/lib/python3-pyosmium/pyosmium-up-to-date /usr/local/bin/ && \
   apt upgrade -y
+COPY --from=osm2pgsql_luajit /build/osm2pgsql /usr/local/bin/osm2pgsql
+ENV LUA_PATH="./?.lua;/usr/local/share/lua/5.3/?.lua;/usr/local/share/lua/5.3/?/init.lua;/usr/share/lua/5.3/?.lua;/usr/share/lua/5.3/?/init.lua;;"
 
 # 'data' folder is root
 RUN mkdir /data
