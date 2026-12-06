@@ -1,10 +1,8 @@
 require('topics.helper.time_utils')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
+require('topics.roads_bikelanes.bikelanes.transformations')
 local merge_table = require('topics.helper.merge_table')
 local road_width = require('topics.helper.road_width')
-local derive_surface = require('topics.helper.derive_surface')
-local derive_smoothness = require('topics.helper.derive_smoothness')
 local bikelane_todo_categories = require('topics.roads_bikelanes.bikelanes.bikelane_todo_categories')
 local collect_todos = require('topics.helper.collect_todos')
 local derive_oneway = require('topics.roads_bikelanes.bikelanes.derive_oneway')
@@ -91,7 +89,6 @@ local function bikelanes(object_tags)
         local rejected = {}
         merge_table(result_tags, {
           _id = default_id({ type = object_tags._type, id = object_tags._id }),
-          _infrastructureExists = true,
           prefix = transformed_tags._prefix,
           -- The side's own lifecycle wins, else it gets the lifecycle of its road
           lifecycle = transformed_tags.lifecycle or object_tags.lifecycle,

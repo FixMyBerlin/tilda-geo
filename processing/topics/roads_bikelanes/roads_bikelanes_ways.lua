@@ -43,7 +43,7 @@ local function process_roads_bikelanes_way(object)
   object_tags._id = object.id
   object_tags._timestamp = object.timestamp
 
-  prepare_pseudo_tags_roads_bikelanes(object_tags, object_tags._id, object_geom)
+  prepare_pseudo_tags_roads_bikelanes(object_tags, object_tags._id)
 
   normalize_oneway_tags(object_tags)
   transform_cycleway_opposite_schema(object_tags)

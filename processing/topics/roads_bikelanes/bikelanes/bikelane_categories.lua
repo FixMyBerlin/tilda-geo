@@ -6,11 +6,8 @@ local create_subcategories_adjoining_or_isolated = require('topics.roads_bikelan
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local is_bicycle_road = require('topics.roads_bikelanes.helper.is_bicycle_road')
 local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
-local derive_smoothness = require('topics.helper.derive_smoothness')
-local highway_classes = require('topics.helper.highway_classes')
 local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local inspect = require('inspect')
 local extract_value_from_lanes = require('topics.roads_bikelanes.bikelanes.helper.extract_value_from_lanes')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
 

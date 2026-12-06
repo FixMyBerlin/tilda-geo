@@ -6,7 +6,6 @@ local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_c
 local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local is_adjoining_of_vs_csv = require('topics.roads_bikelanes.pseudo_tags_sidepath.is_adjoining_of_vs_csv')
 local is_unusual_width = require('topics.roads_bikelanes.helper.is_unusual_width')
--- local inspect = require('inspect')
 local BikelaneTodo = {}
 BikelaneTodo.__index = BikelaneTodo
 

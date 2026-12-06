@@ -1,5 +1,3 @@
--- local inspect = require('inspect')
-
 ---@desc Call every todo function of a given todo list with the given tag objects and collect the results
 ---@param todo_functions table like `processing/topics/roads_bikelanes/bikelanes/bikelane_todos.lua` and `road_todos.lua`
 ---@param tags_object table|nil
