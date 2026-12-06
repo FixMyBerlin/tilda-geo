@@ -1,6 +1,6 @@
 // This list defines the topics that we process in the data pipeline.
 // Each topic must have a folder /topics/<id> with the following files:
-// - <id>.lua: the LUA entrypoint for the topic
+// - <id>.lua: the LUA entrypoint for the topic (optional: a topic with only a SQL file runs no osm2pgsql pass)
 // - <id>.sql: an optional SQL file to post-process the data
 //
 // Each entry is an object:
@@ -33,6 +33,9 @@ const config = [
   { id: 'bicycleParking', bboxes: null, schedule: 'nightly' },
   { id: 'trafficSigns', bboxes: null, schedule: 'nightly' },
   { id: 'boundaries', bboxes: null, schedule: 'nightly' },
+  // Weekend: zone areas and gaps from the staging tables that `trafficSigns` leaves behind, chunked by the
+  // states of `boundaries`. Listed after both, so on a Saturday it reads the data of the same night.
+  { id: 'trafficSignZones', bboxes: null, schedule: 'weekend' },
   { id: 'places', bboxes: null, schedule: 'nightly' },
   { id: 'publicTransport', bboxes: null, schedule: 'nightly' },
   { id: 'poiClassification', bboxes: null, schedule: 'nightly' },

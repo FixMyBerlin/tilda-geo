@@ -40,6 +40,17 @@ describe('parseTrafficSignTag', () => {
     })
   })
 
+  test('redirects 274.1[20] to 274.1-20 with its own SVG', () => {
+    const items = parseTrafficSignTag('DE:274.1[20]')
+    expect(items).toHaveLength(1)
+    expect(items?.[0]).toMatchObject({
+      recognized: true,
+      label: 'Tempo 20-Zone',
+      key: '274.1-20',
+      svgName: 'DE_274_1_20',
+    })
+  })
+
   test('passes through quoted supplementary text from the package as-is', () => {
     const items = parseTrafficSignTag('DE:244.1,"Zufahrt bis Dieffenbachstraße frei"')
     expect(items).toHaveLength(2)

@@ -10,7 +10,12 @@ import type { MapLayerOrderEntry } from '@/server/map-layer-order/queries/getMap
 import { LayerPositionSchema } from '@/server/map-layer-order/schemas'
 import { getLayerHighlightId } from '../../utils/layerHighlight'
 import { layerVisibility } from '../../utils/layerVisibility'
-import { type LayerPosition, layerPosition, layerPositionRank } from '../utils/beforeId'
+import {
+  beforeIdOnBackground,
+  type LayerPosition,
+  layerPosition,
+  layerPositionRank,
+} from '../utils/beforeId'
 import {
   type TildaStyleLayer,
   buildTildaLayerProps,
@@ -103,6 +108,9 @@ export function buildTildaLayerEntries({
     // All styles of a subcategory are mounted at once and reuse style layer ids like
     // "structure-icons", so the highlight id comes from the unique layer key.
     highlightLayerId: getLayerHighlightId(layerId),
+    highlightBeforeId: layerConfig.layer.highlightBeforeId
+      ? beforeIdOnBackground(layerConfig.layer.highlightBeforeId, backgroundParam)
+      : undefined,
     layerProps: buildTildaLayerProps({
       ...layerConfig,
       featureFilter: featureFilterByTable?.get(layerConfig.layer['source-layer']),

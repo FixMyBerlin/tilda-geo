@@ -1,4 +1,11 @@
 import { FormattedMessage, IntlProvider } from 'react-intl'
+import { trafficSignsSource } from '@/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/trafficSignsSharedStyle.const'
+import {
+  isTrafficSignZoneLayer,
+  trafficSignZoneDocumentedKeys,
+  trafficSignZoneTitle,
+  trafficSignZonesSourceLayer,
+} from '@/components/regionen/pageRegionSlug/mapData/trafficSigns/trafficSignZones'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
 import { parseSourceKeyTilda } from '../utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { Disclosure } from './Disclosure/Disclosure'
@@ -17,6 +24,8 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
   const { geometry, properties } = feature
   const sourceId = sourceKey ? parseSourceKeyTilda(sourceKey).sourceId : ''
   const sourceData = sourceId ? getSourceData(sourceId) : null
+  const isTrafficSignZone =
+    sourceId === trafficSignsSource && isTrafficSignZoneLayer(feature.sourceLayer)
   const { osmType, osmId } =
     properties && sourceData
       ? extractOsmTypeIdByConfig(properties, sourceData.osmIdConfig)
@@ -27,9 +36,22 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
   if (!sourceData?.inspector.enabled) return null
   if (!sourceId) return null
 
+  const documentedKeys = isTrafficSignZone
+    ? trafficSignZoneDocumentedKeys
+    : sourceData.inspector.documentedKeys
+
   return (
     <IntlProvider messages={translations} locale="de" defaultLocale="de">
-      <Disclosure title={<FormattedMessage id={`${sourceId}--title`} />} objectId={osmTypeId}>
+      <Disclosure
+        title={
+          isTrafficSignZone ? (
+            trafficSignZoneTitle(properties)
+          ) : (
+            <FormattedMessage id={`${sourceId}--title`} />
+          )
+        }
+        objectId={osmTypeId}
+      >
         {/* Takes no space when empty; `pb-2` spaces the notices from the table */}
         <div className="pb-2 empty:hidden">
           <NoticeTransformedGeometry sourceId={sourceId} properties={properties} />
@@ -44,8 +66,10 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
 
         <TagsTable
           properties={properties}
-          sourceDocumentedKeys={sourceData.inspector.documentedKeys}
-          sourceId={sourceId}
+          sourceDocumentedKeys={documentedKeys}
+          // The labels of the zone rows are documented under the id of the zone table.
+          sourceId={isTrafficSignZone ? trafficSignZonesSourceLayer : sourceId}
+          relatedTildaFeatures={sourceData.inspector.relatedTildaFeatures}
         />
 
         {/* <Verification properties={properties} sourceId={sourceId} /> */}

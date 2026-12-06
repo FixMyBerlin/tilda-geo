@@ -232,6 +232,12 @@ const data = {
     keys: {
       traffic_sign:
         'Im Format der OSM-Verkehrszeichen-Nomenklatur mit offiziellen Verkehrszeichen-IDs, z. B. `DE:240`.',
+      road_ids:
+        'Die Straße, für die das Schild gilt (`way/<id>`, getrennt durch `;`). Ein Schild daneben gehört zu der Straße im Umkreis von 20 m, deren Tags das Schild nennen (laut Katalog von `@osm-traffic-signs/converter`), sonst zu der, die zu seiner Ausrichtung passt, sonst zur nächsten.',
+      grouped_ids:
+        'Schildknoten auf der Straße mit demselben Schild in dieselbe Richtung, höchstens halbe Straßenbreite + 3 m entfernt. Sie zeigen dasselbe Schild wie dieser Mast und werden auf der Karte nicht noch einmal gezeigt. `node/<id>`, getrennt durch `;`.',
+      columns:
+        'JSON-Text mit einem Eintrag je Richtung, vorwärts zuerst. `d` ist die Ausrichtung auf 15° gerundet (oder `null`), `s` das Verkehrszeichen dieser Richtung, z. B. `[{"d":135,"s":"DE:240,1022-10"},{"d":315,"s":"DE:239"}]`. Die Kartendarstellung zeichnet daraus eine Karte je Position.',
       mapillary:
         'Mapillary-Bild-IDs (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.',
     },
@@ -455,6 +461,19 @@ const data = {
           'Mindestens ein `*:conditional`-Tag ist syntaktisch fehlerhaft (z. B. unvollständige Klammern). Die tatsächliche Beschränkung ist daher unbekannt; der Tag ist in `parking_errors` gelistet und sollte in OSM korrigiert werden.',
       },
     },
+  },
+  trafficSignZones: {
+    keys: {
+      traffic_sign:
+        'Das Zonenzeichen der Zonenart, z. B. `DE:274.1-20` bei einer Tempo-20-Zone. Bei vermuteten Zonen steht das Zeichen der vermuteten Zone; Lücken haben kein Zeichen.',
+      zone_value:
+        'Der Teil der Zonenklasse nach dem Doppelpunkt, z. B. `30` bei `speed:30` oder `yes` bei `parking:yes`.',
+      zone_source:
+        '`maxspeed`: kein Zonen-Tag und kein Zonenschild, sondern ein Tempolimit von 30, 20 oder 10 km/h als einfacher `maxspeed`-Tag an einer Wohn-, Anlieger- oder unklassifizierten Straße.',
+      streets:
+        'Anzahl der Straßenabschnitte der Zone in der Fläche. Bei einer Lücke ist es immer 1.',
+    },
+    values: {},
   },
 } as const satisfies Record<
   string,

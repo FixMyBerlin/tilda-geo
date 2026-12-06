@@ -11,7 +11,8 @@
     "check-lint": "oxlint .",
     "check-format": "oxfmt --check -c ../app/oxfmt.config.mjs .",
     "type-check": "bunx tsc --noEmit -p tsconfig.json",
-    "type-check-lua": "bun ./scripts/run-typecheck-lua.ts"
+    "type-check-lua": "bun ./scripts/run-typecheck-lua.ts",
+    "generate-sign-way-tags": "bun ./scripts/generate-sign-way-tags.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -21,6 +22,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@osm-traffic-signs/converter": "0.9.0",
     "@types/bun": "^1.3.14",
     "bun-types": "1.3.14",
     "oxfmt": "^0.80.0",

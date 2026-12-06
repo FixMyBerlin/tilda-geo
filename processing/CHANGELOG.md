@@ -227,6 +227,51 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 - New point table `parkings_edges_labels`: one point at the middle of each `parkings_edges` line with capacity, minzoom 14. Keys: `capacity_*`, `capacity_private_*`, `operator_type_*`, `angle` (upright text angle along the edge, degrees for MapLibre `text-rotate`) and `flipped` (true when the text was turned by 180°, so the edge's left side is below the text). The map shows the capacity per edge once instead of repeating it along the line.
 - `parkings_labels`: new key `angle`, the upright text angle along the parking line.
 
+### `trafficSigns`
+
+Rows and ids
+
+- One row per sign position instead of one row per sign node and direction. A sign node has the id `node/<id>` (before: `node/<id>/1` forward, `node/<id>/2` backward, the backward row with a negative `osm_id`). Its tags are those of the forward sign, or of the backward sign when there is none.
+- New tag `columns` (JSON text): one entry per direction, forward first, `{"d": direction rounded to 15°, or null, "s": sign}`.
+- New column `slot` (`forward` or `backward`): the direction the row takes its tags from.
+- New derived rows for signs that OSM only has as a tag on the way, where no sign node carries the sign: `way/<way_id>/<node_id>/<slot>` (a way that visits the node twice appends `/<vertex index>`), `osm_type` W, `osm_id` the way, no `meta`, `sign_source=way_derived`, `direction_source=way_derived`. A point is placed 8 m into the road segment where the sign starts and after each intersection, facing the traffic that enters there. Only road-class ways get derived points. Zone signs get none; the zone areas of `trafficSignZones` show where a zone starts.
+- A derived point is dropped when a sign node on the same road segment and direction carries the same sign, or another sign (then it is a `SIGN_CONFLICT`).
+- One sign mapped twice, as a sign node on the road and as a pole beside it (same `traffic_sign`, same direction within 45°, within half the road width + 3 m), is one position: the pole. It lists the node in `grouped_ids` (`node/<id>`, separated by `;`). `_trafficSigns_highways` has the road `width` for this.
+- `minzoom` is 13 on every row.
+
+Direction
+
+- New tag `sign_source`: `node_on` (the sign node is a vertex of a highway way), `node_beside` (it stands next to the road) or `way_derived`.
+- A sign on the road without a usable direction tag takes the direction of its way at the node (`direction_source=way_orientation`): the forward sign faces against the way, the backward sign along it. At a node where three or more road legs meet no direction is derived.
+- A sign beside the road belongs to a road-class way within 20 m: the one whose tags state the sign (the way tags of the sign catalogue of `@osm-traffic-signs/converter`, generated into `helper/sign_way_tags_generated.lua`), then the one running parallel to a tagged direction, then the nearest. Without a tagged direction it faces away from that road (`direction_source=assigned_road`).
+- New tag `road_ids` on sign nodes: the road(s) the sign belongs to (`way/<id>`, separated by `;`).
+- The backward sign of a node with a degree or compass `direction` faces the opposite way (+180°) instead of repeating the forward direction.
+- `direction` is an integer from 0 to 359. Only plain decimal degrees are read as degrees; compass values are read case-insensitively (`ne`, `SW`, `North`).
+- `direction_source` is only set when a direction resulted. The raw OSM tags `osm_direction` and `osm_traffic_sign:direction`, `:forward`, `:backward`, `:both` are gone; `direction`, `direction_source` and `columns` hold what they said.
+- Docs: `offset` is no longer listed (it was not in the output), `way_orientation` is listed.
+
+Problems and hints
+
+- `trafficSigns_errors` gets rows: `SIGN_WITHOUT_ROAD` (a sign beside the road with no road within 20 m) and `SIGN_CONFLICT` (a sign node and the way's sign tag disagree in the same direction; tags `kind` `main_sign` or `supplement`, `node_sign`, `way_sign`, `way_id`). A replaced OSM value is logged once per node.
+- New `todos_lines` id `trafficsign_conflict_node_vs_way` (priority 1, hint layer only, no campaign): a `SIGN_CONFLICT` with a different main sign, as `prio1` on the row of the way. Ways without a `roads` or `bikelanes` row get a row with `source_table` `trafficSigns`; `roads` and `bikelanes` are not changed.
+- The summary numbers of the run are `NOTICE` lines in the processing log.
+
+Staging for `trafficSignZones`
+
+- The topic leaves `_trafficSigns_highways` and the road segments with their zone membership for the weekend topic `trafficSignZones`. Zone signs: `274.1`, `244.3`, `325.1`, `242.1`, `290.1`, `314.1`, and `325` and `242` without a sub-number.
+- Assumed speed zones: a residential, living street or unclassified way without a zone signal and a plain `maxspeed` of 30, 20 or 10 is in the zone `speed_assumed:<speed>`.
+- `zone:parking` is sanitized; `no` and `none` mean no parking zone.
+
+### `trafficSignZones`
+
+- New weekend topic (`schedule: weekend`), filled on Saturday nights from the staging tables of `trafficSigns`. Run it alone with `PROCESS_ONLY_TOPICS=trafficSignZones`, after `trafficSigns` has run.
+- One row per area (`kind=zone`), per gap (`kind=gap`) and per candidate (`kind=candidate`). `tags`: `kind`, `zone_class` (`speed`, `bicycle`, `living`, `pedestrian`, `parking`), `zone_value` (the part after the colon, absent for classes without one), `zone_source` (`tag`, or `maxspeed` for an assumed speed zone), `traffic_sign` (the sign of the zone class, e.g. `DE:274.1-20`; areas only), `streets` (zone segments in the area, 1 for a gap).
+- An assumed speed zone (`speed_assumed:30`, see `trafficSigns`) gets areas with `zone_class` `speed`, `zone_value` `30` and `zone_source` `maxspeed`. It gets no gaps. A segment in it can still be a gap of the tagged zone next to it.
+- An assumed speed zone needs at least one whole block (zone segments on 90 % of its border); a part without one is a street with a speed limit, not a zone. Such a part is a candidate (`kind=candidate`, `zone_source` `maxspeed`) when it lies within 50 m of an area of the same speed (tagged, or assumed with a whole block), so it can be checked whether it belongs to that zone. Other parts are left out.
+- `id`: `area/<zone key>/<x>_<y>`, `gap/<zone key>/<x>_<y>` or `candidate/<zone key>/<x>_<y>`, with the point on surface rounded to 10 m in EPSG:3857; a suffix `/<n>` only where two ids collide. The zone key has `-` for `:`, so an assumed area is `area/speed_assumed-30/…`. `minzoom` 9, `meta` empty.
+- Polygons in EPSG:3857, `MultiPolygon`. Areas of one zone key do not overlap.
+- A block of the road network belongs wholly to a zone only when zone streets make up 90 % of its border. With 10–90 % only the part closer to the zone streets than to the other streets belongs to the zone, so the area ends in the middle of the block.
+
 ### `parkings`
 
 - Tagged `capacity` of a parking line that is cut into several segments: the rounding remainder goes to the longest segment. When two segments have exactly the same length, the one with the lower segment id now gets it. Before, the choice was random, so `capacity` could move between the two segments from one run to the next. The sum per parking line is unchanged.

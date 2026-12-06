@@ -6,9 +6,6 @@ attributes:
     label: Verkehrszeichen
     format: sanitized_strings
     description: Im Format der OSM-Verkehrszeichen-Nomenklatur mit offiziellen Verkehrszeichen-IDs, z. B. `DE:240`.
-  - key: offset
-    label: Offset entlang der Linie
-    format: meter
   - key: direction
     label: Ausrichtung
     format: number
@@ -22,35 +19,32 @@ attributes:
         label: Aus OSM-Tag als Himmelsrichtung
       - value: way_orientation
         label: Aus Richtung der Linie
+      - value: assigned_road
+        label: Aus der Lage zur nächsten Straße
+      - value: way_derived
+        label: Aus dem Weg abgeleitet (Schild am Weg ohne Schildknoten)
+  - key: sign_source
+    purpose: qa
+    label: Lage des Schilds
+    values:
+      - value: node_on
+        label: Am Weg (Schildknoten liegt auf der Straße)
+      - value: node_beside
+        label: Neben dem Weg
+      - value: way_derived
+        label: Aus Weg-Tag abgeleitet
+  - key: road_ids
+    label: Zugeordnete Straße
+    description: Die Straße, für die das Schild gilt (`way/<id>`, getrennt durch `;`). Ein Schild daneben gehört zu der Straße im Umkreis von 20 m, deren Tags das Schild nennen (laut Katalog von `@osm-traffic-signs/converter`), sonst zu der, die zu seiner Ausrichtung passt, sonst zur nächsten.
+  - key: grouped_ids
+    label: Auch erfasst als
+    description: Schildknoten auf der Straße mit demselben Schild in dieselbe Richtung, höchstens halbe Straßenbreite + 3 m entfernt. Sie zeigen dasselbe Schild wie dieser Mast und werden auf der Karte nicht noch einmal gezeigt. `node/<id>`, getrennt durch `;`.
+  - key: columns
+    purpose: rendering
+    label: Richtungen und Schilder
+    description: JSON-Text mit einem Eintrag je Richtung, vorwärts zuerst. `d` ist die Ausrichtung auf 15° gerundet (oder `null`), `s` das Verkehrszeichen dieser Richtung, z. B. `[{"d":135,"s":"DE:240,1022-10"},{"d":315,"s":"DE:239"}]`. Die Kartendarstellung zeichnet daraus eine Karte je Position.
   - key: description
     label: Beschreibung
     format: sanitized_strings
   - key: mapillary
     ref: bikelanes.mapillary
-  - key: 'osm_traffic_sign:direction'
-    purpose: experimentation
-    label: OSM `traffic_sign:direction`
-    format: sanitized_strings
-    values:
-      - value: forward
-        label: Vorwärts
-      - value: backward
-        label: Rückwärts
-      - value: both
-        label: Beide Richtungen
-  - key: 'osm_traffic_sign:forward'
-    purpose: experimentation
-    label: OSM `traffic_sign:forward`
-    format: sanitized_strings
-  - key: 'osm_traffic_sign:backward'
-    purpose: experimentation
-    label: OSM `traffic_sign:backward`
-    format: sanitized_strings
-  - key: 'osm_traffic_sign:both'
-    purpose: experimentation
-    label: OSM `traffic_sign:both`
-    format: sanitized_strings
-  - key: osm_direction
-    purpose: experimentation
-    label: OSM `direction`
-    format: sanitized_strings

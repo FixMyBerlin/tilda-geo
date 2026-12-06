@@ -18,6 +18,7 @@ const topicChartHueById: Record<TopicId, TopicChartHue> = {
   routes: 'indigo',
   bicycleParking: 'violet',
   trafficSigns: 'purple',
+  trafficSignZones: 'purple',
   boundaries: 'pink',
   places: 'rose',
   publicTransport: 'orange',

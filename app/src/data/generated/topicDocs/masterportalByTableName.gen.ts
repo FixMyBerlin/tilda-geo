@@ -5490,6 +5490,7 @@ const data = {
         format: {
           roads: 'Straßen',
           bikelanes: 'Radinfrastruktur',
+          trafficSigns: 'Verkehrszeichen',
         },
       },
       length: {
@@ -5503,11 +5504,6 @@ const data = {
   trafficSigns: {
     gfiAttributes: {
       traffic_sign: 'Verkehrszeichen',
-      offset: {
-        name: 'Offset entlang der Linie',
-        type: 'number',
-        suffix: 'm',
-      },
       direction: {
         name: 'Ausrichtung',
         type: 'number',
@@ -5520,8 +5516,23 @@ const data = {
           tag_degrees: 'Aus OSM-Tag als Winkel',
           tag_cardinal: 'Aus OSM-Tag als Himmelsrichtung',
           way_orientation: 'Aus Richtung der Linie',
+          assigned_road: 'Aus der Lage zur nächsten Straße',
+          way_derived: 'Aus dem Weg abgeleitet (Schild am Weg ohne Schildknoten)',
         },
       },
+      sign_source: {
+        name: 'Lage des Schilds',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          node_on: 'Am Weg (Schildknoten liegt auf der Straße)',
+          node_beside: 'Neben dem Weg',
+          way_derived: 'Aus Weg-Tag abgeleitet',
+        },
+      },
+      road_ids: 'Zugeordnete Straße',
+      grouped_ids: 'Auch erfasst als',
+      columns: 'Richtungen und Schilder',
       description: 'Beschreibung',
       mapillary: {
         name: 'Straßenfotos (Mapillary)',
@@ -5535,20 +5546,47 @@ const data = {
           },
         },
       },
-      'osm_traffic_sign:direction': {
-        name: 'OSM `traffic_sign:direction`',
+    },
+  },
+  trafficSignZones: {
+    gfiAttributes: {
+      kind: {
+        name: 'Art',
         condition: 'contains',
         type: 'string',
         format: {
-          forward: 'Vorwärts',
-          backward: 'Rückwärts',
-          both: 'Beide Richtungen',
+          zone: 'Zone',
+          gap: 'Lücke: Straße ohne Zonen-Tag',
+          candidate: 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag',
         },
       },
-      'osm_traffic_sign:forward': 'OSM `traffic_sign:forward`',
-      'osm_traffic_sign:backward': 'OSM `traffic_sign:backward`',
-      'osm_traffic_sign:both': 'OSM `traffic_sign:both`',
-      osm_direction: 'OSM `direction`',
+      zone_class: {
+        name: 'Zonenart',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          speed: 'Tempo-Zone',
+          bicycle: 'Fahrradzone',
+          living: 'Verkehrsberuhigter Bereich',
+          pedestrian: 'Fußgängerzone',
+          parking: 'Parkzone',
+        },
+      },
+      traffic_sign: 'Verkehrszeichen der Zone',
+      zone_value: 'Wert',
+      zone_source: {
+        name: 'Quelle der Zone',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          tag: 'Zonen-Tag oder Zonenschild',
+          maxspeed: 'Vermutet: Tempolimit ohne Zonen-Tag',
+        },
+      },
+      streets: {
+        name: 'Straßenabschnitte',
+        type: 'number',
+      },
     },
   },
 } as const satisfies Partial<Record<string, TopicDocMasterportalGfiConfig>>

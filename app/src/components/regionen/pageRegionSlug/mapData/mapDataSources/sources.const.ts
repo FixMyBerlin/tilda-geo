@@ -366,7 +366,9 @@ export const sources: MapDataSource<SourcesId>[] = [
   },
   {
     id: 'atlas_trafficSigns',
-    tileTables: ['trafficSigns'],
+    tileTables: ['trafficSigns', 'trafficSignZones'],
+    // Points and areas: the zone outlines have no direction.
+    directionArrows: false,
     minzoom: SIMPLIFY_MIN_ZOOM,
     maxzoom: SIMPLIFY_MAX_ZOOM,
     attributionHtml:
@@ -377,7 +379,24 @@ export const sources: MapDataSource<SourcesId>[] = [
     inspector: {
       enabled: true,
       highlightingKey: 'id',
-      documentedKeys: ['traffic_sign'],
+      documentedKeys: [
+        'traffic_sign',
+        'sign_source',
+        'road_ids__if_present',
+        'grouped_ids__if_present',
+      ],
+      relatedTildaFeatures: [
+        {
+          key: 'road_ids',
+          description:
+            'Die Straße, für die das Schild gilt. Ein Schild auf der Straße gehört zu ihr. Ein Schild daneben gehört zu der Straße im Umkreis von 20 m, deren Tags das Schild nennen (laut Verkehrszeichen-Katalog), sonst zu der, die zu seiner Ausrichtung passt, sonst zur nächsten.',
+        },
+        {
+          key: 'grouped_ids',
+          description:
+            'Dieses Schild ist in OpenStreetMap zweimal erfasst: als Schildknoten auf der Straße und als Mast daneben. Die Karte zeigt es nur am Mast; die Liste nennt die Schildknoten auf der Straße.',
+        },
+      ],
     },
   },
   {

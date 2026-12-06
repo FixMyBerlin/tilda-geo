@@ -35,6 +35,7 @@ export const todoIds = [
   'needs_clarification__mapillary',
   'needs_clarification_track',
   'needs_clarification_track__mapillary',
+  'trafficsign_conflict_node_vs_way',
   'unexpected_bicycle_access_on_footway',
   'unexpected_bicycle_access_on_footway__mapillary',
   'unexpected_highway_path',

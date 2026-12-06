@@ -15204,6 +15204,10 @@ const data = {
             value: 'bikelanes',
             label: 'Radinfrastruktur',
           },
+          {
+            value: 'trafficSigns',
+            label: 'Verkehrszeichen',
+          },
         ],
       },
       {
@@ -15268,12 +15272,6 @@ const data = {
         values: [],
       },
       {
-        key: 'offset',
-        type: 'meter',
-        label: 'Offset entlang der Linie',
-        values: [],
-      },
-      {
         key: 'direction',
         type: 'number',
         label: 'Ausrichtung',
@@ -15297,7 +15295,60 @@ const data = {
             value: 'way_orientation',
             label: 'Aus Richtung der Linie',
           },
+          {
+            value: 'assigned_road',
+            label: 'Aus der Lage zur nächsten Straße',
+          },
+          {
+            value: 'way_derived',
+            label: 'Aus dem Weg abgeleitet (Schild am Weg ohne Schildknoten)',
+          },
         ],
+      },
+      {
+        key: 'sign_source',
+        type: 'string',
+        label: 'Lage des Schilds',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'node_on',
+            label: 'Am Weg (Schildknoten liegt auf der Straße)',
+          },
+          {
+            value: 'node_beside',
+            label: 'Neben dem Weg',
+          },
+          {
+            value: 'way_derived',
+            label: 'Aus Weg-Tag abgeleitet',
+          },
+        ],
+      },
+      {
+        key: 'road_ids',
+        type: 'string',
+        label: 'Zugeordnete Straße',
+        description:
+          'Die Straße, für die das Schild gilt (`way/<id>`, getrennt durch `;`). Ein Schild daneben gehört zu der Straße im Umkreis von 20 m, deren Tags das Schild nennen (laut Katalog von `@osm-traffic-signs/converter`), sonst zu der, die zu seiner Ausrichtung passt, sonst zur nächsten.',
+        values: [],
+      },
+      {
+        key: 'grouped_ids',
+        type: 'string',
+        label: 'Auch erfasst als',
+        description:
+          'Schildknoten auf der Straße mit demselben Schild in dieselbe Richtung, höchstens halbe Straßenbreite + 3 m entfernt. Sie zeigen dasselbe Schild wie dieser Mast und werden auf der Karte nicht noch einmal gezeigt. `node/<id>`, getrennt durch `;`.',
+        values: [],
+      },
+      {
+        key: 'columns',
+        type: 'string',
+        label: 'Richtungen und Schilder',
+        purpose: 'rendering',
+        description:
+          'JSON-Text mit einem Eintrag je Richtung, vorwärts zuerst. `d` ist die Ausrichtung auf 15° gerundet (oder `null`), `s` das Verkehrszeichen dieser Richtung, z. B. `[{"d":135,"s":"DE:240,1022-10"},{"d":315,"s":"DE:239"}]`. Die Kartendarstellung zeichnet daraus eine Karte je Position.',
+        values: [],
       },
       {
         key: 'description',
@@ -15313,52 +15364,108 @@ const data = {
           'Mapillary-Bild-IDs (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.',
         values: [],
       },
+    ],
+    chapters: [],
+  },
+  trafficSignZones: {
+    topic: 'trafficSignZones',
+    tableName: 'trafficSignZones',
+    sourceIds: ['trafficSignZones'],
+    title: 'Zonen',
+    summary:
+      'Flächen der Tempo-, Fahrrad-, Wohn-, Fußgänger- und Parkzonen aus dem Straßennetz. Eine Lücke markiert eine Straße ohne Zonen-Tag, die zwischen zwei Abschnitten derselben Zone liegt. Tempo-Zonen, die nur aus einem Tempolimit ohne Zonen-Tag vermutet werden, sind über `zone_source` gekennzeichnet.',
+    groups: [
       {
-        key: 'osm_traffic_sign:direction',
-        type: 'sanitized_strings',
-        label: 'OSM `traffic_sign:direction`',
-        purpose: 'experimentation',
+        id: 'atlas',
+        label: 'TILDA Daten',
+      },
+    ],
+    attributes: [
+      {
+        key: 'kind',
+        type: 'string',
+        label: 'Art',
         values: [
           {
-            value: 'forward',
-            label: 'Vorwärts',
+            value: 'zone',
+            label: 'Zone',
           },
           {
-            value: 'backward',
-            label: 'Rückwärts',
+            value: 'gap',
+            label: 'Lücke: Straße ohne Zonen-Tag',
           },
           {
-            value: 'both',
-            label: 'Beide Richtungen',
+            value: 'candidate',
+            label: 'Kandidat: Tempolimit nah an einer Zone, ohne Zonen-Tag',
           },
         ],
       },
       {
-        key: 'osm_traffic_sign:forward',
+        key: 'zone_class',
+        type: 'string',
+        label: 'Zonenart',
+        values: [
+          {
+            value: 'speed',
+            label: 'Tempo-Zone',
+          },
+          {
+            value: 'bicycle',
+            label: 'Fahrradzone',
+          },
+          {
+            value: 'living',
+            label: 'Verkehrsberuhigter Bereich',
+          },
+          {
+            value: 'pedestrian',
+            label: 'Fußgängerzone',
+          },
+          {
+            value: 'parking',
+            label: 'Parkzone',
+          },
+        ],
+      },
+      {
+        key: 'traffic_sign',
         type: 'sanitized_strings',
-        label: 'OSM `traffic_sign:forward`',
-        purpose: 'experimentation',
+        label: 'Verkehrszeichen der Zone',
+        description:
+          'Das Zonenzeichen der Zonenart, z. B. `DE:274.1-20` bei einer Tempo-20-Zone. Bei vermuteten Zonen steht das Zeichen der vermuteten Zone; Lücken haben kein Zeichen.',
         values: [],
       },
       {
-        key: 'osm_traffic_sign:backward',
+        key: 'zone_value',
         type: 'sanitized_strings',
-        label: 'OSM `traffic_sign:backward`',
-        purpose: 'experimentation',
+        label: 'Wert',
+        description:
+          'Der Teil der Zonenklasse nach dem Doppelpunkt, z. B. `30` bei `speed:30` oder `yes` bei `parking:yes`.',
         values: [],
       },
       {
-        key: 'osm_traffic_sign:both',
-        type: 'sanitized_strings',
-        label: 'OSM `traffic_sign:both`',
-        purpose: 'experimentation',
-        values: [],
+        key: 'zone_source',
+        type: 'string',
+        label: 'Quelle der Zone',
+        description:
+          '`maxspeed`: kein Zonen-Tag und kein Zonenschild, sondern ein Tempolimit von 30, 20 oder 10 km/h als einfacher `maxspeed`-Tag an einer Wohn-, Anlieger- oder unklassifizierten Straße.',
+        values: [
+          {
+            value: 'tag',
+            label: 'Zonen-Tag oder Zonenschild',
+          },
+          {
+            value: 'maxspeed',
+            label: 'Vermutet: Tempolimit ohne Zonen-Tag',
+          },
+        ],
       },
       {
-        key: 'osm_direction',
-        type: 'sanitized_strings',
-        label: 'OSM `direction`',
-        purpose: 'experimentation',
+        key: 'streets',
+        type: 'number',
+        label: 'Straßenabschnitte',
+        description:
+          'Anzahl der Straßenabschnitte der Zone in der Fläche. Bei einer Lücke ist es immer 1.',
         values: [],
       },
     ],

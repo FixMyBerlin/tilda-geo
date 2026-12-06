@@ -27,6 +27,7 @@ const data = {
   routing: 'Routing',
   todos_lines: 'Kampagnen',
   trafficSigns: 'Beschilderung',
+  trafficSignZones: 'Zonen',
 } as const satisfies Record<string, string>
 
 export default data
