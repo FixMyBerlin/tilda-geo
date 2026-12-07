@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import type { ViteUserConfig } from 'vitest/config'
@@ -11,7 +12,10 @@ const env = loadEnv('test', repoRoot, 'VITE_')
 
 // Vite 8.3 + vitest/config's `defineConfig` overflows TS comparing Plugin/UserConfig.
 export default {
-  plugins: react(),
+  // Start's plugin compiles test files for the client or the server as the app does (experimental,
+  // Vitest 5.1.1+): jsdom tests get client code without server-only imports, node tests get server code.
+  // @see https://tanstack.com/start/latest/docs/framework/react/guide/testing
+  plugins: [tanstackStart(), react()],
   resolve: {
     alias: [
       { find: '@/scripts', replacement: fileURLToPath(new URL('./scripts', import.meta.url)) },
