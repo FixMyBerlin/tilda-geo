@@ -60,7 +60,8 @@ describe('is_adjoining_of_vs_csv', function()
   describe('`adjoining_of_vs_csv` todo', function()
     for name, todos in pairs({ roads = road_todos, bikelanes = bikelane_todos }) do
       it('is table-only with priority 2 in ' .. name, function()
-        local collected = collect_todos(todos, disagreement, {})
+        -- Bikelane rows carry their category
+        local collected = collect_todos(todos, disagreement, { _category = {} })
         assert.are.equal(to_todo_tags(collected).adjoining_of_vs_csv, 'prio2')
         for _, todo in ipairs(collected) do
           if todo.id == 'adjoining_of_vs_csv' then

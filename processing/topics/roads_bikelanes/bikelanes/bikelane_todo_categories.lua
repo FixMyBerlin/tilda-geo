@@ -209,7 +209,7 @@ local advisory_or_exclusive = TODO.new({
   todoTableOnly = false,
   priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
-    return contains_substring(result_tags.category, '_advisoryOrExclusive')
+    return result_tags.category == 'cyclewayOnHighway_advisoryOrExclusive'
   end
 })
 local advisory_or_exclusive__mapillary = TODO.mapillary_variant(advisory_or_exclusive)
@@ -288,8 +288,8 @@ local missing_width = TODO.new({
       and result_tags.category ~= 'crossing'
       and result_tags.category ~= 'pedestrianAreaBicycleYes'
       and result_tags.category ~= 'needsClarification'
-      and not contains_substring(result_tags.category, 'cyclewayOnHighway')
-      and not contains_substring(result_tags.category, 'sharedBusLane')
+      and not result_tags._category.onParentRoad
+      and not result_tags._category.sharedWithBuses
   end
 })
 local unusual_width = TODO.new({
@@ -326,8 +326,8 @@ local missing_surface = TODO.new({
     return (result_tags.surface == nil or result_tags.surface_source ~= 'tag')
       and result_tags.category ~= 'cyclewayLink'
       and result_tags.category ~= 'needsClarification'
-      and not contains_substring(result_tags.category, 'cyclewayOnHighway')
-      and not contains_substring(result_tags.category, 'sharedBusLane')
+      and not result_tags._category.onParentRoad
+      and not result_tags._category.sharedWithBuses
   end
 })
 local missing_surface__mapillary = TODO.mapillary_variant(missing_surface, function(_, result_tags)

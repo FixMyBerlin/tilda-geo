@@ -39,8 +39,10 @@ BikelaneCategory.__index = BikelaneCategory
 --- implicitOneWay: boolean,
 --- implicitOneWayConfidence: 'high'|'medium'|'low'|'not_applicable',
 --- copySurfaceSmoothnessFromParent: boolean, -- Whether this category should copy surface/smoothness values from parent highway
---- onParentRoad?: boolean, -- Own space for cycling on the carriageway of a road (lanes): takes the context of its parent road (e.g. `parent_maxspeed`), not of itself. See `derive_bikelane_maxspeed`
+--- isBicycleRoad?: boolean, -- Bicycle road (Fahrradstraße): the way is the road itself, with the road's parking on both sides. See `derive_traffic_mode`
+--- onParentRoad?: boolean, -- Own space for cycling on the carriageway of a road (lanes): takes the context of its parent road (e.g. `parent_maxspeed`), not of itself. See `derive_bikelane_maxspeed`, `derive_traffic_mode`
 --- sharedWithMotorTraffic?: boolean, -- Cycling in the same space as motor traffic (bus lane, shared lane): the road's rules apply to it, like on a bicycle road (e.g. its own `maxspeed`). See `derive_bikelane_maxspeed`
+--- sharedWithBuses?: boolean, -- Bus lane with bicycles or bicycle lane with buses
 --- bicycleSurface?: BikelaneBicycleSurface, -- How `surface:bicycle` applies, see `derive_bikelane_surface_tags`; nil ignores it
 --- position?: 'adjoining'|'isolated'|'adjoiningOrIsolated', -- Set by `create_subcategories_adjoining_or_isolated`
 --- condition: fun(tags: OsmTags): (boolean|nil),
@@ -56,8 +58,10 @@ function BikelaneCategory.new(args)
   self.implicitOneWay = args.implicitOneWay
   self.implicitOneWayConfidence = args.implicitOneWayConfidence
   self.copySurfaceSmoothnessFromParent = args.copySurfaceSmoothnessFromParent
+  self.isBicycleRoad = args.isBicycleRoad == true
   self.onParentRoad = args.onParentRoad == true
   self.sharedWithMotorTraffic = args.sharedWithMotorTraffic == true
+  self.sharedWithBuses = args.sharedWithBuses == true
   self.bicycleSurface = args.bicycleSurface
   self.position = args.position
   self.condition = args.condition
@@ -147,6 +151,7 @@ local bicycleRoad = BikelaneCategory.new({
   id = 'bicycleRoad',
   desc = 'Bicycle road (DE: Fahrradstraße)',
   infrastructureExists = true,
+  isBicycleRoad = true,
   implicitOneWay = false, -- 'oneway=assumed_no' because road is shared
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -171,6 +176,7 @@ local bicycleRoad_vehicleDestination = BikelaneCategory.new({
   desc = 'Bicycle road (DE: Fahrradstraße mit Anlieger/Kfz frei)' ..
       ' with vehicle access `destination`.',
   infrastructureExists = true,
+  isBicycleRoad = true,
   implicitOneWay = false, -- 'oneway=assumed_no' because road is shared
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -791,6 +797,7 @@ local sharedBusLaneBusWithBike = BikelaneCategory.new({
       ' (DE: Bussonderfahrstreifen mit Fahrrad frei)',
   infrastructureExists = true,
   sharedWithMotorTraffic = true,
+  sharedWithBuses = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -834,6 +841,7 @@ local sharedBusLaneBikeWithBus = BikelaneCategory.new({
       ' (DE: Radfahrstreifen mit Freigabe Busverkehr)',
   infrastructureExists = true,
   sharedWithMotorTraffic = true,
+  sharedWithBuses = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,

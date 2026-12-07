@@ -82,6 +82,7 @@ local function bikelanes(object_tags, way_id)
         _implicitOneWayConfidence = category.implicitOneWayConfidence,
         _age_in_days = TIME_UTILS.age_in_days(object_tags._timestamp),
         category = category.id,
+        _category = category,
       }
 
       if category.infrastructureExists then
@@ -131,7 +132,7 @@ local function bikelanes(object_tags, way_id)
           }),
         })
 
-        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category.id, rejected))
+        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category, rejected))
         merge_table(result_tags, derive_traffic_signs(transformed_tags))
         local surface_tags = SURFACE_TAGS.derive(transformed_tags, category)
         merge_table(result_tags, derive_bikelane_surface(surface_tags, category))

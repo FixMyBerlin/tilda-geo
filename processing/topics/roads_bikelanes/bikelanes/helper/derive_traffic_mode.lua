@@ -1,15 +1,6 @@
-local SET = require('topics.helper.sets')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
-
-local DIRECTIONAL_PARKING_INFERENCE_CATEGORIES = SET.set({
-  'cyclewayOnHighway_advisory',
-  'cyclewayOnHighway_advisoryOrExclusive',
-  'cyclewayOnHighway_exclusive',
-  'cyclewayOnHighwayBetweenLanes',
-  'cyclewayOnHighwayProtected',
-})
 
 ---@class DeriveTrafficModeResultNone
 ---@field traffic_mode_left nil
@@ -39,10 +30,10 @@ end
 
 ---@param bikelaneTags OsmTags
 ---@param centerlineTags OsmTags
----@param categoryId string|nil
+---@param category BikelaneCategory
 ---@param rejected OsmTags|nil unknown `traffic_mode` values are recorded here
 ---@return DeriveTrafficModeResult
-local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId, rejected)
+local function derive_traffic_mode(bikelaneTags, centerlineTags, category, rejected)
   local traffic_mode_left = SANITIZE_ROAD_TAGS.traffic_mode.left(bikelaneTags, rejected)
   local traffic_mode_right = SANITIZE_ROAD_TAGS.traffic_mode.right(bikelaneTags, rejected)
 
@@ -54,11 +45,11 @@ local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId, rej
   local infered_traffic_mode_left = infer_traffic_mode_from_parking(centerlineTags, 'left')
   local infered_traffic_mode_right = infer_traffic_mode_from_parking(centerlineTags, 'right')
 
-  if categoryId == 'bicycleRoad' or categoryId == 'bicycleRoad_vehicleDestination' then
+  if category.isBicycleRoad then
     return { traffic_mode_left = infered_traffic_mode_left, traffic_mode_right = infered_traffic_mode_right }
   end
 
-  if DIRECTIONAL_PARKING_INFERENCE_CATEGORIES[categoryId] ~= nil then
+  if category.onParentRoad then
     -- `parking:<side>` of the road lies on the kerb side of the lane, away from the carriageway.
     local _, far_side = carriageway_side(bikelaneTags)
     return { ['traffic_mode_' .. far_side] = infer_traffic_mode_from_parking(centerlineTags, bikelaneTags._side) }
