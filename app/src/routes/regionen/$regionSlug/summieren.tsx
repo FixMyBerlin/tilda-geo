@@ -9,8 +9,8 @@ import { modeScopedSearchMiddleware } from '@/components/regionen/pageRegionSlug
  * validated on the parent region route.
  */
 export const Route = createFileRoute('/regionen/$regionSlug/summieren')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('calculator')] },
+  ssr: 'data-only',
   loader: async ({ params, parentMatchPromise }) => {
     const parent = await parentMatchPromise
     if (!parent.loaderData?.authorized) {

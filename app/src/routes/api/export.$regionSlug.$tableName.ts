@@ -168,10 +168,10 @@ const createExportFileResponseStream = ({
 }
 
 export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
-  ssr: false,
   params: {
     parse: (rawParams) => exportParamsSchema.parse(rawParams),
   },
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request, params }) => {

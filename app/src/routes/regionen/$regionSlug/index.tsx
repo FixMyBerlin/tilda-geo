@@ -7,6 +7,6 @@ import { modeScopedSearchMiddleware } from '@/components/regionen/pageRegionSlug
  * data loading lives on the mode routes (e.g. QA preload in `qa.tsx`).
  */
 export const Route = createFileRoute('/regionen/$regionSlug/')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('map')] },
+  ssr: 'data-only',
 })

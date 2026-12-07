@@ -6,7 +6,7 @@ import { optionalSearchString } from '@/lib/searchParamsSchema'
 const regionsSearchSchema = regionContractsSearchSchema.extend({ q: optionalSearchString() })
 
 export const Route = createFileRoute('/admin/regions')({
-  ssr: true,
   validateSearch: (search) => regionsSearchSchema.parse(search),
+  ssr: true,
   component: () => <Outlet />,
 })

@@ -16,9 +16,9 @@ const auditLogSearchSchema = z
   .extend(createPageSearchSchema().shape)
 
 export const Route = createFileRoute('/admin/audit-log')({
-  ssr: true,
   validateSearch: auditLogSearchSchema,
   search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
+  ssr: true,
   loaderDeps: ({ search }) => search,
   // Region filter options (`AdminRegionFilter`) load once in the parent `/admin` route.
   loader: ({ deps }) => getAdminAuditLogLoaderFn({ data: deps }),

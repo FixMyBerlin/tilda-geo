@@ -5,9 +5,6 @@ import { getRedirectCookieFn } from '@/server/auth/auth.functions'
 
 export const Route = createFileRoute('/')({
   ssr: true,
-  head: () => ({
-    meta: [{ title: APP_META.title }],
-  }),
   beforeLoad: async () => {
     try {
       const { redirectUrl } = await getRedirectCookieFn()
@@ -16,5 +13,8 @@ export const Route = createFileRoute('/')({
       if (isRedirect(e)) throw e
     }
   },
+  head: () => ({
+    meta: [{ title: APP_META.title }],
+  }),
   component: PageIndex,
 })

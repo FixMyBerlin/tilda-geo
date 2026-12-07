@@ -10,9 +10,9 @@ const usersSearchSchema = createPageSearchSchema().extend({
 })
 
 export const Route = createFileRoute('/admin/users/')({
-  ssr: true,
   validateSearch: usersSearchSchema,
   search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
+  ssr: true,
   loaderDeps: ({ search }) => ({
     page: search.page,
     pageSize: search.pageSize,

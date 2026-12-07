@@ -4,9 +4,9 @@ import { getAdminProcessingOverviewLoaderFn } from '@/server/processing/processi
 import { createPageSearchSchema, pageSearchDefaults } from '@/shared/pagination/pageSearchSchema'
 
 export const Route = createFileRoute('/admin/processing/')({
-  ssr: true,
   validateSearch: createPageSearchSchema(),
   search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
+  ssr: true,
   loaderDeps: ({ search }) => ({ page: search.page, pageSize: search.pageSize }),
   loader: async ({ deps }) => {
     return await getAdminProcessingOverviewLoaderFn({ data: deps })

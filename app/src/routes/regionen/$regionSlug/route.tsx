@@ -37,7 +37,7 @@ import { regionSearchSchema } from '@/shared/regionen/regionSearchSchemas'
  * and the SSR Query integration used in app/src/router.tsx.
  */
 export const Route = createFileRoute('/regionen/$regionSlug')({
-  ssr: 'data-only',
+  validateSearch: regionSearchSchema,
   errorComponent: RegionError,
   // Keep route-level pending UI here. URL changes that include `f` (feature selection) should not
   // be rewritten into redirects, otherwise this pending component can flash during normal map clicks.
@@ -45,7 +45,7 @@ export const Route = createFileRoute('/regionen/$regionSlug')({
   // Delay pending UI so fast path/region loads keep the previous screen. Search-param updates
   // (map, qa, …) never re-run this loader, so they cannot trigger pending regardless of this value.
   pendingMs: 2_000,
-  validateSearch: regionSearchSchema,
+  ssr: 'data-only',
   // No loaderDeps: search params (map, config, qa, notes, …) update purely client-side via
   // useSearch() and must not re-run getRegionPageDataFn or trigger route pending UI.
   loader: async ({ params, context, location }) => {
