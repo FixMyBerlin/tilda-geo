@@ -1492,17 +1492,52 @@ const data = {
   'atlas_roads--mapillary_forward--key': 'Mapillary in Linienrichtung',
   'atlas_roads--mapillary_traffic_sign--key': 'Mapillary für Verkehrszeichen',
   'atlas_roads--mapillary--key': 'Straßenfotos (Mapillary)',
+  'atlas_roads--maxspeed_conditional_category--key': 'Wann die zweite Höchstgeschwindigkeit gilt',
+  'atlas_roads--maxspeed_conditional_category=day': 'Werktags zu bestimmten Zeiten am Tag',
+  'atlas_roads--maxspeed_conditional_category=day--description':
+    'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+  'atlas_roads--maxspeed_conditional_category=direction': 'Dauerhaft in einer Fahrtrichtung',
+  'atlas_roads--maxspeed_conditional_category=direction--description':
+    'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+  'atlas_roads--maxspeed_conditional_category=invalid': 'Nicht lesbar',
+  'atlas_roads--maxspeed_conditional_category=invalid--description':
+    'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
+  'atlas_roads--maxspeed_conditional_category=night': 'Nachts',
+  'atlas_roads--maxspeed_conditional_category=night_and_weekend': 'Nachts und am Wochenende',
+  'atlas_roads--maxspeed_conditional_category=night_and_weekend--description':
+    'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+  'atlas_roads--maxspeed_conditional_category=night--description':
+    'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+  'atlas_roads--maxspeed_conditional_category=other': 'Unter einer anderen Bedingung',
+  'atlas_roads--maxspeed_conditional_category=other--description':
+    'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+  'atlas_roads--maxspeed_conditional_category=vehicle': 'Für bestimmte Fahrzeuge',
+  'atlas_roads--maxspeed_conditional_category=vehicle--description':
+    'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+  'atlas_roads--maxspeed_conditional_category=weather': 'Bei Nässe oder Schnee',
+  'atlas_roads--maxspeed_conditional_category=weekend': 'Am Wochenende',
+  'atlas_roads--maxspeed_conditional_category=weekend--description':
+    'Gilt an Samstagen, Sonntagen und Feiertagen.',
+  'atlas_roads--maxspeed_conditional_direction--key':
+    'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+  'atlas_roads--maxspeed_conditional_direction=backward': 'Gegen die Linienrichtung',
+  'atlas_roads--maxspeed_conditional_direction=forward': 'In Linienrichtung',
+  'atlas_roads--maxspeed_conditional--key': 'Zweite Höchstgeschwindigkeit',
   'atlas_roads--maxspeed_confidence--key': 'Konfidenz Höchstgeschwindigkeit',
   'atlas_roads--maxspeed_confidence=high': 'Hoch',
   'atlas_roads--maxspeed_confidence=low': 'Niedrig',
   'atlas_roads--maxspeed_confidence=medium': 'Mittel',
+  'atlas_roads--maxspeed_details--key': 'Alle Höchstgeschwindigkeiten',
   'atlas_roads--maxspeed_source--key': 'Höchstgeschwindigkeit Quelle',
   'atlas_roads--maxspeed_source=inferred_from_bicycle_road': 'Fahrradstraße (30 km/h)',
   'atlas_roads--maxspeed_source=inferred_from_highway': 'Abgeleitet vom `highway`-Tag',
+  'atlas_roads--maxspeed_source=maxspeed_backward_tag':
+    'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+  'atlas_roads--maxspeed_source=maxspeed_conditional_tag':
+    'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
+  'atlas_roads--maxspeed_source=maxspeed_forward_tag':
+    'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
   'atlas_roads--maxspeed_source=maxspeed_tag': 'In OSM erfasst',
-  'atlas_roads--maxspeed_source=maxspeed:backward_tag':
-    'In OSM erfasst, nur gegen die Linienrichtung',
-  'atlas_roads--maxspeed_source=maxspeed:forward_tag': 'In OSM erfasst, nur in Linienrichtung',
   'atlas_roads--maxspeed_source=urban_rural': 'Regelgeschwindigkeit innerorts oder außerorts',
   'atlas_roads--maxspeed_source=zone':
     'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
@@ -1521,12 +1556,6 @@ const data = {
   'atlas_roads--operator_type--key': 'Betreibertyp',
   'atlas_roads--operator_type=private': 'Privat',
   'atlas_roads--operator_type=public': 'Öffentlich',
-  'atlas_roads--osm_maxspeed:backward--key':
-    'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-  'atlas_roads--osm_maxspeed:conditional--key':
-    'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
-  'atlas_roads--osm_maxspeed:forward--key':
-    'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
   'atlas_roads--road--key': 'Straßentyp',
   'atlas_roads--road=bicycle_road': 'Fahrradstraße',
   'atlas_roads--road=construction': 'Straße ist in Bau',

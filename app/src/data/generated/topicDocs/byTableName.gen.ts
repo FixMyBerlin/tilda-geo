@@ -1286,7 +1286,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der zugeordneten Straße',
         description:
-          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.',
+          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
         values: [],
       },
       {
@@ -1294,7 +1294,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
         description:
-          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.',
+          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.',
         values: [],
       },
       {
@@ -1302,7 +1302,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -1444,7 +1444,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -12457,6 +12458,8 @@ const data = {
         key: 'maxspeed',
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung steht hier die höhere Geschwindigkeit. Gilt nachts, am Wochenende, unter einer Bedingung oder in einer Fahrtrichtung ein anderes Tempo, steht es in `maxspeed_conditional`. Bei Tempo 30 werktags 7–17 Uhr und sonst 50 km/h steht hier 30.',
         values: [],
       },
       {
@@ -12470,12 +12473,16 @@ const data = {
             label: 'In OSM erfasst',
           },
           {
-            value: 'maxspeed:forward_tag',
-            label: 'In OSM erfasst, nur in Linienrichtung',
+            value: 'maxspeed_forward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
           },
           {
-            value: 'maxspeed:backward_tag',
-            label: 'In OSM erfasst, nur gegen die Linienrichtung',
+            value: 'maxspeed_backward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+          },
+          {
+            value: 'maxspeed_conditional_tag',
+            label: 'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
           },
           {
             value: 'urban_rural',
@@ -12517,24 +12524,94 @@ const data = {
         ],
       },
       {
-        key: 'osm_maxspeed:backward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-        purpose: 'qa',
+        key: 'maxspeed_conditional',
+        type: 'kilometer_per_hour',
+        label: 'Zweite Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit, die statt `maxspeed` zu anderen Zeiten, unter einer Bedingung oder in einer Fahrtrichtung gilt, z. B. 30 km/h nachts oder 80 km/h bei Nässe. Wann sie gilt, steht in `maxspeed_conditional_category`. Leer bei gesetzter Kategorie heißt: dann gilt kein Tempolimit (außer bei `invalid`).',
         values: [],
       },
       {
-        key: 'osm_maxspeed:forward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
-        purpose: 'qa',
-        values: [],
+        key: 'maxspeed_conditional_category',
+        type: 'string',
+        label: 'Wann die zweite Höchstgeschwindigkeit gilt',
+        values: [
+          {
+            value: 'night',
+            label: 'Nachts',
+            description:
+              'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+          },
+          {
+            value: 'night_and_weekend',
+            label: 'Nachts und am Wochenende',
+            description:
+              'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+          },
+          {
+            value: 'weekend',
+            label: 'Am Wochenende',
+            description: 'Gilt an Samstagen, Sonntagen und Feiertagen.',
+          },
+          {
+            value: 'day',
+            label: 'Werktags zu bestimmten Zeiten am Tag',
+            description:
+              'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+          },
+          {
+            value: 'direction',
+            label: 'Dauerhaft in einer Fahrtrichtung',
+            description:
+              'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+          },
+          {
+            value: 'weather',
+            label: 'Bei Nässe oder Schnee',
+          },
+          {
+            value: 'vehicle',
+            label: 'Für bestimmte Fahrzeuge',
+            description:
+              'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+          },
+          {
+            value: 'other',
+            label: 'Unter einer anderen Bedingung',
+            description:
+              'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+          },
+          {
+            value: 'invalid',
+            label: 'Nicht lesbar',
+            description:
+              'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
+          },
+        ],
       },
       {
-        key: 'osm_maxspeed:conditional',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
-        purpose: 'qa',
+        key: 'maxspeed_conditional_direction',
+        type: 'string',
+        label: 'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+        description:
+          'Nur gesetzt, wenn `maxspeed_conditional` in einer Fahrtrichtung gilt. Leer heißt, sie gilt in beiden Richtungen.',
+        values: [
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen die Linienrichtung',
+          },
+        ],
+      },
+      {
+        key: 'maxspeed_details',
+        type: 'string',
+        label: 'Alle Höchstgeschwindigkeiten',
+        description:
+          'Alle Tempi der Straße aus OSM, mit `;` getrennt: zuerst das Tempo aus `maxspeed`, danach jedes Tempo, das nur zu bestimmten Zeiten oder unter einer Bedingung gilt, mit der Bedingung in Klammern, z. B. `50;30 (Mo-Fr 07:00-17:00);40 (wet)`. Ein `;` in den Klammern trennt die Regeln einer Bedingung. Gilt ein Tempo nur in einer Fahrtrichtung, steht `forward` (in Linienrichtung) oder `backward` (gegen die Linienrichtung) davor. `none` heißt kein Tempolimit, `other_condition` steht für eine Bedingung, die TILDA nicht einordnet. Leer, wenn die Straße nur ein Tempo hat.',
         values: [],
       },
       {
@@ -13987,7 +14064,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -14129,7 +14206,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -14739,6 +14817,7 @@ const data = {
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
           'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf Schutz- und Radfahrstreifen (auch in Mittellage) die der Straße, auf der sie liegen.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -14746,7 +14825,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
         description:
-          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen.',
+          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
         values: [],
       },
       {

@@ -15,7 +15,7 @@ local function maxspeed_direct(tags)
 
       if val ~= nil and (maxspeed == nil or val > maxspeed) then
         maxspeed = val
-        source = tag .. '_tag'
+        source = tag:gsub(':', '_') .. '_tag'
         confidence = 'high'
       end
     end
