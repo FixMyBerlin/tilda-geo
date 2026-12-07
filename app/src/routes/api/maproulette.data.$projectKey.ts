@@ -25,10 +25,10 @@ const maprouletteSearchSchema = z.strictObject({
 })
 
 export const Route = createFileRoute('/api/maproulette/data/$projectKey')({
-  ssr: false,
   params: {
     parse: (rawParams) => maprouletteParamsSchema.parse(rawParams),
   },
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request, params }) => {

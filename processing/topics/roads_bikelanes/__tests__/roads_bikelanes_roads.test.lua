@@ -30,8 +30,9 @@ describe('roads_bikelanes_roads', function()
     object_tags._id = 42
     object_tags._length = 100
     local object_geom = {}
-    local cycleways = bikelanes(object_tags)
+    local cycleways = bikelanes(object_tags, 'way/42')
     roads_bikelanes_roads({
+      id = 'way/42',
       object_meta = {},
       object_tags = object_tags,
       object_geom = object_geom,
@@ -287,11 +288,12 @@ describe('roads_bikelanes_roads', function()
         return reversed_geom
       end
       roads_bikelanes_roads({
+        id = 'way/42',
         object_meta = {},
         object_tags = object_tags,
         object_geom = object_geom,
         shared_result_tags = result_tags(object_tags),
-        cycleways = bikelanes(object_tags, object_geom),
+        cycleways = bikelanes(object_tags, 'way/42'),
         cycleway_presence = cycleway_presence,
         access = ACCESS.IN_ALL_TABLES,
       })

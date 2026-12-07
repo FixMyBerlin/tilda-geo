@@ -3,7 +3,9 @@
 ---@return table Array of values
 local function _parse_lanes_value(lanes_value)
   local lanes = {}
-  for val in string.gmatch(lanes_value, '([^|]*)') do
+  -- Every field ends with `|`. A pattern that can match empty (`[^|]*` alone) yields extra empty
+  -- fields in Lua 5.1 / LuaJIT, so it is not used here.
+  for val in (lanes_value .. '|'):gmatch('([^|]*)|') do
     table.insert(lanes, val)
   end
   return lanes

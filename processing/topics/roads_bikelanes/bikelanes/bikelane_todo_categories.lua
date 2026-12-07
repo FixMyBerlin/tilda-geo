@@ -1,99 +1,42 @@
+local is_mtb_path = require('topics.roads_bikelanes.bikelanes.helper.is_mtb_path')
 local has_mapillary_coverage = require('topics.roads_bikelanes.bikelanes.helper.has_mapillary_coverage')
 local contains_substring = require('topics.helper.contains_substring')
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local SET = require('topics.helper.sets')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local is_adjoining_of_vs_csv = require('topics.roads_bikelanes.pseudo_tags_sidepath.is_adjoining_of_vs_csv')
 local is_unusual_width = require('topics.roads_bikelanes.helper.is_unusual_width')
--- local inspect = require('inspect')
-local BikelaneTodo = {}
-BikelaneTodo.__index = BikelaneTodo
-
--- @param args table
--- @param args.id string
--- @param args.desc string
--- @param args.todoTableOnly boolean -- If true: hidden from Inspector; If false: visible in Inspector and Campaign-Dropdown
--- @param args.conditions function
-function BikelaneTodo.new(args)
-  local self = setmetatable({}, BikelaneTodo)
-  self.id = args.id
-  self.desc = args.desc
-  self.todoTableOnly = args.todoTableOnly
-  self.priority = args.priority
-  self.conditions = args.conditions
-  return self
-end
-
-function BikelaneTodo:__call(object_tags, result_tags)
-  if self.conditions(object_tags, result_tags) then
-    return {
-      id = self.id,
-      priority = self.priority(object_tags, result_tags),
-      todoTableOnly = self.todoTableOnly,
-    }
-  else
-    return nil
-  end
-end
-
-
--- ========
--- REMINDER
--- ========
--- Cleanup function is part of `processing/topics/roads_bikelanes/roads_bikelanes.sql`
+local TODO = require('topics.roads_bikelanes.helper.todo')
 
 -- === Bicycle Roads ===
-local missing_traffic_sign_vehicle_destination = BikelaneTodo.new({
+local missing_traffic_sign_vehicle_destination = TODO.new({
   id = 'missing_traffic_sign_vehicle_destination',
   desc = 'Expecting tag traffic_sign \'Anlieger frei\' `traffic_sign=DE:244.1,1020-30` or similar.',
   todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, _)
     return object_tags.bicycle_road == 'yes'
     and (object_tags.vehicle == 'destination' or object_tags.motor_vehicle == 'destination')
     and not contains_substring(object_tags.traffic_sign, '1020-30')
   end
 })
-local missing_traffic_sign_vehicle_destination__mapillary = BikelaneTodo.new({
-  id = 'missing_traffic_sign_vehicle_destination__mapillary',
-  desc = 'Expecting tag traffic_sign \'Anlieger frei\' `traffic_sign=DE:244.1,1020-30` or similar.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_traffic_sign_vehicle_destination(object_tags, result_tags)
-  end
-})
+local missing_traffic_sign_vehicle_destination__mapillary = TODO.mapillary_variant(missing_traffic_sign_vehicle_destination)
 
 -- Note: We ignore the misstagging of `motor_vehicle` instead of `vehicle` as it is currently hard to map in iD and not that relevant for routing.
-local missing_traffic_sign_244 = BikelaneTodo.new({
+local missing_traffic_sign_244 = TODO.new({
   id = 'missing_traffic_sign_244',
   desc = 'Expecting tag `traffic_sign=DE:244.1` or similar.',
   todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, _)
     return object_tags.bicycle_road == 'yes'
       and not contains_substring(object_tags.traffic_sign, '244')
       and not missing_traffic_sign_vehicle_destination(object_tags)
   end
 })
-local missing_traffic_sign_244__mapillary = BikelaneTodo.new({
-  id = 'missing_traffic_sign_244__mapillary',
-  desc = 'Expecting tag `traffic_sign=DE:244.1` or similar.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_traffic_sign_244(object_tags, result_tags)
-  end
-})
+local missing_traffic_sign_244__mapillary = TODO.mapillary_variant(missing_traffic_sign_244)
 
-local missing_access_tag_bicycle_road = BikelaneTodo.new({
+local missing_access_tag_bicycle_road = TODO.new({
   id = 'missing_access_tag_bicycle_road',
   desc = 'Expected access tag `bicycle=designated` that is required for routing.',
   todoTableOnly = false,
@@ -109,14 +52,11 @@ local missing_access_tag_bicycle_road = BikelaneTodo.new({
 -- IDEA: Check if `motor_vehicle=*` instead of `vehicle=*` was used (https://wiki.openstreetmap.org/wiki/Tag:bicycle_road%3Dyes, https://wiki.openstreetmap.org/wiki/Key:access#Land-based_transportation)
 
 -- === Traffic Signs ===
-local malformed_traffic_sign = BikelaneTodo.new({
+local malformed_traffic_sign = TODO.new({
   id = 'malformed_traffic_sign',
   desc = 'Traffic sign tag needs cleaning up.',
   todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     if (result_tags.category == nil) then return false end
 
@@ -128,17 +68,9 @@ local malformed_traffic_sign = BikelaneTodo.new({
     return false
   end
 })
-local malformed_traffic_sign__mapillary = BikelaneTodo.new({
-  id = 'malformed_traffic_sign__mapillary',
-  desc = 'Traffic sign tag needs cleaning up.',
-  todoTableOnly = true,
-  priority = function(_, _) return 1 end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and malformed_traffic_sign(object_tags, result_tags)
-  end
-})
+local malformed_traffic_sign__mapillary = TODO.mapillary_variant(malformed_traffic_sign)
 
-local missing_traffic_sign = BikelaneTodo.new({
+local missing_traffic_sign = TODO.new({
   id = 'missing_traffic_sign',
   desc = 'Expected tag `traffic_sign=DE:*` or `traffic_sign=none`.',
   todoTableOnly = true,
@@ -162,29 +94,14 @@ local missing_traffic_sign = BikelaneTodo.new({
       and result_tags.category ~= 'cyclewayOnHighway_advisoryOrExclusive'
   end
 })
-local missing_traffic_sign__mapillary = BikelaneTodo.new({
-  id = 'missing_traffic_sign__mapillary',
-  desc = 'Expected tag `traffic_sign=DE:*` or `traffic_sign=none`.',
-  todoTableOnly = true,
-  priority = function(object_tags, _)
-    if object_tags.bicycle == 'designated' then return '1' end
-    if object_tags.bicycle == 'yes' then return '2' end
-    return '3'
-  end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_traffic_sign(object_tags, result_tags)
-  end
-})
+local missing_traffic_sign__mapillary = TODO.mapillary_variant(missing_traffic_sign, missing_traffic_sign.priority)
 
 -- === Bike- and Foot Path ===
-local missing_access_tag_240 = BikelaneTodo.new({
+local missing_access_tag_240 = TODO.new({
   id = 'missing_access_tag_240',
   desc = 'Expected tag `bicycle=designated` and `foot=designated`.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, _)
     return (contains_substring(object_tags.traffic_sign, '240') or contains_substring(object_tags.traffic_sign, '241'))
         and (object_tags.bicycle ~= 'designated' or object_tags.foot ~= 'designated')
@@ -196,14 +113,11 @@ local missing_access_tag_240 = BikelaneTodo.new({
 local SEGREGATED_VALUES = SET.set({ 'yes', 'no' })
 
 -- TODO: If both bicycle=designated and foot=designated are present, check if the traffic_sign is 240 or 241.
-local missing_segregated = BikelaneTodo.new({
+local missing_segregated = TODO.new({
   id = 'missing_segregated',
   desc = 'Expected tag `segregated=yes` or `segregated=no`.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     return result_tags.category == 'needsClarification'
         and not SEGREGATED_VALUES[object_tags.segregated]
@@ -214,84 +128,44 @@ local missing_segregated = BikelaneTodo.new({
         )
   end
 })
-local missing_segregated__mapillary = BikelaneTodo.new({
-  id = 'missing_segregated__mapillary',
-  desc = 'Expected tag `segregated=yes` or `segregated=no`.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_segregated(object_tags, result_tags)
-  end
-})
+local missing_segregated__mapillary = TODO.mapillary_variant(missing_segregated)
 
-local unexpected_bicycle_access_on_footway = BikelaneTodo.new({
+local unexpected_bicycle_access_on_footway = TODO.new({
   id = 'unexpected_bicycle_access_on_footway',
   desc = 'Expected `highway=path+bicycle=designated` (unsigned/explicit DE:240)' ..
     'or `highway=footway+bicycle=yes` (unsigned/explicit DE:239,1022-10);'..
     ' Add traffic_sign=none to specify unsigned path.',
   todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     return object_tags.highway == 'footway'
       and object_tags.bicycle == 'designated'
       and result_tags.category == 'needsClarification'
   end
 })
-local unexpected_bicycle_access_on_footway__mapillary = BikelaneTodo.new({
-  id = 'unexpected_bicycle_access_on_footway__mapillary',
-  desc = 'Expected `highway=path+bicycle=designated` (unsigned/explicit DE:240)' ..
-    'or `highway=footway+bicycle=yes` (unsigned/explicit DE:239,1022-10);'..
-    ' Add traffic_sign=none to specify unsigned path.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and unexpected_bicycle_access_on_footway(object_tags, result_tags)
-  end
-})
+local unexpected_bicycle_access_on_footway__mapillary = TODO.mapillary_variant(unexpected_bicycle_access_on_footway)
 
-local unexpected_highway_path = BikelaneTodo.new({
+local unexpected_highway_path = TODO.new({
   id = 'unexpected_highway_path',
   desc = 'Expected `highway=cycleway` (unsigned/explicit DE:237)',
   todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
-    local excluded_surfaces = SET.set({ 'ground', 'dirt', 'fine_gravel', 'gravel', 'pebblestone', 'earth' })
     return object_tags.highway == 'path'
       and object_tags.bicycle == 'designated'
       and object_tags.foot == 'no'
-      -- REFERENCE: See conditions in `needsClarification` category
-      and not (
-        has_tag_with_prefix(object_tags, 'mtb:') or
-        object_tags.mtb == 'yes' or
-        excluded_surfaces[object_tags.surface]
-      )
+      -- REFERENCE: `needsClarification` category uses `is_mtb_path` as well
+      and not is_mtb_path(object_tags)
   end
 })
-local unexpected_highway_path__mapillary = BikelaneTodo.new({
-  id = 'unexpected_highway_path__mapillary',
-  desc = 'Expected `highway=cycleway` (unsigned/explicit DE:237)',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and unexpected_highway_path(object_tags, result_tags)
-  end
-})
+local unexpected_highway_path__mapillary = TODO.mapillary_variant(unexpected_highway_path)
 
 -- === Infrastructure ===
-local crossing_too_long = BikelaneTodo.new({
+local crossing_too_long = TODO.new({
   id = 'crossing_too_long',
   desc = 'Crossing longer than 100 m, guidance form unclear. Please review and correct.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     return result_tags.category == 'needsClarification'
       and bikelane_categories.is_crossing_pattern(object_tags)
@@ -300,79 +174,51 @@ local crossing_too_long = BikelaneTodo.new({
   end
 })
 
-local needs_clarification = BikelaneTodo.new({
+local needs_clarification = TODO.new({
   id = 'needs_clarification',
   desc = 'Tagging insufficient to categorize the bike infrastructure.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     return result_tags.category == 'needsClarification'
       and not (
-        object_tags.cycleway == 'shared' -- Handled by RoadTodos.lua `deprecated_cycleway_shared`
+        object_tags.cycleway == 'shared' -- Handled by `roads/road_todo_categories.lua` `deprecated_cycleway_shared`
         or unexpected_bicycle_access_on_footway(object_tags, result_tags)
         or crossing_too_long(object_tags, result_tags)
         or missing_segregated(object_tags, result_tags)
       )
   end
 })
-local needs_clarification__mapillary = BikelaneTodo.new({
-  id = 'needs_clarification__mapillary',
-  desc = 'Tagging insufficient to categorize the bike infrastructure.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and needs_clarification(object_tags, result_tags)
-  end
-})
+local needs_clarification__mapillary = TODO.mapillary_variant(needs_clarification)
 
--- Name is not precise anymore since we only include one sub-category here.
+-- The name is broader than the todo: only one sub-category is included here.
 -- Background: https://github.com/FixMyBerlin/private-issues/issues/2081#issuecomment-2656458701
-local adjoining_or_isolated = BikelaneTodo.new({
+local adjoining_or_isolated = TODO.new({
   id = 'adjoining_or_isolated',
   desc = 'Only for category=cycleway_adjoiningOrIsolated for now. Expected tag `is_sidepath=yes` or `is_sidepath=no`.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     return result_tags.category == 'cycleway_adjoiningOrIsolated'
   end
 })
 
-local advisory_or_exclusive = BikelaneTodo.new({
+local advisory_or_exclusive = TODO.new({
   id = 'advisory_or_exclusive',
   desc = 'Expected tag `cycleway:*:lane=advisory` or `exclusive`.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
-    return contains_substring(result_tags.category, '_advisoryOrExclusive')
+    return result_tags.category == 'cyclewayOnHighway_advisoryOrExclusive'
   end
 })
-local advisory_or_exclusive__mapillary = BikelaneTodo.new({
-  id = 'advisory_or_exclusive__mapillary',
-  desc = 'Expected tag `cycleway:*:lane=advisory` or `exclusive`.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and advisory_or_exclusive(object_tags, result_tags)
-  end
-})
+local advisory_or_exclusive__mapillary = TODO.mapillary_variant(advisory_or_exclusive)
 
-local needs_clarification_track = BikelaneTodo.new({
+local needs_clarification_track = TODO.new({
   id = 'needs_clarification_track',
   desc = 'Tagging `cycleway=track` insufficient to categorize the bike infrastructure`.',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, result_tags)
     if result_tags.category == 'cyclewayOnHighwayProtected' then return false end
     if object_tags._parent == nil then return false end
@@ -389,24 +235,13 @@ local needs_clarification_track = BikelaneTodo.new({
     return object_tags.cycleway == 'track'
   end
 })
-local needs_clarification_track__mapillary = BikelaneTodo.new({
-  id = 'needs_clarification_track__mapillary',
-  desc = 'Tagging `cycleway=track` insufficient to categorize the bike infrastructure`.',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and needs_clarification_track(object_tags, result_tags)
-  end
-})
+local needs_clarification_track__mapillary = TODO.mapillary_variant(needs_clarification_track)
 
-local mixed_cycleway_both = BikelaneTodo.new({
+local mixed_cycleway_both = TODO.new({
   id = 'mixed_cycleway_both',
   desc = 'Mixed tagging of cycleway=* or cycleway:both=* with cycleway:SIDE',
   todoTableOnly = false,
-  priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = function(object_tags, _)
     if object_tags._parent == nil then return false end
     -- NOTE: This will trigger on 'no' values. Which is OK, because the mix of 'both' and 'SIDE' is still not ideal.
@@ -414,19 +249,11 @@ local mixed_cycleway_both = BikelaneTodo.new({
         or (object_tags._parent['cycleway'] ~= nil and (object_tags._parent['cycleway:left'] ~= nil or object_tags._parent['cycleway:right'] ~= nil))
   end
 })
-local mixed_cycleway_both__mapillary = BikelaneTodo.new({
-  id = 'mixed_cycleway_both__mapillary',
-  desc = 'Mixed tagging of cycleway=* or cycleway:both=* with cycleway:SIDE',
-  todoTableOnly = true,
-  priority = function(_, _) return '1' end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and mixed_cycleway_both(object_tags, result_tags)
-  end
-})
+local mixed_cycleway_both__mapillary = TODO.mapillary_variant(mixed_cycleway_both)
 
 -- === Other ===
 local days_in_year = 365
-local currentness_too_old = BikelaneTodo.new({
+local currentness_too_old = TODO.new({
   id = 'currentness_too_old',
   desc = 'Infrastructure that has not been edited for about 10 years',
   todoTableOnly = true,
@@ -440,21 +267,13 @@ local currentness_too_old = BikelaneTodo.new({
     return result_tags.category ~= nil and result_tags._age_in_days ~= nil and result_tags._age_in_days >= days_in_year*10
   end
 })
-local currentness_too_old__mapillary = BikelaneTodo.new({
-  id = 'currentness_too_old__mapillary',
-  desc = 'Infrastructure that has not been edited for about 10 years',
-  todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if result_tags._age_in_days >= days_in_year * 15 then return '1' end
-    if result_tags._age_in_days >= days_in_year * 12 then return '2' end
-    return '3'
-  end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and currentness_too_old(object_tags, result_tags)
-  end
-})
+local currentness_too_old__mapillary = TODO.mapillary_variant(currentness_too_old, function(_, result_tags)
+  if result_tags._age_in_days >= days_in_year * 15 then return '1' end
+  if result_tags._age_in_days >= days_in_year * 12 then return '2' end
+  return '3'
+end)
 
-local missing_width = BikelaneTodo.new({
+local missing_width = TODO.new({
   id = 'missing_width',
   desc = 'Ways without `width`',
   todoTableOnly = true,
@@ -469,21 +288,18 @@ local missing_width = BikelaneTodo.new({
       and result_tags.category ~= 'crossing'
       and result_tags.category ~= 'pedestrianAreaBicycleYes'
       and result_tags.category ~= 'needsClarification'
-      and not contains_substring(result_tags.category, 'cyclewayOnHighway')
-      and not contains_substring(result_tags.category, 'sharedBusLane')
+      and not result_tags._category.onParentRoad
+      and not result_tags._category.sharedWithBuses
   end
 })
-local unusual_width = BikelaneTodo.new({
+local unusual_width = TODO.new({
   id = 'unusual_width',
   desc = 'Width that we cannot read or that is unusually high. Fix `width`, or confirm it with `check_date=*` or `check_date:width=*`.',
   todoTableOnly = true,
-  priority = function(object_tags, _)
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
-  end,
+  priority = TODO.priority_by_mapillary,
   conditions = is_unusual_width,
 })
-local missing_width_surface_sett__mapillary = BikelaneTodo.new({
+local missing_width_surface_sett__mapillary = TODO.new({
   id = 'missing_width_surface_sett__mapillary',
   desc = 'Ways without `width` but `surface=sett` to count stones',
   todoTableOnly = true,
@@ -495,7 +311,7 @@ local missing_width_surface_sett__mapillary = BikelaneTodo.new({
   end
 })
 
-local missing_surface = BikelaneTodo.new({
+local missing_surface = TODO.new({
   id = 'missing_surface',
   desc = 'Ways without `surface`',
   todoTableOnly = true,
@@ -510,24 +326,16 @@ local missing_surface = BikelaneTodo.new({
     return (result_tags.surface == nil or result_tags.surface_source ~= 'tag')
       and result_tags.category ~= 'cyclewayLink'
       and result_tags.category ~= 'needsClarification'
-      and not contains_substring(result_tags.category, 'cyclewayOnHighway')
-      and not contains_substring(result_tags.category, 'sharedBusLane')
+      and not result_tags._category.onParentRoad
+      and not result_tags._category.sharedWithBuses
   end
 })
-local missing_surface__mapillary = BikelaneTodo.new({
-  id = 'missing_surface__mapillary',
-  desc = 'Ways without `surface`',
-  todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if result_tags.category == 'crossing' then return '2' end
-    return '1'
-  end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_surface(object_tags, result_tags)
-  end
-})
+local missing_surface__mapillary = TODO.mapillary_variant(missing_surface, function(_, result_tags)
+  if result_tags.category == 'crossing' then return '2' end
+  return '1'
+end)
 
-local missing_oneway = BikelaneTodo.new({
+local missing_oneway = TODO.new({
   id = 'missing_oneway',
   desc = 'Ways without explicit `oneway`',
   todoTableOnly = false,
@@ -543,7 +351,7 @@ local missing_oneway = BikelaneTodo.new({
     -- Lanes and tracks tagged on the road are left out: asking for the direction there led to
     -- `cycleway:both:oneway=yes`, which is wrong for the left side of a two-way road.
     if object_tags._parent ~= nil then return false end
-    -- We rely on `_implicitOneWayConfidence` from `processing/topics/roads_bikelanes/bikelanes/BikelaneCategories.lua`
+    -- We rely on `_implicitOneWayConfidence` from `processing/topics/roads_bikelanes/bikelanes/bikelane_categories.lua`
     -- But some infra it not relevant enough for now:
     if result_tags.category == 'crossing' then return false end
     if result_tags.category == 'cyclewayLink' then return false end
@@ -551,21 +359,13 @@ local missing_oneway = BikelaneTodo.new({
     return result_tags._implicitOneWayConfidence == 'low'
   end
 })
-local missing_oneway__mapillary = BikelaneTodo.new({
-  id = 'missing_oneway__mapillary',
-  desc = 'Ways without explicit `oneway`',
-  todoTableOnly = true,
-  priority = function(object_tags, result_tags)
-    if result_tags.oneway == 'assumed_no' then return '1' end
-    return '2'
-  end,
-  conditions = function(object_tags, result_tags)
-    return has_mapillary_coverage(object_tags) and missing_oneway(object_tags, result_tags)
-  end
-})
+local missing_oneway__mapillary = TODO.mapillary_variant(missing_oneway, function(_, result_tags)
+  if result_tags.oneway == 'assumed_no' then return '1' end
+  return '2'
+end)
 
 -- === Adjoining road ===
-local adjoining_of_vs_csv = BikelaneTodo.new({
+local adjoining_of_vs_csv = TODO.new({
   id = 'adjoining_of_vs_csv',
   desc = 'OSM is_sidepath:of and the sidepath CSV name different road classes. Published adjoining_road follows is_sidepath:of.',
   todoTableOnly = true,

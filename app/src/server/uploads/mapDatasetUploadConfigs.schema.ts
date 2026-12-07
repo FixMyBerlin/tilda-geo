@@ -12,10 +12,14 @@ const osmIdConfigSchema = z.union([
 ])
 
 /**
- * `inspector.relatedTildaFeatures`: the property `key` holds TILDA feature ids separated by `;`,
+ * `inspector.relatedTildaFeatures`: each property in `keys` holds TILDA feature ids separated by `;`,
  * e.g. `way/1;way/2/cycleway/left` (`tilda_ids` of the network matching).
+ * Uploads stored before `keys` have `{ key: string }`; they read as `{ keys: [key] }` until re-uploaded.
  */
-const inspectorRelatedTildaFeaturesSchema = z.object({ key: z.string() })
+const inspectorRelatedTildaFeaturesSchema = z.union([
+  z.object({ keys: z.array(z.string()) }),
+  z.object({ key: z.string() }).transform(({ key }) => ({ keys: [key] })),
+])
 
 const legendIconTypes = z.enum(['symbol', 'line', 'border', 'circle', 'fill', 'heatmap', 'text'])
 
@@ -141,7 +145,7 @@ export type MapDatasetUploadConfigEntry = {
         editors?: z.infer<typeof inspectorEditorSchema>[]
         disableTranslations?: boolean
         charts?: InspectorCharts
-        relatedTildaFeatures?: z.infer<typeof inspectorRelatedTildaFeaturesSchema>
+        relatedTildaFeatures?: z.output<typeof inspectorRelatedTildaFeaturesSchema>
       }
   legends?: z.infer<typeof legendSchema>[] | null
   osmIdConfig?: z.infer<typeof osmIdConfigSchema> | null

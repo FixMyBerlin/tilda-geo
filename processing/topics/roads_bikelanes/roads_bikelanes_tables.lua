@@ -98,6 +98,26 @@ local routing_infra_table = osm2pgsql.define_table({
   }
 })
 
+-- Rows that `4_hide_network_noise.sql` moves out of `routing`. Lua never inserts here; the table
+-- is defined so osm2pgsql empties it together with `routing` on every run.
+-- The `_` prefix keeps it out of tiles and diffs (`utils/TableNames.lua`).
+osm2pgsql.define_table({
+  name = '_routing_discarded',
+  ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },
+  columns = {
+    { column = 'id', type = 'text', not_null = true },
+    { column = 'tags', type = 'jsonb' },
+    { column = 'meta', type = 'jsonb' },
+    { column = 'geom', type = 'linestring' },
+    { column = 'minzoom', type = 'integer', not_null = true },
+    { column = 'discard_reason', type = 'text' },
+  },
+  indexes = {
+    { column = 'id', method = 'btree' },
+    { expression = "(tags ->> 'parent_id')", method = 'btree' },
+  }
+})
+
 local todo_lines_table = osm2pgsql.define_table({
   name = 'todos_lines',
   ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },

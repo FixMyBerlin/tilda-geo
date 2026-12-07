@@ -12,8 +12,8 @@ const accessDeniedSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/_pages/access-denied')({
-  ssr: true,
   validateSearch: (search) => accessDeniedSearchSchema.parse(search),
+  ssr: true,
   head: ({ match }) => {
     const title =
       match.search.reason === 'deactivated'

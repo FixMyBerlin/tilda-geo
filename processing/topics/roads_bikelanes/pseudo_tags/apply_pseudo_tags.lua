@@ -45,7 +45,7 @@ local function apply_radnetz_berlin(object_tags, row)
   end
 end
 
-local function apply_pseudo_tags(object_tags, object_id, merged, _object_geom)
+local function apply_pseudo_tags(object_tags, object_id, merged)
   local row = lookup_row(merged, object_id)
 
   apply_mapillary(object_tags, row)

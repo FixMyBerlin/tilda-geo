@@ -8,8 +8,8 @@ import { getAdminRegionContractsLoaderFn } from '@/server/admin/admin.functions'
 const regionContractsListSearchSchema = z.object({ q: optionalSearchString() })
 
 export const Route = createFileRoute('/admin/region-contracts/')({
-  ssr: true,
   validateSearch: (search) => regionContractsListSearchSchema.parse(search),
+  ssr: true,
   loader: async () => await getAdminRegionContractsLoaderFn(),
   head: () => ({
     meta: [{ title: 'Regionen-Aufträge – ADMIN TILDA' }],

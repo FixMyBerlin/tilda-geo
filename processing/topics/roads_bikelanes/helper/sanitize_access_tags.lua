@@ -114,8 +114,7 @@ local allowed_values = {
   }),
 }
 
---- Keep only allowlisted values for `mode`; drop anything else to nil. (QA logging of dropped values
---- via sanitize_cleaner is added with the public access tag.)
+--- Keep only allowlisted values for `mode`; drop anything else to nil.
 ---@param value string|nil
 ---@param mode string
 ---@return string|nil

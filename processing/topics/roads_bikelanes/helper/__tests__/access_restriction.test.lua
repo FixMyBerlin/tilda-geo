@@ -22,7 +22,7 @@ local function categorize(tags)
   tags._type = 'way'
   tags._id = 1
   tags._length = 50
-  return bikelanes(tags)
+  return bikelanes(tags, 'way/1')
 end
 
 ---@param cycleways table[]

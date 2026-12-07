@@ -1,25 +1,18 @@
-require('topics.helper.time_utils')
+local TIME_UTILS = require('topics.helper.time_utils')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
-local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
+local TRANSFORMATIONS = require('topics.roads_bikelanes.bikelanes.transformations')
 local merge_table = require('topics.helper.merge_table')
 local road_width = require('topics.helper.road_width')
-local derive_surface = require('topics.helper.derive_surface')
-local derive_smoothness = require('topics.helper.derive_smoothness')
 local bikelane_todo_categories = require('topics.roads_bikelanes.bikelanes.bikelane_todo_categories')
 local collect_todos = require('topics.helper.collect_todos')
 local derive_oneway = require('topics.roads_bikelanes.bikelanes.derive_oneway')
 local LINE_DIRECTION = require('topics.roads_bikelanes.helper.line_direction')
 local DIRECTION_SIDE = require('topics.helper.direction_side')
-local default_id = require('topics.helper.default_id')
 local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
 local to_markdown_list = require('topics.helper.to_markdown_list')
 local to_todo_tags = require('topics.helper.to_todo_tags')
 local parse_width = require('topics.helper.parse_width')
-local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local extract_public_tags = require('topics.helper.extract_public_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
-local to_semicolon_list = require('topics.helper.to_semicolon_list')
+local SANITIZE = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local DESC = require('topics.helper.tilda_description')
 local derive_traffic_mode = require('topics.roads_bikelanes.bikelanes.helper.derive_traffic_mode')
 local derive_bikelane_surface = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface')
@@ -29,7 +22,7 @@ local derive_bikelane_maxspeed = require('topics.roads_bikelanes.bikelanes.helpe
 local adjoining_context = require('topics.roads_bikelanes.pseudo_tags_sidepath.adjoining_context')
 local HIGHWAYS = require('topics.helper.highway_classes')
 
-local footway_transformation = CenterLineTransformation.new({
+local footway_transformation = TRANSFORMATIONS.new({
   highway = 'footway',
   prefix = 'sidewalk',
   filter = function(tags)
@@ -46,7 +39,7 @@ local footway_transformation = CenterLineTransformation.new({
   end,
   direction_reference = 'parent',
 })
-local cycleway_transformation = CenterLineTransformation.new({
+local cycleway_transformation = TRANSFORMATIONS.new({
   highway = 'cycleway',
   prefix = 'cycleway',
   direction_reference = 'self',
@@ -56,28 +49,15 @@ local transformations = { cycleway_transformation, footway_transformation }
 
 local categorize_bikelane = bikelane_categories.categorize_bikelane
 
----@param result_tags OsmTags
 ---@param object_tags OsmTags
----@param log_overrides OsmTags
-local function merge_bikelane_public_tags(result_tags, object_tags, log_overrides)
-  local public_result_tags = extract_public_tags(result_tags)
-  local cleaned_public, replaced_tags =
-    CLEANER.separate_tags(public_result_tags, object_tags, log_overrides)
-  for k in pairs(public_result_tags) do
-    result_tags[k] = cleaned_public[k]
-  end
-  -- Tags that were replaced by their sanitised value, for the bikelanes writer to log.
-  result_tags._replaced_tags = replaced_tags
-end
-
----@param object_tags OsmTags
+---@param way_id string `default_id` of the way, the prefix of the row ids
 ---@return OsmTags[]
-local function bikelanes(object_tags)
+local function bikelanes(object_tags, way_id)
   ---@type OsmTags[]
   local result_bikelanes = {}
 
   ---@type TransformedObject[]
-  local transformed_objects = get_transformed_objects(object_tags, transformations)
+  local transformed_objects = TRANSFORMATIONS.get_transformed_objects(object_tags, transformations)
 
   -- Categorize all sides first: the oneway fallback of a track on the road reads the other side.
   local categories = {}
@@ -99,46 +79,48 @@ local function bikelanes(object_tags)
         _side = transformed_tags._side,
         _infrastructureExists = category.infrastructureExists,
         _implicitOneWayConfidence = category.implicitOneWayConfidence,
-        _age_in_days = age_in_days(object_tags._timestamp),
+        _age_in_days = TIME_UTILS.age_in_days(object_tags._timestamp),
         category = category.id,
+        _category = category,
       }
 
       if category.infrastructureExists then
+        -- Unknown OSM values the sanitizers rejected, for the bikelanes writer to log.
+        local rejected = {}
         merge_table(result_tags, {
-          _id = default_id({ type = object_tags._type, id = object_tags._id }),
-          _infrastructureExists = true,
+          _id = way_id,
           prefix = transformed_tags._prefix,
           -- The side's own lifecycle wins, else it gets the lifecycle of its road
-          lifecycle = transformed_tags.lifecycle or object_tags.lifecycle,
+          lifecycle = SANITIZE.lifecycle(transformed_tags, rejected) or SANITIZE.lifecycle(object_tags, rejected),
           width = parse_width(transformed_tags.width),
-          width_source = transformed_tags['source:width'],
+          width_source = SANITIZE.safe_string(transformed_tags['source:width']),
           width_effective = parse_width(transformed_tags['width:effective']),
           oneway = derive_oneway(transformed_tags, category, {
             other_side_has_cycling = side_has_cycling[DIRECTION_SIDE.opposite_side(transformed_tags._side)],
           }),
-          bridge = SANITIZE_TAGS.boolean_yes(object_tags.bridge),
-          tunnel = SANITIZE_TAGS.tunnel(object_tags.tunnel),
-          surface_color = SANITIZE_ROAD_TAGS.surface_color(transformed_tags),
-          separation_left = SANITIZE_ROAD_TAGS.separation(transformed_tags, 'left'),
-          separation_right = SANITIZE_ROAD_TAGS.separation(transformed_tags, 'right'),
-          buffer_left = SANITIZE_ROAD_TAGS.buffer(transformed_tags, 'left'),
-          buffer_right = SANITIZE_ROAD_TAGS.buffer(transformed_tags, 'right'),
-          marking_left = SANITIZE_ROAD_TAGS.marking(transformed_tags, 'left'),
-          marking_right = SANITIZE_ROAD_TAGS.marking(transformed_tags, 'right'),
-          mapillary = to_semicolon_list({
+          bridge = SANITIZE.bridge(object_tags, rejected),
+          tunnel = SANITIZE.tunnel(object_tags, rejected),
+          surface_color = SANITIZE.surface_color(transformed_tags, rejected),
+          separation_left = SANITIZE.separation.left(transformed_tags, rejected),
+          separation_right = SANITIZE.separation.right(transformed_tags, rejected),
+          buffer_left = SANITIZE.buffer.left(transformed_tags),
+          buffer_right = SANITIZE.buffer.right(transformed_tags),
+          marking_left = SANITIZE.marking.left(transformed_tags, rejected),
+          marking_right = SANITIZE.marking.right(transformed_tags, rejected),
+          mapillary = SANITIZE.mapillary_ids({
             transformed_tags.mapillary,
             transformed_tags['source:mapillary'],
             object_tags.mapillary,
-          }),
-          mapillary_forward = to_semicolon_list({
+          }, 'mapillary', rejected),
+          mapillary_forward = SANITIZE.mapillary_ids({
             transformed_tags['mapillary:forward'],
             transformed_tags['source:mapillary:forward'],
-          }),
-          mapillary_backward = to_semicolon_list({
+          }, 'mapillary:forward', rejected),
+          mapillary_backward = SANITIZE.mapillary_ids({
             transformed_tags['mapillary:backward'],
             transformed_tags['source:mapillary:backward'],
-          }),
-          mapillary_traffic_sign = to_semicolon_list({
+          }, 'mapillary:backward', rejected),
+          mapillary_traffic_sign = SANITIZE.mapillary_ids({
             transformed_tags['traffic_sign:mapillary'],
             transformed_tags['source:traffic_sign:mapillary'],
             transformed_tags['source:traffic_sign:forward:mapillary'],
@@ -146,10 +128,10 @@ local function bikelanes(object_tags)
             object_tags['source:traffic_sign:mapillary'],
             object_tags['source:traffic_sign:forward:mapillary'],
             object_tags['source:traffic_sign:backward:mapillary'],
-          }),
+          }, 'traffic_sign:mapillary', rejected),
         })
 
-        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category.id))
+        merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category, rejected))
         merge_table(result_tags, derive_traffic_signs(transformed_tags))
         local surface_tags = SURFACE_TAGS.derive(transformed_tags, category)
         merge_table(result_tags, derive_bikelane_surface(surface_tags, category))
@@ -164,7 +146,7 @@ local function bikelanes(object_tags)
         end
         result_tags.description = DESC.build(transformed_tags, surface_hints)
         if transformed_tags._side ~= 'self' then
-          result_tags._id = default_id({ type = object_tags._type, id = object_tags._id }) .. '/' .. transformed_tags._prefix .. '/' .. transformed_tags._side
+          result_tags._id = way_id .. '/' .. transformed_tags._prefix .. '/' .. transformed_tags._side
           result_tags.parent_road = transformed_tags.parent_road
           -- Recommended sideways offset in meters, signed relative to the published line
           -- (+ left / - right of its direction). The geometry itself stays on the road
@@ -183,11 +165,7 @@ local function bikelanes(object_tags)
         end
         merge_table(result_tags, derive_bikelane_maxspeed(object_tags, transformed_tags, category))
 
-        merge_bikelane_public_tags(
-          result_tags,
-          object_tags,
-          SANITIZE_ROAD_TAGS.log_source_overrides(transformed_tags)
-        )
+        result_tags._replaced_tags = rejected
 
         local todos = collect_todos(bikelane_todo_categories, transformed_tags, result_tags)
         result_tags._todo_list = to_todo_tags(todos)

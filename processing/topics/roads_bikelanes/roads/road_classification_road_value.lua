@@ -1,4 +1,18 @@
 
+local HIGHWAY_MAPPING = {
+  road = 'unspecified_road',
+  steps = 'footway_steps',
+}
+
+local SERVICE_MAPPING = {
+  -- REMINDER: Which of these ways are public is decided by `allowed_service` in
+  -- `helper/access_restriction.lua`; keep both in sync.
+  alley = 'service_alley',
+  driveway = 'service_driveway',
+  emergency_access = 'service_emergency_access',
+  parking_aisle = 'service_parking_aisle',
+}
+
 ---@param tags OsmTags
 ---@return string|nil
 local function road_classification_road_value(tags)
@@ -7,12 +21,8 @@ local function road_classification_road_value(tags)
   local road_value = tags.highway
   -- https://wiki.openstreetmap.org/wiki/DE:Key:highway
   -- In general, we use the OSM highway value as category, but have a few special cases below.
-  local highway_mapping = {
-    road = 'unspecified_road',
-    steps = 'footway_steps',
-  }
-  if highway_mapping[tags.highway] then
-    road_value = highway_mapping[tags.highway]
+  if HIGHWAY_MAPPING[tags.highway] then
+    road_value = HIGHWAY_MAPPING[tags.highway]
   end
 
   -- Sidewalks
@@ -51,15 +61,7 @@ local function road_classification_road_value(tags)
   -- https://wiki.openstreetmap.org/wiki/DE:Key:service
   -- https://taginfo.openstreetmap.org/keys/service#values
   if tags.highway == 'service' then
-    local service_mapping = {
-      -- REMINDER: Which of these ways are public is decided by `allowed_service` in
-      -- `helper/access_restriction.lua`; keep both in sync.
-      alley = 'service_alley',
-      driveway = 'service_driveway',
-      emergency_access = 'service_emergency_access',
-      parking_aisle = 'service_parking_aisle',
-    }
-    road_value = service_mapping[tags.service]
+    road_value = SERVICE_MAPPING[tags.service]
 
     -- Retag driveways to emergeny_access
     if (tags.emergency == 'yes' or tags.emergency == 'designated') and road_value == 'service_driveway' then

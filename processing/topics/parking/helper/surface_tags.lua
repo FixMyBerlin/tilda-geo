@@ -1,20 +1,26 @@
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local THIS_OR_THAT = require('topics.parking.parkings.helper.this_or_that')
 
+-- Tells a rejected surface from an ignored one (`ice`, `snow`, `salt`) without allocating a table per call.
+local SURFACE_PROBE = {}
+
 --- Creates surface_tags table with value, confidence, and source
 --- Only sets confidence and source when value is present
+--- A rejected value (not ignored) has no value but keeps confidence and source, and is recorded in `rejected`.
 ---@param tags table<string, string|nil> Object tags containing surface information
+---@param rejected OsmTags|nil
 ---@return {value: string|nil, confidence: string|nil, source: string|nil}
-local function surface_tags(tags)
-  local surface_value = SANITIZE_TAGS.surface(tags)
+local function surface_tags(tags, rejected)
+  SURFACE_PROBE.surface = nil
+  local surface_value = SANITIZE_TAGS.surface(tags, SURFACE_PROBE)
   local original_tag_value = tags.surface
 
   if surface_value == nil then
-    return {
-      value = nil,
-      confidence = nil,
-      source = nil,
-    }
+    if SURFACE_PROBE.surface == nil then
+      return { value = nil, confidence = nil, source = nil }
+    end
+    if rejected then rejected.surface = SURFACE_PROBE.surface end
+    return { value = nil, confidence = 'high', source = 'tag_transformed' }
   end
 
   return {

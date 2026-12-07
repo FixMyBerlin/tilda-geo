@@ -21,8 +21,8 @@ import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
  * here (QA is always member-only).
  */
 export const Route = createFileRoute('/regionen/$regionSlug/qa')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('qa')] },
+  ssr: 'data-only',
   loaderDeps: ({ search }) => {
     const qa = search[searchParamsRegistry.qa]
     // Free-text `search` is omitted so typing does not re-run the loader; the map/panel query follows URL state.

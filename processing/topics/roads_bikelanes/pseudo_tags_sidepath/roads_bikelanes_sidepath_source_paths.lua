@@ -1,6 +1,5 @@
 local HIGHWAY_CLASSES = require('topics.helper.highway_classes')
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_CLEANER = require('topics.helper.sanitize_cleaner')
 local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
 local path_is_crossing = require('topics.roads_bikelanes.pseudo_tags_sidepath.path_is_crossing')
 
@@ -29,7 +28,7 @@ local function roads_bikelanes_sidepath_source_paths(object_tags, object_geom)
   end
 
   db_table:insert({
-    layer = SANITIZE_CLEANER.remove_disallowed_value(SANITIZE_TAGS.safe_string(object_tags.layer)),
+    layer = SANITIZE_TAGS.safe_string(object_tags.layer),
     is_crossing = path_is_crossing(object_tags),
     geom = object_geom,
   })

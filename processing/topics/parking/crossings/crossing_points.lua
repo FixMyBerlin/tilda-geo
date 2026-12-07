@@ -18,15 +18,15 @@ local db_table = osm2pgsql.define_table({
 local function crossing_points(object)
   if next(object.tags) == nil then return end
 
-  local self_left_right, direction_replaced = categorize_and_transform_crossing_points(object)
+  local self_left_right, direction_rejected = categorize_and_transform_crossing_points(object)
   for _, result in pairs(self_left_right) do
     if result.object then
-      local row_data, replaced_tags = result_tags(result)
-      local merged_replaced = merge_table({}, direction_replaced)
-      merge_table(merged_replaced, replaced_tags)
+      local row_data, rejected = result_tags(result)
+      local merged_rejected = merge_table({}, direction_rejected)
+      merge_table(merged_rejected, rejected)
       local row = merge_table({ geom = result.object:as_point() }, row_data)
 
-      LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, merged_replaced, 'parking_crossing_points')
+      LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, merged_rejected, 'parking_crossing_points')
       db_table:insert(row)
     end
   end

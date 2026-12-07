@@ -66,20 +66,26 @@ Required naming rhythm:
 
 - `helper/result_tags_<topic>.lua`
   - exports `result_tags_<topic>(...)`
-  - builds the topic result tag table and performs the explicit cleanup split:
-    - `public_result_tags = extract_public_tags(result_tags)`
-    - `cleaned_tags, replaced_tags = CLEANER.separate_tags(public_result_tags, source_tags, overrides)`
-  - prefer direct return style for clarity:
-    - `return CLEANER.separate_tags(public_result_tags, source_tags, overrides)`
-    - avoid temporary locals unless needed for additional processing/debugging
+  - builds the topic result tag table and returns `result_tags, rejected`; the caller logs `rejected` as `SANITIZED_VALUE`
+  - imports one sanitizer table as `SANITIZE` and passes `rejected` to every sanitizer that can reject:
+    ```lua
+    local rejected = {}
+    local result_tags = {
+      usage = SANITIZE.usage(tags, rejected),
+      name = SANITIZE.safe_string(tags.name),
+    }
+    return result_tags, rejected
+    ```
+  - helpers that build part of the result tags take `rejected` as a parameter
 
 - `helper/exit_processing_<topic>.lua` (only when reused across geometry modules)
   - exports `exit_processing_<topic>(object)`
   - centralizes early-exit filtering
 
-- `helper/sanitize_<topic>_tags.lua` (only for topic-specific domain rules)
-  - keep only truly topic-specific sanitizer allowlists here
-  - keep generic sanitizers in shared `processing/topics/helper/sanitize_tags.lua`
+- `helper/sanitize_<topic>_tags.lua` (when the topic has its own allowlists or several files share sanitizers)
+  - the one sanitizer table of the topic: the shared sanitizers it uses first (`access = SANITIZE_TAGS.access`), then its own (`SANITIZE_TAGS.allowlist({ key = 'usage', allowed = { … }, aliases = { … }, ignored = { … } })`)
+  - shared sanitizers (same meaning in every topic) live in `processing/topics/helper/sanitize_tags.lua`; its header describes the sanitizer contract
+  - a topic with one result builder and no own module defines `local SANITIZE = { … }` at the top of that builder
 
 ## Naming Conventions
 

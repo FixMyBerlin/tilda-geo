@@ -21,7 +21,7 @@ describe('bikelanes lifecycle', function()
     transform_cycleway_both_postfix(tags)
 
     local by_side = {}
-    for _, bikelane in ipairs(bikelanes(tags, { id = 1, type = 'way' })) do
+    for _, bikelane in ipairs(bikelanes(tags, 'way/1')) do
       by_side[bikelane._side] = bikelane
     end
     return { bikelanes = by_side, road = result_tags(tags) }

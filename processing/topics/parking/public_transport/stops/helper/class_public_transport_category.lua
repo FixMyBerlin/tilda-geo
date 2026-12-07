@@ -8,7 +8,7 @@ class_public_transport_category.__index = class_public_transport_category
 ---@param args {
 --- id: string,
 --- buffer_radius: number, -- Radius in meters for adding a buffer or 0.
---- tags: fun(tags: table):(table), -- Tags which have to be sanitized in the category.
+--- tags: fun(tags: table, rejected: table|nil):(table), -- Tags which have to be sanitized in the category; unknown values go to `rejected`.
 --- conditions: fun(tags: table): (boolean),
 --- }
 function class_public_transport_category.new(args)
@@ -29,9 +29,10 @@ function class_public_transport_category:is_active(tags)
   return self._conditions(tags)
 end
 
+---@param rejected OsmTags|nil
 ---@return table
-function class_public_transport_category:get_tags(tags)
-  return self._tags(tags)
+function class_public_transport_category:get_tags(tags, rejected)
+  return self._tags(tags, rejected)
 end
 
 return class_public_transport_category

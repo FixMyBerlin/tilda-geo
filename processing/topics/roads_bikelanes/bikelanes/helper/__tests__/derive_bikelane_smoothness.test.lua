@@ -1,12 +1,12 @@
 describe('derive_bikelane_smoothness', function()
-  local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
+  local TRANSFORMATIONS = require('topics.roads_bikelanes.bikelanes.transformations')
   local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
   local osm2pgsql = require('topics.helper.osm2pgsql')
   local derive_bikelane_smoothness = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_smoothness')
   local derive_bikelane_surface = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface')
   local categorize_bikelane = bikelane_categories.categorize_bikelane
 
-  local cyclewayTransformation = CenterLineTransformation.new({
+  local cyclewayTransformation = TRANSFORMATIONS.new({
     highway = 'cycleway',
     prefix = 'cycleway',
     direction_reference = 'self'
@@ -20,7 +20,7 @@ describe('derive_bikelane_smoothness', function()
       ['cycleway:right:smoothness'] = 'good',
       smoothness = 'bad'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[2]
     local category = categorize_bikelane(transformed_tags)
     local result = category and derive_bikelane_smoothness(transformed_tags, category)
@@ -31,7 +31,7 @@ describe('derive_bikelane_smoothness', function()
   end)
 
   it('takes parent data if possible', function()
-    local cyclewayTransformation = CenterLineTransformation.new({
+    local cyclewayTransformation = TRANSFORMATIONS.new({
       highway = 'cycleway',
       prefix = 'cycleway',
       direction_reference = 'self'
@@ -42,7 +42,7 @@ describe('derive_bikelane_smoothness', function()
       ['cycleway:right:lane'] = 'advisory',
       smoothness = 'excellent'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[2]
     local category = categorize_bikelane(transformed_tags)
     local result = category and derive_bikelane_smoothness(transformed_tags, category)
@@ -53,7 +53,7 @@ describe('derive_bikelane_smoothness', function()
   end)
 
   it('takes skips parent data if own surface', function()
-    local cyclewayTransformation = CenterLineTransformation.new({
+    local cyclewayTransformation = TRANSFORMATIONS.new({
       highway = 'cycleway',
       prefix = 'cycleway',
       direction_reference = 'self'
@@ -65,7 +65,7 @@ describe('derive_bikelane_smoothness', function()
       ['cycleway:right:surface'] = 'paved',
       smoothness = 'excellent'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[2]
     local category = categorize_bikelane(transformed_tags)
     local result = category and derive_bikelane_smoothness(transformed_tags, category)
@@ -76,7 +76,7 @@ describe('derive_bikelane_smoothness', function()
   end)
 
   it('takes skips parent data if own surface … unless those are the same', function()
-    local cyclewayTransformation = CenterLineTransformation.new({
+    local cyclewayTransformation = TRANSFORMATIONS.new({
       highway = 'cycleway',
       prefix = 'cycleway',
       direction_reference = 'self'
@@ -89,7 +89,7 @@ describe('derive_bikelane_smoothness', function()
       surface = 'asphalt',
       smoothness = 'excellent',
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[2]
     local category = categorize_bikelane(transformed_tags)
     local result = category and derive_bikelane_smoothness(transformed_tags, category)

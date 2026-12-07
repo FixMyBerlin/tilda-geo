@@ -1,4 +1,5 @@
 local SET = require('topics.helper.sets')
+local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local extract_keys = require('topics.helper.extract_keys')
 local CATEGORY_VALUES = require('topics.poiClassification.helper.category_values_with_categories')
 
@@ -70,11 +71,16 @@ local function type_suffix(prefix, raw_value)
 end
 
 ---@class SanitizePoiClassificationTags
+---@field safe_string fun(value: string|nil): string|nil
 ---@field is_allowed_import_value fun(raw_value: string|nil): boolean
 ---@field resolve_category fun(raw_value: string|nil): string|nil
 ---@field type_suffix fun(prefix: 'amenity'|'shop'|'tourism'|'leisure', raw_value: string|nil): string|nil
 ---@type SanitizePoiClassificationTags
 return {
+  -- shared
+  safe_string = SANITIZE_TAGS.safe_string,
+
+  -- poi classification
   is_allowed_import_value = is_allowed_import_value,
   resolve_category = resolve_category,
   type_suffix = type_suffix,

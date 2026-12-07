@@ -1,10 +1,9 @@
 local SET = require('topics.helper.sets')
-local SET = require('topics.helper.sets')
 
 -- https://wiki.openstreetmap.org/wiki/DE:Key:highway
 -- https://wiki.openstreetmap.org/wiki/Attribuierung_von_Stra%C3%9Fen_in_Deutschland
 -- We keep the different highway classes separate so we can use them for filtering
--- to combine them use `join_sets` from `topics/helper/join_sets.lua`
+-- to combine them use `SET.join_sets` from `topics/helper/sets.lua`
 
 -- '*_link' bedeutet 'Autobahnzubringer', 'Anschlussstelle', 'Auf- / Abfahrt'
 local trunk_motorway_classes = SET.set({
@@ -36,6 +35,9 @@ local path_classes = SET.set({
   'steps',
 })
 
+-- Every class that roads_bikelanes processes (everything else, like 'construction' or 'platform', is skipped)
+local road_and_path_classes = SET.join_sets({ trunk_motorway_classes, major_road_classes, minor_road_classes, path_classes })
+
 -- Path-like for sidepath / presence / maxspeed logic: PathClasses + pedestrian
 local sidepath_highway_classes_local = SET.join_sets({ path_classes, SET.set({ 'pedestrian' }) })
 
@@ -44,5 +46,6 @@ return {
   major_road_classes = major_road_classes,
   minor_road_classes = minor_road_classes,
   path_classes = path_classes,
+  road_and_path_classes = road_and_path_classes,
   sidepath_highway_classes = sidepath_highway_classes_local,
 }
