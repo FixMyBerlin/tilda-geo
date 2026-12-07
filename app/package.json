@@ -183,6 +183,7 @@
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "4.3.2",
     "@tanstack/devtools-vite": "0.8.1",
+    "@tanstack/eslint-plugin-router": "1.163.0",
     "@tanstack/router-plugin": "1.170.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

@@ -94,5 +94,16 @@ export default defineConfig({
         'compat/compat': 'error',
       },
     },
+    // TanStack Router rules of the plugin's React config (flat/react-recommended), as errors
+    // because lint runs with --deny-warnings. prefer-structural-sharing needs type info oxlint lacks.
+    {
+      files: ['src/**'],
+      jsPlugins: [{ name: 'tanstack-router', specifier: '@tanstack/eslint-plugin-router' }],
+      rules: {
+        'tanstack-router/create-route-property-order': 'error',
+        'tanstack-router/route-param-names': 'error',
+        'tanstack-router/no-unselected-router-state': 'error',
+      },
+    },
   ],
 })
