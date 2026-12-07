@@ -40,7 +40,7 @@ local function result_tags_off_street_parking(result, area)
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE.safe_string(result.object.tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ result.object.tags.mapillary }, 'mapillary', rejected),
 
     -- Capacity & Area
     capacity = capacity_tags_result.value,

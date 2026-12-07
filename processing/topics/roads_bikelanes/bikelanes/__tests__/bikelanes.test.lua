@@ -271,31 +271,31 @@ describe('bikelanes', function()
         tags = {
           highway = 'cycleway',
           bicycle_road = 'yes',
-          mapillary = 'm123',
-          ['mapillary:forward'] = 'mf123',
-          ['mapillary:backward'] = 'mb123',
-          ['source:traffic_sign:forward:mapillary'] = 'stmf123',
-          ['source:traffic_sign:backward:mapillary'] = 'stmf123',
+          mapillary = '1123',
+          ['mapillary:forward'] = '2123',
+          ['mapillary:backward'] = '3123',
+          ['source:traffic_sign:forward:mapillary'] = '4123',
+          ['source:traffic_sign:backward:mapillary'] = '4123',
         },
         id = 1,
         type = 'way'
       }
       local result = run_bikelanes(input_object)
       assert.are.equal('bicycleRoad', result[1].category)
-      assert.are.equal('m123', result[1].mapillary)
-      assert.are.equal('mf123', result[1]['mapillary_forward'])
-      assert.are.equal('mb123', result[1]['mapillary_backward'])
-      assert.are.equal('stmf123', result[1]['mapillary_traffic_sign'])
+      assert.are.equal('1123', result[1].mapillary)
+      assert.are.equal('2123', result[1]['mapillary_forward'])
+      assert.are.equal('3123', result[1]['mapillary_backward'])
+      assert.are.equal('4123', result[1]['mapillary_traffic_sign'])
     end)
 
     it('left right mapillary', function()
       local input_object = {
         tags = {
           highway = 'primary',
-          mapillary = 'm123',
+          mapillary = '1123',
           ['cycleway:right'] = 'lane',
           ['cycleway:right:lane'] = 'advisory',
-          ['cycleway:right:mapillary'] = 'crm345',
+          ['cycleway:right:mapillary'] = '5345',
         },
         id = 1,
         type = 'way'
@@ -303,7 +303,7 @@ describe('bikelanes', function()
       local result = run_bikelanes(input_object)
 
       assert.are.equal('cyclewayOnHighway_advisory', result[1].category)
-      assert.are.equal('crm345;m123', result[1].mapillary)
+      assert.are.equal('1123;5345', result[1].mapillary)
     end)
 
   end)

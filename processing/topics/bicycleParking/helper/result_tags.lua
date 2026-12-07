@@ -18,7 +18,7 @@ local function result_tags_bicycle_parking(tags)
     operator = SANITIZE.safe_string(tags.operator),
     operator_type = SANITIZE.operator_type(tags, rejected),
     network = SANITIZE.safe_string(tags.network),
-    mapillary = SANITIZE.safe_string(tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ tags.mapillary }, 'mapillary', rejected),
     description = SANITIZE.safe_string(tags.description),
     traffic_sign = SANITIZE.traffic_sign(tags.traffic_sign),
     count = tonumber(tags['bicycle_parking:count']),

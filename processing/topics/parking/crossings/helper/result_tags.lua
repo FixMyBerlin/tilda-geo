@@ -17,7 +17,7 @@ local function result_tags_crossings(result)
     buffer_radius = result.category:get_buffer_radius(result.object.tags),
   }
 
-  result_tags.osm_mapillary = SANITIZE.safe_string(result.object.tags.mapillary)
+  result_tags.osm_mapillary = SANITIZE.mapillary_ids({ result.object.tags.mapillary }, 'mapillary', rejected)
   for _, tag_key in ipairs(result.category.tags_cc) do
     result_tags['osm_' .. tag_key] = SANITIZE.safe_string(result.object.tags[tag_key])
   end

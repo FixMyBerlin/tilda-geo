@@ -30,6 +30,7 @@ local SANITIZE_PARKING_TAGS = {
   oneway_road = SANITIZE_TAGS.oneway_road,
   road_name = SANITIZE_TAGS.road_name,
   safe_string = SANITIZE_TAGS.safe_string,
+  mapillary_ids = SANITIZE_TAGS.mapillary_ids,
   traffic_sign = SANITIZE_TAGS.traffic_sign,
 
   -- parking

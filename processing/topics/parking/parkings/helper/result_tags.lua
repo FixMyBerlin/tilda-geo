@@ -74,7 +74,7 @@ local function result_tags_parkings(object)
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE.safe_string(object.tags.mapillary) or SANITIZE.safe_string(object._parent_tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ object.tags.mapillary }, 'mapillary', rejected) or SANITIZE.mapillary_ids({ object._parent_tags.mapillary }, 'mapillary', rejected),
 
     -- Capacity & Area
     capacity = capacity_tags_result.value,

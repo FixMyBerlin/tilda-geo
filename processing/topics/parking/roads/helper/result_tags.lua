@@ -31,7 +31,7 @@ local function result_tags_roads(object)
     offset_right = road_width_tags_result.value / 2,
   }
 
-  result_tags.osm_mapillary = SANITIZE.safe_string(object.tags.mapillary)
+  result_tags.osm_mapillary = SANITIZE.mapillary_ids({ object.tags.mapillary }, 'mapillary', rejected)
   result_tags.osm_service = SANITIZE.service(object.tags, rejected)
 
   local result_meta = metadata(object)

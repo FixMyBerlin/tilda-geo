@@ -9,6 +9,32 @@ describe('sanitize_tags', function()
     end)
   end)
 
+  describe('mapillary_ids', function()
+    it('joins ids from several values, sorted and without duplicates', function()
+      assert.are.equal('111;222;333', SANITIZE_TAGS.mapillary_ids({ '333;111', nil, '222', '111' }))
+      assert.are.equal('123', SANITIZE_TAGS.mapillary_ids({ '123 ' }))
+    end)
+
+    it('drops other values and records them as tagging errors', function()
+      local rejected = {}
+      assert.are.equal('123', SANITIZE_TAGS.mapillary_ids({ 'https://www.mapillary.com/app/?pKey=912972068485693;123' }, 'mapillary', rejected))
+      assert.are.equal('https://www.mapillary.com/app/?pKey=912972068485693', rejected.mapillary)
+      assert.is_nil(SANITIZE_TAGS.mapillary_ids({ 'Zl9LEvKhLjcl5JmR89HeKl' }, 'mapillary'))
+    end)
+  end)
+
+  describe('lifecycle', function()
+    it('publishes the values our transformations write', function()
+      assert.are.equal('construction_no_access', SANITIZE_TAGS.lifecycle({ lifecycle = 'construction_no_access' }))
+    end)
+
+    it('drops other values and records them', function()
+      local rejected = {}
+      assert.is_nil(SANITIZE_TAGS.lifecycle({ lifecycle = 'proposed' }, rejected))
+      assert.are.equal('proposed', rejected.lifecycle)
+    end)
+  end)
+
   describe('oneway_road and oneway_bicycle', function()
     it('publishes `-1` as `yes`, without the direction', function()
       assert.are.equal('yes', SANITIZE_TAGS.oneway_road({ oneway = '-1' }))

@@ -43,6 +43,9 @@ end
 ---@class SanitizeRoadTags
 local SANITIZE_ROAD_TAGS = {
   -- shared
+  safe_string = SANITIZE_TAGS.safe_string,
+  mapillary_ids = SANITIZE_TAGS.mapillary_ids,
+  lifecycle = SANITIZE_TAGS.lifecycle,
   bridge = SANITIZE_TAGS.bridge,
   tunnel = SANITIZE_TAGS.tunnel,
 

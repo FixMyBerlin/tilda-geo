@@ -1,7 +1,7 @@
 local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 
 -- Shared sanitizers of this result builder.
-local SANITIZE = { safe_string = SANITIZE_TAGS.safe_string, traffic_sign = SANITIZE_TAGS.traffic_sign }
+local SANITIZE = { safe_string = SANITIZE_TAGS.safe_string, traffic_sign = SANITIZE_TAGS.traffic_sign, mapillary_ids = SANITIZE_TAGS.mapillary_ids }
 
 ---@param tags OsmTags
 ---@param traffic_sign table
@@ -20,7 +20,7 @@ local function result_tags_traffic_signs(tags, traffic_sign, direction, directio
     direction = direction,
     direction_source = direction_source,
     description = SANITIZE.safe_string(tags.description or tags.note),
-    mapillary = SANITIZE.safe_string(tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ tags.mapillary }),
     ['osm_traffic_sign:direction'] = SANITIZE.safe_string(tags['traffic_sign:direction']),
     ['osm_traffic_sign:forward'] = SANITIZE.safe_string(tags['traffic_sign:forward']),
     ['osm_traffic_sign:backward'] = SANITIZE.safe_string(tags['traffic_sign:backward']),

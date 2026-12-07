@@ -13,7 +13,6 @@ local to_markdown_list = require('topics.helper.to_markdown_list')
 local to_todo_tags = require('topics.helper.to_todo_tags')
 local parse_width = require('topics.helper.parse_width')
 local SANITIZE = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local to_semicolon_list = require('topics.helper.to_semicolon_list')
 local DESC = require('topics.helper.tilda_description')
 local derive_traffic_mode = require('topics.roads_bikelanes.bikelanes.helper.derive_traffic_mode')
 local derive_bikelane_surface = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface')
@@ -92,9 +91,9 @@ local function bikelanes(object_tags, way_id)
           _id = way_id,
           prefix = transformed_tags._prefix,
           -- The side's own lifecycle wins, else it gets the lifecycle of its road
-          lifecycle = transformed_tags.lifecycle or object_tags.lifecycle,
+          lifecycle = SANITIZE.lifecycle(transformed_tags, rejected) or SANITIZE.lifecycle(object_tags, rejected),
           width = parse_width(transformed_tags.width),
-          width_source = transformed_tags['source:width'],
+          width_source = SANITIZE.safe_string(transformed_tags['source:width']),
           width_effective = parse_width(transformed_tags['width:effective']),
           oneway = derive_oneway(transformed_tags, category, {
             other_side_has_cycling = side_has_cycling[DIRECTION_SIDE.opposite_side(transformed_tags._side)],
@@ -108,20 +107,20 @@ local function bikelanes(object_tags, way_id)
           buffer_right = SANITIZE.buffer.right(transformed_tags),
           marking_left = SANITIZE.marking.left(transformed_tags, rejected),
           marking_right = SANITIZE.marking.right(transformed_tags, rejected),
-          mapillary = to_semicolon_list({
+          mapillary = SANITIZE.mapillary_ids({
             transformed_tags.mapillary,
             transformed_tags['source:mapillary'],
             object_tags.mapillary,
-          }),
-          mapillary_forward = to_semicolon_list({
+          }, 'mapillary', rejected),
+          mapillary_forward = SANITIZE.mapillary_ids({
             transformed_tags['mapillary:forward'],
             transformed_tags['source:mapillary:forward'],
-          }),
-          mapillary_backward = to_semicolon_list({
+          }, 'mapillary:forward', rejected),
+          mapillary_backward = SANITIZE.mapillary_ids({
             transformed_tags['mapillary:backward'],
             transformed_tags['source:mapillary:backward'],
-          }),
-          mapillary_traffic_sign = to_semicolon_list({
+          }, 'mapillary:backward', rejected),
+          mapillary_traffic_sign = SANITIZE.mapillary_ids({
             transformed_tags['traffic_sign:mapillary'],
             transformed_tags['source:traffic_sign:mapillary'],
             transformed_tags['source:traffic_sign:forward:mapillary'],
@@ -129,7 +128,7 @@ local function bikelanes(object_tags, way_id)
             object_tags['source:traffic_sign:mapillary'],
             object_tags['source:traffic_sign:forward:mapillary'],
             object_tags['source:traffic_sign:backward:mapillary'],
-          }),
+          }, 'traffic_sign:mapillary', rejected),
         })
 
         merge_table(result_tags, derive_traffic_mode(transformed_tags, object_tags, category, rejected))

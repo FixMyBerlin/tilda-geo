@@ -39,7 +39,7 @@ local function result_tags_separate_parking(category, object, area)
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE.safe_string(object.tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ object.tags.mapillary }, 'mapillary', rejected),
 
     -- Area
     capacity = capacity_tags_result.value,

@@ -12,6 +12,7 @@
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local parse_length = require('topics.helper.parse_length')
 local sanitize_string = require('topics.helper.sanitize_string')
+local to_semicolon_list = require('topics.helper.to_semicolon_list')
 
 ---@alias Sanitizer fun(tags: OsmTags, rejected: OsmTags|nil): string|nil
 ---@alias ValueCheck fun(value: string|nil, key: string, rejected: OsmTags|nil): string|nil
@@ -164,6 +165,33 @@ local SANITIZE_TAGS = {
   traffic_sign = function(value)
     return sanitize_traffic_sign(value)
   end,
+
+  --- Mapillary image ids (digits) from several tag values, each may hold a `;` list: sorted, without
+  --- duplicates, joined with `;`. Other values are tagging errors; they are dropped and recorded under `key`.
+  ---@param values (string|nil)[]
+  ---@param key string published field, the key for `rejected`
+  ---@param rejected OsmTags|nil
+  ---@return string|nil
+  mapillary_ids = function(values, key, rejected)
+    local list = to_semicolon_list(values)
+    if not list then return nil end
+    local ids = {}
+    for value in list:gmatch('[^;]+') do
+      local id = value:match('^%s*(%d+)%s*$')
+      if id then
+        table.insert(ids, id)
+      elseif rejected then
+        rejected[key] = value
+      end
+    end
+    return to_semicolon_list(ids)
+  end,
+
+  --- The lifecycle values our lifecycle transformations write; other `lifecycle` values from OSM are dropped.
+  lifecycle = allowlist({
+    key = 'lifecycle',
+    allowed = { 'construction', 'construction_no_access', 'blocked', 'temporary' },
+  }),
 
   ---@param tags OsmTags
   ---@return string|nil

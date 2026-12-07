@@ -35,6 +35,7 @@ local FEE_CHECK = SANITIZE_TAGS.check({
 local SANITIZE_BICYCLE_PARKING = {
   -- shared
   safe_string = SANITIZE_TAGS.safe_string,
+  mapillary_ids = SANITIZE_TAGS.mapillary_ids,
   traffic_sign = SANITIZE_TAGS.traffic_sign,
   operator_type = SANITIZE_TAGS.operator_type,
   indoor = SANITIZE_TAGS.indoor,
