@@ -69,6 +69,10 @@ The upload script reads the values from the uploaded file and stores the result 
 
 A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 
+### Inspector hints
+
+A field or value gets an info hint (the „i“ in the inspector) from `inspector.translations`: `<dataset id>--<key>--description` explains the field, `<dataset id>--<key>=<value>--description` one value and wins over the field hint. The text is plain text with inline markdown (`` `code` ``), no HTML. The field hint also shows on an empty value. Rows with their own rendering (charts, `relatedTildaFeatures` keys, composite rows like `maxspeed`) show no hint. These keys are no labels: the map filter and the missing translations list ignore them.
+
 ### Temporary files
 
 Temporary files are stored at `scripts/StaticDatasets/_geojson_temp` and deleted after each run.
