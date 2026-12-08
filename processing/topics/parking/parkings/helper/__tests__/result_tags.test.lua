@@ -110,7 +110,7 @@ describe('`result_tags`', function()
       local results = transform_parkings(input_object)
 
       local left, replaced_tags, rewritten_tags = result_tags(results.left)
-      assert.are.equal('no_parking (Mo-Fr 09:00-20:00)', left.tags.condition_category)
+      assert.are.equal('no_parking (Mo-Fr 09:00-20:00);assumed_free', left.tags.condition_category)
       assert.are.same({}, replaced_tags)
       assert.are.same({
         ['parking:both:restriction:conditional'] = input_object.tags['parking:both:restriction:conditional'],

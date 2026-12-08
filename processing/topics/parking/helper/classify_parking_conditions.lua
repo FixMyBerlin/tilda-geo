@@ -594,6 +594,30 @@ local function classify(tags, default_category)
   condition_class = subtract_time_ranges(condition_class) or condition_class
   condition_class = sort_condition_class(condition_class) or condition_class
 
+  -- Outside of the times, parking on the street is free: when every class holds a time, the free class comes last,
+  -- e.g. `no_stopping (Mo-Fr 07:00-09:00);mixed (Mo-Fr 09:00-20:00);assumed_free`.
+  -- Not for `assumed_private`, it ranks above `paid` and would change the colour of the parking.
+  local function has_time(class)
+    for group in class:gmatch('%(([^()]*)%)') do
+      if group:match('%d%d:%d%d') and not group:match('^except') then
+        return true
+      end
+    end
+    return false
+  end
+  if #condition_class > 0 and default_category == 'assumed_free' then
+    local all_timed = true
+    for _, class in ipairs(condition_class) do
+      if not has_time(class) then
+        all_timed = false
+        break
+      end
+    end
+    if all_timed then
+      table.insert(condition_class, fee == 'no' and 'free' or 'assumed_free')
+    end
+  end
+
   -- Exclude some vehicle classes from the vehicle_designated list, since they define their own restriction class and we don't need a duplicate in the designated list
   if vehicle_designated and access_restriction_class_list then
     -- Create lookup set
