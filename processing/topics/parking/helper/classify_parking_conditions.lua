@@ -652,10 +652,17 @@ local function classify(tags, default_category)
 
   -- A `;` inside the brackets stays: it starts a new rule of the condition (`Mo-Fr 07:00-18:00; Th 07:00-20:00`),
   -- a `,` adds to the rule before. Readers split the classes at `;` outside of brackets.
-  -- Each `,` and `;` is followed by one whitespace for consistency and better readability.
+  -- Like `maxspeed_details`, times follow opening_hours: `,` lists times or days without a space (`07:00-09:00,15:00-18:00`),
+  -- `, ` after a time starts an additional rule. Lists in other brackets keep `, ` (`only motorcar, bus`).
+  local function clean_group(group)
+    group = group:gsub('%s*;%s*', '; ')
+    if group:match('%d%d:%d%d') then
+      return (group:gsub('%s*,%s*', ','):gsub('(%d),(%a)', '%1, %2'))
+    end
+    return (group:gsub('%s*,%s*', ', '))
+  end
   for i, class in ipairs(condition_class) do
-    local s = string.gsub(class, '%s*;%s*', '; ')
-    condition_class[i] = string.gsub(s, ',%s*', ', ')
+    condition_class[i] = class:gsub('%b()', function(group) return '(' .. clean_group(group:sub(2, -2)) .. ')' end)
   end
 
   -- Concat condition classes (transform condition class list to semicolon separated string)
