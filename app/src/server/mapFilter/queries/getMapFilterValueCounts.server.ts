@@ -12,7 +12,7 @@ import { getAppSession } from '@/server/auth/session.server'
 import { checkRegionAuthorization } from '@/server/authorization/checkRegionAuthorization.server'
 import { getRegion } from '@/server/regions/queries/getRegion.server'
 import { withStatementTimeout } from '@/server/withStatementTimeout.server'
-import { mapFilterSqlWhere } from './mapFilterSql.server'
+import { type MapFilterTableCondition, mapFilterSqlWhere } from './mapFilterSql.server'
 
 const STATEMENT_TIMEOUT_MS = 5_000
 
@@ -65,7 +65,9 @@ export async function getMapFilterValueCounts(
   const keyIndex = table && mapFilterKeyIndex(mapFilterKeysOfTable(table))
   if (!table || !keyIndex?.has(key)) return { status: 'unavailable' as const }
 
-  const conditions = mapFilterConditions(keyIndex, param)
+  const conditions = mapFilterConditions(keyIndex, param).filter(
+    (condition): condition is MapFilterTableCondition => condition.kind !== 'list',
+  )
   const others = conditions.filter((condition) => condition.key !== key)
   const extent = Prisma.sql`ST_Transform(ST_MakeEnvelope(${bbox[0]}, ${bbox[1]}, ${bbox[2]}, ${bbox[3]}, 4326), 3857)`
   // The table name is a constant of the registry; tag names and values are parameters.

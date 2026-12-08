@@ -5,6 +5,11 @@ const features = (key: string, values: unknown[]) => ({
   features: values.map((value) => ({ properties: { [key]: value } })),
 })
 
+const rangeOf = (data: ReturnType<typeof features>) => {
+  const [entry] = deriveMapFilter(data, { keys: ['n'] }).keys
+  return entry?.kind === 'number' ? entry.range : undefined
+}
+
 describe('deriveMapFilter()', () => {
   test('a property with few distinct values is an enum with its sorted values', () => {
     const result = deriveMapFilter(features('Bezirk', ['Pankow', 'Mitte', 'Pankow', 'Mitte']), {
@@ -26,6 +31,30 @@ describe('deriveMapFilter()', () => {
       { keys: ['a'] },
     )
     expect(result.keys[0]).toEqual({ key: 'a', kind: 'enum', values: ['x'] })
+  })
+
+  test('a list property offers its distinct items, split at ";" and trimmed', () => {
+    const result = deriveMapFilter(
+      features('routen', [
+        'Berlin-Dresden; Spreeradweg',
+        'Spreeradweg',
+        ' Spree ;; Berlin-Dresden',
+      ]),
+      { keys: [{ key: 'routen', kind: 'list' }] },
+    )
+    expect(result.keys[0]).toEqual({
+      key: 'routen',
+      kind: 'list',
+      values: ['Berlin-Dresden', 'Spree', 'Spreeradweg'],
+    })
+  })
+
+  test('a list value with more than one space or a tab next to ";" fails', () => {
+    for (const value of ['a;  b', 'a\t; b', '  a']) {
+      expect(() =>
+        deriveMapFilter(features('routen', [value]), { keys: [{ key: 'routen', kind: 'list' }] }),
+      ).toThrow('at most one space')
+    }
   })
 
   test('more than 30 distinct values are a text', () => {
@@ -55,12 +84,12 @@ describe('deriveMapFilter()', () => {
   })
 
   test('the step grows with the span of whole numbers and follows the decimals of the others', () => {
-    expect(deriveMapFilter(features('n', [0, 25_000]), { keys: ['n'] }).keys[0]?.range).toEqual({
+    expect(rangeOf(features('n', [0, 25_000]))).toEqual({
       min: 0,
       max: 25_000,
       step: 200,
     })
-    expect(deriveMapFilter(features('n', [0.5, 3.2]), { keys: ['n'] }).keys[0]?.range).toEqual({
+    expect(rangeOf(features('n', [0.5, 3.2]))).toEqual({
       min: 0.5,
       max: 3.2,
       step: 0.05,
@@ -68,7 +97,7 @@ describe('deriveMapFilter()', () => {
   })
 
   test('a single value still gives a track', () => {
-    expect(deriveMapFilter(features('n', [7, 7]), { keys: ['n'] }).keys[0]?.range).toEqual({
+    expect(rangeOf(features('n', [7, 7]))).toEqual({
       min: 7,
       max: 8,
       step: 1,

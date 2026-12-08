@@ -2,7 +2,9 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import {
   classifyCondition,
   matchesPropertyFilterCondition,
+  PROPERTY_FILTER_LIST_SEPARATOR,
   type PropertyFilterConditions,
+  propertyFilterListItems,
   propertyFilterText,
 } from '../modes/propertyFilter/propertyFilterCondition'
 import { type MapFilterKey, withSubKeys } from './mapFilterKeys'
@@ -23,6 +25,8 @@ export type MapFilterCondition =
       other: boolean
       documented: string[]
     }
+  /** `values` are items of the tag (`propertyFilterListItems`); `''` is a missing tag. */
+  | { kind: 'list'; key: string; values: string[] }
   | { kind: 'range'; key: string; min?: number; max?: number }
   /** `q` as typed; compared without its outer spaces and whatever the case (`mapFilterNeedle`). */
   | { kind: 'text'; key: string; q: string }
@@ -52,6 +56,14 @@ export const mapFilterConditions = (
     const condition = classifyCondition(raw)
     switch (condition.kind) {
       case 'values': {
+        if (filterKey.kind === 'list') {
+          const items = filterKey.values.map((entry) => entry.value)
+          const values = [...new Set(condition.values)].filter(
+            (value) => value === mapFilterMissingValue || items.includes(value),
+          )
+          if (values.length > 0) conditions.push({ kind: 'list', key, values })
+          continue
+        }
         if (filterKey.kind !== 'enum' && filterKey.kind !== 'mixed') continue
         const other = filterKey.kind === 'mixed' && condition.values.includes(mapFilterOtherValue)
         const documented = filterKey.values.map((entry) => entry.value)
@@ -90,6 +102,10 @@ export const mapFilterMatches = (conditions: MapFilterCondition[], tags: Record<
           condition.values.includes(text) ||
           (condition.other && text !== '' && !condition.documented.includes(text))
         )
+      case 'list':
+        return (text === '' ? [text] : propertyFilterListItems(text)).some((item) =>
+          condition.values.includes(item),
+        )
       case 'text':
         return matchesPropertyFilterCondition(text, { q: condition.q })
       case 'range':
@@ -101,6 +117,30 @@ export const mapFilterMatches = (conditions: MapFilterCondition[], tags: Record<
 // comparison fails.
 const NOT_A_NUMBER_LOW = -1e300
 const NOT_A_NUMBER_HIGH = 1e300
+
+/**
+ * A list tag has an item when `;<item>;` is in `;<tag>;`. MapLibre cannot split or trim, so the
+ * item is looked for with and without one space on either side: `"a; b"` and `"a ;b"` match.
+ */
+const listExpression = (text: ExpressionSpecification, values: string[]) => {
+  const separator = PROPERTY_FILTER_LIST_SEPARATOR
+  const padded: ExpressionSpecification = ['concat', separator, text, separator]
+  const items = values.filter((value) => value !== mapFilterMissingValue)
+  const parts: ExpressionSpecification[] = items.flatMap((item) =>
+    ['', ' '].flatMap((before) =>
+      ['', ' '].map(
+        (after) =>
+          [
+            'in',
+            `${separator}${before}${item}${after}${separator}`,
+            padded,
+          ] satisfies ExpressionSpecification,
+      ),
+    ),
+  )
+  if (values.includes(mapFilterMissingValue)) parts.push(['==', text, ''])
+  return ['any', ...parts] satisfies ExpressionSpecification
+}
 
 const conditionExpression = (condition: MapFilterCondition) => {
   const text = tagTextExpression(condition.key)
@@ -117,6 +157,8 @@ const conditionExpression = (condition: MapFilterCondition) => {
         ? (['any', listed, other] satisfies ExpressionSpecification)
         : other
     }
+    case 'list':
+      return listExpression(text, condition.values)
     case 'text':
       return [
         'in',

@@ -14,7 +14,7 @@ export type MapFilterKey = {
   key: string
   kind: z.infer<typeof mapFilterKeyKindSchema>
   label: string
-  /** The documented values (`enum`, `mixed`). */
+  /** The documented values (`enum`, `mixed`), the items (`list`). */
   values: { value: string; label: string }[]
   range?: MapFilterRange
   format: TopicDocAttributeFormat

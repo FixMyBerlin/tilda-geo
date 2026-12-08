@@ -51,6 +51,8 @@ export const data: MetaData = {
       // Override what the script derives from the data
       { key: 'Baujahr', kind: 'enum' },
       { key: 'Anzahl_Stellplätze1', min: 0, max: 100, step: 5 },
+      // Several values in one property: "Berlin-Dresden; Spreeradweg"
+      { key: 'routen_fernradweg', kind: 'list' },
     ],
   },
   configs: [ … ],
@@ -62,7 +64,8 @@ The upload script reads the values from the uploaded file and stores the result 
 - all values are numbers (also as a string like `"24.0"`) → `number`: a range slider with min, max and a step (1 for whole numbers up to a span of 500, else 1, 2 or 5 times a power of ten); `min`, `max` and `step` override these
 - up to 30 distinct values → `enum`: checkboxes with the sorted values
 - more → `text`: a text the value contains
-- `kind: 'enum' | 'text' | 'number'` overrides the guess
+- `kind: 'list'`, only when set → checkboxes with the sorted items of all values: a value is split at `;` and each item trimmed (`"Berlin-Dresden; Spreeradweg"` is `Berlin-Dresden` and `Spreeradweg`). A feature matches when one of its items is checked. Translations of the values (`<dataset id>--<key>=<value>`) are per item.
+- `kind: 'enum' | 'list' | 'text' | 'number'` overrides the guess
 
 A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 

@@ -59,9 +59,10 @@ const inspectorEnabledSchema = z.looseObject({
 
 /**
  * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
- * only), a text it contains (`text`), a range slider (`number`).
+ * only), checkboxes of the items of a value like `"a; b"` (`list`, static datasets only, see
+ * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`).
  */
-export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'text', 'number'])
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number'])
 
 export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
 
@@ -75,14 +76,15 @@ export const mapFilterRangeSchema = z.object({
 /** The `mapFilter` of a config as the upload script stores it, resolved against the data file. */
 const staticDatasetMapFilterSchema = z.object({
   keys: z.array(
-    z.object({
-      key: z.string(),
-      kind: staticDatasetMapFilterKindSchema,
-      /** `enum`: the distinct values of the data file, as the map compares them (`to-string`). */
-      values: z.array(z.string()).optional(),
-      /** `number` */
-      range: mapFilterRangeSchema.optional(),
-    }),
+    z.discriminatedUnion('kind', [
+      /**
+       * `enum`: the distinct values of the data file, as the map compares them (`to-string`).
+       * `list`: the distinct items of these values.
+       */
+      z.object({ key: z.string(), kind: z.enum(['enum', 'list']), values: z.array(z.string()) }),
+      z.object({ key: z.string(), kind: z.literal('text') }),
+      z.object({ key: z.string(), kind: z.literal('number'), range: mapFilterRangeSchema }),
+    ]),
   ),
 })
 

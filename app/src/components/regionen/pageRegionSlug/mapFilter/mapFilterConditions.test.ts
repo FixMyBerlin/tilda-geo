@@ -29,6 +29,11 @@ const keyIndex = new Map(
       kind: 'mixed',
       values: ['ALKIS', 'ARCore'].map((value) => ({ value, label: value })),
     }),
+    key({
+      key: 'routes',
+      kind: 'list',
+      values: ['Spree', 'Spreeradweg', 'Berlin-Dresden'].map((value) => ({ value, label: value })),
+    }),
     key({ key: 'name', kind: 'text' }),
     key({ key: 'width', kind: 'number', format: 'meter' }),
   ].map((entry) => [entry.key, entry]),
@@ -62,6 +67,12 @@ describe('mapFilterConditions', () => {
     ])
   })
 
+  test('a list tag takes its items and no "other"', () => {
+    expect(mapFilterConditions(keyIndex, { routes: ['Spree', 'nope', '*'] })).toEqual([
+      { kind: 'list', key: 'routes', values: ['Spree'] },
+    ])
+  })
+
   test('text is kept as typed, an empty one narrows nothing', () => {
     expect(mapFilterConditions(keyIndex, { name: { q: ' Haupt ' } })).toEqual([
       { kind: 'text', key: 'name', q: ' Haupt ' },
@@ -77,6 +88,10 @@ const features: Record<string, unknown>[] = [
   { surface: 'gravel', width: '3', name: '', width_source: '' },
   { surface: null, width: 'wide', name: 'HAUPTWEG' },
   { width: 0 },
+  { routes: 'Berlin-Dresden; Spreeradweg' },
+  { routes: 'Spreeradweg' },
+  { routes: ' Spree ;Berlin-Dresden ' },
+  { routes: 'Spree;;Berlin-Dresden' },
 ]
 
 const filters: Record<string, Parameters<typeof mapFilterConditions>[1]> = {
@@ -94,6 +109,10 @@ const filters: Record<string, Parameters<typeof mapFilterConditions>[1]> = {
   minMax: { width: { min: 0, max: 1 } },
   and: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'str' } },
   andNoMatch: { surface: ['asphalt'], width: { max: 2 } },
+  listItem: { routes: ['Spree'] },
+  listItems: { routes: ['Spreeradweg', 'Berlin-Dresden'] },
+  listMissing: { routes: [''] },
+  listMissingOrItem: { routes: ['', 'Spreeradweg'] },
 }
 
 describe('mapFilterExpression', () => {
@@ -125,14 +144,18 @@ describe('mapFilterExpression', () => {
       const conditions = mapFilterConditions(keyIndex, filters[name])
       return features.flatMap((tags, index) => (mapFilterMatches(conditions, tags) ? [index] : []))
     }
-    expect(selected('none')).toEqual([0, 1, 2, 3, 4, 5])
+    expect(selected('none')).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     expect(selected('twoValues')).toEqual([1, 2])
-    expect(selected('missing')).toEqual([0, 4, 5])
+    expect(selected('missing')).toEqual([0, 4, 5, 6, 7, 8, 9])
     expect(selected('other')).toEqual([2])
-    expect(selected('otherOrMissing')).toEqual([0, 2, 3, 4, 5])
+    expect(selected('otherOrMissing')).toEqual([0, 2, 3, 4, 5, 6, 7, 8, 9])
     expect(selected('text')).toEqual([1, 4])
     expect(selected('min')).toEqual([1, 3])
     expect(selected('minMax')).toEqual([2, 5])
     expect(selected('and')).toEqual([1])
+    expect(selected('listItem')).toEqual([8, 9])
+    expect(selected('listItems')).toEqual([6, 7, 8, 9])
+    expect(selected('listMissing')).toEqual([0, 1, 2, 3, 4, 5])
+    expect(selected('listMissingOrItem')).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
   })
 })

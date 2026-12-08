@@ -9,27 +9,41 @@ const staticIdPrefix = 'static-'
 
 export const isMapFilterStaticId = (datasetId: string) => datasetId.startsWith(staticIdPrefix)
 
-/** The keys of the dataset and their labels: the dataset's translations over the global ones. */
-const keysOfDataset = (
-  dataset: Pick<RegionDatasetUser, 'id' | 'inspector'>,
-  mapFilterKeys: NonNullable<RegionDatasetUser['mapFilter']>['keys'],
-) => {
-  const messages =
-    dataset.inspector.enabled && !dataset.inspector.disableTranslations
-      ? { ...translations, ...dataset.inspector.translations }
-      : {}
-  return mapFilterKeys.map(
-    ({ key, kind, values, range }) =>
+type StoredKey = NonNullable<RegionDatasetUser['mapFilter']>['keys'][number]
+
+/** The dataset's translations over the global ones; none when the inspector shows raw values. */
+const messagesOf = (dataset: Pick<RegionDatasetUser, 'inspector'>) =>
+  dataset.inspector.enabled && !dataset.inspector.disableTranslations
+    ? { ...translations, ...dataset.inspector.translations }
+    : {}
+
+/** What a kind adds to a key: the values with their labels, or the range. */
+const partsOfKind = (entry: StoredKey, valueLabel: (value: string) => string) => {
+  switch (entry.kind) {
+    case 'enum':
+    case 'list':
+      return {
+        values: entry.values.map((value) => ({ value, label: valueLabel(value) })),
+        format: 'string' as const,
+      }
+    case 'text':
+      return { values: [], format: 'string' as const }
+    case 'number':
+      return { values: [], range: entry.range, format: 'number' as const }
+  }
+}
+
+const keysOfDataset = (dataset: Pick<RegionDatasetUser, 'id' | 'inspector'>, keys: StoredKey[]) => {
+  const messages = messagesOf(dataset)
+  const label = (translationKey: string, fallback: string) =>
+    mapFilterLabel(messages, `${dataset.id}--${translationKey}`, fallback)
+  return keys.map(
+    (entry) =>
       ({
-        key,
-        kind,
-        label: mapFilterLabel(messages, `${dataset.id}--${key}--key`, key),
-        values: (values ?? []).map((value) => ({
-          value,
-          label: mapFilterLabel(messages, `${dataset.id}--${key}=${value}`, value),
-        })),
-        range,
-        format: kind === 'number' ? 'number' : 'string',
+        key: entry.key,
+        kind: entry.kind,
+        label: label(`${entry.key}--key`, entry.key),
+        ...partsOfKind(entry, (value) => label(`${entry.key}=${value}`, value)),
         subKeys: [],
       }) satisfies MapFilterKey,
   )
