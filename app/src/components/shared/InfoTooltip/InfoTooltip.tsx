@@ -1,53 +1,64 @@
+import {
+  autoUpdate,
+  flip,
+  FloatingPortal,
+  offset,
+  shift,
+  useDismiss,
+  useFloating,
+  useFocus,
+  useHover,
+  useInteractions,
+  useRole,
+} from '@floating-ui/react'
 import { InformationCircleIcon } from '@heroicons/react/20/solid'
-import { type ReactNode, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-
-const TOOLTIP_WIDTH = 320 // = w-80, for clamping at the right window edge
+import { type ReactNode, useState } from 'react'
 
 /**
  * Info icon with hover/focus tooltip. The tooltip is portaled to `document.body` and positioned
  * `fixed` — otherwise the Flächenfinder panel, a scroll container (`overflow-auto`), clips it;
- * a higher z-index doesn't help.
+ * a higher z-index doesn't help. It opens below the icon and flips above it when the viewport
+ * has too little space below.
  */
 export const InfoTooltip = ({ children }: { children: ReactNode }) => {
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null)
+  const [open, setOpen] = useState(false)
 
-  const show = () => {
-    const rect = triggerRef.current?.getBoundingClientRect()
-    if (!rect) return
-    setPosition({
-      top: rect.bottom + 6,
-      left: Math.max(8, Math.min(rect.left, window.innerWidth - TOOLTIP_WIDTH - 8)),
-    })
-  }
+  const { refs, floatingStyles, context } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    placement: 'bottom-start',
+    strategy: 'fixed',
+    whileElementsMounted: autoUpdate,
+    middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],
+  })
+
+  const hover = useHover(context, { move: false })
+  const focus = useFocus(context)
+  const dismiss = useDismiss(context)
+  const role = useRole(context, { role: 'tooltip' })
+  const { getReferenceProps, getFloatingProps } = useInteractions([hover, focus, dismiss, role])
 
   return (
     <>
       <button
-        ref={triggerRef}
         type="button"
         aria-label="Hinweis anzeigen"
-        onMouseEnter={show}
-        onMouseLeave={() => setPosition(null)}
-        onFocus={show}
-        onBlur={() => setPosition(null)}
         className="cursor-help text-gray-400 hover:text-gray-600"
+        {...getReferenceProps({ ref: refs.setReference })}
       >
         <InformationCircleIcon className="size-4" />
       </button>
 
-      {position &&
-        createPortal(
+      {open && (
+        <FloatingPortal>
           <div
-            role="tooltip"
-            style={{ top: position.top, left: position.left }}
-            className="pointer-events-none fixed z-50 w-80 rounded bg-gray-800 px-2 py-1.5 text-xs font-normal text-white shadow-lg"
+            className="pointer-events-none z-50 w-80 max-w-[calc(100vw-16px)] rounded bg-gray-800 px-2 py-1.5 text-xs font-normal text-white shadow-lg"
+            {...getFloatingProps({ ref: refs.setFloating, style: floatingStyles })}
           >
             {children}
-          </div>,
-          document.body,
-        )}
+          </div>
+        </FloatingPortal>
+      )}
     </>
   )
 }
