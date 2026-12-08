@@ -24,6 +24,13 @@ describe('classify_parking_conditions', function()
     assert.are.equal('no_stopping (Mo-Fr 07:00-18:00; Th 07:00-20:00)', result.condition_category)
   end)
 
+  it('writes the times with the commas of opening_hours', function()
+    local result = classify_parking_conditions({ ['restriction:conditional'] = 'no_stopping @ (Mo-Fr 07:00-09:00, 15:00-18:00)' }, 'assumed_free')
+    assert.are.equal('no_stopping (Mo-Fr 07:00-09:00,15:00-18:00)', result.condition_category)
+    result = classify_parking_conditions({ ['restriction:conditional'] = 'no_stopping @ (Mo-Fr 07:00-09:00,Sa 08:00-12:00)' }, 'assumed_free')
+    assert.are.equal('no_stopping (Mo-Fr 07:00-09:00, Sa 08:00-12:00)', result.condition_category)
+  end)
+
   it('creates residents condition_category for private access with zone', function()
     local tags = { access = 'private', zone = 'residential' }
     local result = classify_parking_conditions(tags, 'assumed_free')
