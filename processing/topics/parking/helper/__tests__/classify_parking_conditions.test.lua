@@ -162,6 +162,26 @@ describe('classify_parking_conditions', function()
       assert.are.same({ access = 'unknown' }, result.dropped_tags)
     end)
 
+    it('writes the access value and its condition in separate brackets', function()
+      local result = classify_parking_conditions({ ['access:conditional'] = 'no @ (Mo-Fr 07:00-18:00; Th 07:00-20:00)' }, 'assumed_free')
+      assert.are.equal('access_restriction (no) (Mo-Fr 07:00-18:00; Th 07:00-20:00)', result.condition_category)
+    end)
+
+    it('lists the access value without condition and each conditional value like maxspeed_details', function()
+      local result = classify_parking_conditions({ access = 'no', ['access:conditional'] = 'yes @ (Mo-Fr 07:00-14:30); delivery @ (Sa 06:00-10:00)' }, 'assumed_free')
+      assert.are.equal('access_restriction (delivery) (Sa 06:00-10:00);access_restriction (yes) (Mo-Fr 07:00-14:30);access_restriction (no)', result.condition_category)
+    end)
+
+    it('does not name a free access value as restriction', function()
+      local result = classify_parking_conditions({ access = 'yes', ['access:conditional'] = 'no @ (Tu 15:00-18:00)' }, 'assumed_free')
+      assert.are.equal('access_restriction (no) (Tu 15:00-18:00)', result.condition_category)
+    end)
+
+    it('leaves out unknown conditional access values', function()
+      local result = classify_parking_conditions({ ['access:conditional'] = 'foo @ (Tu 15:00-18:00)' }, 'assumed_free')
+      assert.are.equal('access_restriction (Tu 15:00-18:00)', result.condition_category)
+    end)
+
     it('keeps access_restriction without detail for unknown access values', function()
       local result = classify_parking_conditions({ access = 'restricted' }, 'assumed_free')
       assert.are.equal('access_restriction', result.condition_category)
