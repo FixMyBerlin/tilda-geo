@@ -445,12 +445,17 @@ local function classify(tags, default_category)
   then
     if access == 'private' and not access_cond then
       condition_class = add_condition_class(condition_class, 'private')
-    elseif access and access_cond then
-      condition_class = add_condition_class(condition_class, 'access_restriction', access_detail and (access_detail .. ', ' .. access_cond) or access_cond)
-    elseif access then
-      condition_class = add_condition_class(condition_class, 'access_restriction', access_detail)
-    elseif access_cond then
-      condition_class = add_condition_class(condition_class, 'access_restriction', access_cond)
+    else
+      -- Like `maxspeed_details`: the value without condition, then one class per value with its own condition,
+      -- e.g. `access_restriction (no);access_restriction (yes) (Mo-Fr 07:00-14:30)`
+      if access and not is_free_access(access) then
+        condition_class = add_condition_class(condition_class, 'access_restriction', access_detail)
+      end
+      for _, entry in ipairs(access_conditional or {}) do
+        -- Unknown values are not shown, like `access_detail`
+        local value = (is_free_access(entry.value) or DETAIL_TOKENS.is_known_access(entry.value)) and entry.value or nil
+        condition_class = add_condition_class(condition_class, 'access_restriction', value and (value .. ') (' .. entry.condition) or entry.condition)
+      end
     end
   end
 
