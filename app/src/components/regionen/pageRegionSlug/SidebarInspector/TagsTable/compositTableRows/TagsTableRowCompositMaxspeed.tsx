@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useIntl } from 'react-intl'
 import { isDev } from '@/components/shared/utils/isEnv'
 import { getInspectorValueTranslationKey } from '@/data/topicDocs/inspector'
@@ -6,6 +7,8 @@ import { ConditionalFormattedValue } from '../translations/ConditionalFormattedV
 import { ValueDisclosure, ValueDisclosureButton, ValueDisclosurePanel } from '../ValueDisclosure'
 import { type MaxspeedProperties, maxspeedSummary } from './maxspeedSummary'
 import type { CompositTableRow } from './types'
+
+const MaxspeedWeekChart = lazy(() => import('./MaxspeedWeekChart'))
 
 export const tableKeyMaxspeed = 'composit_maxspeed'
 export const TagsTableRowCompositMaxspeed = ({
@@ -28,11 +31,12 @@ export const TagsTableRowCompositMaxspeed = ({
     label,
     formatNumber,
   )
+  const details = maxspeedProperties.maxspeed_details
 
   return (
     <TagsTableRow key={tagKey} sourceId={sourceId} tagKey="maxspeed">
       <ValueDisclosure>
-        <ValueDisclosureButton hasBody={hasDaySpeed}>
+        <ValueDisclosureButton hasBody={hasDaySpeed || Boolean(details)}>
           <div
             title={
               isDev
@@ -51,6 +55,15 @@ export const TagsTableRowCompositMaxspeed = ({
           </div>
         </ValueDisclosureButton>
         <ValueDisclosurePanel>
+          {details && (
+            <Suspense>
+              <MaxspeedWeekChart
+                details={details}
+                formatNumber={formatNumber}
+                directionLabel={(direction) => label('maxspeed_conditional_direction', direction)}
+              />
+            </Suspense>
+          )}
           {hasDaySpeed && (
             <>
               <p>
