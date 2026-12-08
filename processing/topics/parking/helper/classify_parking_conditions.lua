@@ -594,8 +594,8 @@ local function classify(tags, default_category)
   condition_class = subtract_time_ranges(condition_class) or condition_class
   condition_class = sort_condition_class(condition_class) or condition_class
 
-  -- Outside of the times, parking on the street is free: when every class holds a time, the free class comes last,
-  -- e.g. `no_stopping (Mo-Fr 07:00-09:00);mixed (Mo-Fr 09:00-20:00);assumed_free`.
+  -- Outside of the times, parking on the street is free (OSM rule for parking without a tag, so not `assumed_free`):
+  -- when every class holds a time, the free class comes last, e.g. `no_stopping (Mo-Fr 07:00-09:00);mixed (Mo-Fr 09:00-20:00);free`.
   -- Not for `assumed_private`, it ranks above `paid` and would change the colour of the parking.
   local function has_time(class)
     for group in class:gmatch('%(([^()]*)%)') do
@@ -614,7 +614,7 @@ local function classify(tags, default_category)
       end
     end
     if all_timed then
-      table.insert(condition_class, fee == 'no' and 'free' or 'assumed_free')
+      table.insert(condition_class, 'free')
     end
   end
 

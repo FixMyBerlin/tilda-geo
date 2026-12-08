@@ -17,11 +17,11 @@ describe('classify_parking_conditions', function()
   it('keeps the `;` between the rules of a condition', function()
     local tags = { fee = 'yes', ['fee:conditional'] = 'no @ (Mo-Fr 18:00-24:00;Sa,Su 00:00-24:00)' }
     local result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal('paid (Mo-Fr 00:00-18:00);assumed_free', result.condition_category)
+    assert.are.equal('paid (Mo-Fr 00:00-18:00);free', result.condition_category)
 
     tags = { restriction = 'no_stopping', ['restriction:conditional'] = 'no_stopping @ (Mo-Fr 07:00-18:00; Th 07:00-20:00)' }
     result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal('no_stopping (Mo-Fr 07:00-18:00; Th 07:00-20:00);assumed_free', result.condition_category)
+    assert.are.equal('no_stopping (Mo-Fr 07:00-18:00; Th 07:00-20:00);free', result.condition_category)
   end)
 
   describe('free parking outside of the times', function()
@@ -149,14 +149,14 @@ describe('classify_parking_conditions', function()
 
     it('keeps the interval of a conditional maxstay with an unknown value', function()
       local result = classify_parking_conditions({ ['maxstay:conditional'] = 'kurz @ (Mo-Fr 08:00-18:00)' }, 'assumed_free')
-      assert.are.equal('time_limited (Mo-Fr 08:00-18:00);assumed_free', result.condition_category)
+      assert.are.equal('time_limited (Mo-Fr 08:00-18:00);free', result.condition_category)
       assert.are.same({ ['maxstay:conditional'] = 'kurz @ (Mo-Fr 08:00-18:00)' }, result.dropped_tags)
     end)
 
     it('rewrites weekday and time spelling and reports the tag', function()
       local value = 'no_stopping @ (Mo-FR 7:00-9:00)'
       local result = classify_parking_conditions({ ['restriction:conditional'] = value }, 'assumed_free')
-      assert.are.equal('no_stopping (Mo-Fr 07:00-09:00);assumed_free', result.condition_category)
+      assert.are.equal('no_stopping (Mo-Fr 07:00-09:00);free', result.condition_category)
       assert.are.same({ ['restriction:conditional'] = value }, result.rewritten_tags)
     end)
 
@@ -181,7 +181,7 @@ describe('classify_parking_conditions', function()
 
     it('writes the access value and its condition in separate brackets', function()
       local result = classify_parking_conditions({ ['access:conditional'] = 'no @ (Mo-Fr 07:00-18:00; Th 07:00-20:00)' }, 'assumed_free')
-      assert.are.equal('access_restriction (no) (Mo-Fr 07:00-18:00; Th 07:00-20:00);assumed_free', result.condition_category)
+      assert.are.equal('access_restriction (no) (Mo-Fr 07:00-18:00; Th 07:00-20:00);free', result.condition_category)
     end)
 
     it('lists the access value without condition and each conditional value like maxspeed_details', function()
@@ -191,12 +191,12 @@ describe('classify_parking_conditions', function()
 
     it('does not name a free access value as restriction', function()
       local result = classify_parking_conditions({ access = 'yes', ['access:conditional'] = 'no @ (Tu 15:00-18:00)' }, 'assumed_free')
-      assert.are.equal('access_restriction (no) (Tu 15:00-18:00);assumed_free', result.condition_category)
+      assert.are.equal('access_restriction (no) (Tu 15:00-18:00);free', result.condition_category)
     end)
 
     it('leaves out unknown conditional access values', function()
       local result = classify_parking_conditions({ ['access:conditional'] = 'foo @ (Tu 15:00-18:00)' }, 'assumed_free')
-      assert.are.equal('access_restriction (Tu 15:00-18:00);assumed_free', result.condition_category)
+      assert.are.equal('access_restriction (Tu 15:00-18:00);free', result.condition_category)
     end)
 
     it('keeps access_restriction without detail for unknown access values', function()
@@ -228,7 +228,7 @@ describe('classify_parking_conditions', function()
   it('handles conditional time in restriction', function()
     local tags = { ['restriction:conditional'] = 'loading_only @ (Mo-Sa 11:00-21:00)' }
     local result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal(result.condition_category, 'loading (Mo-Sa 11:00-21:00);assumed_free')
+    assert.are.equal(result.condition_category, 'loading (Mo-Sa 11:00-21:00);free')
   end)
 
   it('combines multiple condition classes and applies subtract/sort pipeline', function()
@@ -237,7 +237,7 @@ describe('classify_parking_conditions', function()
       ['restriction:conditional'] = 'no_parking @ (Mo-Fr 08:00-18:00); loading_only @ (Mo-Fr 12:00-14:00)',
     }
     local result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal(result.condition_category, 'no_parking (Mo-Fr 08:00-18:00);loading (Mo-Fr 12:00-14:00);assumed_free')
+    assert.are.equal(result.condition_category, 'no_parking (Mo-Fr 08:00-18:00);loading (Mo-Fr 12:00-14:00);free')
   end)
 
   it('does not add redundant no_parking when residential zone already classifies as residents (none @ residents)', function()
@@ -247,7 +247,7 @@ describe('classify_parking_conditions', function()
       ['restriction:conditional'] = 'no_parking @ (Mo-Fr 08:00-18:00); none @ residents',
     }
     local result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal(result.condition_category, 'residents (Mo-Fr 08:00-18:00);assumed_free')
+    assert.are.equal(result.condition_category, 'residents (Mo-Fr 08:00-18:00);free')
     assert.is_nil(string.match(result.condition_category, ';no_parking'))
   end)
 
@@ -261,7 +261,7 @@ describe('classify_parking_conditions', function()
   it('reads maxstay with @ (missing :conditional) like maxstay:conditional', function()
     local tags = { maxstay = '1 hour @ (Mo-Fr 08:00-18:00, Sa 08:00-14:00)' }
     local result = classify_parking_conditions(tags, 'assumed_free')
-    assert.are.equal(result.condition_category, 'time_limited (1 hour) (Mo-Fr 08:00-18:00, Sa 08:00-14:00);assumed_free')
+    assert.are.equal(result.condition_category, 'time_limited (1 hour) (Mo-Fr 08:00-18:00, Sa 08:00-14:00);free')
   end)
   it('sets condition_category=invalid and reports malformed conditional values (strict)', function()
     local tags = {
