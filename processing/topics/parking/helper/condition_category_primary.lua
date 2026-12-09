@@ -40,7 +40,7 @@ local PRIORITY = {
   'invalid',
 }
 
----@param condition_category string|nil `;`-separated segments, each `base` or `base (detail)`
+---@param condition_category string|nil `;`-separated segments, each `base` or `base (detail)`; a `;` inside the brackets belongs to the detail
 ---@return string
 local function condition_category_primary(condition_category)
   if condition_category == nil then
@@ -49,8 +49,8 @@ local function condition_category_primary(condition_category)
 
   ---@type table<string, boolean>
   local bases = {}
-  for segment in string.gmatch(condition_category, '[^;]+') do
-    local base = segment:match('^%s*(.-)%s*$'):gsub(' %(.*$', ''):match('^%s*(.-)%s*$')
+  for segment in string.gmatch(condition_category:gsub('%b()', ''), '[^;]+') do
+    local base = segment:match('^%s*(.-)%s*$')
     if base ~= '' then
       bases[base] = true
     end
