@@ -5,7 +5,7 @@ export const advisory_or_exclusive__mapillary: CampaignType = {
   title: 'Schutzstreifen oder Angebotsstreifen? (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Diese Kampagne enthält Radinfrastruktur auf der Fahrbahn bei der die Angabe fehlt, ob es sich um einen Schutzstreifen oder Angebotsstreifen handelt.',

@@ -1,4 +1,8 @@
-import { getDescriptionForInspectorTag } from '@/data/topicDocs/inspector'
+import { useIntl } from 'react-intl'
+import {
+  getDescriptionForInspectorTag,
+  getDescriptionFromInspectorTranslations,
+} from '@/data/topicDocs/inspector'
 import type { TagsTableRowProps } from './TagsTableRow'
 import { ConditionalFormattedValue } from './translations/ConditionalFormattedValue'
 import { renderTranslationHtml } from './translations/renderTranslationHtml'
@@ -10,8 +14,12 @@ export const TagsTableRowValueWithTooltip = ({
   tagValue,
   children,
 }: TagsTableRowProps) => {
-  // Prefer value-level topic-doc descriptions; fall back to key-level (e.g. `length`).
-  const description = getDescriptionForInspectorTag(sourceId, tagKey, tagValue)
+  const { messages } = useIntl()
+  // Prefer value-level topic-doc descriptions; fall back to key-level (e.g. `length`). Static
+  // datasets have no topic doc and bring their hints as `--description` translations.
+  const description =
+    getDescriptionForInspectorTag(sourceId, tagKey, tagValue) ??
+    getDescriptionFromInspectorTranslations(messages, sourceId, tagKey, tagValue)
 
   const valueContent =
     tagValue != null ? (

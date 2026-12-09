@@ -7,6 +7,8 @@ export const generatePMTilesFile = (
   inputFullFile: string,
   outputFolder: string,
   precision: Extract<MetaData, { dataSourceType: 'local' }>['geometricPrecision'],
+  minZoom: number = 7,
+  tileEncoding?: 'mlt' | 'mvt',
 ) => {
   const outputFilename = path.parse(inputFullFile).name
   const outputFullFile = path.join(outputFolder, `${outputFilename}.pmtiles`)
@@ -31,7 +33,7 @@ export const generatePMTilesFile = (
 
   console.log(
     `  Generating PMTiles file "${outputFullFile}"...`,
-    precision ? styleText('yellow', JSON.stringify({ maxZoom })) : '',
+    precision || minZoom !== 7 ? styleText('yellow', JSON.stringify({ minZoom, maxZoom })) : '',
   )
 
   // NOTE IMPROVEMENT: Check out https://github.com/amandasaurus/waterwaymap.org/blob/main/functions.sh#L20-L33
@@ -50,8 +52,8 @@ export const generatePMTilesFile = (
     '--force',
     '--layer=default',
     // CONFIG:
-    // Lowest zoom level for which tiles are generated (default `0`) (`6` is all of Germany on a Laptop, `8` is a litte smaller than a State in Germany)
-    '--minimum-zoom=7',
+    // Lowest zoom level for which tiles are generated (tippecanoe default `0`, ours `7`, see `minZoom` in meta.ts) (`6` is all of Germany on a Laptop, `8` is a litte smaller than a State in Germany)
+    `--minimum-zoom=${minZoom}`,
     // https://github.com/felt/tippecanoe#zoom-levels
     // The automatic --maximum-zoom didn't have the required precision.
     // Instead, we force a maximum-zoom of at least 15 (https://github.com/felt/tippecanoe#zoom-levels) … or higher.
@@ -81,26 +83,29 @@ export const generatePMTilesFile = (
     '--drop-densest-as-needed',
     // https://github.com/felt/tippecanoe#zoom-levels
     '--extend-zooms-if-still-dropping',
+    // MapLibre Tiles (MLT) instead of Mapbox Vector Tiles (MVT) only with `tileEncoding: 'mlt'` in meta.ts,
+    // see https://github.com/birkskyum/manby#maplibre-tiles. Other apps that load our PMTiles cannot read MLT yet.
+    // The PMTiles header gets tile type MLT; the patched pmtiles package (`patches/pmtiles@4.4.1.patch`) passes it to MapLibre as `encoding: 'mlt'`
+    // Default `--mlt-profile=web` (MapLibre GL JS 5.12+). With gzip it makes the smallest files on our data;
+    // `min-size` (FSST, FastPFOR) only wins without gzip, and then the files are larger.
+    ...(tileEncoding === 'mlt' ? ['--tile-format=mlt'] : []),
     inputFullFile,
   ]
 
-  // Host PATH tippecanoe (brew locally). Do not docker-run this from the app.
-  // See app/README.md#host-binaries-local-vs-server
-  const { success, exitCode, stdout, stderr } = Bun.spawnSync(['tippecanoe', ...parameters], {
+  // Host PATH manby (cargo locally), which takes tippecanoe's options. tippecanoe cannot write MLT.
+  // Do not docker-run this from the app. See app/README.md#host-binaries-local-vs-server
+  const { success, exitCode, stdout, stderr } = Bun.spawnSync(['manby', ...parameters], {
     stdout: 'pipe',
     stderr: 'pipe',
   })
   if (!success) {
-    console.error(
-      styleText('red', '  ERROR: tippecanoe failed. This needs to be fixed manually!'),
-      {
-        success,
-        exitCode,
-        stdout: stdout.toString(),
-        stderr: stderr.toString(),
-        command: `tippecanoe ${parameters.join(' ')}`,
-      },
-    )
+    console.error(styleText('red', '  ERROR: manby failed. This needs to be fixed manually!'), {
+      success,
+      exitCode,
+      stdout: stdout.toString(),
+      stderr: stderr.toString(),
+      command: `manby ${parameters.join(' ')}`,
+    })
   }
 
   return outputFullFile

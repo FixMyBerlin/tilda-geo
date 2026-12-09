@@ -1,14 +1,11 @@
 import { PlusIcon } from '@heroicons/react/24/outline'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useMapActions } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapState'
 import { useFeaturesParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/useFeaturesParam'
 import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useRegion'
 import { frenchQuote } from '@/components/shared/text/Quotes'
 import { Tooltip } from '@/components/shared/Tooltip/Tooltip'
-import {
-  reviewEntriesQueryOptions,
-  reviewListsQueryOptions,
-} from '@/server/regions/regionQueryOptions'
+import { reviewEntriesQueryOptions } from '@/server/regions/regionQueryOptions'
 import { ModeFilterBar } from '../ModeFilterBar'
 import { ModeFilterSelect, modeFilterIcons } from '../ModeFilterSelect'
 import { ModePanel } from '../ModePanel'
@@ -18,11 +15,16 @@ import { useModeDetailSelection } from '../useModeDetailSelection'
 import { ReviewEntryDetail } from './detail/ReviewEntryDetail'
 import { ReviewEntryDetailActions } from './detail/ReviewEntryDetailActions'
 import { ReviewEntryNew } from './new/ReviewEntryNew'
+import { deriveReviewPropertyFilterKeys } from './reviewEntryPropertyFilters'
 import { ReviewListManageMenu, ReviewListSelect } from './ReviewListSelect'
-import { REVIEW_STATUS_FILTER_OPTIONS } from './reviewListsModeFilters'
+import { reviewStatusFilterOptions } from './reviewListsModeFilters'
 import { ReviewListsModeList } from './ReviewListsModeList'
+import { ReviewListsModeListCount } from './ReviewListsModeListCount'
+import { ReviewPropertyFilters } from './ReviewPropertyFilters'
 import { useReviewListCommands } from './useReviewListCommands'
 import { useReviewListsModeParam } from './useReviewListsModeParam'
+import { useReviewListStatusStyles } from './useReviewListStatusStyles'
+import { useSelectedReviewList } from './useSelectedReviewList'
 
 export const PageModeReviewLists = () => {
   const region = useRegion()
@@ -31,17 +33,18 @@ export const PageModeReviewLists = () => {
   const { selected, clearModeDetail } = useModeDetailSelection()
   const { reviewListsMode, setReviewListsModeParam } = useReviewListsModeParam()
 
-  // Primed by the route loader (ensureQueryData), so this suspends only on hard refresh races
-  // and cooperates with the route pendingComponent.
-  const { data: listsData } = useSuspenseQuery(reviewListsQueryOptions(region.slug))
-  const lists = listsData.lists
-  const selectedListId = reviewListsMode.key ?? lists[0]?.id
-  const selectedList = lists.find((list) => list.id === selectedListId)
-
-  const { data: entriesData, isLoading } = useQuery({
+  const { lists, selectedListId, selectedList } = useSelectedReviewList()
+  const statusStyles = useReviewListStatusStyles()
+  // The query directly, not `useReviewListEntries`: that one follows the map viewport.
+  const { data: entriesData } = useQuery({
     ...reviewEntriesQueryOptions(region.slug, selectedListId),
     enabled: selectedListId !== undefined,
   })
+  const propertyFilterKeys = deriveReviewPropertyFilterKeys(
+    (entriesData?.featureCollection.features ?? []).map(
+      (feature: { properties: { data?: Record<string, string> } }) => feature.properties.data,
+    ),
+  )
 
   const search = reviewListsMode.search ?? ''
   const extent = reviewListsMode.extent ?? 'view'
@@ -49,13 +52,13 @@ export const PageModeReviewLists = () => {
   const updateFilter = (patch: Partial<typeof reviewListsMode>) =>
     setReviewListsModeParam({ ...reviewListsMode, ...patch })
 
-  const features = entriesData?.featureCollection.features ?? []
-
   const onSelectList = (list: number) =>
     setReviewListsModeParam({
       ...reviewListsMode,
       key: list === lists[0]?.id ? undefined : list,
       move: undefined,
+      // Property filters belong to the keys of one list.
+      by: undefined,
     })
 
   const reviewListCommands = useReviewListCommands({
@@ -63,6 +66,13 @@ export const PageModeReviewLists = () => {
     lists,
     selectedListId,
     onSelect: onSelectList,
+    onDeleted: () =>
+      setReviewListsModeParam({
+        ...reviewListsMode,
+        key: undefined,
+        move: undefined,
+        by: undefined,
+      }),
   })
 
   const isComposing = reviewListsMode.new === true
@@ -157,6 +167,7 @@ export const PageModeReviewLists = () => {
           search={search}
           onSearchChange={(value) => updateFilter({ search: value || undefined })}
           searchPlaceholder="Einträge durchsuchen…"
+          countLabel={<ReviewListsModeListCount />}
           extent={extent}
           onExtentChange={(next) => setReviewListsModeParam({ ...reviewListsMode, extent: next })}
         >
@@ -164,20 +175,27 @@ export const PageModeReviewLists = () => {
             label="Status"
             icon={modeFilterIcons.status}
             value={reviewListsMode.status ?? 'all'}
-            options={REVIEW_STATUS_FILTER_OPTIONS}
+            options={reviewStatusFilterOptions(statusStyles)}
             onChange={(value) =>
               updateFilter({
                 status: value === 'all' ? undefined : value,
               })
             }
           />
+          {/* Only with the entries: before, every condition of the URL would look unknown. */}
+          {selectedListId !== undefined && entriesData ? (
+            <ReviewPropertyFilters
+              key={selectedListId}
+              listId={selectedListId}
+              filterKeys={propertyFilterKeys}
+              conditions={reviewListsMode.by}
+              onChange={(by) => updateFilter({ by })}
+            />
+          ) : null}
         </ModeFilterBar>
       }
     >
       <ReviewListsModeList
-        features={features}
-        isLoading={isLoading}
-        selectedListId={selectedListId}
         onOpenNewEntry={openNewEntry}
         onOpenUpload={reviewListCommands.openUploadModal}
       />

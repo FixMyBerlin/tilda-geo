@@ -18,12 +18,13 @@ import {
 } from '../modePanel.const'
 import { ModePanelEmpty } from '../ModePanelEmpty'
 import { ModeCommentsPill } from '../ModePanelPill'
-import { useMapExtentFilter, type ModeListExtent } from '../useMapExtentFilter'
+import type { ModeListExtent } from '../useMapExtentFilter'
 import { notesListItemId } from './notesListHoverId'
 import type { NotesModeListEntry } from './notesModeListEntry'
 import type { NotesSelection } from './notesSelection'
 import { NotesOpenClosedIcon } from './notesStatusBadge'
 import { OsmNotesLimitNotice } from './OsmNotesLimitNotice'
+import { useVisibleNotesEntries } from './useVisibleNotesEntries'
 
 const NOTES_TABLE_COLUMNS = [
   { id: 'title', label: 'Titel', className: 'w-[28%]' },
@@ -60,8 +61,7 @@ export const NotesModeList = ({
 }: Props) => {
   const { mainMap } = useMap()
   const { featuresParam, setFeaturesParam } = useFeaturesParam()
-  const passesExtent = useMapExtentFilter(showingOsm ? 'all' : (extent ?? 'view'))
-  const visibleEntries = entries.filter((entry) => passesExtent(entry.coordinates))
+  const visibleEntries = useVisibleNotesEntries(entries, showingOsm, extent)
 
   const activeIds = new Set(
     (featuresParam ?? []).map((feature) => `${feature.sourceId}-${feature.id}`),
@@ -115,10 +115,11 @@ export const NotesModeList = ({
                       status={entry.status}
                       className="size-5 shrink-0 text-teal-700"
                     />
-                    <span className="flex min-w-0 items-baseline gap-1.5">
+                    {/* Inline text flow: the author follows the last word of a wrapped title. */}
+                    <span className="min-w-0">
                       <span className={modePanelListTitleClassName}>{entry.title}</span>
                       {entry.subtitle ? (
-                        <span className={`min-w-0 truncate ${modePanelListMetaClassName}`}>
+                        <span className={`ml-1.5 ${modePanelListMetaClassName}`}>
                           {entry.subtitle}
                         </span>
                       ) : null}
@@ -127,13 +128,6 @@ export const NotesModeList = ({
                   </div>
                   <ModeCommentsPill count={entry.commentCount} />
                 </div>
-                {entry.commentPreview && (
-                  <div
-                    className={`mt-0.5 line-clamp-2 pl-6.5 italic ${modePanelListBodyClassName}`}
-                  >
-                    {entry.commentPreview}
-                  </div>
-                )}
               </ModeListItem>
             )
           })}

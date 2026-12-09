@@ -8,6 +8,8 @@ minimumReleaseAgeExcludes = [
   "@osm-editor-kit/street-imagery",
   "@osm-editor-kit/street-imagery-react",
   "@osm-editor-kit/react-map-gl-draw",
+  # Temporary: 1.163.0 (2026-12-05) adds no-unselected-router-state. Remove after 2026-12-10.
+  "@tanstack/eslint-plugin-router",
 ]
 
 # Global virtual store — requires isolated linker. Reinstall after changing: rm -rf node_modules && bun install

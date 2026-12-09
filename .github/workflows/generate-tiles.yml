@@ -41,4 +41,4 @@ jobs:
             echo "Restarting `processing` container"
             cd /srv/
             docker compose down processing
-            WAIT_FOR_FRESH_DATA=1 SKIP_DOWNLOAD=0 PROCESSING_DIFFING_MODE="${{ inputs.PROCESSING_DIFFING_MODE || 'off' }}" docker compose up -d processing
+            SKIP_DOWNLOAD=0 PROCESSING_DIFFING_MODE="${{ inputs.PROCESSING_DIFFING_MODE || 'off' }}" docker compose up -d processing

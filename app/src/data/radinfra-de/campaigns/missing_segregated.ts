@@ -5,7 +5,7 @@ export const missing_segregated: CampaignType = {
   title: 'Gemeinsame oder getrennte Führung?',
   pubDate: new Date('2024-09-20T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'hidden',
   description:
     'Diese Kampagne enthält Wege, die sowohl von Fahrrad- als auch Fußverkehr genutzt werden. Es fehlt aber die Angabe, ob eine Trennung der Verkehrsformen vorliegt.',

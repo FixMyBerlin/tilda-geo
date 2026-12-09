@@ -14,8 +14,8 @@ const docsSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/_pages/docs/$tableName')({
-  ssr: true,
   validateSearch: (search) => docsSearchSchema.parse(search),
+  ssr: true,
   loaderDeps: ({ search: { r } }) => ({ r }),
   loader: async ({ params, deps }) => {
     const tableNameSchema = z.enum(exportApiIdentifier)

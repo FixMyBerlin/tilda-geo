@@ -13,8 +13,8 @@ import { ModeCommentComposer } from '../../ModeCommentComposer'
 import { modePanelMutedClassName, modePanelTintHairlineTopClassName } from '../../modePanel.const'
 import { REVIEW_ENTRY_MOVE_COLOR, REVIEW_ENTRY_MOVE_COLOR_LABEL } from '../reviewEntryMapColors'
 import { REVIEW_ENTRY_SOURCE_DETAIL_LABEL } from '../reviewEntrySourceLabel'
-import { STATUS_LABEL } from '../reviewListsModeFilters'
 import { useReviewListsModeValue } from '../useReviewListsModeParam'
+import { useReviewListStatusStyles } from '../useReviewListStatusStyles'
 import { ReviewEntryButtonGroup } from './ReviewEntryButtonGroup'
 import { ReviewEntryChecklist } from './ReviewEntryChecklist'
 import { ReviewEntryComment } from './ReviewEntryComment'
@@ -22,15 +22,12 @@ import { ReviewEntryProperties } from './ReviewEntryProperties'
 
 type Props = { entryId: number }
 
-const STATUS_OPTIONS = Object.values(ReviewEntryStatus).map(
-  (status) => [status, STATUS_LABEL[status]] as const,
-)
-
 export const ReviewEntryDetail = ({ entryId }: Props) => {
   const regionSlug = useRegionSlug()
 
   const { move: isMoveArmed } = useReviewListsModeValue()
   const queryClient = useQueryClient()
+  const statusStyles = useReviewListStatusStyles()
 
   const queryKey = ['review-lists', 'getReviewEntry', { regionSlug, entryId }] as const
   const { data: entry, isError } = useQuery({
@@ -106,7 +103,9 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
 
         <ReviewEntryButtonGroup
           label="Status"
-          options={STATUS_OPTIONS}
+          options={Object.values(ReviewEntryStatus).map(
+            (status) => [status, statusStyles[status].label] as const,
+          )}
           value={entry.status}
           onSelect={(status) => setStatus.mutate(status)}
           disabled={setStatus.isPending}

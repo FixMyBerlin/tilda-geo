@@ -13,39 +13,44 @@ import {
   reviewHighlightCirclePaint,
   reviewHighlightLinePaint,
 } from '@/components/regionen/pageRegionSlug/modes/reviewLists/reviewHighlightPaint'
+import { matchesReviewListFilters } from '@/components/regionen/pageRegionSlug/modes/reviewLists/reviewListsModeFilters'
 import { useReviewListsModeValue } from '@/components/regionen/pageRegionSlug/modes/reviewLists/useReviewListsModeParam'
+import { useReviewListStatusStyles } from '@/components/regionen/pageRegionSlug/modes/reviewLists/useReviewListStatusStyles'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'
 import {
   reviewEntriesQueryOptions,
   reviewListsQueryOptions,
 } from '@/server/regions/regionQueryOptions'
+import type { ReviewListStatusStyles } from '@/shared/reviewLists/reviewListStatusStyles'
 import {
   reviewEntriesHitareaLayerId,
   reviewEntriesLayerId,
   reviewEntriesSourceId,
 } from './reviewEntriesLayers.const'
 
-// Status → color (matches the panel pills).
-const STATUS_COLOR: ExpressionSpecification = [
+// Status → color of the list (matches the panel pills).
+const statusColor = (styles: ReviewListStatusStyles): ExpressionSpecification => [
   'match',
   ['get', 'status'],
   'OK',
-  '#16a34a', // green-600
+  styles.OK.color,
   'PROBLEM',
-  '#dc2626', // red-600
-  '#6b7280', // gray-500 (OPEN / default)
+  styles.PROBLEM.color,
+  styles.OPEN.color,
 ]
 
 /**
  * Map source + layers for the review lists mode. Renders the selected list's entries (points,
- * lines, polygons, and their Multi* variants) from a GeoJSON source, colored by status. Only
+ * lines, polygons, and their Multi* variants) that pass the list filters from a GeoJSON source,
+ * colored by status. Only
  * active in the review lists mode.
  */
 export const SourcesLayersReviewEntries = () => {
   const currentMode = useCurrentMode()
   const regionSlug = useRegionSlug()
-  const { key, new: isComposing, move: isMoveArmed } = useReviewListsModeValue()
+  const reviewListsMode = useReviewListsModeValue()
+  const { key, new: isComposing, move: isMoveArmed } = reviewListsMode
   const { featuresParam } = useFeaturesParam()
   const hoveredListItem = useHoveredListItem()
   const hoveredMapItemId = useHoveredMapItemId()
@@ -55,6 +60,7 @@ export const SourcesLayersReviewEntries = () => {
     enabled: currentMode.isReviewLists,
   })
   const activeListId = key ?? lists?.lists[0]?.id
+  const statusStyles = useReviewListStatusStyles()
 
   const { data } = useQuery({
     ...reviewEntriesQueryOptions(regionSlug, activeListId),
@@ -72,6 +78,19 @@ export const SourcesLayersReviewEntries = () => {
     (id) => id !== editingId,
   )
 
+  // Same filters as the list (without the map extent). Selected entries stay, so the open
+  // detail keeps its geometry on the map after a filter change.
+  const featureCollection = {
+    ...data.featureCollection,
+    features: data.featureCollection.features.filter(
+      (feature) =>
+        selectedIds.includes(feature.properties.id) ||
+        matchesReviewListFilters(feature.properties, reviewListsMode),
+    ),
+  }
+
+  const statusColorExpression = statusColor(statusStyles)
+
   const notEditing = (filter: ExpressionSpecification) =>
     editingId === undefined
       ? filter
@@ -79,12 +98,7 @@ export const SourcesLayersReviewEntries = () => {
 
   return (
     <>
-      <Source
-        id={reviewEntriesSourceId}
-        type="geojson"
-        data={data.featureCollection}
-        promoteId="id"
-      />
+      <Source id={reviewEntriesSourceId} type="geojson" data={featureCollection} promoteId="id" />
       {/* Selection and hover use the same shadow under status colors. */}
       <Layer
         id={`${reviewEntriesLayerId}-halo-area`}
@@ -130,7 +144,7 @@ export const SourcesLayersReviewEntries = () => {
         source={reviewEntriesSourceId}
         type="fill"
         filter={notEditing(['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]])}
-        paint={{ 'fill-color': STATUS_COLOR, 'fill-opacity': 0.25 }}
+        paint={{ 'fill-color': statusColorExpression, 'fill-opacity': 0.25 }}
       />
       <Layer
         id={`${reviewEntriesLayerId}-line`}
@@ -142,7 +156,7 @@ export const SourcesLayersReviewEntries = () => {
           ['geometry-type'],
           ['literal', ['LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']],
         ])}
-        paint={{ 'line-color': STATUS_COLOR, 'line-width': 2 }}
+        paint={{ 'line-color': statusColorExpression, 'line-width': 2 }}
       />
       <Layer
         id={reviewEntriesLayerId}
@@ -152,7 +166,7 @@ export const SourcesLayersReviewEntries = () => {
         filter={notEditing(['in', ['geometry-type'], ['literal', ['Point', 'MultiPoint']]])}
         paint={{
           'circle-radius': 6,
-          'circle-color': STATUS_COLOR,
+          'circle-color': statusColorExpression,
           'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 1.5,
         }}

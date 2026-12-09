@@ -63,6 +63,10 @@ attributes:
         label: Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße
       - value: track
         label: Wald- / Feldweg
+      - value: trunk
+        label: Kraftfahrstraße
+      - value: trunk_link
+        label: Kraftfahrstraßen-Anschluss
       - value: unclassified
         label: Nebenstraße mit Verbindungscharakter
       - value: unspecified_road
@@ -158,6 +162,7 @@ attributes:
         label: Beide Richtungen
       - value: yes
         label: Einbahnstraße
+        description: Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).
       - value: yes_dual_carriageway
         label: Einbahnstraße da separate Geometrie pro Seite
   - key: oneway_bicycle
@@ -205,8 +210,36 @@ attributes:
     format: sanitized_strings
     valuesRef: roads.traffic_sign
   - key: description
-    label: Hinweis aus OSM
+    label: Hinweise
     format: sanitized_strings
+    description: >-
+      Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen
+      einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap
+      (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste;
+      `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.
+    values:
+      - value: TILDA_surface_bicycle
+        label: Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.
+      - value: TILDA_surface_bicycle_right
+        label: Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.
+      - value: TILDA_surface_bicycle_left
+        label: Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.
+      - value: TILDA_surface_right
+        label: Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.
+      - value: TILDA_surface_left
+        label: Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.
+      - value: TILDA_surface_strip
+        label: Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.
+      - value: TILDA_smoothness_strip
+        label: Die übrige Straße hat die Fahrqualität `{value}`.
+      - value: TILDA_access_road
+        label: Radinfrastruktur auf einem Zufahrtsweg.
+      - value: TILDA_shared_agricultural
+        label: Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.
+      - value: TILDA_closed_construction
+        label: Weg gesperrt aufgrund einer Baustelle.
+      - value: TILDA_closed_blocked
+        label: Weg gesperrt (Sperrung).
   - key: operator_type
     label: Betreibertyp
     valuesRef: parkings.operator_type
@@ -237,16 +270,29 @@ attributes:
   - key: maxspeed
     label: Höchstgeschwindigkeit
     format: kilometer_per_hour
+    description: >-
+      Höchstgeschwindigkeit werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung
+      steht hier die höhere Geschwindigkeit. Gilt nachts, am Wochenende, unter einer Bedingung oder in einer
+      Fahrtrichtung ein anderes Tempo, steht es in `maxspeed_conditional`. Bei Tempo 30 werktags 7–17 Uhr und sonst
+      50 km/h steht hier 30.
   - key: maxspeed_source
     purpose: qa
     label: Höchstgeschwindigkeit Quelle
     values:
-      - value: maxspeed
-        label: In OSM erfasst als Tag `maxspeed`
       - value: maxspeed_tag
-        label: In OSM erfasst über einen `maxspeed`-Kategorie-Tag
+        label: In OSM erfasst
+      - value: maxspeed_forward_tag
+        label: In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)
+      - value: maxspeed_backward_tag
+        label: In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)
+      - value: maxspeed_conditional_tag
+        label: In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt
+      - value: urban_rural
+        label: Regelgeschwindigkeit innerorts oder außerorts
       - value: zone
-        label: OSM-Zonen-Tag
+        label: Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich
+      - value: inferred_from_bicycle_road
+        label: Fahrradstraße (30 km/h)
       - value: inferred_from_highway
         label: Abgeleitet vom `highway`-Tag
   - key: maxspeed_confidence
@@ -259,18 +305,59 @@ attributes:
         label: Mittel
       - value: low
         label: Niedrig
-  - key: 'osm_maxspeed:backward'
-    purpose: qa
-    label: Spezielle Höchstgeschwindigkeit gegen die Linienrichtung
-    format: sanitized_strings
-  - key: 'osm_maxspeed:forward'
-    purpose: qa
-    label: Spezielle Höchstgeschwindigkeit mit der Linienrichtung
-    format: sanitized_strings
-  - key: 'osm_maxspeed:conditional'
-    purpose: qa
-    label: Spezielle Höchstgeschwindigkeit mit Einschränkungen
-    format: sanitized_strings
+  - key: maxspeed_conditional
+    label: Zweite Höchstgeschwindigkeit
+    format: kilometer_per_hour
+    description: >-
+      Höchstgeschwindigkeit, die statt `maxspeed` zu anderen Zeiten, unter einer Bedingung oder in einer
+      Fahrtrichtung gilt, z. B. 30 km/h nachts oder 80 km/h bei Nässe. Wann sie gilt, steht in
+      `maxspeed_conditional_category`. Leer bei gesetzter Kategorie heißt: dann gilt kein Tempolimit (außer bei
+      `invalid`).
+  - key: maxspeed_conditional_category
+    label: Wann die zweite Höchstgeschwindigkeit gilt
+    values:
+      - value: night
+        label: Nachts
+        description: Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.
+      - value: night_and_weekend
+        label: Nachts und am Wochenende
+        description: Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.
+      - value: weekend
+        label: Am Wochenende
+        description: Gilt an Samstagen, Sonntagen und Feiertagen.
+      - value: day
+        label: Werktags zu bestimmten Zeiten am Tag
+        description: Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.
+      - value: direction
+        label: Dauerhaft in einer Fahrtrichtung
+        description: Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.
+      - value: weather
+        label: Bei Nässe oder Schnee
+      - value: vehicle
+        label: Für bestimmte Fahrzeuge
+        description: Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.
+      - value: other
+        label: Unter einer anderen Bedingung
+        description: Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.
+      - value: invalid
+        label: Nicht lesbar
+        description: Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.
+  - key: maxspeed_conditional_direction
+    label: Fahrtrichtung der zweiten Höchstgeschwindigkeit
+    description: Nur gesetzt, wenn `maxspeed_conditional` in einer Fahrtrichtung gilt. Leer heißt, sie gilt in beiden Richtungen.
+    values:
+      - value: forward
+        label: In Linienrichtung
+      - value: backward
+        label: Gegen die Linienrichtung
+  - key: maxspeed_details
+    label: Alle Höchstgeschwindigkeiten
+    description: >-
+      Alle Tempi der Straße aus OSM, mit `;` getrennt: zuerst das Tempo aus `maxspeed`, danach jedes Tempo, das nur
+      zu bestimmten Zeiten oder unter einer Bedingung gilt, mit der Bedingung in Klammern, z. B.
+      `50;30 (Mo-Fr 07:00-17:00);40 (wet)`. Ein `;` in den Klammern trennt die Regeln einer Bedingung. Gilt ein Tempo nur in einer Fahrtrichtung, steht `forward` (in
+      Linienrichtung) oder `backward` (gegen die Linienrichtung) davor. `none` heißt kein Tempolimit,
+      `other_condition` steht für eine Bedingung, die TILDA nicht einordnet. Leer, wenn die Straße nur ein Tempo hat.
   - key: lit
     label: Beleuchtung
     values:
@@ -351,6 +438,10 @@ attributes:
         label: Von zugeordneter Straße (OSM)
       - value: parent_highway_tag_transformed
         label: Von zugeordneter Straße, normalisiert
+      - value: tag_directional
+        label: Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM
+      - value: parent_highway_tag_directional
+        label: Von zugeordneter Straße, Angabe für diese Seite oder Richtung
   - key: surface_confidence
     purpose: qa
     label: Konfidenz der Oberfläche

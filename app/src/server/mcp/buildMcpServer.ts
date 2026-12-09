@@ -64,6 +64,7 @@ import {
 } from '@/server/regions/regionWriteService.server'
 import { createRegionUploadFromBytes } from '@/server/regions/uploads/createRegionUploadFromBytes.server'
 import { regionUploadFromBytesInputSchema } from '@/server/regions/uploads/regionUploadFromBytes.schema'
+import { getMapDatasetFeatureLink } from '@/server/uploads/mapDatasetFeatureLink.server'
 import {
   deleteMapDatasetUpload,
   getMapDatasetUpload,
@@ -74,7 +75,8 @@ import { joinCommaList } from '@/shared/orderedList/commaList'
 import { offsetSearchFields } from '@/shared/pagination/offsetSearchSchema'
 
 const regionConfigDescription =
-  'the full RegionWriteInput (slug, name, fullName, product, status, mapLat/Lng/Zoom, categories, ' +
+  'the full RegionWriteInput (slug, name, fullName, product, status, mapLat/Lng/Zoom, backgroundStyle ' +
+  '(vector style under the data: "atlas" or "dataviz"), categories, ' +
   'backgroundSources, exports, navigationLinks, notes, maskOsmRelationIds, maskBufferKm, welcome ' +
   '{ enabled, title, subtitle, bodyMarkdown, image { uploadId, altText } | null, sections ' +
   '[{ title, bodyMarkdown?, sortOrder }] (max 8) }, …). When maskOsmRelationIds or maskBufferKm ' +
@@ -109,6 +111,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         `private_backgrounds_* manage background maps whose tile URL holds a secret token (members of the linked regions only); the tile URL can be set but is never returned. ` +
         `map_dataset_categories_* manage the categories that map dataset uploads (static datasets) are grouped under. ` +
         `map_dataset_uploads_* list, read and remove those uploads; the static datasets script only creates and replaces them, so a retired dataset stays until it is deleted here or in the admin UI. Deleting removes the database row only, the files on S3 stay. ` +
+        `For a link to one feature of a static dataset (map, layer and inspector open), call map_dataset_feature_link; do not build the URL by hand. ` +
         `processing_runs_list / processing_runs_get read nightly processing timings from public.meta (same data as /admin/processing). ` +
         `note_folders_* / notes_* / note_comments_* manage internal notes (Hinweise) and review_lists_* / review_entries_* / review_entry_comments_* manage review lists (Prüflisten) of one region (regionSlug). ` +
         `They act as the API token owner with the same rules as the region UI: notes and comments can only be edited or deleted by their author (the tool answers "Not allowed: …" otherwise), and only empty folders and lists can be deleted (an admin deletes a list with its entries in the admin UI, see review_lists_delete). note_folders_update / review_lists_update also set which regions a folder or list is linked to. ` +
@@ -124,7 +127,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         'Report which TILDA environment (DEV/STG/PRD) and origin this MCP server is bound to. ' +
         'Call this first to confirm the target environment before any write. ' +
         'Tools include regions_*, region_uploads_create, region_contracts_*, private_backgrounds_*, ' +
-        'map_dataset_categories_*, map_dataset_uploads_*, data_schema_*, processing_runs_*, audit_list, ' +
+        'map_dataset_categories_*, map_dataset_uploads_*, map_dataset_feature_link, data_schema_*, processing_runs_*, audit_list, ' +
         'note_folders_*, notes_*, note_comments_*, ' +
         'review_lists_*, review_entries_*, review_entry_comments_*, qa_configs_*, qa_areas_list and qa_evaluations_*.',
     },
@@ -358,7 +361,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
     {
       description:
         'List map dataset uploads (static datasets), ordered by slug. Each item has slug, public, ' +
-        'createdBy, updatedAt, dataUpdatedNote, regionSlugs and configs [{ name, categoryKey }] — ' +
+        'createdBy, updatedAt, dataUpdatedNote, regionSlugs and configs [{ pretitle, title, subtitle, fullName, categoryKey }] — ' +
         'no layers. Optional filters: regionSlug (uploads linked to that region) and categoryKey ' +
         '(uploads with a config in that category, see map_dataset_categories_list). ' +
         'Use map_dataset_uploads_get for the full configs.',
@@ -384,6 +387,27 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         if (!upload) throw new Error(`Map dataset upload not found: ${slug}`)
         return upload
       }),
+  )
+
+  server.registerTool(
+    'map_dataset_feature_link',
+    {
+      description:
+        'Deep link to one feature of a static dataset: opens the region map with the dataset ' +
+        'visible and the feature in the inspector. Pick the feature by featureId (the value shown ' +
+        'as feature id, from `featureIdKeys` in meta.ts) or by properties (exact match, e.g. ' +
+        '{ element_nr: "0003_0124.01", ri: "0" }). regionSlug and subId are only needed when the ' +
+        'upload has several. Returns { url, featureId, stable }; stable=false means a hash id ' +
+        'that changes with the next upload (set `featureIdKeys` for stable links).',
+      inputSchema: {
+        uploadSlug: z.string().min(1),
+        regionSlug: z.string().min(1).optional(),
+        subId: z.string().min(1).optional(),
+        featureId: z.string().min(1).optional(),
+        properties: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+      },
+    },
+    (args) => run(() => getMapDatasetFeatureLink(args, origin)),
   )
 
   server.registerTool(

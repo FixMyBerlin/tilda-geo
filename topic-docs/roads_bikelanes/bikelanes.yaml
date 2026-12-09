@@ -68,26 +68,32 @@ attributes:
   - key: parent_maxspeed
     label: Höchstgeschwindigkeit der zugeordneten Straße
     format: kilometer_per_hour
-    description: Abgeleitete Höchstgeschwindigkeit der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.
+    description: Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.
+  - key: maxspeed
+    label: Höchstgeschwindigkeit
+    format: kilometer_per_hour
+    description: Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.
   - key: adjoining_road
     label: Straßentyp der angrenzenden Straße
     valuesRef: roads.road
     chapterRefs:
       - chapterId: adjoining-road
     description: >-
-      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse
-      der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört).
-      Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße.
-      Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation
-      gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die
-      Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere
-      `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen
-      auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`.
+      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für
+      diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte
+      Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des
+      Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen.
       Auch gesetzt, wenn der Weg selbstständig geführt ist.
   - key: adjoining_maxspeed
     label: Höchstgeschwindigkeit der angrenzenden Straße
     format: kilometer_per_hour
-    description: 'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.'
+    chapterRefs:
+      - chapterId: adjoining-road
+    description: >-
+      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus
+      `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit
+      verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und
+      eine andere Straßenklasse nennt als die Schätzung von TILDA.
   - key: name
     ref: roads.name
   - key: length
@@ -116,16 +122,17 @@ attributes:
     values:
       - value: yes
         label: Eine Richtung
+        description: Laut OSM-Daten nur in eine Richtung befahrbar.
       - value: no
         label: Beide Richtungen
       - value: car_not_bike
         label: Beide Richtungen für Fahrrad; Einbahnstraße für Kfz
       - value: assumed_no
         label: Wahrscheinlich beide Richtungen
-        description: Keine explizite OSM-Angabe zur Verkehrsrichtung vorhanden. Aus Führungsform und Umfeld wird hier beide Richtungen als wahrscheinlich angenommen.
+        description: Keine OSM-Angabe zur Verkehrsrichtung. Bei Radwegen, Geh- und Radwegen und Gehwegen mit „Radfahrer frei“ abseits der Straße nehmen wir beide Richtungen an, ebenso bei reinen Radwegen, deren Lage zur Straße unbekannt ist, und bei einem an der Straße getaggten Radweg (`cycleway:<side>=track`), wenn auf der anderen Straßenseite weder ein Radweg noch ein für Fahrräder freigegebener Gehweg getaggt ist.
       - value: implicit_yes
         label: Eine Richtung (abgeleitet)
-        description: Keine explizite OSM-Angabe (`oneway` / `oneway:bicycle`). Aus der Führungsform abgeleitet (z. B. Schutzstreifen), nicht aus einem oneway-Tag gelesen.
+        description: Keine OSM-Angabe zur Verkehrsrichtung. Aus der Führungsform abgeleitet, denn Schutz- und Radfahrstreifen sowie gemeinsam mit dem Kfz-Verkehr genutzte Fahrstreifen sind fast immer nur in eine Richtung befahrbar. Straßenbegleitende Radwege, Geh- und Radwege und Gehwege mit „Radfahrer frei“ dürfen nach StVO § 2 Abs. 4 nur rechts in Fahrtrichtung befahren werden, links nur mit Schild. Außerorts sind gemeinsame Geh- und Radwege oft per Schild in beide Richtungen freigegeben.
   - key: bridge
     ref: roads.bridge
   - key: tunnel
@@ -134,6 +141,7 @@ attributes:
     ref: roads.surface_color
   - key: separation_left
     label: Abgrenzung (Links)
+    description: Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.
     values:
       - value: no
         label: Keine physische Abgrenzung
@@ -178,8 +186,10 @@ attributes:
   - key: separation_right
     valuesRef: bikelanes.separation_left
     label: Abgrenzung (Rechts)
+    description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: marking_left
     label: Markierung (Links)
+    description: Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.
     values:
       - value: solid_line
         label: Durchgezogene Linie
@@ -196,14 +206,18 @@ attributes:
   - key: marking_right
     valuesRef: bikelanes.marking_left
     label: Markierung (Rechts)
+    description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: buffer_left
     format: meter
     label: Schutzraum (Links)
+    description: Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.
   - key: buffer_right
     format: meter
     label: Schutzraum (Rechts)
+    description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: traffic_mode_left
     label: Verkehrsform (Links)
+    description: Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.
     values:
       - value: bicycle
         label: Fahrrad
@@ -220,6 +234,7 @@ attributes:
   - key: traffic_mode_right
     valuesRef: bikelanes.traffic_mode_left
     label: Verkehrsform (Rechts)
+    description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: mapillary_coverage
     label: Mapillary-Abdeckung
     description: Basiert auf einer Analyse der Mapillary-Foto-Sequenzen der letzten ca. 2 Jahre, die mit den OSM-Wegen verschnitten wurden. Mehr unter https://tilda-geo.de/docs/mapillary-coverage
@@ -266,7 +281,7 @@ attributes:
     chapterRefs:
       - chapterId: versetzte-geometrien
     description: >-
-      Reiner Darstellungswert für den Kartenstil – empfohlener seitlicher Versatz in Metern. Die Geometrie bleibt auf der Straßen-Mittellinie; der Versatz wird ausschließlich visuell als `line-offset` angewendet und verändert die Daten nicht. Vorzeichen: positiv = links, negativ = rechts der Mittellinie. Der Betrag wird im Processing aus der halben Straßenbreite berechnet.
+      Reiner Darstellungswert für den Kartenstil – empfohlener seitlicher Versatz in Metern. Die Geometrie bleibt auf der Straßen-Mittellinie; der Versatz wird ausschließlich visuell als `line-offset` angewendet und verändert die Daten nicht. Vorzeichen bezogen auf die Richtung der Linie: positiv = links, negativ = rechts der Linie. Weil die Linien in Fahrtrichtung zeigen, ist der Wert bei Rechtsverkehr in der Regel negativ. Der Betrag wird im Processing aus der halben Straßenbreite berechnet.
   - key: surface
     ref: roads.surface
   - key: surface_source
@@ -297,7 +312,7 @@ attributes:
     values:
       - value: never
         label: Kein Verkehrszeichen erwartet
-        description: Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.
+        description: Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.
       - value: none
         label: Unbeschildert
   - key: 'traffic_sign:forward'

@@ -9,8 +9,8 @@ const SearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/admin/regions/new')({
-  ssr: true,
   validateSearch: (search) => SearchSchema.parse(search),
+  ssr: true,
   loader: async () => await getAdminRegionNewLoaderFn(),
   head: () => ({
     meta: [{ title: 'Neue Region – ADMIN TILDA' }],

@@ -9,8 +9,8 @@ const searchSchema = z.object({
 })
 
 export const Route = createFileRoute('/preview/region-pending')({
-  ssr: true,
   validateSearch: (search) => searchSchema.parse(search),
+  ssr: true,
   head: () => ({
     meta: [{ title: 'Regions-Lade-Vorschau – TILDA' }],
   }),

@@ -1,6 +1,5 @@
 local SET = require('topics.helper.sets')
 -- local log = require('topics.helper.log')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local is_road = require('topics.parking.roads.helper.is_road')
 local is_driveway = require('topics.parking.roads.helper.is_driveway')
 local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
@@ -9,9 +8,9 @@ function has_parking_tags(tags)
   -- TODO @Supaplex030: Include 'yes' because we need to transform it…
   -- TODO @Supaplex030: Exclude 'no' because that might be over-tagging and we don't want to promote it to parking-infrastructure?
 
-  local both = CLEANER.remove_disallowed_value(SANITIZE_PARKING_TAGS.parking(tags['parking:both']))
-  local left = CLEANER.remove_disallowed_value(SANITIZE_PARKING_TAGS.parking(tags['parking:left']))
-  local right = CLEANER.remove_disallowed_value(SANITIZE_PARKING_TAGS.parking(tags['parking:right']))
+  local both = SANITIZE_PARKING_TAGS.parking_value(tags['parking:both'])
+  local left = SANITIZE_PARKING_TAGS.parking_value(tags['parking:left'])
+  local right = SANITIZE_PARKING_TAGS.parking_value(tags['parking:right'])
   if both ~= nil or left ~= nil or right ~= nil then
     return true
   end

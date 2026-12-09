@@ -1,5 +1,5 @@
 import { exec, execFile } from 'node:child_process'
-import { createReadStream } from 'node:fs'
+import type { FileHandle } from 'node:fs/promises'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { createFileRoute } from '@tanstack/react-router'
@@ -11,11 +11,11 @@ import { getExportDownloadFilename } from '@/server/api/export/getExportDownload
 import { formats, ogrFormats } from '@/server/api/export/ogrFormats.const'
 import { resolveExportBbox } from '@/server/api/export/resolveExportBbox.server'
 import { badRequestJson, notFoundJson } from '@/server/api/util/apiJsonResponses.server'
-import { guardAdmin, guardRegionMembership } from '@/server/api/util/authGuards.server'
+import { guardRegionMembership } from '@/server/api/util/authGuards.server'
 import { compareApiKeyTimingSafe } from '@/server/api/util/checkApiKey.server'
 import { corsHeaders } from '@/server/api/util/cors'
 import { getProcessingMeta } from '@/server/api/util/getProcessingMeta.server'
-import { getBaseDatabaseUrl } from '@/server/database-url.server'
+import { getDatabaseCliConnection } from '@/server/database-url.server'
 import { extendBunRequestIdleTimeout } from '@/server/http/extendBunRequestIdleTimeout.server'
 import { geoDataClient } from '@/server/prisma-client.server'
 import { getRegion } from '@/server/regions/queries/getRegion.server'
@@ -84,6 +84,11 @@ const exportSearchSchema = z.object({
   format: z.enum(formats),
 })
 
+// Export files reach several GB; 1 MB reads keep the number of pulls small.
+const EXPORT_STREAM_CHUNK_BYTES = 1024 * 1024
+// While the file streams: a download that keeps moving runs as long as it needs, a stalled one is closed.
+const EXPORT_STREAM_IDLE_TIMEOUT_SECONDS = 120
+
 const createExportRunId = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -91,6 +96,8 @@ const unlinkExportFile = async (outputFilePath: string, logPrefix: string, reaso
   try {
     await fs.unlink(outputFilePath)
   } catch (unlinkError) {
+    // ogr2ogr stopped before it created the file: nothing to remove.
+    if ((unlinkError as NodeJS.ErrnoException).code === 'ENOENT') return
     console.warn(logPrefix, 'failed to remove temp export file', {
       outputFilePath,
       reason,
@@ -108,30 +115,38 @@ const createExportFileResponseStream = ({
   logPrefix: string
   requestStartedAt: number
 }) => {
-  const nodeStream = createReadStream(outputFilePath)
+  let fileHandle: FileHandle | undefined
   let bytesStreamed = 0
   let didCleanup = false
   const cleanupFile = (reason: string) => {
     if (didCleanup) return
     didCleanup = true
-    void unlinkExportFile(outputFilePath, logPrefix, reason)
+    void (async () => {
+      await fileHandle?.close().catch(() => undefined)
+      await unlinkExportFile(outputFilePath, logPrefix, reason)
+    })()
   }
 
+  // Pull-based: the next chunk is read from disk only when the client has taken the last one.
+  // Multi-GB exports to slow clients would otherwise be buffered in memory.
   return new ReadableStream<Uint8Array>({
-    start(controller) {
-      nodeStream.on('data', (chunk: Buffer) => {
-        bytesStreamed += chunk.length
-        controller.enqueue(new Uint8Array(chunk))
-      })
-      nodeStream.on('end', () => {
-        controller.close()
-        console.info(logPrefix, 'stream completed', {
-          bytesStreamed,
-          totalDurationMs: Date.now() - requestStartedAt,
-        })
-        cleanupFile('stream_completed')
-      })
-      nodeStream.on('error', (streamError) => {
+    async pull(controller) {
+      try {
+        fileHandle ??= await fs.open(outputFilePath, 'r')
+        const chunk = new Uint8Array(EXPORT_STREAM_CHUNK_BYTES)
+        const { bytesRead } = await fileHandle.read(chunk, 0, chunk.length, null)
+        if (bytesRead === 0) {
+          controller.close()
+          console.info(logPrefix, 'stream completed', {
+            bytesStreamed,
+            totalDurationMs: Date.now() - requestStartedAt,
+          })
+          cleanupFile('stream_completed')
+          return
+        }
+        bytesStreamed += bytesRead
+        controller.enqueue(chunk.subarray(0, bytesRead))
+      } catch (streamError) {
         console.error(logPrefix, 'stream failed', {
           bytesStreamed,
           totalDurationMs: Date.now() - requestStartedAt,
@@ -139,10 +154,9 @@ const createExportFileResponseStream = ({
         })
         controller.error(streamError)
         cleanupFile('stream_failed')
-      })
+      }
     },
     cancel(cancelReason) {
-      nodeStream.destroy()
       console.warn(logPrefix, 'stream canceled by client', {
         bytesStreamed,
         totalDurationMs: Date.now() - requestStartedAt,
@@ -154,14 +168,15 @@ const createExportFileResponseStream = ({
 }
 
 export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
-  ssr: false,
   params: {
     parse: (rawParams) => exportParamsSchema.parse(rawParams),
   },
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request, params }) => {
-        extendBunRequestIdleTimeout(request)
+        // Whole-region exports (e.g. Deutschland `routing`) run ogr2ogr for minutes before the first byte.
+        extendBunRequestIdleTimeout(request, 0)
 
         const exportRunId = createExportRunId()
         const logPrefix = `[EXPORT:${exportRunId}]`
@@ -222,14 +237,11 @@ export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
         })
 
         if (!compareApiKeyTimingSafe(apiKey)) {
-          const authResponse =
-            region.status === 'DEACTIVATED'
-              ? await guardAdmin(request.headers, corsHeaders)
-              : await guardRegionMembership({
-                  headers: request.headers,
-                  regionIds: [region.id],
-                  responseHeaders: corsHeaders,
-                })
+          const authResponse = await guardRegionMembership({
+            headers: request.headers,
+            regionIds: [region.id],
+            responseHeaders: corsHeaders,
+          })
           if (authResponse) {
             console.warn(logPrefix, 'access denied', { regionSlug, tableName })
             return authResponse
@@ -292,29 +304,49 @@ export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
               (SELECT ST_SetSRID(ST_MakeEnvelope(${minlon}, ${minlat}, ${maxlon}, ${maxlat}), 4326)),
               3857
             )
-          `.replaceAll('"', '\\"')
-        const outputFilePath = path.resolve('public', 'temp', `export-temp-${Date.now()}.${format}`)
-        const dbConnection = `PG:"${getBaseDatabaseUrl()}"`
+          `
+        const outputFilePath = path.resolve(
+          'public',
+          'temp',
+          `export-temp-${exportRunId}.${format}`,
+        )
         const layerName = regionSlug && regionSlug !== 'noRegion' ? regionSlug : undefined
 
         const isGdalAvailable = await checkGdalVersion()
 
         const ogrFormat = ogrFormats[format]
         // Export output is WGS84 (GeoJSON RFC 7946; public API contract)
-        const ogrCommand = `ogr2ogr \
-            -f "${ogrFormat.driver}" \
-            -t_srs EPSG:4326 \
-            -lco COORDINATE_PRECISION=8 \
-            -sql "${sqlQuery}" \
-            ${layerName ? `-nln ${layerName}` : ''} \
-            "${outputFilePath}" \
-            ${dbConnection}`
+        const dbConnection = getDatabaseCliConnection()
+        const ogrArgs = [
+          '-f',
+          ogrFormat.driver,
+          '-t_srs',
+          'EPSG:4326',
+          '-lco',
+          'COORDINATE_PRECISION=8',
+          '-sql',
+          sqlQuery,
+          ...(layerName ? ['-nln', layerName] : []),
+          outputFilePath,
+          `PG:${dbConnection.url}`,
+        ]
 
         const ogrStartedAt = Date.now()
         let ogrDurationMs = 0
-        await new Promise<void>((resolve, reject) => {
-          exec(ogrCommand, { maxBuffer: 1024 * 1024 * 50 }, (error, stdout, stderr) => {
+        const ogrResult = await new Promise<'done' | 'client_gone'>((resolve, reject) => {
+          // `signal` kills ogr2ogr when the client disconnects; a whole-region export would
+          // otherwise keep the database busy and write several GB for nobody.
+          const ogrOptions = {
+            maxBuffer: 1024 * 1024 * 50,
+            signal: request.signal,
+            env: dbConnection.env,
+          }
+          execFile('ogr2ogr', ogrArgs, ogrOptions, (error, stdout, stderr) => {
             ogrDurationMs = Date.now() - ogrStartedAt
+            if (error && request.signal.aborted) {
+              resolve('client_gone')
+              return
+            }
             if (error) {
               console.error(logPrefix, 'ogr2ogr failed', {
                 ogrDurationMs,
@@ -331,9 +363,19 @@ export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
             if (stdout && isDev) {
               console.info('[EXPORT] ogr2ogr stdout:', stdout)
             }
-            resolve()
+            resolve('done')
           })
         })
+
+        if (ogrResult === 'client_gone') {
+          console.warn(logPrefix, 'client disconnected, ogr2ogr stopped', {
+            ogrDurationMs,
+            totalDurationMs: Date.now() - requestStartedAt,
+          })
+          await unlinkExportFile(outputFilePath, logPrefix, 'client_disconnected')
+          // Nobody reads this response; 499 marks the case in logs.
+          return new Response(null, { status: 499, headers: corsHeaders })
+        }
 
         let metadataEditDurationMs = 0
         if (isGdalAvailable) {
@@ -424,6 +466,8 @@ export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
           contentLength: outputStats.size,
           totalDurationMs: Date.now() - requestStartedAt,
         })
+
+        extendBunRequestIdleTimeout(request, EXPORT_STREAM_IDLE_TIMEOUT_SECONDS)
 
         return new Response(
           createExportFileResponseStream({

@@ -10,7 +10,9 @@ import type { MapDatasetUploadConfigEntry } from '@/server/uploads/mapDatasetUpl
 export function layerConfigsCreateFromConfigs(configs: MapDatasetUploadConfigEntry[]) {
   return configs.map((config) => ({
     subId: config.subId ?? null,
-    name: config.name,
+    pretitle: config.pretitle ?? null,
+    title: config.title,
+    subtitle: config.subtitle ?? null,
     categoryKey: config.categoryKey ?? null,
     layers: (config.layers ?? []) as Prisma.InputJsonValue,
     inspector: (config.inspector ?? {}) as Prisma.InputJsonValue,

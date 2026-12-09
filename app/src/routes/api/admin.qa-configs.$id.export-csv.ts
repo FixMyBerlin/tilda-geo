@@ -12,10 +12,10 @@ const qaConfigExportParamsSchema = z.object({
 })
 
 export const Route = createFileRoute('/api/admin/qa-configs/$id/export-csv')({
-  ssr: false,
   params: {
     parse: (rawParams) => qaConfigExportParamsSchema.parse(rawParams),
   },
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request, params }) => {

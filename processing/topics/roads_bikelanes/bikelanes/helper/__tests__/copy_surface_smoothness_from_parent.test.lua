@@ -1,12 +1,12 @@
 describe('copySurfaceSmoothnessFromParent', function()
-  local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
+  local TRANSFORMATIONS = require('topics.roads_bikelanes.bikelanes.transformations')
   local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
   local osm2pgsql = require('topics.helper.osm2pgsql')
   local derive_bikelane_smoothness = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_smoothness')
   local derive_bikelane_surface = require('topics.roads_bikelanes.bikelanes.helper.derive_bikelane_surface')
   local categorize_bikelane = bikelane_categories.categorize_bikelane
 
-  local cyclewayTransformation = CenterLineTransformation.new({
+  local cyclewayTransformation = TRANSFORMATIONS.new({
     highway = 'cycleway',
     prefix = 'cycleway',
     direction_reference = 'self'
@@ -19,7 +19,7 @@ describe('copySurfaceSmoothnessFromParent', function()
       surface = 'asphalt',
       smoothness = 'good'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[1]
     local category = categorize_bikelane(transformed_tags)
     assert.are.same(category.id, 'sharedBusLaneBusWithBike')
@@ -38,7 +38,7 @@ describe('copySurfaceSmoothnessFromParent', function()
       surface = 'sett',
       smoothness = 'intermediate'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[2]
     local category = categorize_bikelane(transformed_tags)
     assert.are.same(category.id, 'cycleway_adjoining')
@@ -74,7 +74,7 @@ describe('copySurfaceSmoothnessFromParent', function()
       ['sidewalk:right'] = 'separate',
       surface = 'asphalt'
     }
-    local transformedObjects = get_transformed_objects(object_tags, { cyclewayTransformation })
+    local transformedObjects = TRANSFORMATIONS.get_transformed_objects(object_tags, { cyclewayTransformation })
     local transformed_tags = transformedObjects[3]
     local category = categorize_bikelane(transformed_tags)
     assert.are.same(category.id, 'cyclewayOnHighwayProtected')

@@ -39,7 +39,7 @@ function parking_roads(object)
   if not (is_road or is_driveway) then return end
   if object.tags.area == 'yes' then return end -- exclude areas like https://www.openstreetmap.org/way/185835333
 
-  local row_data, replaced_tags = result_tags(object)
+  local row_data, rejected = result_tags(object)
   local has_parking = has_parking_check(object.tags)
   local is_parking_road = is_road or (is_driveway and has_parking)
   local row = merge_table({
@@ -49,7 +49,7 @@ function parking_roads(object)
     is_parking_road = is_parking_road,
   }, row_data)
 
-  LOG_ERROR.SANITIZED_VALUE(object, row.geom, replaced_tags, 'parking_roads')
+  LOG_ERROR.SANITIZED_VALUE(object, row.geom, rejected, 'parking_roads')
   db_table:insert(row)
 end
 

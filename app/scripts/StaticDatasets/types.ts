@@ -10,13 +10,19 @@ import type {
   MapDataOsmIdConfig,
   MapDataSourceInspectorEditor,
 } from '@/components/regionen/pageRegionSlug/mapData/types'
+import type { InspectorCharts } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
+import type { StaticDatasetMapFilterInput } from './updateStaticDatasets/deriveMapFilter'
 
 // a modified version of MapDataDatasetsSource from '../../src/regionen/[regionSlug]/_mapData/types'
 type MapDataDatasetsSourceBase = {
   /** @desc Whenever we have one dataset multiple time, we need a subid to make them unique */
   subId?: string
-  name: string
+  /**
+   * @desc Main title in the sidebar: what distinguishes this entry from its neighbours. Without a
+   * style group it is the row title; with a style group it is the radio label.
+   */
+  title: string
   layers: (
     | Omit<
         CircleLayerSpecification &
@@ -30,7 +36,11 @@ type MapDataDatasetsSourceBase = {
       >
     | Omit<
         LineLayerSpecification &
-          Required<Pick<LineLayerSpecification, 'paint'>> & { beforeId?: string },
+          Required<Pick<LineLayerSpecification, 'paint'>> & {
+            beforeId?: string
+            /** @desc The direction arrows point against the geometry, e.g. for a counter direction. */
+            reverseDirectionArrows?: boolean
+          },
         'source'
       >
     | Omit<
@@ -51,6 +61,16 @@ export type StaticDatasetLayer = MapDataDatasetsSourceBase['layers'][number]
 type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
   /** @desc MapDatasetCategory.key for the region sidebar; labels and order live in DB. */
   categoryKey: string | null
+  /**
+   * @desc `id` of an entry in `styleGroups` at the meta.ts root. Configs of one group show as one
+   * sidebar entry with a radio button per config (label: `title`, plus `subtitle`; first config =
+   * default). Omit to show the config as its own entry.
+   */
+  styleGroup?: string
+  /** @desc Small context line above `title`, shared by related datasets (source, network, district). Not used for style group members. */
+  pretitle?: string
+  /** @desc Small explanation line below `title`. Dates do not belong here, use `dataUpdatedNote`. */
+  subtitle?: string
   description?: string
   osmIdConfig?: MapDataOsmIdConfig
   inspector:
@@ -59,6 +79,10 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
         /** @desc Array of key strings OR `false` to list all available keys */
         documentedKeys: string[] | false
         editors?: MapDataSourceInspectorEditor[]
+        /** @desc See `SidebarInspector/TagsTable/charts/README.md` */
+        charts?: InspectorCharts
+        /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
+        relatedTildaFeatures?: { keys: string[] }
       } & (
         | { disableTranslations?: false; translations: typeof translations }
         | { disableTranslations: true; translations?: never }
@@ -73,8 +97,23 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
 type MapDataDatasetsSourceSystemLayer = MapDataDatasetsSourceBase & {
   inspector: { enabled: false }
   categoryKey: undefined
+  pretitle?: undefined
+  subtitle?: undefined
   description?: undefined
   legends?: undefined
+  styleGroup?: undefined
+}
+
+/** @desc One sidebar entry that bundles several configs (styles) of the same dataset file */
+export type StaticDatasetStyleGroup = {
+  /** @desc Speaking slug, e.g. `datensatz-b`; referenced by `configs[].styleGroup` */
+  id: string
+  /** @desc Small context line above the title of the sidebar entry */
+  pretitle?: string
+  /** @desc Title of the sidebar entry */
+  title: string
+  /** @desc Small explanation line below the title of the sidebar entry */
+  subtitle?: string
 }
 
 export type MapDataSourceExternalRenderFormat = 'pmtiles' | 'geojson'
@@ -118,12 +157,29 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         systemLayer?: false | undefined
         /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
         dataSourceType: 'local'
-        /** @desc Change the tippecanoe settings  */
+        /** @desc Change the manby (tippecanoe options) settings  */
         geometricPrecision?: 'mask' | 'regular' | 'high' | null
+        /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7. Lower it for datasets that should be visible for all of Germany (5) */
+        minZoom?: number
+        /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+        tileEncoding?: 'mlt' | 'mvt'
         /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
         mapRenderFormat?: 'pmtiles' | 'geojson' | 'auto'
+        /** @desc The GeoJSON was already checked (e.g. once with the check on). Skips the GeoJSON check and writes the intermediate file without indentation, so very large files fit into memory. Default: false */
+        geojsonPrevalidated?: boolean
+        /** @desc Properties whose values, joined with `-`, form a readable feature id that survives re-uploads, e.g. for deep links. Without it, the id is a hash of the whole feature and changes with every edit. */
+        featureIdKeys?: [string, ...string[]]
+        /**
+         * @desc Makes the dataset filterable in the map filter: names the properties of the data
+         * file to filter by. The upload script reads the values from the file and stores the result
+         * (`StaticDatasetMapFilter`) with every config. The filter applies to all configs of the
+         * dataset. Omit = not filterable.
+         */
+        mapFilter?: StaticDatasetMapFilterInput
         /** @desc Configuration for user-selectable datasets */
         configs: MapDataDatasetsSource[]
+        /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */
+        styleGroups?: StaticDatasetStyleGroup[]
       }
     | {
         regions: string[]
@@ -142,6 +198,8 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         mapRenderFormat: MapDataSourceExternalRenderFormat
         /** @desc Configuration for user-selectable datasets. External sources cannot be system layers. */
         configs: MapDataDatasetsSource[]
+        /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */
+        styleGroups?: StaticDatasetStyleGroup[]
       }
   )
 
@@ -153,8 +211,12 @@ export type MetaDataSystemLayer = MetaDataFileLevelMetadata & {
   systemLayer: true
   /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
   dataSourceType: 'local'
-  /** @desc Change the tippecanoe settings  */
+  /** @desc Change the manby (tippecanoe options) settings  */
   geometricPrecision?: 'mask' | 'regular' | 'high' | null
+  /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7 */
+  minZoom?: number
+  /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+  tileEncoding?: 'mlt' | 'mvt'
   /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
   mapRenderFormat?: 'pmtiles' | 'geojson'
   /** @desc Configuration for system layers (masks, etc.) - minimal properties, always active */

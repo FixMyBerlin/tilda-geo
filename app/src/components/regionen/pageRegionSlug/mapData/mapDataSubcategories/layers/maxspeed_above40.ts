@@ -1,10 +1,11 @@
+import { highestMaxspeed } from './utils/highestMaxspeed'
 import type { StyleLayer } from './utils/types'
 
 export const layers_maxspeed_above40: StyleLayer[] = [
   {
     id: 'maxspeed-groessergleich40',
     type: 'line',
-    filter: ['>=', ['get', 'maxspeed'], 40],
+    filter: ['>=', highestMaxspeed, 40],
     layout: {
       'line-cap': 'round',
     },
@@ -12,7 +13,7 @@ export const layers_maxspeed_above40: StyleLayer[] = [
       'line-color': [
         'interpolate',
         ['linear'],
-        ['get', 'maxspeed'],
+        highestMaxspeed,
         40,
         '#eeb449',
         50,
@@ -29,7 +30,7 @@ export const layers_maxspeed_above40: StyleLayer[] = [
   {
     id: 'hitarea-maxspeed40',
     type: 'line',
-    filter: ['>=', ['get', 'maxspeed'], 40],
+    filter: ['>=', highestMaxspeed, 40],
     layout: {
       'line-cap': 'round',
     },

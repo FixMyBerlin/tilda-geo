@@ -8,7 +8,7 @@ import { modeScopedSearchMiddleware } from '@/components/regionen/pageRegionSlug
  * and are validated on the parent region route.
  */
 export const Route = createFileRoute('/regionen/$regionSlug/messen')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('measure')] },
+  ssr: 'data-only',
   component: PageModeMeasure,
 })

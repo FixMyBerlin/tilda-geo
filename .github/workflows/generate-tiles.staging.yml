@@ -5,9 +5,11 @@ on:
   schedule:
     # Every Monday at 0:00 AM UTC
     # - cron: "0 0 * * 1"
-    # Every day at 23:00 UTC; GitHub starts it about 30 minutes late. Processing waits up to 2 hours
-    # for the fresh Geofabrik file (`waitForFreshData` in processing/steps/download.ts).
-    - cron: '0 23 * * *'
+    # As late as possible, so the data is current: the main processing (download, OSM changes, topics)
+    # should be done by 05:30 Berlin time, the afterthoughts may run longer. Cron is UTC and has no
+    # summer time, so it is set for summer: GitHub starts it ~10 min late, at 02:40 (01:40 in winter) Berlin time,
+    # done at about 05:30 (04:30). Processing applies the OSM changes up to the start (processing/README.md).
+    - cron: '30 0 * * *'
 permissions:
   contents: read
 

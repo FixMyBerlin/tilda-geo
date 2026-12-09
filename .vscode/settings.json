@@ -46,7 +46,7 @@
   // - `Lua.runtime.version` <-> `runtime.version`
   // - `Lua.diagnostics.globals` <-> `diagnostics.globals`
   // - `Lua.diagnostics.disable` <-> `diagnostics.disable`
-  "Lua.runtime.version": "Lua 5.3",
+  "Lua.runtime.version": "LuaJIT",
   "Lua.diagnostics.globals": ["osm2pgsql", "describe", "it"],
   "Lua.diagnostics.disable": ["lowercase-global", "duplicate-set-field"],
   // FYI: The addons feature https://luals.github.io/wiki/addons/ does not work for us.

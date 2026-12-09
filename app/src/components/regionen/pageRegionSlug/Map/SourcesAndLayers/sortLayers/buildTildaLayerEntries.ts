@@ -1,3 +1,4 @@
+import type { ExpressionSpecification } from 'maplibre-gl'
 import type { MapDataCategoryConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/type'
 import type { SourcesId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
@@ -24,6 +25,8 @@ type Props = {
   debugLayerStyles: boolean
   /** Hides every layer, whatever the config says: a mode shows its own data instead. */
   hidden?: boolean
+  /** By `source-layer`. */
+  featureFilterByTable?: Map<string, ExpressionSpecification>
 }
 
 /** The TILDA layers of a region in mount order, the bottom layer first. */
@@ -33,6 +36,7 @@ export function buildTildaLayerEntries({
   backgroundParam,
   debugLayerStyles,
   hidden = false,
+  featureFilterByTable,
 }: Props) {
   // A position that is no longer a layer of the basemap style is ignored: maplibre does not add a
   // layer whose `beforeId` does not exist.
@@ -91,6 +95,7 @@ export function buildTildaLayerEntries({
   const entries = Array.from(layers, ([layerId, { visible, sourceId, ...layerConfig }]) => ({
     layerId,
     sourceId,
+    directionArrows: getSourceData(sourceId).directionArrows !== false,
     sourceKey: layerConfig.sourceKey,
     sourceLayer: layerConfig.layer['source-layer'],
     visible,
@@ -100,6 +105,7 @@ export function buildTildaLayerEntries({
     highlightLayerId: getLayerHighlightId(layerId),
     layerProps: buildTildaLayerProps({
       ...layerConfig,
+      featureFilter: featureFilterByTable?.get(layerConfig.layer['source-layer']),
       layerId,
       visibility: layerVisibility(visible),
       debugLayerStyles,

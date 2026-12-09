@@ -27,8 +27,8 @@ function toSafeCallbackURL(rawCallbackURL: string | null, requestUrl: string) {
 }
 
 export const Route = createFileRoute('/api/sign-in/osm')({
-  ssr: false,
   validateSearch: (search) => searchSchema.parse(search),
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request }) => {

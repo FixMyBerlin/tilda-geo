@@ -1,0 +1,34 @@
+name: Refresh OSM Data
+
+# Processes the latest OSM data outside the nightly run, like the nightly run does
+# (see refresh_osm_processing.sh and processing/README.md).
+on:
+  workflow_dispatch:
+    inputs:
+      ENVIRONMENT:
+        type: choice
+        options: [staging, production]
+        required: true
+permissions:
+  contents: read
+
+# Two refreshes must not start processing at the same time. The nightly run is guarded in the
+# script, not here: a shared group could cancel a pending nightly run.
+concurrency:
+  group: refresh-osm-data-${{ inputs.ENVIRONMENT }}
+
+jobs:
+  refresh-osm-data:
+    if: github.repository == 'FixMyBerlin/tilda-geo'
+    environment:
+      name: ${{ inputs.ENVIRONMENT }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Start processing with the latest OSM data
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: /srv/refresh_osm_processing.sh

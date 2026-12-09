@@ -10,8 +10,8 @@ const searchSchema = z.object({
 })
 
 export const Route = createFileRoute('/_pages/oAuthError')({
-  ssr: true,
   validateSearch: (search) => searchSchema.parse(search),
+  ssr: true,
   head: () => ({
     meta: [{ name: 'robots', content: 'noindex' }, { title: 'Anmeldefehler – tilda-geo.de' }],
   }),

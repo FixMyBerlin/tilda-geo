@@ -1,5 +1,6 @@
 // Topic doc lookups for the map page. They read the slim generated files only, so the map does
 // not load the full docs in `byTableName.gen.ts` (see `runtime.ts` for those).
+import attributesByTableName from '@/data/generated/topicDocs/attributesByTableName.gen'
 import inspectorAttributes from '@/data/generated/topicDocs/inspectorAttributes.gen'
 import inspectorDescriptions from '@/data/generated/topicDocs/inspectorDescriptions.gen'
 import titlesByTableName from '@/data/generated/topicDocs/titlesByTableName.gen'
@@ -15,6 +16,17 @@ export type TopicDocInspectorAttributes = Record<
   Record<string, { type: TopicDocAttributeFormat; purpose?: TopicDocAttributePurpose }>
 >
 
+/** The attributes of each table in the order of its topic doc, without texts. */
+export type TopicDocTableAttributes = Record<
+  string,
+  ReadonlyArray<{
+    readonly key: string
+    readonly type: TopicDocAttributeFormat
+    readonly purpose?: TopicDocAttributePurpose
+    readonly values?: ReadonlyArray<string>
+  }>
+>
+
 type InspectorDescriptionMap = Record<
   string,
   {
@@ -26,6 +38,14 @@ type InspectorDescriptionMap = Record<
 const inspectorAttributeMap: Partial<TopicDocInspectorAttributes> = inspectorAttributes
 const inspectorDescriptionMap: Partial<InspectorDescriptionMap> = inspectorDescriptions
 const titleMap: Partial<Record<string, string>> = titlesByTableName
+const tableAttributeMap: Partial<TopicDocTableAttributes> = attributesByTableName
+
+/**
+ * The attributes of the topic doc of this table with their format, purpose and documented
+ * values; empty when the table has no topic doc. The labels are in the inspector translations
+ * (`translations.const.ts`) of the sources of the table.
+ */
+export const getTopicDocTableAttributes = (tableName: string) => tableAttributeMap[tableName] ?? []
 
 export const getInspectorTagKeyCandidates = (tagKey: string) => {
   const withoutOsmPrefix = tagKey.startsWith('osm_') ? tagKey.slice(4) : tagKey
@@ -116,4 +136,26 @@ export const getDescriptionForInspectorTag = (
     if (fromValue) return fromValue
   }
   return sourceDescriptions.keys[tagKey]
+}
+
+/**
+ * A hint from the inspector translations, for static datasets that bring their own: the key
+ * `<sourceId>--<key>=<value>--description` (one value) wins over `<sourceId>--<key>--description`
+ * (the field). Only plain string messages count.
+ */
+export const getDescriptionFromInspectorTranslations = (
+  messages: Readonly<Record<string, unknown>>,
+  sourceId: string,
+  tagKey: string,
+  tagValue: InspectorTagValue,
+) => {
+  const valueKey = getInspectorValueTranslationKey(sourceId, tagKey, tagValue)
+  for (const key of [
+    valueKey && `${valueKey}--description`,
+    `${sourceId}--${tagKey}--description`,
+  ]) {
+    const message = key ? messages[key] : undefined
+    if (typeof message === 'string' && message) return message
+  }
+  return undefined
 }

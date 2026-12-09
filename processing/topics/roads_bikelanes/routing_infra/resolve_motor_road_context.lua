@@ -18,7 +18,10 @@ local function resolve_motor_road_context(segment, context)
     result.sidepath = 'yes'
     local is_lane = segment.side == 'left' or segment.side == 'right'
     result.adjoining_road = tags.adjoining_road or (is_lane and tags.parent_road or nil)
-    result.adjoining_maxspeed = tags.adjoining_maxspeed or (is_lane and tags.parent_maxspeed or nil)
+    -- bikelanes sets `parent_maxspeed` on own space next to motor traffic and `maxspeed` where
+    -- cycling shares the space of motor traffic, see `derive_bikelane_maxspeed`.
+    result.adjoining_maxspeed = tags.adjoining_maxspeed or tags.parent_maxspeed
+    result.maxspeed = tags.maxspeed
     return result
   end
 

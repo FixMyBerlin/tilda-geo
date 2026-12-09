@@ -2,7 +2,6 @@ describe('bikelane_categories', function()
   local osm2pgsql = require('topics.helper.osm2pgsql')
   local bikelane_categories = require('topics.roads_bikelanes.bikelanes.bikelane_categories')
   local log = require('topics.helper.log')
-  local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
   local extract_categories_by_side = require('topics.roads_bikelanes.bikelanes.helper.extract_categories_by_side')
   local categorize_bikelane = bikelane_categories.categorize_bikelane
 
@@ -27,6 +26,30 @@ describe('bikelane_categories', function()
       }
       local result = categorize_bikelane(tags)
       assert.are.equal(result, nil)
+    end)
+  end)
+
+  describe('`footAndCyclewaySegregated` mapped as two lines (traffic_mode:<side>=foot):', function()
+    local function category(extra)
+      local tags = { ['highway'] = 'cycleway', ['is_sidepath'] = 'yes', ['traffic_sign'] = 'none' }
+      for key, value in pairs(extra) do tags[key] = value end
+      return categorize_bikelane(tags).id
+    end
+
+    it('footway right of the cycleway', function()
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category({ ['traffic_mode:right'] = 'foot' }))
+    end)
+
+    it('footway left of the cycleway', function()
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category({ ['traffic_mode:left'] = 'foot' }))
+    end)
+
+    it('a separation on the footway side makes it a cycleway', function()
+      assert.are.equal('cycleway_adjoining', category({ ['traffic_mode:left'] = 'foot', ['separation:left'] = 'kerb' }))
+    end)
+
+    it('a separation on the other side does not matter', function()
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category({ ['traffic_mode:left'] = 'foot', ['separation:right'] = 'kerb' }))
     end)
   end)
 
@@ -71,6 +94,35 @@ describe('bikelane_categories', function()
       }
       local category = categorize_bikelane(tags).id
       assert.are.equal(category, 'cycleway_adjoining')
+    end)
+    it('cycleway=sidepath is an adjoining cycleway', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['cycleway'] = 'sidepath',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal(category, 'cycleway_adjoining')
+    end)
+    it('cycleway=sidepath with is_sidepath=no is an isolated cycleway', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['cycleway'] = 'sidepath',
+        ['is_sidepath'] = 'no',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal(category, 'cycleway_isolated')
+    end)
+    it('cycleway:right=sidepath on a road stays unclear', function()
+      local input_object = {
+        tags = {
+          highway = 'residential',
+          ['cycleway:right'] = 'sidepath',
+        },
+        id = 1,
+        type = 'way'
+      }
+      local categorized = extract_categories_by_side(input_object)
+      assert.are.equal(categorized.right.category.id, 'needsClarification')
     end)
     it('cycleway adjoining', function()
       local tags = {
@@ -174,6 +226,65 @@ describe('bikelane_categories', function()
       assert.are.equal(category, 'cycleway_adjoining')
     end)
 
+    it('but not for the cycle half of a segregated foot and cycle path mapped as two lines (bollards)', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['is_sidepath'] = 'yes',
+        ['separation:left'] = 'bollard',
+        ['traffic_mode:right'] = 'foot',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category)
+    end)
+
+    it('but not for the cycle half of a segregated foot and cycle path mapped as two lines (parking)', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['is_sidepath'] = 'yes',
+        ['traffic_mode:left'] = 'parking',
+        ['traffic_mode:right'] = 'foot',
+        ['separation:right'] = 'no',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category)
+    end)
+
+    it('two lines drawn against the way (oneway=-1): the footway on the left makes it segregated', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['is_sidepath'] = 'yes',
+        ['oneway'] = '-1',
+        ['separation:right'] = 'bollard',
+        ['traffic_mode:left'] = 'foot',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal('footAndCyclewaySegregated_adjoining', category)
+    end)
+
+    it('highway=path + bicycle=designated with foot traffic on the far side stays a PBL', function()
+      local tags = {
+        ['highway'] = 'path',
+        ['bicycle'] = 'designated',
+        ['is_sidepath'] = 'yes',
+        ['separation:left'] = 'bollard',
+        ['traffic_mode:right'] = 'foot',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal('cyclewayOnHighwayProtected', category)
+    end)
+
+    it('a kerb towards the footway keeps a separate way a PBL', function()
+      local tags = {
+        ['highway'] = 'cycleway',
+        ['is_sidepath'] = 'yes',
+        ['separation:left'] = 'bollard',
+        ['traffic_mode:right'] = 'foot',
+        ['separation:right'] = 'kerb',
+      }
+      local category = categorize_bikelane(tags).id
+      assert.are.equal('cyclewayOnHighwayProtected', category)
+    end)
+
     -- Test case based on https://www.openstreetmap.org/way/80706109
     -- This has cycleway:left:lane=advisory, so it should NOT be PBL (excluded by advisory check)
     it('should not be PBL when lane=advisory even with physical separation', function()
@@ -236,6 +347,151 @@ describe('bikelane_categories', function()
       assert.are.equal(categorized.self.category.id, 'cyclewayOnHighwayBetweenLanes')
     end)
 
+    describe('second left/right in the riding direction (see `carriageway_side`)', function()
+      ---@param tags table
+      local function categories(tags)
+        tags.highway = tags.highway or 'secondary'
+        return extract_categories_by_side({ tags = tags, id = 1, type = 'way' })
+      end
+
+      it('two-way road, left lane rides against the way: separation:left protects (Hermannstraße w998258847)', function()
+        local categorized = categories({
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:separation:left'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('road side: foot traffic on the far side keeps the PBL (Hermannstraße w29892616)', function()
+        local categorized = categories({
+          ['cycleway:left'] = 'track',
+          ['cycleway:left:separation:left'] = 'vertical_panel',
+          ['cycleway:left:traffic_mode:right'] = 'foot',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('two-way road, right lane: separation:left protects', function()
+        local categorized = categories({
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:separation:left'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.right.category.id)
+      end)
+
+      it('oneway=yes, left lane: separation:right protects', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:separation:right'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=yes, left lane: separation:left is on the kerb side and does not protect', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:separation:left'] = 'bollard',
+        })
+        assert.are_not.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=yes, left lane: parking on the carriageway side (traffic_mode:right) protects', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:traffic_mode:right'] = 'parking',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=yes, left lane: parking at the kerb (traffic_mode:left) does not protect', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:traffic_mode:left'] = 'parking',
+        })
+        assert.are_not.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=yes, left lane: motor_vehicle on the kerb side blocks the separation (w80706109 mirrored)', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:separation:right'] = 'vertical_panel',
+          ['cycleway:left:traffic_mode:left'] = 'motor_vehicle',
+        })
+        assert.are_not.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=-1, right lane: separation:right protects', function()
+        local categorized = categories({
+          oneway = '-1',
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:separation:right'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.right.category.id)
+      end)
+
+      it('contraflow cycleway:left:oneway=-1 on oneway=yes: separation:left protects', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['oneway:bicycle'] = 'no',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:oneway'] = '-1',
+          ['cycleway:left:separation:left'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('oneway=yes, cycleway:both:separation:left: protects only the right lane', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:both'] = 'lane',
+          ['cycleway:both:separation:left'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.right.category.id)
+        assert.are_not.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('two-way road, right lane with motor traffic on the far side: separation there protects', function()
+        local categorized = categories({
+          ['cycleway:right'] = 'lane',
+          ['cycleway:right:traffic_mode:right'] = 'motor_vehicle',
+          ['cycleway:right:separation:right'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.right.category.id)
+      end)
+
+      it('oneway=yes, left lane with motor traffic on the far side (traffic_mode:left): separation:left protects', function()
+        local categorized = categories({
+          oneway = 'yes',
+          ['cycleway:left'] = 'lane',
+          ['cycleway:left:traffic_mode:left'] = 'motor_vehicle',
+          ['cycleway:left:separation:left'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', categorized.left.category.id)
+      end)
+
+      it('separate cycleway with oneway=-1: the road is right of the way', function()
+        local protected = categorize_bikelane({
+          highway = 'cycleway',
+          is_sidepath = 'yes',
+          oneway = '-1',
+          ['separation:right'] = 'bollard',
+        })
+        assert.are.equal('cyclewayOnHighwayProtected', protected.id)
+        local not_protected = categorize_bikelane({
+          highway = 'cycleway',
+          is_sidepath = 'yes',
+          oneway = '-1',
+          ['separation:left'] = 'bollard',
+        })
+        assert.are_not.equal('cyclewayOnHighwayProtected', not_protected.id)
+      end)
+    end)
+
     it('should not be PBL when segregated=yes is present even with separation:left=bollard', function()
       -- Test case: path with segregated=yes and separation:left=bollard
       -- The separation:left condition should NOT trigger because segregated=yes indicates
@@ -252,6 +508,36 @@ describe('bikelane_categories', function()
       -- When segregated=yes is present, separation:left should not trigger PBL
       -- With segregated=yes, it should match footAndCyclewaySegregated instead
       assert.are.equal(category.id, 'footAndCyclewaySegregated_adjoining')
+    end)
+
+    it('is PBL for a separate highway=path with bicycle=designated', function()
+      local tags = {
+        ['highway'] = 'path',
+        ['bicycle'] = 'designated',
+        ['is_sidepath'] = 'yes',
+        ['separation:left'] = 'bollard',
+      }
+      assert.are.equal(categorize_bikelane(tags).id, 'cyclewayOnHighwayProtected')
+    end)
+
+    it('is not PBL for a separate footway with bicycle=designated', function()
+      local tags = {
+        ['highway'] = 'footway',
+        ['footway'] = 'sidewalk',
+        ['bicycle'] = 'designated',
+        ['separation:left'] = 'bump',
+      }
+      assert.are.equal(categorize_bikelane(tags).id, 'needsClarification')
+    end)
+
+    it('is no bikelane for a separate highway=service with bicycle=yes', function()
+      local tags = {
+        ['highway'] = 'service',
+        ['bicycle'] = 'yes',
+        ['is_sidepath'] = 'yes',
+        ['separation:left'] = 'bollard',
+      }
+      assert.are.equal(categorize_bikelane(tags), nil)
     end)
   end)
 

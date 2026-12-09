@@ -33,8 +33,6 @@ attributes:
         label: Dachparkplatz
       - value: carport
         label: Carport
-      - value: carports
-        label: Carports
       - value: garage_boxes
         label: Garagenboxen
       - value: garage

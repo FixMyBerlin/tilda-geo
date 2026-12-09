@@ -214,6 +214,9 @@ model Region {
   welcomeImageAltText  String?
 
   categoryAssignments   RegionCategoryAssignment[]
+  /// The vector style under the TILDA data: an id from BACKGROUND_STYLES (backgroundStyles.const.ts).
+  /// `backgroundAssignments` are the raster backgrounds a user can switch on top of it.
+  backgroundStyle       String                       @default("dataviz")
   backgroundAssignments RegionBackgroundAssignment[]
   exportAssignments     RegionExportAssignment[]
   navigationLinks       RegionNavigationLink[]
@@ -445,6 +448,12 @@ model MapDatasetUpload {
   dataUpdatedNote      String? // free-text e.g. "2024-11-13" — kept separate from the row's updatedAt
   licence              String? // licence enum values as in StaticDatasets/types.ts
   licenceOsmCompatible String? // 'licence' | 'waiver' | 'no'
+  /// MapLibre `promoteId`: property with a readable feature id (`featureIdKeys` in `meta.ts`).
+  /// null = the integer hash in `feature.id`.
+  promoteId            String?
+  /// Style groups from `meta.ts` (`[{ id, pretitle?, title, subtitle? }]`): configs with the same `styleGroup` show as one
+  /// sidebar entry with a radio button per config. null = every config is its own entry.
+  styleGroups          Json?
   //
   regions              Region[]                  @relation("RegionToMapDatasetUpload")
   layerConfigs         MapDatasetLayerConfig[]
@@ -465,7 +474,12 @@ model MapDatasetLayerConfig {
 
   /// null = the dataset's primary view. Unique per upload (Postgres treats NULLs as distinct).
   subId       String?
-  name        String
+  /// Small context line above the title; shared by related datasets (source, network, district).
+  pretitle    String?
+  /// Main title; what distinguishes this entry from its neighbours.
+  title       String
+  /// Small explanation line below the title.
+  subtitle    String?
   /// Same string as MapDatasetUpload.configs[].categoryKey → MapDatasetCategory.key.
   categoryKey String?
 
@@ -597,6 +611,8 @@ model ReviewList {
   updatedAt   DateTime      @updatedAt
   //
   name        String
+  // Button label and map color per status ({ OPEN|OK|PROBLEM: { label, color } }); null = defaults.
+  statusStyles Json?
   //
   createdById String?
   createdBy   User?         @relation("ReviewListCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
@@ -715,13 +731,10 @@ model QaConfig {
   // Dataset key from qaDatasets.const.ts; fixes the amount, the source tables and the tag-key catalog
   dataset String // e.g., "parking_euvm"
 
-  // Cell/area table for this config (schema-qualified, e.g. "data.euvm_qa_voronoi_2026")
+  // Cell/area table for this config (schema-qualified, e.g. "data.euvm_qa_2026_cells_innenstadt"); every cell is checked
   areaTable String
 
-  // Which cells of the area table are checked
-  areaFilter QaAreaFilter @default(all)
-
-  // Long-format reference table (schema-qualified, e.g. "data.qa_parkings_euvm_reference_2026")
+  // Long-format reference table (schema-qualified, e.g. "data.euvm_qa_2026_reference")
   referenceTable String
 
   // Indicators ([{ key: "total" or a tag key, label, thresholds }]); validated by qaIndicatorsSchema
@@ -778,15 +791,6 @@ model QaEvaluation {
 
   @@index([configId, areaId, indicatorKey, createdAt(sort: Desc), id(sort: Desc)])
   @@map("QaEvaluation")
-  @@schema("prisma")
-}
-
-enum QaAreaFilter {
-  all
-  priority
-  non_priority
-  with_reference // only cells that have an amount in the reference table
-
   @@schema("prisma")
 }
 

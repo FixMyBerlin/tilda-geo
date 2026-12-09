@@ -31,7 +31,14 @@ export async function getUploads(input: GetUploadInput = {}, headers: Headers) {
           },
           // Layer-config rows power the admin list (count + categories per upload).
           layerConfigs: {
-            select: { id: true, name: true, subId: true, categoryKey: true },
+            select: {
+              id: true,
+              pretitle: true,
+              title: true,
+              subtitle: true,
+              subId: true,
+              categoryKey: true,
+            },
             orderBy: [{ subId: 'asc' }, { id: 'asc' }],
           },
         },

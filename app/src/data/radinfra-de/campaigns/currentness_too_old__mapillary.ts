@@ -5,7 +5,7 @@ export const currentness_too_old__mapillary: CampaignType = {
   title: 'Sehr lange nicht geprüfte Radinfra (Mapillary)',
   pubDate: new Date('2025-05-28T15:00'),
   category: 'currentness',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'promote',
   description: 'Diese Kampagne enthält Wege, die seit mehr als 10 Jahren nicht editiert wurden.',
   task: '**Bitte prüfe und aktualisiere diese Infrastruktur.** Weitere Hinweise findet Du in der Aufgabenbeschreibung.',

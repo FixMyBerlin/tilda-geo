@@ -1,4 +1,3 @@
-import { ChevronUpIcon } from '@heroicons/react/20/solid'
 import { AnimatePresence, motion, type Transition, type Variants } from 'motion/react'
 import { twJoin } from 'tailwind-merge'
 import { useMapActions } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapState'
@@ -9,11 +8,14 @@ import { playwrightTestId } from '@/components/shared/utils/playwright'
 import {
   mapOverlayLayerControlsWidthClassName,
   mapOverlayMaxHeightClassName,
+  mapOverlayRightOfLayerControlsClassName,
   mapOverlaySheetClassName,
 } from '../mapOverlayChrome.const'
 import { Categories } from './Categories/Categories'
 import { useLayerControlsActions, useLayerControlsOpen } from './layer-controls-store'
+import { LayerControlsCloseButton } from './LayerControlsCloseButton'
 import { LayerControlsOpenButton } from './LayerControlsOpenButton'
+import { LayerControlsTopRow } from './LayerControlsTopRow'
 import { StaticDatasetCategories } from './StaticDatasets/StaticDatasetCategories'
 import { StreetImageryControls } from './StreetImagery/StreetImageryControls'
 
@@ -56,22 +58,23 @@ export const SidebarLayerControls = () => {
   return (
     <>
       <AnimatePresence>
-        {!open && (
-          <motion.div
-            key="layer-controls-open"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.08 } }}
-            transition={{ duration: 0.15 }}
-            className="absolute top-[var(--map-overlay-inset)] left-[var(--map-overlay-inset)] z-30"
-          >
+        {open ? (
+          <LayerControlsTopRow key="open" className={mapOverlayRightOfLayerControlsClassName}>
+            <LayerControlsCloseButton
+              onClick={() => setOpenForMode(mode, false)}
+              aria-controls={PANEL_ID}
+              data-testid={playwrightTestId('sidebar-layer-controls-close')}
+            />
+          </LayerControlsTopRow>
+        ) : (
+          <LayerControlsTopRow key="closed" className="left-(--map-overlay-inset)">
             <LayerControlsOpenButton
               expanded={false}
               onClick={() => setOpenForMode(mode, true)}
               aria-controls={PANEL_ID}
               data-testid={playwrightTestId('sidebar-layer-controls-open')}
             />
-          </motion.div>
+          </LayerControlsTopRow>
         )}
       </AnimatePresence>
 
@@ -100,17 +103,6 @@ export const SidebarLayerControls = () => {
           <StaticDatasetCategories />
           <StreetImageryControls />
         </div>
-        <button
-          type="button"
-          onClick={() => setOpenForMode(mode, false)}
-          aria-label="Kategorien schließen"
-          aria-expanded={open}
-          aria-controls={PANEL_ID}
-          data-testid={playwrightTestId('sidebar-layer-controls-close')}
-          className="flex h-8 shrink-0 cursor-pointer items-center justify-center border-t border-gray-200 bg-white text-gray-500 hover:bg-yellow-50 hover:text-gray-900 focus:ring-2 focus:ring-yellow-500 focus:outline-none focus:ring-inset"
-        >
-          <ChevronUpIcon className="size-4" />
-        </button>
       </motion.section>
     </>
   )

@@ -1,15 +1,6 @@
-local SET = require('topics.helper.sets')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
 local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
-
-local DIRECTIONAL_PARKING_INFERENCE_CATEGORIES = SET.set({
-  'cyclewayOnHighway_advisory',
-  'cyclewayOnHighway_advisoryOrExclusive',
-  'cyclewayOnHighway_exclusive',
-  'cyclewayOnHighwayBetweenLanes',
-  'cyclewayOnHighwayProtected',
-})
+local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
 
 ---@class DeriveTrafficModeResultNone
 ---@field traffic_mode_left nil
@@ -30,21 +21,21 @@ local DIRECTIONAL_PARKING_INFERENCE_CATEGORIES = SET.set({
 ---@return 'parking'|nil
 local function infer_traffic_mode_from_parking(centerlineTags, side)
   local raw_value = centerlineTags['parking:' .. side] or centerlineTags['parking:both']
-  local value = SANITIZE_PARKING_TAGS.parking(raw_value)
+  local value = SANITIZE_PARKING_TAGS.parking_value(raw_value)
 
-  if CLEANER.remove_disallowed_value(value) == nil then return nil end
+  if value == nil then return nil end
   if value == 'no' then return nil end
   return 'parking'
 end
 
 ---@param bikelaneTags OsmTags
 ---@param centerlineTags OsmTags
----@param categoryId string
----@param side SideKey
+---@param category BikelaneCategory
+---@param rejected OsmTags|nil unknown `traffic_mode` values are recorded here
 ---@return DeriveTrafficModeResult
-local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId, side)
-  local traffic_mode_left = CLEANER.remove_disallowed_value(SANITIZE_ROAD_TAGS.traffic_mode(bikelaneTags, 'left'))
-  local traffic_mode_right = CLEANER.remove_disallowed_value(SANITIZE_ROAD_TAGS.traffic_mode(bikelaneTags, 'right'))
+local function derive_traffic_mode(bikelaneTags, centerlineTags, category, rejected)
+  local traffic_mode_left = SANITIZE_ROAD_TAGS.traffic_mode.left(bikelaneTags, rejected)
+  local traffic_mode_right = SANITIZE_ROAD_TAGS.traffic_mode.right(bikelaneTags, rejected)
 
   local has_explicit_traffic_mode = traffic_mode_left ~= nil or traffic_mode_right ~= nil
   if has_explicit_traffic_mode then
@@ -54,16 +45,17 @@ local function derive_traffic_mode(bikelaneTags, centerlineTags, categoryId, sid
   local infered_traffic_mode_left = infer_traffic_mode_from_parking(centerlineTags, 'left')
   local infered_traffic_mode_right = infer_traffic_mode_from_parking(centerlineTags, 'right')
 
-  if categoryId == 'bicycleRoad' or categoryId == 'bicycleRoad_vehicleDestination' then
+  if category.isBicycleRoad then
     return { traffic_mode_left = infered_traffic_mode_left, traffic_mode_right = infered_traffic_mode_right }
   end
 
-  if DIRECTIONAL_PARKING_INFERENCE_CATEGORIES[categoryId] ~= nil then
-    traffic_mode_left = nil
-    traffic_mode_right = infer_traffic_mode_from_parking(centerlineTags, side)
+  if category.onParentRoad then
+    -- `parking:<side>` of the road lies on the kerb side of the lane, away from the carriageway.
+    local _, far_side = carriageway_side(bikelaneTags)
+    return { ['traffic_mode_' .. far_side] = infer_traffic_mode_from_parking(centerlineTags, bikelaneTags._side) }
   end
 
-  return { traffic_mode_left = traffic_mode_left, traffic_mode_right = traffic_mode_right }
+  return {}
 end
 
 return derive_traffic_mode

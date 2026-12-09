@@ -70,7 +70,7 @@ The `mapillary_coverage` value (from `object_tags.mapillary_coverage`) is stored
 
 ```sql
 todos_lines (
-  id TEXT,              -- e.g., "way/123/cycleway/right"
+  id TEXT,              -- id of the way, e.g., "way/123" (one row per way and table)
   table TEXT,           -- "bikelanes" or "roads"
   tags JSONB,           -- Campaign names as keys, priority as values: {"needs_clarification__mapillary": "1"}
                         -- Key = campaign/todo ID (e.g., "needs_clarification__mapillary")
@@ -155,25 +155,15 @@ Todos are stored differently in different tables:
 - This ensures type safety between LUA todo IDs and TypeScript campaign configs - campaign configs must match LUA todo definitions
 - Sorts todos so non-mapillary variants appear before `__mapillary` variants in UI dropdowns
 
-### 4b. Cleanup Duplicate todos_lines Entries
+### 4b. One todos_lines Row per Way
 
-**Location:** `processing/topics/roads_bikelanes/3_cleanup_todos_lines.sql`
+**Location:** `processing/topics/roads_bikelanes/bikelanes/merge_side_todos.lua`
 
-**Problem:**
-
-- LUA processing can create duplicate entries when encountering transformed geometries
-- Duplicates have identical data except `id` may have `/left` or `/right` postfix
-- This happens due to complexity of `cycleway` vs `cycleway:SIDE` processing
-
-**Solution:**
-
-- SQL script removes duplicates after LUA processing completes
-- Uses `ROW_NUMBER()` window function to identify duplicates
-- Partitions by: `osm_type`, `osm_id`, `table`, `tags`, `meta`, `geom`, `length`, `minzoom`
-- Keeps first occurrence (ordered by `id`), deletes even-numbered duplicates
-- This cleanup is necessary because duplicates can occur from transformed geometries during LUA processing
-
-**When:** Runs as part of SQL post-processing step after LUA completes
+- A MapRoulette task and a campaign count are per OSM way, so `bikelanes` writes one `todos_lines` row per way, not one per side (`self`, `cycleway:left|right`, `sidewalk:left|right`).
+- `tags`: the todo ids of all sides; per id the most urgent priority.
+- `meta.todos`: the merged Markdown list in the order of the todo categories.
+- `meta.category`: the category of the sides with todos, `;`-joined when they differ.
+- `id`: the id of the way. `roads` writes its own row per way (`source_table = 'roads'`).
 
 ### 5. Campaign Configuration Files
 
@@ -414,8 +404,7 @@ graph TB
         A1[External Source<br/>data.vizsim.de/mapillary_coverage] --> A2[CSV Download<br/>downloadPseudoTagsData.ts]
         A2 --> A3[CSV File<br/>mapillary_coverage.csv]
         A3 --> A4[LUA Processing<br/>roads_bikelanes.lua]
-        A4 --> A5[SQL Cleanup<br/>3_cleanup_todos_lines.sql]
-        A5 --> A6[Type Generation<br/>generateTypes.ts]
+        A4 --> A6[Type Generation<br/>generateTypes.ts]
         A6 --> A7[(Database<br/>todos_lines table)]
     end
 

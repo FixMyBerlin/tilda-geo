@@ -5,7 +5,7 @@ export const mixed_cycleway_both__mapillary: CampaignType = {
   title: 'Überschneidende `cycleway:SIDE`-Tags (Mapillary)',
   pubDate: new Date('2025-05-28T10:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'secondary',
   description:
     'Dieser Weg hat Tags die sich überschneiden: `cycleway` (Angabe für beide Seiten) in Kombination mit `cycleway:left|right` (Angabe für eine bestimmte Seite).',

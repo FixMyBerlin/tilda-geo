@@ -5,7 +5,7 @@ export const unexpected_bicycle_access_on_footway: CampaignType = {
   title: 'Straßenklasse Fußweg unerwartet',
   pubDate: new Date('2025-01-01T15:00'),
   category: 'radinfra',
-  recommendedAction: 'maproulette',
+  recommendedAction: 'map',
   visibility: 'hidden',
   description:
     'Diese Kampagne enthält Fußwege, die gleichzeitig Angaben zur Radinfrastruktur haben.',

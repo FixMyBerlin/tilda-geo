@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { requireExternalSession } from '@/server/api/auth/osmToken.server'
+import { bboxSchema } from '@/lib/bboxSchema'
 import { ExternalApiError, jsonBody } from '@/server/api/util/externalApiResponses.server'
+import { requireExternalSession } from '@/server/auth/externalSession.server'
 import type { ExternalNotesCaller } from '@/server/auth/memberCaller.server'
 import { canAccessMemberModeForRegion } from '@/server/authorization/canAccessMemberModeForRegion.server'
 import db from '@/server/db.server'
@@ -25,7 +26,7 @@ const ListQuery = z.object({
   bbox: z
     .string()
     .transform((value) => value.split(',').map(Number))
-    .pipe(z.tuple([z.number(), z.number(), z.number(), z.number()]))
+    .pipe(bboxSchema)
     .optional(),
 })
 

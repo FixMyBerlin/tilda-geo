@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { twJoin } from 'tailwind-merge'
+import { useMapFilterChipsBottom } from '../mapFilter/map-filter-chips-bottom-store'
 import { mapOverlayBesideLayerControlsClassName } from '../mapOverlayChrome.const'
 import { useLayerControlsOpen } from '../SidebarLayerControls/layer-controls-store'
 import { modeIdentity } from './modeIdentity'
@@ -20,18 +21,27 @@ type ToolbarRowProps = { children: ReactNode }
 
 /**
  * Where the drawing toolbars of a mode sit: at the top of the visible map; below the floating
- * header buttons on a phone. Holds one or more `ModeMapToolbar` groups side by side.
+ * header buttons on a phone; below the chips of the map filter while there are any. Holds one or
+ * more `ModeMapToolbar` groups side by side.
  */
-export const ModeMapToolbarRow = ({ children }: ToolbarRowProps) => (
-  <div
-    className={twJoin(
-      useVisibleMapCenterClassName(),
-      'top-14 z-1000 flex-wrap items-start gap-2 sm:top-2.5',
-    )}
-  >
-    {children}
-  </div>
-)
+export const ModeMapToolbarRow = ({ children }: ToolbarRowProps) => {
+  const chipsBottom = useMapFilterChipsBottom()
+  return (
+    <div
+      style={
+        chipsBottom === undefined
+          ? undefined
+          : { top: `max(var(--toolbar-top), ${chipsBottom + 8}px)` }
+      }
+      className={twJoin(
+        useVisibleMapCenterClassName(),
+        'top-(--toolbar-top) z-1000 flex-wrap items-start gap-2 [--toolbar-top:3.5rem] sm:[--toolbar-top:0.625rem]',
+      )}
+    >
+      {children}
+    </div>
+  )
+}
 
 type ToolbarProps = { children: ReactNode; 'aria-label': string }
 

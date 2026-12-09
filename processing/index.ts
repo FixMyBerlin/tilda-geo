@@ -1,6 +1,6 @@
 import { runAfterthoughts } from './steps/afterthoughts'
 import { updateCache } from './steps/cache'
-import { downloadFile, waitForFreshData } from './steps/download'
+import { downloadFile, updateFile } from './steps/download'
 import { triggerPrivateApi } from './steps/externalTriggers'
 import { globalBboxFilter, nightlyTagFilter } from './steps/filter'
 import { generateTypes } from './steps/generateTypes'
@@ -22,18 +22,18 @@ async function main() {
     const processingId = await createProcessingEntry()
 
     logPadded('Processing: Download', berlinTimeString(new Date()))
-    await waitForFreshData()
     let { fileName, fileChanged } = await downloadFile()
+    if (await updateFile(fileName)) fileChanged = true
     const sourceFileName = fileName
 
     logPadded('Processing: Filter', berlinTimeString(new Date()))
     // nightlyTagFilter may regenerate the filtered PBF; filterRegenerated triggers bbox clip regen.
-    // fileChanged stays tied to the download — filter regeneration does not affect diffing.
+    // fileChanged stays tied to the download and the OSM changes update — filter regeneration does not affect diffing.
     const nightlyFilter = await nightlyTagFilter(fileName, fileChanged)
     fileName = nightlyFilter.fileName
     const nightlyFilterRegenerated = nightlyFilter.filterRegenerated
 
-    // globalBboxFilter may regenerate the bbox clip when active; fileChanged stays tied to the download.
+    // globalBboxFilter may regenerate the bbox clip when active; fileChanged stays tied to the download and the OSM changes update.
     // Filter regeneration does not affect diffing logic — filtered data can still be diffed.
     const globalBboxFilterResponse = await globalBboxFilter(
       fileName,
@@ -66,6 +66,8 @@ async function main() {
   } catch (error) {
     // This `catch` will only trigger if child functions are `await`ed AND file calls a `main()` function. Top level code does not work.
     console.error('[ERROR] Processing failed (catchall)', error)
+    // Exit non-zero so `docker ps -a` shows the failure (the meta row stays 'processing').
+    process.exitCode = 1
   }
 }
 

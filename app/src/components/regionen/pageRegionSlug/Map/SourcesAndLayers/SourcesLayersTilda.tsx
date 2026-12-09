@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Fragment } from 'react'
-import { Layer, Source } from 'react-map-gl/maplibre'
+import { Source } from 'react-map-gl/maplibre'
 import {
   useMapDebugDebugLayerStyles,
   useMapDebugUseDebugCachelessTiles,
@@ -9,12 +9,13 @@ import { useBackgroundParam } from '@/components/regionen/pageRegionSlug/hooks/u
 import { useCategoriesConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/useCategoriesConfig'
 import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
+import { useMapFilterLayerFilters } from '@/components/regionen/pageRegionSlug/mapFilter/useMapFilterLayerFilters'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { createSourceKeyTilda } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { getCachelessTilesUrl } from '@/components/shared/utils/getCachelessTilesUrl'
 import { mapLayerOrderQueryOptions } from '@/server/map-layer-order/mapLayerOrderQueryOptions'
-import { LayersRouteRelationHighlight } from '../../routeRelations/LayersRouteRelationHighlight'
-import { LayerHighlight } from './LayerHighlight'
+import { LayersInspectorHighlight } from '../../inspectorHighlight/LayersInspectorHighlight'
+import { LayersWithHighlights } from './LayersWithHighlights'
 import { buildTildaLayerEntries } from './sortLayers/buildTildaLayerEntries'
 
 // We add source+layer map-components for all categories and all subcategories of the given config.
@@ -83,6 +84,7 @@ export const LayersTilda = () => {
   // The Summieren mode shows the dataset that is summed with its own layers. A category on top
   // of it would show other data, or the same data a second time in another style.
   const { isCalculator } = useCurrentMode()
+  const mapFilterLayerFilters = useMapFilterLayerFilters()
 
   if (!categoriesConfig?.length || !layerOrder) return null
 
@@ -92,18 +94,15 @@ export const LayersTilda = () => {
     backgroundParam,
     debugLayerStyles,
     hidden: isCalculator,
+    featureFilterByTable: new Map(
+      mapFilterLayerFilters.map(({ table, matching }) => [table.table, matching]),
+    ),
   })
 
   return (
     <>
-      {layerEntries.map(({ layerId, layerProps }) => (
-        <Layer key={layerId} {...layerProps} />
-      ))}
-      {/* All highlights mount after all layers: a highlight is never covered by another layer with the same beforeId. */}
-      {layerEntries.map(({ highlightLayerId, layerProps }) => (
-        <LayerHighlight key={highlightLayerId} {...layerProps} id={highlightLayerId} />
-      ))}
-      <LayersRouteRelationHighlight layerEntries={layerEntries} />
+      <LayersWithHighlights entries={layerEntries} />
+      <LayersInspectorHighlight layerEntries={layerEntries} />
     </>
   )
 }

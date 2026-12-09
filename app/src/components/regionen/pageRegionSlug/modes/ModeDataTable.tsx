@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { twJoin } from 'tailwind-merge'
 
 type ModeDataTableColumn = {
   id: string
   label: string
   className?: string
+  style?: CSSProperties
 }
 
 type Props = {
@@ -25,6 +26,7 @@ export const ModeDataTable = ({ columns, list, children }: Props) => (
               key={column.id}
               scope="col"
               className={twJoin('px-3 py-2 align-top', column.className)}
+              style={column.style}
             >
               {column.label}
             </th>

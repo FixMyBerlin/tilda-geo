@@ -136,6 +136,7 @@ export const sources: MapDataSource<SourcesId>[] = [
         // Same as 'roadsPathClasses'
         'name',
         'road',
+        'informal__if_present',
         'oneway',
         'oneway_bicycle__if_present',
         'composit_surface_smoothness',
@@ -168,6 +169,7 @@ export const sources: MapDataSource<SourcesId>[] = [
       documentedKeys: [
         'name',
         'road',
+        'informal__if_present',
         'oneway__if_present',
         'oneway_bicycle__if_present',
         'lit__if_present',
@@ -198,6 +200,7 @@ export const sources: MapDataSource<SourcesId>[] = [
         // Same as 'roads'
         'name',
         'road',
+        'informal__if_present',
         'oneway',
         'oneway_bicycle__if_present',
         'composit_surface_smoothness',
@@ -247,6 +250,7 @@ export const sources: MapDataSource<SourcesId>[] = [
         'name',
         'road',
         'bikeSuitability',
+        'informal__if_present',
         'composit_surface_smoothness',
         'traffic_sign',
       ],

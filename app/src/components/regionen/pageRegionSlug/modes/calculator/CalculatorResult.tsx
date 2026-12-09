@@ -24,12 +24,11 @@ type Props = {
   dataset: NonNullable<ReturnType<typeof useCalculatorDatasets>['activeDataset']>
   filter: CalculatorFilter
   onToggleFilter: (key: string, value: string) => void
+  rowMatchesMapFilter: (properties: Record<string, string>) => boolean
 }
 
 const wholeNumber = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 })
-const kilometers = new Intl.NumberFormat('de-DE', {
-  style: 'unit',
-  unit: 'kilometer',
+const oneDecimal = new Intl.NumberFormat('de-DE', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 })
@@ -37,9 +36,9 @@ const kilometers = new Intl.NumberFormat('de-DE', {
 const formatAmount = (column: CalculatorColumn, value: number) => {
   switch (column) {
     case 'length_directions':
-      return kilometers.format(value / 1000)
+      return `${oneDecimal.format(value / 1000)}\u00a0km`
     case 'area':
-      return `${wholeNumber.format(value)} m²`
+      return `${wholeNumber.format(value)}\u00a0m²`
     case 'objects':
     case 'missing':
       return wholeNumber.format(value)
@@ -57,7 +56,12 @@ const percentFormatter = new Intl.NumberFormat('de-DE', {
  * Body of the Summieren panel: computes the per-area metric summary from the rows of the server
  * (`useCalculatorQuery`) and renders it with <CalculatorBreakdown>.
  */
-export const CalculatorResult = ({ dataset, filter, onToggleFilter }: Props) => {
+export const CalculatorResult = ({
+  dataset,
+  filter,
+  onToggleFilter,
+  rowMatchesMapFilter,
+}: Props) => {
   const { sumKeys, groupByKeys, parts } = dataset
   const { data, isPlaceholderData, isError } = useCalculatorQuery()
   const styleColors = useCalculatorStyleColors()
@@ -71,7 +75,7 @@ export const CalculatorResult = ({ dataset, filter, onToggleFilter }: Props) => 
 
   const summary = data
     ? calculateMetricSummaryForAreas({
-        rows: data.rows,
+        rows: data.rows.filter((row) => rowMatchesMapFilter(row.properties)),
         areaIds: drawAreas.map((area) => area.id),
         metrics,
         groupByKeys,

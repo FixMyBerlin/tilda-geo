@@ -123,7 +123,7 @@ export async function processTopics(
   const skipContext = await getSkipUnchangedContext(fileChanged)
 
   // Reference mode: Always create reference, never diff (clean baseline)
-  // Previous/Fixed modes: Only diff when source PBF file hasn't changed (new download)
+  // Previous/Fixed modes: Only diff when source PBF file hasn't changed (new download or applied OSM changes)
   // Note: Filter regenerations (tag/bbox filters) don't affect diffing - filtered data can still be diffed
   const isReferenceMode = params.diffingMode === 'reference'
   const diffChanges =
@@ -271,7 +271,7 @@ export async function processTopics(
           fileChanged,
         }),
         diffChanges === false
-          ? '`diffChanges` is false when `fileChanged==true` (new download) or `diffingMode==off`'
+          ? '`diffChanges` is false when `fileChanged==true` (new download or applied OSM changes) or `diffingMode==off`'
           : '',
       )
     }

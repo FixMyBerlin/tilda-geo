@@ -1,3 +1,6 @@
+local MAXSPEED_VALUES = require('topics.roads_bikelanes.maxspeed.maxspeed_values')
+
+local SPEED_TAGS = { 'maxspeed:forward', 'maxspeed:backward', 'maxspeed' }
 
 ---@param tags OsmTags
 ---@return number|nil, string|nil, string|nil
@@ -5,15 +8,14 @@ local function maxspeed_direct(tags)
   local maxspeed = nil
   local source = nil
   local confidence = nil
-  local speed_tags = { 'maxspeed:forward', 'maxspeed:backward', 'maxspeed' }
 
-  for _, tag in pairs(speed_tags) do
+  for _, tag in ipairs(SPEED_TAGS) do
     if tags[tag] then
-      local val = tonumber(tags[tag])
+      local val = tags[tag] == 'walk' and MAXSPEED_VALUES.walk or tonumber(tags[tag])
 
       if val ~= nil and (maxspeed == nil or val > maxspeed) then
         maxspeed = val
-        source = tag .. '_tag'
+        source = tag:gsub(':', '_') .. '_tag'
         confidence = 'high'
       end
     end

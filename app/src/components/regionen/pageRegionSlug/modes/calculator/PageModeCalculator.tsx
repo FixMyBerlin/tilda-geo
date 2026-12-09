@@ -1,9 +1,11 @@
 import { ModeCollectionSelect } from '../ModeCollectionSelect'
 import { ModePanel } from '../ModePanel'
 import { CalculatorFilterBar } from './CalculatorFilterBar'
+import { CalculatorMapFilterToggle } from './CalculatorMapFilterToggle'
 import { CalculatorPanelActions } from './CalculatorPanelActions'
 import { CalculatorResult } from './CalculatorResult'
 import { useCalculatorDatasets } from './useCalculatorDatasets'
+import { useCalculatorMapFilter } from './useCalculatorMapFilter'
 
 /**
  * Summieren mode: draw areas on the map (`CalculatorMap`) and read the totals of the selected
@@ -23,6 +25,7 @@ export const PageModeCalculator = () => {
     style,
     setStyle,
   } = useCalculatorDatasets()
+  const mapFilter = useCalculatorMapFilter(activeDataset)
 
   return (
     <ModePanel
@@ -44,20 +47,34 @@ export const PageModeCalculator = () => {
       }
       filter={
         activeDataset ? (
-          <CalculatorFilterBar
-            parts={activeDataset.parts}
-            groupByKeys={activeDataset.groupByKeys}
-            style={style}
-            onStyleChange={setStyle}
-            filter={filter}
-            onToggleFilter={toggleFilter}
-            onClearFilter={clearFilter}
-          />
+          <div className="flex flex-col items-start gap-1.5">
+            <CalculatorFilterBar
+              parts={activeDataset.parts}
+              groupByKeys={activeDataset.groupByKeys}
+              style={style}
+              onStyleChange={setStyle}
+              filter={filter}
+              onToggleFilter={toggleFilter}
+              onClearFilter={clearFilter}
+            />
+            {mapFilter.applies ? (
+              <CalculatorMapFilterToggle
+                enabled={mapFilter.enabled}
+                setEnabled={mapFilter.setEnabled}
+                skipped={mapFilter.skipped}
+              />
+            ) : null}
+          </div>
         ) : undefined
       }
     >
       {activeDataset ? (
-        <CalculatorResult dataset={activeDataset} filter={filter} onToggleFilter={toggleFilter} />
+        <CalculatorResult
+          dataset={activeDataset}
+          filter={filter}
+          onToggleFilter={toggleFilter}
+          rowMatchesMapFilter={mapFilter.rowMatches}
+        />
       ) : null}
     </ModePanel>
   )

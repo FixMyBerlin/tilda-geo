@@ -1,9 +1,9 @@
+import { useDebouncedValue } from '@tanstack/react-pacer'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import bbox from '@turf/bbox'
 import type { Geometry } from 'geojson'
 import { useState } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
-import { useDebouncedValue } from '@/components/shared/hooks/useDebouncedValue'
 import { MAPTILER_API_KEY } from '../utils/maptilerApiKey.const'
 import { useSearchResultStore } from './useSearchResultStore'
 
@@ -75,7 +75,7 @@ export const useGeocodingSearch = () => {
   const setResultFeature = useSearchResultStore((state) => state.setFeature)
   const [query, setQuery] = useState('')
   const trimmed = query.trim()
-  const debouncedQuery = useDebouncedValue(trimmed, 300)
+  const [debouncedQuery] = useDebouncedValue(trimmed, { wait: 300 })
 
   const { data } = useQuery({
     queryKey: ['geocoding', debouncedQuery],

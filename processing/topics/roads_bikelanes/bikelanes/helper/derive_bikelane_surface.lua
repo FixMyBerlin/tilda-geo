@@ -25,7 +25,7 @@ local function derive_bikelane_surface(tags, category)
     }
   end
 
-  local parent_tags = rawget(tags, '_parent')
+  local parent_tags = tags._parent
   if category.copySurfaceSmoothnessFromParent and type(parent_tags) == 'table' then
     ---@cast parent_tags OsmTags
     local parent_surface_result = derive_surface(parent_tags)
@@ -38,7 +38,7 @@ local function derive_bikelane_surface(tags, category)
     end
   end
 
-  return { surface = nil, surface_source = nil, surface_confidence = nil, }
+  return {}
 end
 
 return derive_bikelane_surface

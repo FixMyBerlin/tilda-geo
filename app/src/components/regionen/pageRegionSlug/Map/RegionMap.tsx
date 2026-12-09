@@ -43,7 +43,7 @@ import {
   exposeMainMapForDebugging,
   firePlaywrightMapLoadedEvent,
 } from '@/components/shared/utils/playwright'
-import { MAP_STYLE_URL } from '@/server/api/map-style/mapStyleUrl.const'
+import { mapStyleUrl } from '@/server/api/map-style/mapStyleUrl.const'
 import { SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
 import { getSpaceFinderHexagonGeomFn } from '@/server/space-finder/space-finder.functions'
 import { CalculatorMap } from '../modes/calculator/CalculatorMap'
@@ -219,7 +219,7 @@ export const RegionMap = () => {
     if (!isProd) {
       // Our app relies on a unique `feature.id`. Without it, the uniqueness check below fails as do the hover/select feautres on the map.
       // Remember that the `feature.id` has to be an integer, otherwise Maplibre will silently remove it.
-      // There is a workaround to use strings by using `promoteId` but for now we focus on fixing the source data.
+      // String ids need `promoteId`: static datasets with `featureIdKeys` in `meta.ts` use it, all others keep an integer hash.
       const featuresWithoutId = features?.filter((f) => f.id === undefined)
       if (featuresWithoutId?.length) {
         console.warn(
@@ -428,7 +428,7 @@ export const RegionMap = () => {
       {...mapMaxBoundsSettings}
       // hash // we cannot use the hash prop because it interfiers with our URL based states; we recreate the same behavior manually
       style={{ width: '100%', height: '100%' }}
-      mapStyle={MAP_STYLE_URL}
+      mapStyle={mapStyleUrl(region.backgroundStyle)}
       interactiveLayerIds={interactiveLayerIds}
       // onMouseMove={}
       // onLoad={handleInspect}
@@ -447,6 +447,11 @@ export const RegionMap = () => {
       {...drawMapProps}
       terrain={is3dActive ? { source: MAPTERHORN_DEM_SOURCE_ID, exaggeration: 1.5 } : undefined}
       minZoom={SIMPLIFY_MIN_ZOOM}
+      // MapLibre splits tiles beyond the source maxzoom down to `maxZoom - zoomLevelsToOverscale`
+      // and keeps only 16 px of geometry beyond each split tile's edge. A `line-offset` in meters
+      // pushes lines further than that, and they get cut at the tile edge. Splitting down to z16
+      // only (22 - 6) keeps offsets up to about 7 m whole; above z16 tiles are scaled instead.
+      zoomLevelsToOverscale={6}
       attributionControl={false}
     >
       {/* Order: <AllLayers> defines the stacking of the data layers; <AllSources> holds their Sources. */}

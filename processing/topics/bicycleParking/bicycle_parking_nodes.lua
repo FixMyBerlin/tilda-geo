@@ -9,9 +9,9 @@ local function process_node(object)
   local parts = kind_parts(object.tags)
   if #parts == 0 then return end
 
-  local shared_tags, replaced_tags = result_tags(object.tags)
+  local shared_tags, rejected = result_tags(object.tags)
   local geom = object:as_point()
-  LOG_ERROR.SANITIZED_VALUE(object, geom, replaced_tags, 'bicycleParking_node')
+  LOG_ERROR.SANITIZED_VALUE(object, geom, rejected, 'bicycleParking_node')
 
   parts_rows.points(parts, shared_tags, metadata(object), geom, default_id(object), 'point_offset')
 end

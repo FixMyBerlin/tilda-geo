@@ -1,0 +1,92 @@
+describe('maxspeed', function()
+  local maxspeed = require('topics.roads_bikelanes.maxspeed.maxspeed')
+
+  local function assert_maxspeed(expected_maxspeed, expected_source, tags)
+    local result = maxspeed(tags)
+    assert.are.equal(expected_maxspeed, result.maxspeed)
+    assert.are.equal(expected_source, result.maxspeed_source)
+  end
+
+  it('reads the maxspeed tag first', function()
+    assert_maxspeed(30, 'maxspeed_tag', { highway = 'residential', maxspeed = '30', bicycle_road = 'yes' })
+    assert_maxspeed(10, 'maxspeed_tag', { highway = 'pedestrian', maxspeed = '10' })
+  end)
+
+  it('counts maxspeed=walk as 7 km/h', function()
+    assert_maxspeed(7, 'maxspeed_tag', { highway = 'service', maxspeed = 'walk' })
+  end)
+
+  it('takes the statutory limit from maxspeed:type with its own source', function()
+    assert_maxspeed(50, 'urban_rural', { highway = 'residential', ['maxspeed:type'] = 'DE:urban' })
+    assert.are.equal('medium', maxspeed({ highway = 'residential', ['maxspeed:type'] = 'DE:urban' }).maxspeed_confidence)
+    assert_maxspeed(50, 'urban_rural', { highway = 'residential', maxspeed = 'DE:urban' })
+    assert_maxspeed(100, 'urban_rural', { highway = 'tertiary', ['source:maxspeed'] = 'DE:rural' })
+    assert_maxspeed(30, 'zone', { highway = 'residential', ['zone:maxspeed'] = 'DE:30' })
+  end)
+
+  it('infers 30 km/h on a bicycle road without maxspeed tags', function()
+    assert_maxspeed(30, 'inferred_from_bicycle_road', { highway = 'residential', bicycle_road = 'yes' })
+    assert_maxspeed(30, 'inferred_from_bicycle_road', { highway = 'unclassified', traffic_sign = 'DE:244.1' })
+    assert_maxspeed(nil, nil, { highway = 'residential', cyclestreet = 'yes' })
+  end)
+
+  it('infers walking speed from the highway class', function()
+    assert_maxspeed(7, 'inferred_from_highway', { highway = 'living_street' })
+    assert_maxspeed(7, 'inferred_from_highway', { highway = 'pedestrian' })
+  end)
+
+  it('stays empty without any hint', function()
+    assert_maxspeed(nil, nil, { highway = 'residential' })
+    assert_maxspeed(nil, nil, { highway = 'motorway', maxspeed = 'none' })
+  end)
+  it('takes a workday rule as the day speed and keeps the other speed', function()
+    local result = maxspeed({ highway = 'secondary', maxspeed = '50', ['maxspeed:conditional'] = '30 @ (Mo-Fr 07:00-17:00)' })
+    assert.are.equal(30, result.maxspeed)
+    assert.are.equal('maxspeed_conditional_tag', result.maxspeed_source)
+    assert.are.equal('high', result.maxspeed_confidence)
+    assert.are.equal(50, result.maxspeed_conditional)
+    assert.are.equal('night_and_weekend', result.maxspeed_conditional_category)
+    assert.is_nil(result.maxspeed_conditional_direction)
+  end)
+
+  it('keeps the day speed and its source with a night rule', function()
+    local result = maxspeed({ highway = 'secondary', maxspeed = '50', ['maxspeed:conditional'] = '30 @ (22:00-06:00)' })
+    assert.are.equal(50, result.maxspeed)
+    assert.are.equal('maxspeed_tag', result.maxspeed_source)
+    assert.are.equal(30, result.maxspeed_conditional)
+    assert.are.equal('night', result.maxspeed_conditional_category)
+  end)
+
+  it('keeps the faster direction and gives the slower one as second speed', function()
+    local result = maxspeed({ highway = 'residential', ['maxspeed:forward'] = '30', ['maxspeed:backward'] = '50' })
+    assert.are.equal(50, result.maxspeed)
+    assert.are.equal('maxspeed_backward_tag', result.maxspeed_source)
+    assert.are.equal(30, result.maxspeed_conditional)
+    assert.are.equal('direction', result.maxspeed_conditional_category)
+    assert.are.equal('forward', result.maxspeed_conditional_direction)
+  end)
+
+  it('reads no limit during the day', function()
+    local result = maxspeed({ highway = 'secondary', maxspeed = '120', ['maxspeed:conditional'] = 'none @ (06:00-20:00)' })
+    assert.is_nil(result.maxspeed)
+    assert.are.equal(120, result.maxspeed_conditional)
+    assert.are.equal('night', result.maxspeed_conditional_category)
+  end)
+
+  it('keeps the speed from other tags for maxspeed=none with a weather rule', function()
+    local tags = { highway = 'motorway', maxspeed = 'none' }
+    local without = maxspeed(tags).maxspeed
+    tags['maxspeed:conditional'] = '80 @ wet'
+    local result = maxspeed(tags)
+    assert.are.equal(without, result.maxspeed)
+    assert.are.equal(80, result.maxspeed_conditional)
+    assert.are.equal('weather', result.maxspeed_conditional_category)
+  end)
+
+  it('records unreadable conditional values in rejected', function()
+    local rejected = {}
+    local result = maxspeed({ highway = 'secondary', maxspeed = '50', ['maxspeed:conditional'] = '30 @ (22:00-06:00' }, rejected)
+    assert.are.equal('invalid', result.maxspeed_conditional_category)
+    assert.are.same({ ['maxspeed:conditional'] = '30 @ (22:00-06:00' }, rejected)
+  end)
+end)

@@ -1,6 +1,8 @@
 describe('transform_lifecycle_tags', function()
   local transform_lifecycle_tags = require('topics.roads_bikelanes.helper.transform_tags.transform_lifecycle_tags')
   local maxspeed = require('topics.roads_bikelanes.maxspeed.maxspeed')
+  local DESC = require('topics.helper.tilda_description')
+  local extract_public_tags = require('topics.helper.extract_public_tags')
 
   describe('construction tags transformation', function()
     it('transforms highway=construction with valid construction tag', function()
@@ -8,16 +10,11 @@ describe('transform_lifecycle_tags', function()
         highway = 'construction',
         construction = 'residential',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
       assert.are.same(tags, {
         highway = 'residential',
         lifecycle = 'construction',
-      })
-
-      assert.are.same(unmodified_tags, {
-        highway = 'construction',
-        lifecycle = nil,
       })
     end)
 
@@ -26,14 +23,12 @@ describe('transform_lifecycle_tags', function()
         highway = 'construction',
         construction = 'platform',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
       assert.are.same(tags, {
         highway = 'construction',
         construction = 'platform',
       })
-
-      assert.are.same(unmodified_tags, {})
     end)
 
     it('transforms construction highway before construction access restriction', function()
@@ -43,20 +38,14 @@ describe('transform_lifecycle_tags', function()
         bicycle = 'no',
         note = 'Baustelle',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'cycleway',
         lifecycle = 'construction_no_access',
         note = 'Baustelle',
-        description = 'TILDA-Hinweis: Weg gesperrt aufgrund einer Baustelle.',
       })
-
-      assert.are.same(unmodified_tags, {
-        highway = 'construction',
-        lifecycle = 'construction',
-        bicycle = 'no',
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
     end)
   end)
 
@@ -67,18 +56,14 @@ describe('transform_lifecycle_tags', function()
         access = 'no',
         description = 'Weg gesperrt aufgrund einer Baustelle',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'residential',
         lifecycle = 'construction_no_access',
-        description = 'TILDA-Hinweis: Weg gesperrt aufgrund einer Baustelle.;Weg gesperrt aufgrund einer Baustelle',
+        description = 'Weg gesperrt aufgrund einer Baustelle',
       })
-
-      assert.are.same(unmodified_tags, {
-        access = 'no',
-        lifecycle = nil,
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
     end)
 
     it('transforms cycleway bicycle=no with construction in access:reason', function()
@@ -87,19 +72,14 @@ describe('transform_lifecycle_tags', function()
         bicycle = 'no',
         ['access:reason'] = 'construction',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'cycleway',
         lifecycle = 'construction_no_access',
         ['access:reason'] = 'construction',
-        description = 'TILDA-Hinweis: Weg gesperrt aufgrund einer Baustelle.',
       })
-
-      assert.are.same(unmodified_tags, {
-        bicycle = 'no',
-        lifecycle = nil,
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
     end)
 
     it('transforms footway foot=no with baustelle in note', function()
@@ -108,19 +88,14 @@ describe('transform_lifecycle_tags', function()
         foot = 'no',
         note = 'Baustelle',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'footway',
         lifecycle = 'construction_no_access',
         note = 'Baustelle',
-        description = 'TILDA-Hinweis: Weg gesperrt aufgrund einer Baustelle.',
       })
-
-      assert.are.same(unmodified_tags, {
-        foot = 'no',
-        lifecycle = nil,
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
     end)
   end)
 
@@ -131,19 +106,14 @@ describe('transform_lifecycle_tags', function()
         access = 'no',
         note = 'Sperrung „bis auf Weiteres” an israelischen Botschaft',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'residential',
         lifecycle = 'blocked',
-        description = 'TILDA-Hinweis: Weg gesperrt (Sperrung).',
         note = 'Sperrung „bis auf Weiteres” an israelischen Botschaft',
       })
-
-      assert.are.same(unmodified_tags, {
-        access = 'no',
-        lifecycle = nil,
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_blocked' })
     end)
 
     it('transforms access=no with GESPERRT in description, case-insensitive', function()
@@ -152,18 +122,14 @@ describe('transform_lifecycle_tags', function()
         access = 'no',
         description = 'Weg ist GESPERRT',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'residential',
         lifecycle = 'blocked',
-        description = 'TILDA-Hinweis: Weg gesperrt (Sperrung).;Weg ist GESPERRT',
+        description = 'Weg ist GESPERRT',
       })
-
-      assert.are.same(unmodified_tags, {
-        access = 'no',
-        lifecycle = nil,
-      })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_blocked' })
     end)
 
     it('does not transform when no restricted tags are present', function()
@@ -171,14 +137,12 @@ describe('transform_lifecycle_tags', function()
         highway = 'residential',
         note = 'Sperrung',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
       assert.are.same(tags, {
         highway = 'residential',
         note = 'Sperrung',
       })
-
-      assert.are.same(unmodified_tags, {})
     end)
 
     it('does not transform when restricted tags exist but no blocked terms found', function()
@@ -187,15 +151,13 @@ describe('transform_lifecycle_tags', function()
         access = 'no',
         note = 'Some other reason',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
       assert.are.same(tags, {
         highway = 'residential',
         access = 'no',
         note = 'Some other reason',
       })
-
-      assert.are.same(unmodified_tags, {})
     end)
 
     it('prioritizes construction_no_access over blocked when both terms are present', function()
@@ -204,18 +166,84 @@ describe('transform_lifecycle_tags', function()
         access = 'no',
         note = 'Sperrung aufgrund einer Baustelle',
       }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
-      assert.are.same(tags, {
+      assert.are.same(extract_public_tags(tags), {
         highway = 'residential',
         lifecycle = 'construction_no_access',
-        description = 'TILDA-Hinweis: Weg gesperrt aufgrund einer Baustelle.',
         note = 'Sperrung aufgrund einer Baustelle',
       })
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
+    end)
+  end)
 
-      assert.are.same(unmodified_tags, {
+  describe('fixme as text source', function()
+    it('transforms access=no with Baustelle in fixme to construction_no_access', function()
+      local tags = {
+        highway = 'footway',
         access = 'no',
-        lifecycle = nil,
+        bicycle = 'no',
+        fixme = 'access=no und bicycle=no wegen Baustelle',
+      }
+      transform_lifecycle_tags(tags)
+
+      assert.are.same(tags.lifecycle, 'construction_no_access')
+      assert.is_nil(tags.access)
+      assert.are.same(tags.bicycle, 'no')
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
+    end)
+
+    it('transforms cycleway bicycle=no with gesperrt in fixme to blocked', function()
+      local tags = {
+        highway = 'cycleway',
+        bicycle = 'no',
+        fixme = '2027 prüfen ob immer noch gesperrt',
+      }
+      transform_lifecycle_tags(tags)
+
+      assert.are.same(tags.lifecycle, 'blocked')
+      assert.is_nil(tags.bicycle)
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_blocked' })
+    end)
+
+    it('prioritizes construction_no_access when fixme has both terms', function()
+      local tags = {
+        highway = 'footway',
+        access = 'no',
+        fixme = 'Übergang durch Baustelle blockiert',
+      }
+      transform_lifecycle_tags(tags)
+
+      assert.are.same(tags.lifecycle, 'construction_no_access')
+      assert.are.same(DESC.hints(tags), { 'TILDA_closed_construction' })
+    end)
+
+    it('turns highway=construction with access=no and Baustelle in fixme into construction_no_access', function()
+      local tags = {
+        highway = 'construction',
+        construction = 'footway',
+        access = 'no',
+        bicycle = 'yes',
+        fixme = 'Nach Beendigung der Baustelle neu prüfen (Berechtigung Fahrräder)',
+      }
+      transform_lifecycle_tags(tags)
+
+      assert.are.same(tags.highway, 'footway')
+      assert.are.same(tags.lifecycle, 'construction_no_access')
+    end)
+
+    it('does not transform a fixme hint without restricted access', function()
+      local tags = {
+        highway = 'footway',
+        bicycle = 'yes',
+        fixme = 'Nach Beendigung der Baustelle neu prüfen (Berechtigung Fahrräder)',
+      }
+      transform_lifecycle_tags(tags)
+
+      assert.are.same(tags, {
+        highway = 'footway',
+        bicycle = 'yes',
+        fixme = 'Nach Beendigung der Baustelle neu prüfen (Berechtigung Fahrräder)',
       })
     end)
   end)
@@ -223,10 +251,9 @@ describe('transform_lifecycle_tags', function()
   describe('temporary', function()
     it('moves temporary=yes to lifecycle=temporary', function()
       local tags = { highway = 'cycleway', temporary = 'yes' }
-      local unmodified_tags = transform_lifecycle_tags(tags)
+      transform_lifecycle_tags(tags)
 
       assert.are.same(tags, { highway = 'cycleway', lifecycle = 'temporary' })
-      assert.are.same(unmodified_tags, { temporary = 'yes' })
     end)
 
     it('moves cycleway:SIDE:temporary=yes and sidewalk:SIDE:temporary=yes to the side lifecycle', function()

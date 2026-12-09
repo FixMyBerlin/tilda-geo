@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { categories } from '@/components/regionen/pageRegionSlug/mapData/mapDataCategories/categories.const'
 import type { MapDataCategoryId } from '@/components/regionen/pageRegionSlug/mapData/mapDataCategories/MapDataCategoryId'
+import { BACKGROUND_STYLE_IDS } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/backgroundStyles.const'
 import { exportConfigs } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/exports/exports.const'
 import type { ExportId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/exports/exports.const'
 import { sourcesBackgroundsRaster } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sourcesBackgroundsRaster.const'
@@ -10,6 +11,7 @@ import type {
   UnionTiles,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import { EN_DECIMAL_HELP, isValidEnDecimalInput } from '@/components/shared/form/enDecimalInput'
+import { bboxSchema } from '@/lib/bboxSchema'
 import { slugSchema } from '@/lib/slugSchema'
 import { RegionProduct, RegionStatus } from '@/prisma/generated/enums'
 import { SIMPLIFY_MAX_ZOOM, SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
@@ -24,7 +26,6 @@ import { parseOsmRelationIds } from '@/server/regions/masks/parseOsmRelationIds'
 import {
   formFieldsToGeoJsonBbox,
   geoJsonBboxToFormFields,
-  regionGeoJsonBBoxSchema,
   type RegionCacheWarmingConfig,
 } from '@/server/regions/regionGeoJson'
 import { newClientListKey } from '@/shared/orderedList/clientListKey'
@@ -35,6 +36,7 @@ const exportIdSet = new Set(exportConfigs.map((e) => e.id))
 const backgroundIdSet = new Set(sourcesBackgroundsRaster.map((s) => s.id))
 
 const RegionProductSchema = z.enum(RegionProduct)
+const BackgroundStyleSchema = z.enum(BACKGROUND_STYLE_IDS)
 const RegionStatusSchema = z.enum(RegionStatus)
 
 const catalogIdSchema = (label: string, allowed: Set<string>) =>
@@ -166,9 +168,10 @@ export const RegionWriteSchema = z
     mapLat: z.number(),
     mapLng: z.number(),
     mapZoom: z.number(),
+    backgroundStyle: BackgroundStyleSchema,
     logoWhiteBackgroundRequired: z.boolean(),
     headerLogoId: z.number().int().positive().nullable(),
-    bbox: regionGeoJsonBBoxSchema.nullable(),
+    bbox: bboxSchema.nullable(),
     cacheWarming: regionCacheWarmingWriteSchema.nullable(),
     categories: z.array(catalogIdSchema('Kategorie', categoryIdSet)).min(1),
     backgroundSources: z.array(catalogIdSchema('Hintergrund', backgroundIdSet)),
@@ -176,7 +179,7 @@ export const RegionWriteSchema = z
     navigationLinks: z.array(RegionNavigationLinkSchema),
     contractId: z.number().int().positive().nullable(),
     maskOsmRelationIds: z.array(z.number().int().positive()),
-    maskBufferKm: z.number().positive(),
+    maskBufferKm: z.number().nonnegative(),
     welcome: RegionWelcomeWriteSchema.nullable(),
   })
   .strict()
@@ -351,11 +354,11 @@ const refineMaskForm = (
       path: ['maskBufferKm'],
       message: EN_DECIMAL_HELP,
     })
-  } else if (!(Number(form.maskBufferKm) > 0)) {
+  } else if (!(Number(form.maskBufferKm) >= 0)) {
     ctx.addIssue({
       code: 'custom',
       path: ['maskBufferKm'],
-      message: 'Buffer muss größer als 0 sein.',
+      message: 'Buffer darf nicht negativ sein.',
     })
   }
 }
@@ -375,6 +378,7 @@ export const RegionFormRawSchema = z
     mapLat: enDecimalFormField,
     mapLng: enDecimalFormField,
     mapZoom: enDecimalFormField,
+    backgroundStyle: BackgroundStyleSchema,
     headerLogoId: z.string(),
     logoWhiteBackgroundRequired: trueOrFalse,
     downloadsEnabled: trueOrFalse,
@@ -404,6 +408,22 @@ export const RegionFormRawSchema = z
   })
   .superRefine(refineCacheWarmingForm)
   .superRefine(refineMaskForm)
+  .superRefine((form, ctx) => {
+    if (!form.downloadsEnabled) return
+    const bbox = formFieldsToGeoJsonBbox(
+      parseEnDecimalString(form.bboxMinLng),
+      parseEnDecimalString(form.bboxMinLat),
+      parseEnDecimalString(form.bboxMaxLng),
+      parseEnDecimalString(form.bboxMaxLat),
+    )
+    if (bbox && !bboxSchema.safeParse(bbox).success) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['bboxMaxLng'],
+        message: 'Min. muss kleiner als Max. sein (Längen- und Breitengrad, WGS84).',
+      })
+    }
+  })
   .superRefine((form, ctx) => {
     if (!form.welcomeEnabled) return
     if (!form.welcomeTitle.trim()) {
@@ -519,6 +539,7 @@ export const RegionFormSchema = RegionFormRawSchema.transform((form): RegionWrit
     mapLat: Number(form.mapLat),
     mapLng: Number(form.mapLng),
     mapZoom: Number(form.mapZoom),
+    backgroundStyle: form.backgroundStyle,
     headerLogoId,
     logoWhiteBackgroundRequired: form.logoWhiteBackgroundRequired,
     bbox,
@@ -576,6 +597,7 @@ export function regionConfigToFormValues(config: RegionWriteInput) {
     mapLat: String(config.mapLat),
     mapLng: String(config.mapLng),
     mapZoom: String(config.mapZoom),
+    backgroundStyle: config.backgroundStyle,
     headerLogoId: config.headerLogoId != null ? String(config.headerLogoId) : '',
     logoWhiteBackgroundRequired: toTrueFalseString(config.logoWhiteBackgroundRequired),
     downloadsEnabled: toTrueFalseString(downloadsEnabled),

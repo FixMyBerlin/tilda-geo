@@ -5,6 +5,7 @@ import {
   type QaStatusParam,
   zodQaParamStatus,
 } from '@/components/regionen/pageRegionSlug/modes/qa/qaConfigStyles'
+import { bboxSchema } from '@/lib/bboxSchema'
 import type { QaEvaluationStatus, QaEvaluatorType, QaSystemStatus } from '@/prisma/generated/client'
 import { getMemberSession, type MemberCaller } from '@/server/auth/memberCaller.server'
 import { canAccessMemberModeForRegion } from '@/server/authorization/canAccessMemberModeForRegion.server'
@@ -29,8 +30,8 @@ export const QaAreaListSchema = z.object({
   // Selected indicator keys; absent or empty = every indicator of the config.
   indicatorKeys: z.array(z.string()).optional(),
   search: z.string().optional(),
-  // WGS84 [minLng, minLat, maxLng, maxLat]; present = extent 'view', absent = extent 'all'
-  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  // Present = extent 'view', absent = extent 'all'
+  bbox: bboxSchema.optional(),
 })
 
 export type QaAreaListItem = {

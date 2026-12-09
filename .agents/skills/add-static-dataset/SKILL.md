@@ -1,11 +1,11 @@
 ---
 name: add-static-dataset
-description: Add a new static dataset to tilda-static-data geojson and integrate it through tilda-geo. Requires a matching tilda-static-data worktree, relinked geojson symlink, inferred config, missing-data questions, and type-guided meta.ts.
+description: Add or update a static dataset (GeoJSON) in tilda-static-data and upload it through tilda-geo. Use for a new or changed geojson file, "statischer Datensatz", "Datensatz hinzufügen", uploads, StaticDatasets, meta.ts, transform.ts, legend or layer styles of a dataset, or static-datasets-update. Data edits happen on tilda-static-data main.
 ---
 
 # Add Static Dataset
 
-Adds a new static dataset folder to **`tilda-static-data`** and uses the `tilda-geo` upload pipeline to process it. In `tilda-geo`, `app/scripts/StaticDatasets/geojson` is a symlink and must point at the matching `tilda-static-data` worktree before editing data files.
+Adds a new static dataset folder to **`tilda-static-data`** and uses the `tilda-geo` upload pipeline to process it. In `tilda-geo`, `app/scripts/StaticDatasets/geojson` is a symlink to the regular `tilda-static-data` checkout; data edits happen there, on `main`.
 
 ## When to Use
 
@@ -25,25 +25,34 @@ Extract from user prompt or ask if missing:
 
 ## Process
 
-### 0. Prepare `tilda-static-data` worktree and symlink
+### 0. Work on `main` in the regular `tilda-static-data` checkout
 
-Static dataset files live in the sibling repo **`tilda-static-data`**, not in `tilda-geo`.
+Static dataset files live in the sibling repo **`tilda-static-data`**, not in `tilda-geo`. The symlink `app/scripts/StaticDatasets/geojson` points at `../../../../tilda-static-data/geojson`.
 
-- If the task only reads existing static data, the regular symlink to `../../../../tilda-static-data/geojson` is enough.
-- If the task adds or edits dataset files, create a matching `tilda-static-data` worktree and relink `geojson` there.
+**Default: edit, commit and push directly on `main` of `../tilda-static-data`.** Do not create a `tilda-static-data` worktree and do not relink the symlink. Relinking makes every `tilda-geo` checkout that uses the symlink depend on a worktree, so we avoid it.
 
-For a branch named `my-branch`:
+Before editing:
 
 ```bash
 cd ../tilda-static-data
-git worktree add ../tilda-static-data--my-branch my-branch
+git switch main && git pull --ff-only
+git status   # must be clean, or only hold your own changes
+```
+
+Commit data files in `tilda-static-data` (not in `tilda-geo`) and push to `main` when done.
+
+**Exception: a large, long-running project** (many datasets, weeks of work, changes that must not reach `main` yet). Only then, after asking the user, create a worktree `../tilda-static-data--<branch>` and point the symlink of that one `tilda-geo` worktree at it:
+
+```bash
+cd ../tilda-static-data
+git worktree add ../tilda-static-data--my-branch -b my-branch
 
 cd ../tilda-geo--my-branch/app
 rm -f scripts/StaticDatasets/geojson
 ln -s ../../../../tilda-static-data--my-branch/geojson scripts/StaticDatasets/geojson
 ```
 
-Do not edit `app/scripts/StaticDatasets/geojson` when it points at the regular shared `../tilda-static-data` checkout.
+When the project is merged, point the symlink back from `app/` with `rm -f scripts/StaticDatasets/geojson && bun run static-datasets-link`. Note that `bun run type-check-deploy` always resets the symlink to the regular checkout, so relink after it while the worktree is in use.
 
 ### 1. Create Folder Structure
 
@@ -51,7 +60,7 @@ Do not edit `app/scripts/StaticDatasets/geojson` when it points at the regular s
 app/scripts/StaticDatasets/geojson/<GROUP_FOLDER>/<SUB_FOLDER>/
 ```
 
-**Important**: `/geojson` is a symlink. Before creating folders, ensure it points at the matching `tilda-static-data--my-branch` worktree.
+**Important**: `/geojson` is a symlink into `../tilda-static-data`. Before creating folders, check that this checkout is on an up-to-date `main` (Step 0).
 
 Create directory if group folder doesn't exist. Ensure sub-folder name follows naming convention (see Required Information above).
 
@@ -65,7 +74,7 @@ Move source file to:
 
 `app/scripts/StaticDatasets/geojson/<GROUP_FOLDER>/<SUB_FOLDER>/<FILENAME>.geojson`
 
-This path should resolve into `../tilda-static-data--my-branch/geojson/...`.
+This path resolves into `../tilda-static-data/geojson/...`.
 
 #### 2.2 CRS → EPSG:4326
 
@@ -159,6 +168,7 @@ export const transform = (data: FeatureCollection) => {
 - `dataSourceType`: 'local' (required)
 - `attributionHtml`: string (required)
 - `configs`: Array with at least one config (required)
+- `tileEncoding`: ask the user. `'mlt'` (MapLibre Tiles, about 20 % smaller) when only tilda-geo shows the dataset; `'mvt'` (Mapbox Vector Tiles) when another app loads the PMTiles file (nudafa, Trassenscout, infravelo-apps, iD radnetz editor cannot read MLT yet). Optional in `types.ts` because older datasets have no value (they stay MVT); always set it for new datasets. When you update an existing dataset without `tileEncoding`, ask the user and set it too, so the script's list of datasets without `tileEncoding` gets shorter
 
 **Optional on `export const data`**:
 
@@ -166,16 +176,19 @@ export const transform = (data: FeatureCollection) => {
 - `dataSourceMarkdown`: string
 - `licence`: License type (see types.ts)
 - `licenceOsmCompatible`: 'licence' | 'waiver' | 'no'
+- `mapFilter`: `{ keys: [...] }` — makes the dataset filterable in the map filter (all its configs); list the properties of the data file (see `app/scripts/StaticDatasets/README.md`, "Make a dataset filterable"). Local datasets only.
 
 **Config required fields**:
 
-- `name`: string
+- `title`: string — main title of the sidebar row (the sidebar is narrow, keep it short; no date, that is `dataUpdatedNote`)
 - `inspector`: { enabled: boolean, ... } or { enabled: false }
 - `layers`: Layer[] (required)
 
 **Config optional fields**:
 
 - `category`: string | null — grouping key; titles/order are managed in Admin → Statische Datensatz-Kategorien (DB).
+- `pretitle`: string — small context line above the title (source, network, district)
+- `subtitle`: string — small explanation line below the title
 - `description`: string
 - `legends`: Legend[]
 
@@ -199,11 +212,14 @@ export const data: MetaData = {
   regions: ['infravelo'], // From user or infer from group folder
   public: true,
   dataSourceType: 'local',
+  tileEncoding: 'mlt', // Ask the user; 'mvt' if another app loads the PMTiles file
   attributionHtml: 'Source Name', // Ask if unclear
   licence: 'DL-DE/ZERO-2.0', // Infer from similar datasets
   configs: [
     {
-      name: 'Dataset Name',
+      pretitle: 'Source or network', // Optional: shared context line above the title
+      title: 'Dataset Name', // What distinguishes this row; no date (use `dataUpdatedNote`)
+      // subtitle: 'Short explanation', // Optional line below the title
       categoryKey: 'berlin/misc', // Infer from similar datasets
       inspector: { enabled: false }, // Default unless specified
       layers: defaultLayerStyles(), // Or custom layers
@@ -255,5 +271,5 @@ Before completing:
 - Types: `app/scripts/StaticDatasets/types.ts`
 - Examples: `app/scripts/StaticDatasets/geojson/region-berlin/*/meta.ts`
 - Utils: `app/scripts/StaticDatasets/geojson/_utils/`
-- Docs: `docs/Features-Parameter-Deeplinks.md`
+- Deep links to single features: set `featureIdKeys` in `meta.ts` ([README](../../../app/scripts/StaticDatasets/README.md#feature-ids-and-deep-links)); links come from the MCP tool `map_dataset_feature_link`
 - Update script: `app/scripts/StaticDatasets/updateStaticDatasets.ts`

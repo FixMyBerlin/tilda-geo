@@ -24,6 +24,14 @@ const bikelanesTrafficSignLegend: FileMapDataSubcategoryStyleLegend[] = [
     },
   },
   {
+    id: 'not_expected',
+    name: 'Kein Verkehrszeichen erwartet (z. B. Schutzstreifen)',
+    style: {
+      type: 'line',
+      color: '#93c5fd',
+    },
+  },
+  {
     id: 'missing',
     name: 'Angaben fehlen',
     style: {

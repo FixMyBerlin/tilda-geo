@@ -50,7 +50,6 @@ const envScriptOnlySchemaPart = z.object({
 
 /** Env keys used by processing pipeline (see processing/utils/parameters.ts). Not validated at app startup, for types/FYI only. */
 const envProcessingSchema = z.object({
-  WAIT_FOR_FRESH_DATA: z.string().optional(),
   SKIP_DOWNLOAD: z.string().optional(),
   SKIP_WARM_CACHE: z.string().optional(),
   PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME: z.string().optional(),

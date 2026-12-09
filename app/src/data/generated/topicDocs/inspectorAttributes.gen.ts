@@ -120,6 +120,9 @@ const data = {
     parent_maxspeed: {
       type: 'kilometer_per_hour',
     },
+    maxspeed: {
+      type: 'kilometer_per_hour',
+    },
     adjoining_road: {
       type: 'string',
     },
@@ -617,17 +620,17 @@ const data = {
       type: 'string',
       purpose: 'qa',
     },
-    'osm_maxspeed:backward': {
-      type: 'sanitized_strings',
-      purpose: 'qa',
+    maxspeed_conditional: {
+      type: 'kilometer_per_hour',
     },
-    'osm_maxspeed:forward': {
-      type: 'sanitized_strings',
-      purpose: 'qa',
+    maxspeed_conditional_category: {
+      type: 'string',
     },
-    'osm_maxspeed:conditional': {
-      type: 'sanitized_strings',
-      purpose: 'qa',
+    maxspeed_conditional_direction: {
+      type: 'string',
+    },
+    maxspeed_details: {
+      type: 'string',
     },
     lit: {
       type: 'string',

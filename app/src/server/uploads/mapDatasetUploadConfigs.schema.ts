@@ -1,10 +1,24 @@
 import { z } from 'zod'
+import {
+  type InspectorCharts,
+  inspectorChartsSchema,
+} from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { Prisma } from '@/prisma/generated/client'
 import type { StaticDatasetLayer } from '@/scripts/StaticDatasets/types'
 
 const osmIdConfigSchema = z.union([
   z.object({ osmType: z.string(), osmId: z.string() }),
   z.object({ osmTypeId: z.string() }),
+])
+
+/**
+ * `inspector.relatedTildaFeatures`: each property in `keys` holds TILDA feature ids separated by `;`,
+ * e.g. `way/1;way/2/cycleway/left` (`tilda_ids` of the network matching).
+ * Uploads stored before `keys` have `{ key: string }`; they read as `{ keys: [key] }` until re-uploaded.
+ */
+const inspectorRelatedTildaFeaturesSchema = z.union([
+  z.object({ keys: z.array(z.string()) }),
+  z.object({ key: z.string() }).transform(({ key }) => ({ keys: [key] })),
 ])
 
 const legendIconTypes = z.enum(['symbol', 'line', 'border', 'circle', 'fill', 'heatmap', 'text'])
@@ -39,7 +53,42 @@ const inspectorEnabledSchema = z.looseObject({
   documentedKeys: z.union([z.array(z.string()), z.literal(false)]),
   editors: z.array(inspectorEditorSchema).optional(),
   disableTranslations: z.boolean().optional(),
+  charts: inspectorChartsSchema.optional(),
+  relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
+
+/**
+ * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
+ * only), checkboxes of the items of a value like `"a; b"` (`list`, static datasets only, see
+ * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`).
+ */
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number'])
+
+export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
+
+/** The ends and the step of a range slider. */
+export const mapFilterRangeSchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive(),
+})
+
+/** The `mapFilter` of a config as the upload script stores it, resolved against the data file. */
+const staticDatasetMapFilterSchema = z.object({
+  keys: z.array(
+    z.discriminatedUnion('kind', [
+      /**
+       * `enum`: the distinct values of the data file, as the map compares them (`to-string`).
+       * `list`: the distinct items of these values.
+       */
+      z.object({ key: z.string(), kind: z.enum(['enum', 'list']), values: z.array(z.string()) }),
+      z.object({ key: z.string(), kind: z.literal('text') }),
+      z.object({ key: z.string(), kind: z.literal('number'), range: mapFilterRangeSchema }),
+    ]),
+  ),
+})
+
+export type StaticDatasetMapFilter = z.infer<typeof staticDatasetMapFilterSchema>
 
 const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
 
@@ -58,18 +107,23 @@ const staticDatasetLayerSchema = z.looseObject({
  * configs JSON column.
  *
  * Exported entry type is declared explicitly — Zod 4 `looseObject` index signatures poison
- * `z.infer` field types (`name` → unknown, etc.).
+ * `z.infer` field types (`title` → unknown, etc.).
  */
 const mapDatasetUploadConfigEntrySchema = z.looseObject({
-  name: z.string(),
+  pretitle: z.string().optional(),
+  title: z.string(),
+  subtitle: z.string().optional(),
   /** MapDatasetCategory.key (`groupKey/categoryKey`), or null/omit when uncategorized. */
   categoryKey: z.string().nullish(),
   description: z.string().optional(),
   subId: z.string().optional(),
+  /** `MapDatasetUpload.styleGroups[].id`; see `styleGroupProblems`. */
+  styleGroup: z.string().optional(),
   layers: z.array(staticDatasetLayerSchema).optional(),
   inspector: inspectorSchema.optional(),
   legends: z.array(legendSchema).nullish(),
   osmIdConfig: osmIdConfigSchema.nullish(),
+  mapFilter: staticDatasetMapFilterSchema.optional(),
 })
 
 export const mapDatasetUploadConfigsSchema = z
@@ -77,10 +131,13 @@ export const mapDatasetUploadConfigsSchema = z
   .transform((configs) => configs as MapDatasetUploadConfigs)
 
 export type MapDatasetUploadConfigEntry = {
-  name: string
+  pretitle?: string
+  title: string
+  subtitle?: string
   categoryKey?: string | null
   description?: string
   subId?: string
+  styleGroup?: string
   layers?: StaticDatasetLayer[]
   inspector?:
     | { enabled: false }
@@ -89,9 +146,12 @@ export type MapDatasetUploadConfigEntry = {
         documentedKeys: string[] | false
         editors?: z.infer<typeof inspectorEditorSchema>[]
         disableTranslations?: boolean
+        charts?: InspectorCharts
+        relatedTildaFeatures?: z.output<typeof inspectorRelatedTildaFeaturesSchema>
       }
   legends?: z.infer<typeof legendSchema>[] | null
   osmIdConfig?: z.infer<typeof osmIdConfigSchema> | null
+  mapFilter?: StaticDatasetMapFilter
 }
 
 export type MapDatasetUploadConfigs = MapDatasetUploadConfigEntry[]

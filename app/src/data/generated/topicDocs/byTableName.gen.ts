@@ -1123,6 +1123,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1256,6 +1264,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1270,7 +1286,15 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der zugeordneten Straße',
         description:
-          'Abgeleitete Höchstgeschwindigkeit der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.',
+          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
+        values: [],
+      },
+      {
+        key: 'maxspeed',
+        type: 'kilometer_per_hour',
+        label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.',
         values: [],
       },
       {
@@ -1278,7 +1302,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -1398,6 +1422,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1412,7 +1444,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -1509,6 +1542,7 @@ const data = {
           {
             value: 'yes',
             label: 'Eine Richtung',
+            description: 'Laut OSM-Daten nur in eine Richtung befahrbar.',
           },
           {
             value: 'no',
@@ -1522,13 +1556,13 @@ const data = {
             value: 'assumed_no',
             label: 'Wahrscheinlich beide Richtungen',
             description:
-              'Keine explizite OSM-Angabe zur Verkehrsrichtung vorhanden. Aus Führungsform und Umfeld wird hier beide Richtungen als wahrscheinlich angenommen.',
+              'Keine OSM-Angabe zur Verkehrsrichtung. Bei Radwegen, Geh- und Radwegen und Gehwegen mit „Radfahrer frei“ abseits der Straße nehmen wir beide Richtungen an, ebenso bei reinen Radwegen, deren Lage zur Straße unbekannt ist, und bei einem an der Straße getaggten Radweg (`cycleway:<side>=track`), wenn auf der anderen Straßenseite weder ein Radweg noch ein für Fahrräder freigegebener Gehweg getaggt ist.',
           },
           {
             value: 'implicit_yes',
             label: 'Eine Richtung (abgeleitet)',
             description:
-              'Keine explizite OSM-Angabe (`oneway` / `oneway:bicycle`). Aus der Führungsform abgeleitet (z. B. Schutzstreifen), nicht aus einem oneway-Tag gelesen.',
+              'Keine OSM-Angabe zur Verkehrsrichtung. Aus der Führungsform abgeleitet, denn Schutz- und Radfahrstreifen sowie gemeinsam mit dem Kfz-Verkehr genutzte Fahrstreifen sind fast immer nur in eine Richtung befahrbar. Straßenbegleitende Radwege, Geh- und Radwege und Gehwege mit „Radfahrer frei“ dürfen nach StVO § 2 Abs. 4 nur rechts in Fahrtrichtung befahren werden, links nur mit Schild. Außerorts sind gemeinsame Geh- und Radwege oft per Schild in beide Richtungen freigegeben.',
           },
         ],
       },
@@ -1583,6 +1617,7 @@ const data = {
         key: 'separation_left',
         type: 'string',
         label: 'Abgrenzung (Links)',
+        description: 'Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.',
         values: [
           {
             value: 'no',
@@ -1670,6 +1705,8 @@ const data = {
         key: 'separation_right',
         type: 'string',
         label: 'Abgrenzung (Rechts)',
+        description:
+          'Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.',
         values: [
           {
             value: 'no',
@@ -1757,6 +1794,7 @@ const data = {
         key: 'marking_left',
         type: 'string',
         label: 'Markierung (Links)',
+        description: 'Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.',
         values: [
           {
             value: 'solid_line',
@@ -1788,6 +1826,8 @@ const data = {
         key: 'marking_right',
         type: 'string',
         label: 'Markierung (Rechts)',
+        description:
+          'Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.',
         values: [
           {
             value: 'solid_line',
@@ -1819,18 +1859,22 @@ const data = {
         key: 'buffer_left',
         type: 'meter',
         label: 'Schutzraum (Links)',
+        description: 'Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.',
         values: [],
       },
       {
         key: 'buffer_right',
         type: 'meter',
         label: 'Schutzraum (Rechts)',
+        description:
+          'Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.',
         values: [],
       },
       {
         key: 'traffic_mode_left',
         type: 'string',
         label: 'Verkehrsform (Links)',
+        description: 'Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.',
         values: [
           {
             value: 'bicycle',
@@ -1862,6 +1906,8 @@ const data = {
         key: 'traffic_mode_right',
         type: 'string',
         label: 'Verkehrsform (Rechts)',
+        description:
+          'Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.',
         values: [
           {
             value: 'bicycle',
@@ -1949,8 +1995,58 @@ const data = {
       {
         key: 'description',
         type: 'sanitized_strings',
-        label: 'Hinweis aus OSM',
-        values: [],
+        label: 'Hinweise',
+        description:
+          'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+        values: [
+          {
+            value: 'TILDA_surface_bicycle',
+            label: 'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_right',
+            label:
+              'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_left',
+            label:
+              'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_right',
+            label: 'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_left',
+            label: 'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_strip',
+            label:
+              'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_smoothness_strip',
+            label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_access_road',
+            label: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          },
+          {
+            value: 'TILDA_shared_agricultural',
+            label: 'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          },
+          {
+            value: 'TILDA_closed_construction',
+            label: 'Weg gesperrt aufgrund einer Baustelle.',
+          },
+          {
+            value: 'TILDA_closed_blocked',
+            label: 'Weg gesperrt (Sperrung).',
+          },
+        ],
       },
       {
         key: 'operator_type',
@@ -2024,7 +2120,7 @@ const data = {
         label: 'Linien-Offset',
         purpose: 'rendering',
         description:
-          'Reiner Darstellungswert für den Kartenstil – empfohlener seitlicher Versatz in Metern. Die Geometrie bleibt auf der Straßen-Mittellinie; der Versatz wird ausschließlich visuell als `line-offset` angewendet und verändert die Daten nicht. Vorzeichen: positiv = links, negativ = rechts der Mittellinie. Der Betrag wird im Processing aus der halben Straßenbreite berechnet.',
+          'Reiner Darstellungswert für den Kartenstil – empfohlener seitlicher Versatz in Metern. Die Geometrie bleibt auf der Straßen-Mittellinie; der Versatz wird ausschließlich visuell als `line-offset` angewendet und verändert die Daten nicht. Vorzeichen bezogen auf die Richtung der Linie: positiv = links, negativ = rechts der Linie. Weil die Linien in Fahrtrichtung zeigen, ist der Wert bei Rechtsverkehr in der Regel negativ. Der Betrag wird im Processing aus der halben Straßenbreite berechnet.',
         chapterRefs: ['versetzte-geometrien'],
         values: [],
       },
@@ -2169,6 +2265,14 @@ const data = {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
           },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
         ],
       },
       {
@@ -2291,7 +2395,7 @@ const data = {
             value: 'never',
             label: 'Kein Verkehrszeichen erwartet',
             description:
-              'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+              'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
           },
           {
             value: 'none',
@@ -2308,7 +2412,7 @@ const data = {
             value: 'never',
             label: 'Kein Verkehrszeichen erwartet',
             description:
-              'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+              'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
           },
           {
             value: 'none',
@@ -2325,7 +2429,7 @@ const data = {
             value: 'never',
             label: 'Kein Verkehrszeichen erwartet',
             description:
-              'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+              'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
           },
           {
             value: 'none',
@@ -2365,7 +2469,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -2801,7 +2911,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -3102,6 +3218,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -3213,8 +3337,58 @@ const data = {
       {
         key: 'description',
         type: 'sanitized_strings',
-        label: 'Hinweis aus OSM',
-        values: [],
+        label: 'Hinweise',
+        description:
+          'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+        values: [
+          {
+            value: 'TILDA_surface_bicycle',
+            label: 'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_right',
+            label:
+              'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_left',
+            label:
+              'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_right',
+            label: 'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_left',
+            label: 'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_strip',
+            label:
+              'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_smoothness_strip',
+            label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_access_road',
+            label: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          },
+          {
+            value: 'TILDA_shared_agricultural',
+            label: 'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          },
+          {
+            value: 'TILDA_closed_construction',
+            label: 'Weg gesperrt aufgrund einer Baustelle.',
+          },
+          {
+            value: 'TILDA_closed_blocked',
+            label: 'Weg gesperrt (Sperrung).',
+          },
+        ],
       },
       {
         key: 'operator_type',
@@ -3427,7 +3601,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -3449,12 +3629,36 @@ const data = {
         label: 'Grenzen Level',
         values: [
           {
+            value: '4',
+            label: 'Level 4 — Meistens Bundesland',
+          },
+          {
+            value: '5',
+            label: 'Level 5 — Meistens Regierungsbezirk',
+          },
+          {
+            value: '6',
+            label: 'Level 6 — Meistens Landkreis, kreisfreie Stadt',
+          },
+          {
             value: '7',
             label: 'Level 7 — Meistens Verwaltungsgemeinschaft, Amt',
           },
           {
             value: '8',
             label: 'Level 8 — Meistens (Kreisangehörige) Gemeinde / Stadt',
+          },
+          {
+            value: '9',
+            label: 'Level 9 — Meistens Stadtbezirk, Ortsteil',
+          },
+          {
+            value: '10',
+            label: 'Level 10 — Meistens Ortsteil, Stadtteil',
+          },
+          {
+            value: '11',
+            label: 'Level 11 — Meistens Stadtviertel',
           },
         ],
       },
@@ -3480,7 +3684,48 @@ const data = {
         key: 'name_prefix',
         type: 'sanitized_strings',
         label: 'Namenspräfix',
-        values: [],
+        values: [
+          {
+            value: 'Ortsteil',
+            label: 'Ortsteil',
+          },
+          {
+            value: 'Stadt',
+            label: 'Stadt',
+          },
+          {
+            value: 'Kernstadt',
+            label: 'Kernstadt',
+          },
+          {
+            value: 'Amt',
+            label: 'Amt',
+          },
+          {
+            value: 'Amtsfreie Stadt',
+            label: 'Amtsfreie Stadt',
+          },
+          {
+            value: 'Bezirk',
+            label: 'Bezirk',
+          },
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Gemeindeteil',
+            label: 'Gemeindeteil',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'wikidata',
@@ -3504,13 +3749,31 @@ const data = {
         key: 'category_municipality',
         type: 'string',
         label: 'Gemeindekategorie',
-        values: [],
+        values: [
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'category_district',
         type: 'string',
         label: 'Kreiskategorie',
-        values: [],
+        values: [
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -3963,6 +4226,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -4022,6 +4293,8 @@ const data = {
           {
             value: 'yes',
             label: 'Einbahnstraße',
+            description:
+              'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
           },
           {
             value: 'yes_dual_carriageway',
@@ -4107,8 +4380,58 @@ const data = {
       {
         key: 'description',
         type: 'sanitized_strings',
-        label: 'Hinweis aus OSM',
-        values: [],
+        label: 'Hinweise',
+        description:
+          'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+        values: [
+          {
+            value: 'TILDA_surface_bicycle',
+            label: 'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_right',
+            label:
+              'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_left',
+            label:
+              'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_right',
+            label: 'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_left',
+            label: 'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_strip',
+            label:
+              'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_smoothness_strip',
+            label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_access_road',
+            label: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          },
+          {
+            value: 'TILDA_shared_agricultural',
+            label: 'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          },
+          {
+            value: 'TILDA_closed_construction',
+            label: 'Weg gesperrt aufgrund einer Baustelle.',
+          },
+          {
+            value: 'TILDA_closed_blocked',
+            label: 'Weg gesperrt (Sperrung).',
+          },
+        ],
       },
       {
         key: 'operator_type',
@@ -4363,6 +4686,14 @@ const data = {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
           },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
         ],
       },
       {
@@ -4474,7 +4805,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -4711,6 +5048,14 @@ const data = {
             value: 'no',
             label: 'Kein Zugang',
           },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei',
+          },
         ],
       },
       {
@@ -4873,10 +5218,6 @@ const data = {
           {
             value: 'carport',
             label: 'Carport',
-          },
-          {
-            value: 'carports',
-            label: 'Carports',
           },
           {
             value: 'garage_boxes',
@@ -5471,6 +5812,14 @@ const data = {
           {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
+          },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
           },
         ],
       },
@@ -6257,6 +6606,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -6581,6 +6938,14 @@ const data = {
           {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
+          },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
           },
         ],
       },
@@ -7024,7 +7389,7 @@ const data = {
           },
           {
             value: 'traffic_calming_choker',
-            label: 'Angelegte Fahrbahnverengung',
+            label: 'Fahrbahnverengung',
           },
           {
             value: 'traffic_sign',
@@ -7171,14 +7536,66 @@ const data = {
       {
         key: 'amenity',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "amenity"',
-        values: [],
+        label: 'Einrichtung',
+        description: 'Aus dem OSM-Tag `amenity`.',
+        values: [
+          {
+            value: 'bicycle_parking',
+            label: 'Fahrradparkplatz',
+          },
+          {
+            value: 'bicycle_rental',
+            label: 'Fahrradverleih',
+          },
+          {
+            value: 'loading_ramp',
+            label: 'Transportüberweg',
+          },
+          {
+            value: 'mobility_hub',
+            label: 'Mobilitätsstation',
+          },
+          {
+            value: 'motorcycle_parking',
+            label: 'Motorradparkplatz',
+          },
+          {
+            value: 'recycling',
+            label: 'Recyclingstation',
+          },
+          {
+            value: 'small_electric_vehicle_parking',
+            label: 'Abstellfläche für Elektrokleinstfahrzeuge',
+          },
+          {
+            value: 'vending_machine',
+            label: 'Parkscheinautomat',
+          },
+        ],
       },
       {
         key: 'barrier',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "barrier"',
-        values: [],
+        label: 'Barriere',
+        description: 'Aus dem OSM-Tag `barrier`.',
+        values: [
+          {
+            value: 'kerb',
+            label: 'Bordstein',
+          },
+          {
+            value: 'collision_protection',
+            label: 'Baumschutzbügel',
+          },
+          {
+            value: 'bollard',
+            label: 'Poller',
+          },
+          {
+            value: 'fence',
+            label: 'Zaun',
+          },
+        ],
       },
       {
         key: 'capacity',
@@ -7196,13 +7613,32 @@ const data = {
         key: 'direction',
         type: 'sanitized_strings',
         label: 'Richtung (OSM)',
-        values: [],
+        values: [
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen Linienrichtung',
+          },
+        ],
       },
       {
         key: 'emergency',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "emergency"',
-        values: [],
+        label: 'Notfall',
+        description: 'Aus dem OSM-Tag `emergency`.',
+        values: [
+          {
+            value: 'fire_hydrant',
+            label: 'Hydrant',
+          },
+        ],
       },
       {
         key: 'geom_sources',
@@ -7217,25 +7653,56 @@ const data = {
         type: 'sanitized_strings',
         label: 'Geometrieherkunft',
         purpose: 'qa',
-        values: [],
+        values: [
+          {
+            value: 'original',
+            label: 'Geometrie aus OSM',
+          },
+          {
+            value: 'generated',
+            label: 'Erzeugte Geometrie',
+          },
+        ],
       },
       {
         key: 'kerb',
         type: 'sanitized_strings',
-        label: 'Bordstein (OSM-Kategorie "kerb")',
-        values: [],
+        label: 'Bordstein',
+        description: 'Aus dem OSM-Tag `kerb`.',
+        values: [
+          {
+            value: 'lowered',
+            label: 'Abgesenkter Bordstein',
+          },
+          {
+            value: 'flush',
+            label: 'Bündiger Bordstein',
+          },
+        ],
       },
       {
         key: 'landuse',
         type: 'sanitized_strings',
-        label: 'Flächennutzung (OSM-Kategorie "landuse")',
-        values: [],
+        label: 'Flächennutzung',
+        description: 'Aus dem OSM-Tag `landuse`.',
+        values: [
+          {
+            value: 'tree_pit',
+            label: 'Baumscheibe',
+          },
+        ],
       },
       {
         key: 'man_made',
         type: 'sanitized_strings',
-        label: 'Künstliche Objekte (OSM-Kategorie "man_made")',
-        values: [],
+        label: 'Künstliche Objekte',
+        description: 'Aus dem OSM-Tag `man_made`.',
+        values: [
+          {
+            value: 'water_well',
+            label: 'Straßenbrunnen / Wasserstelle',
+          },
+        ],
       },
       {
         key: 'name',
@@ -7246,8 +7713,18 @@ const data = {
       {
         key: 'natural',
         type: 'sanitized_strings',
-        label: 'Natur (OSM-Kategorie "natural")',
-        values: [],
+        label: 'Natur',
+        description: 'Aus dem OSM-Tag `natural`.',
+        values: [
+          {
+            value: 'tree',
+            label: 'Baum',
+          },
+          {
+            value: 'tree_stump',
+            label: 'Baumstumpf',
+          },
+        ],
       },
       {
         key: 'operator',
@@ -7258,14 +7735,24 @@ const data = {
       {
         key: 'ref',
         type: 'sanitized_strings',
-        label: 'Referenz (OSM-Kategorie "ref")',
+        label: 'Referenz',
+        description: 'Aus dem OSM-Tag `ref`.',
         values: [],
       },
       {
         key: 'separate_parking',
         type: 'sanitized_strings',
         label: 'Separater Parkplatz (OSM-Bezug)',
-        values: [],
+        values: [
+          {
+            value: 'true',
+            label: 'Ja',
+          },
+          {
+            value: 'false',
+            label: 'Nein',
+          },
+        ],
       },
       {
         key: 'tag_sources',
@@ -7278,8 +7765,18 @@ const data = {
       {
         key: 'traffic_calming',
         type: 'sanitized_strings',
-        label: 'Verkehrsberuhigung (OSM-Kategorie "traffic_calming")',
-        values: [],
+        label: 'Verkehrsberuhigung',
+        description: 'Aus dem OSM-Tag `traffic_calming`.',
+        values: [
+          {
+            value: 'choker',
+            label: 'Fahrbahnverengung',
+          },
+          {
+            value: 'kerb_extension',
+            label: 'Gehwegvorstreckung',
+          },
+        ],
       },
       {
         key: 'osm_area:highway',
@@ -7730,6 +8227,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -9199,6 +9704,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -9523,6 +10036,14 @@ const data = {
           {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
+          },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
           },
         ],
       },
@@ -10292,6 +10813,10 @@ const data = {
           {
             value: 'amenity-events_venue',
             label: 'Veranstaltungsstätte',
+          },
+          {
+            value: 'amenity-exhibition_centre',
+            label: 'Ausstellungszentrum',
           },
           {
             value: 'shop-yes',
@@ -11108,7 +11633,16 @@ const data = {
         key: 'network_short',
         type: 'sanitized_strings',
         label: 'Verkehrsnetz (Kurzname)',
-        values: [],
+        values: [
+          {
+            value: 'VBB',
+            label: 'Verkehrsverbund Berlin-Brandenburg (VBB)',
+          },
+          {
+            value: 'VVS',
+            label: 'Verkehrs- und Tarifverbund Stuttgart (VVS)',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -11245,6 +11779,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -11434,6 +11976,8 @@ const data = {
           {
             value: 'yes',
             label: 'Einbahnstraße',
+            description:
+              'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
           },
           {
             value: 'yes_dual_carriageway',
@@ -11573,8 +12117,58 @@ const data = {
       {
         key: 'description',
         type: 'sanitized_strings',
-        label: 'Hinweis aus OSM',
-        values: [],
+        label: 'Hinweise',
+        description:
+          'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+        values: [
+          {
+            value: 'TILDA_surface_bicycle',
+            label: 'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_right',
+            label:
+              'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_left',
+            label:
+              'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_right',
+            label: 'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_left',
+            label: 'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_strip',
+            label:
+              'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_smoothness_strip',
+            label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_access_road',
+            label: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          },
+          {
+            value: 'TILDA_shared_agricultural',
+            label: 'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          },
+          {
+            value: 'TILDA_closed_construction',
+            label: 'Weg gesperrt aufgrund einer Baustelle.',
+          },
+          {
+            value: 'TILDA_closed_blocked',
+            label: 'Weg gesperrt (Sperrung).',
+          },
+        ],
       },
       {
         key: 'operator_type',
@@ -12029,6 +12623,8 @@ const data = {
         key: 'maxspeed',
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung steht hier die höhere Geschwindigkeit. Gilt nachts, am Wochenende, unter einer Bedingung oder in einer Fahrtrichtung ein anderes Tempo, steht es in `maxspeed_conditional`. Bei Tempo 30 werktags 7–17 Uhr und sonst 50 km/h steht hier 30.',
         values: [],
       },
       {
@@ -12038,16 +12634,33 @@ const data = {
         purpose: 'qa',
         values: [
           {
-            value: 'maxspeed',
-            label: 'In OSM erfasst als Tag `maxspeed`',
+            value: 'maxspeed_tag',
+            label: 'In OSM erfasst',
           },
           {
-            value: 'maxspeed_tag',
-            label: 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
+            value: 'maxspeed_forward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
+          },
+          {
+            value: 'maxspeed_backward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+          },
+          {
+            value: 'maxspeed_conditional_tag',
+            label: 'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
+          },
+          {
+            value: 'urban_rural',
+            label: 'Regelgeschwindigkeit innerorts oder außerorts',
           },
           {
             value: 'zone',
-            label: 'OSM-Zonen-Tag',
+            label:
+              'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
+          },
+          {
+            value: 'inferred_from_bicycle_road',
+            label: 'Fahrradstraße (30 km/h)',
           },
           {
             value: 'inferred_from_highway',
@@ -12076,24 +12689,94 @@ const data = {
         ],
       },
       {
-        key: 'osm_maxspeed:backward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-        purpose: 'qa',
+        key: 'maxspeed_conditional',
+        type: 'kilometer_per_hour',
+        label: 'Zweite Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit, die statt `maxspeed` zu anderen Zeiten, unter einer Bedingung oder in einer Fahrtrichtung gilt, z. B. 30 km/h nachts oder 80 km/h bei Nässe. Wann sie gilt, steht in `maxspeed_conditional_category`. Leer bei gesetzter Kategorie heißt: dann gilt kein Tempolimit (außer bei `invalid`).',
         values: [],
       },
       {
-        key: 'osm_maxspeed:forward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
-        purpose: 'qa',
-        values: [],
+        key: 'maxspeed_conditional_category',
+        type: 'string',
+        label: 'Wann die zweite Höchstgeschwindigkeit gilt',
+        values: [
+          {
+            value: 'night',
+            label: 'Nachts',
+            description:
+              'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+          },
+          {
+            value: 'night_and_weekend',
+            label: 'Nachts und am Wochenende',
+            description:
+              'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+          },
+          {
+            value: 'weekend',
+            label: 'Am Wochenende',
+            description: 'Gilt an Samstagen, Sonntagen und Feiertagen.',
+          },
+          {
+            value: 'day',
+            label: 'Werktags zu bestimmten Zeiten am Tag',
+            description:
+              'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+          },
+          {
+            value: 'direction',
+            label: 'Dauerhaft in einer Fahrtrichtung',
+            description:
+              'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+          },
+          {
+            value: 'weather',
+            label: 'Bei Nässe oder Schnee',
+          },
+          {
+            value: 'vehicle',
+            label: 'Für bestimmte Fahrzeuge',
+            description:
+              'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+          },
+          {
+            value: 'other',
+            label: 'Unter einer anderen Bedingung',
+            description:
+              'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+          },
+          {
+            value: 'invalid',
+            label: 'Nicht lesbar',
+            description:
+              'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
+          },
+        ],
       },
       {
-        key: 'osm_maxspeed:conditional',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
-        purpose: 'qa',
+        key: 'maxspeed_conditional_direction',
+        type: 'string',
+        label: 'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+        description:
+          'Nur gesetzt, wenn `maxspeed_conditional` in einer Fahrtrichtung gilt. Leer heißt, sie gilt in beiden Richtungen.',
+        values: [
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen die Linienrichtung',
+          },
+        ],
+      },
+      {
+        key: 'maxspeed_details',
+        type: 'string',
+        label: 'Alle Höchstgeschwindigkeiten',
+        description:
+          'Alle Tempi der Straße aus OSM, mit `;` getrennt: zuerst das Tempo aus `maxspeed`, danach jedes Tempo, das nur zu bestimmten Zeiten oder unter einer Bedingung gilt, mit der Bedingung in Klammern, z. B. `50;30 (Mo-Fr 07:00-17:00);40 (wet)`. Ein `;` in den Klammern trennt die Regeln einer Bedingung. Gilt ein Tempo nur in einer Fahrtrichtung, steht `forward` (in Linienrichtung) oder `backward` (gegen die Linienrichtung) davor. `none` heißt kein Tempolimit, `other_condition` steht für eine Bedingung, die TILDA nicht einordnet. Leer, wenn die Straße nur ein Tempo hat.',
         values: [],
       },
       {
@@ -12256,6 +12939,14 @@ const data = {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
           },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
         ],
       },
       {
@@ -12411,7 +13102,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -12549,6 +13246,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -12609,6 +13314,8 @@ const data = {
           {
             value: 'yes',
             label: 'Einbahnstraße',
+            description:
+              'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
           },
           {
             value: 'yes_dual_carriageway',
@@ -12702,8 +13409,58 @@ const data = {
       {
         key: 'description',
         type: 'sanitized_strings',
-        label: 'Hinweis aus OSM',
-        values: [],
+        label: 'Hinweise',
+        description:
+          'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+        values: [
+          {
+            value: 'TILDA_surface_bicycle',
+            label: 'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_right',
+            label:
+              'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_bicycle_left',
+            label:
+              'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          },
+          {
+            value: 'TILDA_surface_right',
+            label: 'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_left',
+            label: 'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_surface_strip',
+            label:
+              'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          },
+          {
+            value: 'TILDA_smoothness_strip',
+            label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_access_road',
+            label: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          },
+          {
+            value: 'TILDA_shared_agricultural',
+            label: 'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          },
+          {
+            value: 'TILDA_closed_construction',
+            label: 'Weg gesperrt aufgrund einer Baustelle.',
+          },
+          {
+            value: 'TILDA_closed_blocked',
+            label: 'Weg gesperrt (Sperrung).',
+          },
+        ],
       },
       {
         key: 'operator_type',
@@ -12934,6 +13691,14 @@ const data = {
             value: 'parent_highway_tag_transformed',
             label: 'Von zugeordneter Straße, normalisiert',
           },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
         ],
       },
       {
@@ -13464,7 +14229,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -13584,6 +14349,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -13598,7 +14371,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -13633,7 +14407,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -13643,7 +14423,7 @@ const data = {
     sourceIds: [],
     title: 'Routing',
     summary:
-      'Score-free road+bike edges for routing (one row per carriageway, bike lane or path), derived from roads_bikelanes infrastructure.',
+      'Straßen, Radinfrastruktur und Wege als Grundlage für Fahrrad-Routing, mit Fahrtrichtung, Radzugang und den Angaben, die ein Router zur Bewertung braucht.',
     groups: [],
     attributes: [
       {
@@ -13651,7 +14431,7 @@ const data = {
         type: 'string',
         label: 'Bauliche Führung',
         description:
-          'TILDA-Bikelane-Kategorie (maßgebliche Klassifikation). `mixedTrafficFoot` auf Wege-Kanten (`source_table=roadsPathClasses`), wenn keine Self-Kategorie vorliegt.',
+          'TILDA-Bikelane-Kategorie (maßgebliche Klassifikation). `mixedTrafficFoot` auf Wegen (`source_table=roadsPathClasses`), wenn keine Self-Kategorie vorliegt.',
         values: [
           {
             value: 'bicycleRoad',
@@ -13764,13 +14544,13 @@ const data = {
             value: 'mixedTrafficMotor',
             label: 'Mischverkehr mit Kfz-Verkehr',
             description:
-              'Verarbeitung zugewiesen (keine OSM-Kategorie). Fahrbahn-Kante ohne bauliche Radinfrastruktur.',
+              'Verarbeitung zugewiesen (keine OSM-Kategorie). Fahrbahn ohne bauliche Radinfrastruktur.',
           },
           {
             value: 'mixedTrafficFoot',
             label: 'Mischverkehr mit Fußverkehr',
             description:
-              'Verarbeitung zugewiesen auf Wege-Kanten (`source_table=roadsPathClasses`), wenn keine Self-Bikelane-Kategorie vorliegt.',
+              'Verarbeitung zugewiesen auf Wegen (`source_table=roadsPathClasses`), wenn keine Self-Bikelane-Kategorie vorliegt.',
           },
         ],
       },
@@ -13894,6 +14674,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -14027,6 +14815,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -14163,6 +14959,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -14177,13 +14981,16 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf `side=left`/`right` die der Elternstraße (`bikelanes.parent_maxspeed`).',
+          'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf Schutz- und Radfahrstreifen (auch in Mittellage) die der Straße, auf der sie liegen.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
         key: 'maxspeed',
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
         values: [],
       },
       {
@@ -14211,7 +15018,7 @@ const data = {
         label: 'Linien-Offset',
         purpose: 'rendering',
         description:
-          'Wie `bikelanes.offset`: Geometrie bleibt auf der Mittellinie; der Wert ist nur für die Kartendarstellung (`line-offset`). Fehlt auf der Mittellinie (`self`). Sonst halbe Straßenbreite (`road_width`: OSM `width`/`est_width`, sonst Highway-Default), positiv = links, negativ = rechts. Bei Radinfrastruktur-Kanten (`source_table=bikelanes`) läuft die linke Linie gegen die OSM-Way-Richtung, die rechte mit ihr, analog zu `bikelanes`. Fahrbahn-Kanten haben keinen Versatz. Transformierte Bikelanes übernehmen den bereits berechneten Wert.',
+          'Wie `bikelanes.offset`: Geometrie bleibt auf der Mittellinie; der Wert ist nur für die Kartendarstellung (`line-offset`). Fehlt auf der Mittellinie (`self`). Sonst halbe Straßenbreite (`road_width`: OSM `width`/`est_width`, sonst Highway-Default), positiv = links, negativ = rechts der Linie. Abschnitte der Radinfrastruktur (`source_table=bikelanes`) haben dieselbe Linienrichtung wie `bikelanes` (Fahrtrichtung; bei beiden Richtungen links gegen und rechts mit dem OSM-Way). Fahrbahnen haben keinen Versatz. Transformierte Bikelanes übernehmen den bereits berechneten Wert.',
         chapterRefs: ['versetzte-geometrien'],
         values: [],
       },
@@ -14259,7 +15066,7 @@ const data = {
         label: 'Parent-Way',
         purpose: 'processing',
         description:
-          'OSM-Parent-Way (`way/N`) für Carriageway- und Infrastruktur-Kanten. Join-Schlüssel (indiziert).',
+          'OSM-Parent-Way (`way/N`) für Fahrbahnen und Radinfrastruktur. Join-Schlüssel (indiziert).',
         values: [],
       },
       {
@@ -14268,7 +15075,7 @@ const data = {
         label: 'Quelltabelle',
         purpose: 'processing',
         description:
-          'Kantentyp und TILDA-Tabelle, aus der fachliche Attribute gejoint werden (`bikelanes`, `roads`, `roadsPathClasses`). Join-Schlüssel.',
+          'Art des Abschnitts und TILDA-Tabelle, aus der fachliche Attribute gejoint werden (`bikelanes`, `roads`, `roadsPathClasses`). Join-Schlüssel.',
         values: [
           {
             value: 'bikelanes',
@@ -14282,7 +15089,7 @@ const data = {
             value: 'roadsPathClasses',
             label: 'Wege',
             description:
-              'Join-Ziel für Wege-Kanten (Kategorie-ID der Self-Cycleway-Zeile oder mixedTrafficFoot). Jede solche Kante muss in roadsPathClasses existieren (gleicher Skip-Helper wie der Path-Writer).',
+              'Join-Ziel für Wege (Kategorie-ID der Self-Cycleway-Zeile oder mixedTrafficFoot). Jeder solche Weg muss in roadsPathClasses existieren (gleicher Skip-Helper wie der Path-Writer).',
           },
         ],
       },
@@ -14462,19 +15269,65 @@ const data = {
         values: [],
       },
       {
-        key: 'access_bicycle',
+        key: 'informal',
         type: 'string',
-        label: 'Zugang Radverkehr',
+        label: 'Trampelpfad',
+        values: [
+          {
+            value: 'yes',
+            label: 'Weg als informeller Weg erfasst',
+          },
+        ],
+      },
+      {
+        key: 'tunnel',
+        type: 'string',
+        label: 'Tunnel',
+        values: [
+          {
+            value: 'yes',
+            label: 'Ja',
+            description:
+              'Wege mit `tunnel=yes` und Gebäudedurchgänge mit `tunnel=building_passage`.',
+          },
+        ],
+      },
+      {
+        key: 'dual_carriageway',
+        type: 'string',
+        label: 'Richtungsfahrbahn',
         description:
-          'Aufgelöster Fahrrad-Zugang (OSM-Kette `bicycle` → `vehicle` → `access`, Allowlist). Kein Roh-OSM-Wert. Router können `use_sidepath` und `dismount` am Graphen entscheiden; die Kanten bleiben enthalten. Auf Radinfrastruktur, die an der Fahrbahn-Mittellinie gemappt ist (`side=left`/`right`), leer: der Zugang der Fahrbahn (z. B. `use_sidepath`) gilt nicht für den Radweg selbst.',
+          '`yes`, wenn der Abschnitt zu einer Straße mit baulich getrennten Richtungsfahrbahnen gehört (ein OSM-Weg pro Fahrtrichtung). Sonst leer.',
         values: [
           {
             value: 'yes',
             label: 'Ja',
           },
+        ],
+      },
+      {
+        key: 'roundabout',
+        type: 'string',
+        label: 'Kreisverkehr',
+        description: '`yes`, wenn der Abschnitt Teil eines Kreisverkehrs ist. Sonst leer.',
+        values: [
           {
-            value: 'no',
-            label: 'Nein',
+            value: 'yes',
+            label: 'Ja',
+          },
+        ],
+      },
+      {
+        key: 'access_bicycle',
+        type: 'string',
+        label: 'Zugang Radverkehr',
+        description:
+          'Aufgelöster Fahrrad-Zugang (OSM-Kette `bicycle` → `vehicle` → `access`, Allowlist). Kein Roh-OSM-Wert. Leer: kein Zugangs-Tag, Radfahren ist erlaubt. Auf einer Fahrradstraße oder in einer Fahrradzone ohne eigenes `bicycle`-Tag ist der Wert `designated`: `vehicle=destination` gilt dort nur für Kfz („Anlieger frei“). Abschnitte mit `no`, `destination`, `private`, `customers`, `delivery`, `permit` oder `agricultural_or_forestry` sind im Graphen enthalten, Radfahren ist dort aber nicht erlaubt: Router filtern sie selbst. Auf Radinfrastruktur an der Fahrbahn-Mittellinie (`side=left`/`right`) leer.',
+        chapterRefs: ['zugang-radverkehr'],
+        values: [
+          {
+            value: 'yes',
+            label: 'Ja',
           },
           {
             value: 'designated',
@@ -14486,13 +15339,9 @@ const data = {
           },
           {
             value: 'use_sidepath',
-            label: 'Seitenweg benutzen',
+            label: 'Benutzungspflichtiger Radweg daneben',
             description:
-              'Fahrbahn rechtlich nicht vorgesehen; parallele Infrastruktur nutzen. Kante bleibt im Graphen.',
-          },
-          {
-            value: 'optional_sidepath',
-            label: 'Seitenweg optional',
+              'OSM-Wert auf der Fahrbahn. Neben der Fahrbahn liegt ein benutzungspflichtiger Radweg ([Zeichen 237 (Radweg)](https://trafficsigns.osm-verkehrswende.org/DE?signs=DE:237), [Zeichen 240 (Gemeinsamer Geh- und Radweg)](https://trafficsigns.osm-verkehrswende.org/DE?signs=DE:240) oder [Zeichen 241 (Getrennter Rad- und Gehweg)](https://trafficsigns.osm-verkehrswende.org/DE?signs=DE:241)). Die Fahrbahn zählt als routbar, ein Router sollte aber den Radweg daneben bevorzugen.',
           },
           {
             value: 'discouraged',
@@ -14501,6 +15350,46 @@ const data = {
           {
             value: 'dismount',
             label: 'Absteigen',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei',
+            description:
+              'Radfahren nicht erlaubt (Router filtern den Abschnitt), außer für Anlieger.',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+            description: 'Radfahren nicht erlaubt (Router filtern den Abschnitt).',
+          },
+          {
+            value: 'customers',
+            label: 'Kunden',
+            description:
+              'Radfahren nicht erlaubt (Router filtern den Abschnitt), außer für Kunden.',
+          },
+          {
+            value: 'delivery',
+            label: 'Lieferverkehr',
+            description:
+              'Radfahren nicht erlaubt (Router filtern den Abschnitt), außer für den Lieferverkehr.',
+          },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+            description:
+              'Radfahren nicht erlaubt (Router filtern den Abschnitt), außer mit Genehmigung.',
+          },
+          {
+            value: 'agricultural_or_forestry',
+            label: 'Land- und Forstwirtschaft',
+            description:
+              'Radfahren nicht erlaubt (Router filtern den Abschnitt), nur land- oder forstwirtschaftlicher Verkehr (OSM `agricultural`, `forestry` und Kombinationen).',
+          },
+          {
+            value: 'no',
+            label: 'Nein',
+            description: 'Radfahren nicht erlaubt (Router filtern den Abschnitt).',
           },
         ],
       },
@@ -14522,7 +15411,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -14532,7 +15427,7 @@ const data = {
     sourceIds: ['atlas_todos_lines'],
     title: 'Kampagnen',
     summary:
-      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap.',
+      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap. Pro OSM-Weg und Quelle gibt es eine Linie; bei Radinfrastruktur stehen die Todos aller Straßenseiten zusammen darin.',
     groups: [
       {
         id: 'atlas',
@@ -14586,7 +15481,13 @@ const data = {
         id: 'versetzte-geometrien',
         title: 'Versetzte Geometrien',
         markdown:
-          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Referenzlinie), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nDie Linienrichtung bleibt die Fahrtrichtung bei Rechtsverkehr. Rechte abgeleitete Geometrien laufen in OSM-Way-Richtung, linke werden umgekehrt (gegen die OSM-Way-Richtung). Richtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich weiter auf die OSM-Way-Richtung.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+          'Ein Teil der Geometrien für Radinfrastruktur wird von der Straßen-Mittellinie abgeleitet (siehe Hinweise „Transformierte Geometrie“ im Inspektor in der Kartenansicht). Diese abgeleiteten Geometrien liegen in den Daten **auf der Straßen-Mittellinie** – sie werden nicht mehr nach links bzw. rechts verschoben. Das hält die Daten einfacher analysierbar, weil keine künstliche seitliche Verschiebung berücksichtigt werden muss.\n\nDen empfohlenen seitlichen Versatz stellt das Attribut `offset` bereit: ein vorzeichenbehafteter Wert in Metern (positiv = links, negativ = rechts der Linie, bezogen auf ihre Richtung), der im Processing aus der halben Straßenbreite berechnet wird. Der Versatz wird **rein visuell im Kartenstil** angewendet (`line-offset`), so dass die beiden Straßenseiten in der Karte weiterhin getrennt dargestellt werden.\n\nAbgeleitete Geometrien zeigen in Fahrtrichtung. Sie folgt [`cycleway:<Seite>:oneway`](https://wiki.openstreetmap.org/wiki/DE:Key:cycleway:right:oneway), das sich auf die Zeichenrichtung des OSM-Ways bezieht (`yes` = mit, `-1` = gegen den Way):\n\n- Ohne Angabe an einer Straße ohne Einbahnregelung (Rechtsverkehr): rechte Geometrien laufen in OSM-Way-Richtung, linke gegen sie.\n- Ohne Angabe an einer Einbahnstraße (auch Kreisverkehr): beide Seiten laufen in Fahrtrichtung der Straße. Ein Radfahrstreifen in Gegenrichtung braucht deshalb `cycleway:<Seite>:oneway=-1`. Die alte Schreibweise `cycleway=opposite_lane` / `opposite_track` gilt als Gegenrichtung.\n- Mit Angabe gilt die Angabe, auch wenn sie vom Standard abweicht (z. B. `cycleway:left:oneway=yes`).\n- Radinfrastruktur in beide Richtungen (`cycleway:<Seite>:oneway=no`) hat keine Fahrtrichtung. Hier laufen linke Geometrien gegen die OSM-Way-Richtung, rechte mit ihr.\n\nBei Rechtsverkehr liegt die Radinfrastruktur deshalb in der Regel rechts ihrer Linie (`offset` negativ), auch auf der linken Straßenseite, deren Linie gegen den OSM-Way läuft. Liegt sie links von ihrer Linie (z. B. linker Radfahrstreifen an einer Einbahnstraße in Fahrtrichtung), ist `offset` positiv.\n\nRichtungsabhängige Attribute (`mapillary_forward` / `mapillary_backward`, `traffic_sign_forward` / `traffic_sign_backward`) beziehen sich auf die Linienrichtung: Läuft die Linie gegen den OSM-Way, sind die Paare getauscht.\n\n**HINWEIS:** Der visuelle Versatz wirkt auf Linien-Ebenen und auf Beschriftungen und Icons entlang der Linie (Breite, Oberfläche, Brücke, Tunnel, Baustelle; sehr kurze Wege zeigen ihr Icon erst beim Hineinzoomen). Verkehrsschild-Beschriftungen liegen weiter auf der Mittellinie.\n',
+      },
+      {
+        id: 'zugang-radverkehr',
+        title: 'Zugang Radverkehr im Routing (`access_bicycle`)',
+        markdown:
+          '## Was `routing` enthält\n\n`routing` ist ein Graph für Fahrrad-Router. Er enthält alle Zeilen aus `bikelanes`, `roads` und `roadsPathClasses`, bis auf die Ausnahmen unten. Jede Kante gehört zu genau einer Zeile dort (`source_table` und `source_id`). Sie trägt nur eine Auswahl der Werte, die ein Router braucht, zum Beispiel `category`, `road`, `surface`, `width`, `maxspeed` und `access_bicycle`. Alle anderen Werte bekommt man über einen Join auf die Zeile in der Quelltabelle.\n\n### Geometrie und Richtung\n\nJede Kante hat die Geometrie des OSM-Wegs. Ein Weg wird nicht nach Fahrtrichtung geteilt: Ein Weg, auf dem man in beide Richtungen fahren darf, ist eine Kante mit `oneway=no`. Bei `oneway=yes` zeigt die Linie in die erlaubte Richtung, ein OSM-Weg mit `oneway=-1` ist dafür umgedreht. `oneway_motor=yes` heißt: Autos fahren nur in Linienrichtung, Fahrräder in beide Richtungen, zum Beispiel in einer Einbahnstraße, die für den Radverkehr in Gegenrichtung frei ist.\n\nRadinfrastruktur, die an der Fahrbahn gemappt ist (zum Beispiel `cycleway:right=lane`), ist eine eigene Kante auf derselben Geometrie wie die Fahrbahn. Die Linie wird nicht verschoben. `side` sagt, auf welcher Seite die Radinfrastruktur liegt, `offset` den seitlichen Abstand zur Mittellinie (positiv links, negativ rechts). Die Linie zeigt in die Fahrtrichtung der Radinfrastruktur: rechts in Richtung des OSM-Wegs, links dagegen, wenn `cycleway:<side>:oneway` nichts anderes sagt. Auf einer Einbahnstraße zeigen beide Seiten in die Richtung der Fahrbahn.\n\nEin Weg, der in zwei Tabellen steht, ist nur einmal im Graphen. Ein Radweg in `roadsPathClasses` und `bikelanes` oder eine Fahrradstraße in `roads` und `bikelanes` ist eine Kante aus `bikelanes`.\n\n### Was nicht im Graphen ist\n\nDiese Zeilen sind nicht im Graphen:\n\n- Autobahnen und Schnellstraßen (`motorway`, `trunk`) und Radinfrastruktur, die an ihnen gemappt ist. Sie stehen in `roads`.\n- Die Fahrbahn von Kraftfahrstraßen (`motorroad=yes`), weil Radfahren dort verboten ist. Sie steht in `roads`. Ein Radweg, der an einer Kraftfahrstraße gemappt ist, ist eine eigene Kante.\n- Kanten mit einem Fahrrad-Zugang, den `access_bicycle` nicht abbilden kann, zum Beispiel `bicycle=limited`. Ein leeres Feld würde „Radfahren erlaubt“ bedeuten.\n- Kurze Wege ohne Anschluss an das übrige Netz und kurze lose Enden.\n\nWege, die TILDA gar nicht zeigt, fehlen in allen Tabellen und damit auch im Graphen, zum Beispiel private Wege, Zufahrten ohne Radinfrastruktur oder Mountainbike-Trails.\n\n## Router müssen `access_bicycle` auswerten\n\nDer Graph enthält auch Kanten, auf denen Radfahren nicht erlaubt ist, zum Beispiel eine Fahrbahn mit Radverbot oder eine Anliegerstraße. Sie sind enthalten, damit ein Router selbst entscheiden kann, zum Beispiel für ein Ziel an einer Anliegerstraße. Ein Fahrrad-Router muss sie über `access_bicycle` selbst herausfiltern.\n\n| `access_bicycle`                                                                              | Radfahren     |\n| --------------------------------------------------------------------------------------------- | ------------- |\n| leer                                                                                          | erlaubt       |\n| `yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`                  | erlaubt       |\n| `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry` | nicht erlaubt |\n\n`use_sidepath` steht auf einer Fahrbahn mit benutzungspflichtigem Radweg daneben. Radfahren auf der Fahrbahn ist dann erlaubt, ein Router sollte aber den Radweg bevorzugen.\n',
       },
     ],
   },
@@ -14636,6 +15537,10 @@ const data = {
             value: 'tag_cardinal',
             label: 'Aus OSM-Tag als Himmelsrichtung',
           },
+          {
+            value: 'way_orientation',
+            label: 'Aus Richtung der Linie',
+          },
         ],
       },
       {
@@ -14657,7 +15562,20 @@ const data = {
         type: 'sanitized_strings',
         label: 'OSM `traffic_sign:direction`',
         purpose: 'experimentation',
-        values: [],
+        values: [
+          {
+            value: 'forward',
+            label: 'Vorwärts',
+          },
+          {
+            value: 'backward',
+            label: 'Rückwärts',
+          },
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+        ],
       },
       {
         key: 'osm_traffic_sign:forward',

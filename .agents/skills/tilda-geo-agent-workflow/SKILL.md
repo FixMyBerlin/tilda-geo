@@ -25,7 +25,7 @@ Everyday conventions live in [AGENTS.md](../../../AGENTS.md).
 - User asks for a **new branch / worktree / isolated stack**
 - User asks to **reuse the develop db**, **attach to develop**, or test on the **default local Postgres** without a private stack
 - Dedicated feature that should not dirty the main `develop` checkout
-- Task needs a **fresh seed DB**, **parallel Docker**, or **static-data worktrees**
+- Task needs a **fresh seed DB**, **parallel Docker**, or **static-data worktrees** (only for large, long-running static-data projects)
 - Work hits Docker / predev / port setup questions
 
 ### When not to use
@@ -171,7 +171,7 @@ Flags and the reference → fixed diff workflow: [test-processing-diff](../test-
 
 1. **No static data needed (most tasks):** do not create or change the symlink, do not run static-dataset commands.
 2. **Read or upload existing data:** `bun run static-datasets-link` from `app/`, and `bun run static-datasets-update -- --folder-filter=<dataset-folder> --env=dev` only when the task needs it.
-3. **Edit data files:** create a matching `tilda-static-data` worktree and point the symlink there, see step 0 of [add-static-dataset](../add-static-dataset/SKILL.md). Commits for data files belong in **`tilda-static-data`**. Never edit through a symlink that points at the regular sibling checkout.
+3. **Edit data files:** edit, commit and push directly on `main` of the regular `../tilda-static-data` checkout, through the existing symlink. Do not create a `tilda-static-data` worktree and do not relink the symlink. Only a large, long-running project gets its own worktree, after asking the user, see step 0 of [add-static-dataset](../add-static-dataset/SKILL.md). Commits for data files belong in **`tilda-static-data`**.
 
 Auth or upload errors: check `ATLAS_API_KEY` (dev) and the S3 credentials in root `.env`, see [app/scripts/StaticDatasets/README.md](../../../app/scripts/StaticDatasets/README.md). `type-check-deploy` unlinks the symlink temporarily during CI-like typecheck.
 
@@ -233,7 +233,7 @@ The DEV servers follow the default ports, so they do not reach a worktree's own 
 - [ ] Which db? -> [section 2](#which-db-stack); do not invent `.env.local` on the main checkout
 - [ ] Local app/db needed? -> trust predev from `bun run dev`; do not hand-craft Docker or re-audit env
 - [ ] Fresh local db? -> `bun run seed`, then `bun run dev` (not db-pull)
-- [ ] Static data edits? -> worktree `tilda-static-data`, relink `geojson`, see [section 3](#static-data)
+- [ ] Static data edits? -> `main` of `../tilda-static-data`, no worktree, no relinking, see [section 3](#static-data)
 - [ ] Private experiment? -> load [tilda-geo-private-repo](../tilda-geo-private-repo/SKILL.md)
 - [ ] Done? -> skill `finish-work`, then skill `close-worktree` in a worktree
 ```

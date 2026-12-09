@@ -20,7 +20,7 @@ bun run processing -- --help
 
 **Defaults:** `bun run processing` injects `--skip-download 1 --skip-warm-cache 1 --skip-unchanged 0` so those skip prompts are skipped. In interactive mode, flags already on the command line are shown as auto-answered steps (◇): the question, the chosen label, and the flag that was passed.
 
-**Partial flags (interactive):** skip/wait/download-url/osm2pgsql-log-level merge from argv; everything else still comes from prompts unless you pass a **full** non-interactive set.
+**Partial flags (interactive):** skip/download-url/osm2pgsql-log-level merge from argv; everything else still comes from prompts unless you pass a **full** non-interactive set.
 
 **Topics (interactive):** choose **All (incl. weekly)** (default; runs `landcover` etc.), **All daily** (nightly pipeline only), or **Only specific topics** (checkbox list, none selected by default).
 
@@ -34,7 +34,6 @@ bun run processing -- \
   --skip-download 1 \
   --skip-unchanged 0 \
   --skip-warm-cache 1 \
-  --wait-fresh-data 0 \
   --foreground
 ```
 
@@ -43,6 +42,7 @@ Topic flags (exactly one):
 - `--all-daily-topics` — nightly topics only; weekend topics skipped unless Saturday (usual diff-test default)
 - `--all-topics` — all topic IDs incl. weekly (`landcover`); longer runs
 - `--topics csv` — e.g. `trafficSigns,parking`
+- `--topics-changed-since <rev>` — only the topics whose code differs from `<rev>` (working tree, incl. untracked files); follows Lua `require`s and known table reads across topics, any other change under `processing/` or to `processing.Dockerfile` / `docker-compose*.yml` selects all topics. Reasons go to stderr. Run it on the branch checkout and reuse the printed line for reference and fixed.
 
 Pass exactly one of `--dry-run`, `--detach` (`-d`), or `--foreground` (`--dry-run` and `--foreground` both yield `docker compose up processing` in the printed line; `--detach` yields `up -d`).
 

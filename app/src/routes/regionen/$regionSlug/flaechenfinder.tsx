@@ -18,8 +18,8 @@ import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
  * (always member-only, every Flächenfinder server function already requires membership).
  */
 export const Route = createFileRoute('/regionen/$regionSlug/flaechenfinder')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('spaceFinder')] },
+  ssr: 'data-only',
   // Only the variant id. Opacity and the score must not refetch the variant.
   loaderDeps: ({ search }) => ({ key: search[searchParamsRegistry.space]?.key }),
   loader: async ({ params, context, deps, location, parentMatchPromise }) => {

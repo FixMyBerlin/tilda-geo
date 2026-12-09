@@ -7,6 +7,7 @@ import { parse } from 'parse-gitignore'
 import slugify from 'slugify'
 import { type AppInstance, appInstanceNames } from '@/components/shared/utils/appInstances.const'
 import { S3_UPLOAD_FOLDER_BY_APP_ENV } from '@/server/s3UploadEnvFolder.const'
+import { styleGroupProblems } from '@/server/uploads/mapDatasetUploadStyleGroups'
 import { getValidatedEnv, staticDatasetsS3CredentialsSchema } from '../shared/env'
 import { getRegions } from './api'
 import {
@@ -128,6 +129,7 @@ const datasetFileFolderData = regionGroupFolderPaths
 
 // Track folders that failed so we can summarize at the end without scrolling
 const failedFolders: { folder: string; error: string }[] = []
+const foldersWithoutTileEncoding: string[] = []
 
 for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFolderData) {
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
@@ -178,6 +180,14 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
       }
     }
 
+    const styleGroupErrors = styleGroupProblems(
+      'styleGroups' in metaData ? metaData.styleGroups : undefined,
+      metaData.configs,
+    )
+    if (styleGroupErrors.length) {
+      throw new Error(`Invalid styleGroups in meta.ts:\n    ${styleGroupErrors.join('\n    ')}`)
+    }
+
     // Route to appropriate processor based on data source type
     switch (metaData.dataSourceType) {
       case 'external': {
@@ -197,13 +207,20 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
         if (!geojsonFullFilename) {
           continue
         }
-        const transformedFilepath = await transformFile(
+        const { outputFullFilename: transformedFilepath, mapFilter } = await transformFile(
           datasetFolderPath,
           geojsonFullFilename,
           tempFolder,
+          {
+            geojsonPrevalidated:
+              'geojsonPrevalidated' in metaData && metaData.geojsonPrevalidated === true,
+            featureIdKeys: 'featureIdKeys' in metaData ? metaData.featureIdKeys : undefined,
+            mapFilter: 'mapFilter' in metaData ? metaData.mapFilter : undefined,
+          },
         )
         await processLocalSource(
           metaData,
+          mapFilter,
           uploadSlug,
           regionSlugs,
           transformedFilepath,
@@ -213,6 +230,9 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           appEnv,
           instance,
         )
+        if (!metaData.tileEncoding && metaData.mapRenderFormat !== 'geojson') {
+          foldersWithoutTileEncoding.push(regionAndDatasetFolder)
+        }
         break
       }
     }
@@ -246,27 +266,18 @@ if (!keepTemporaryFiles) {
   fs.rmSync(tempFolder, { recursive: true, force: true })
 }
 
-// For production runs, add a tag so we can see which data was published
-//   https://github.com/FixMyBerlin/tilda-static-data/tags
-// How to use: Compare with the previous tag at
-//   https://github.com/FixMyBerlin/tilda-static-data/compare/main...publish_2024-05-23_prd
-if (appEnv === 'production') {
-  const folder = S3_UPLOAD_FOLDER_BY_APP_ENV[appEnv]
-  const currentDateTime = new Date().toISOString()
-  const tagName = `publish_${currentDateTime}_${folder}`
-  const tagMessage = `publish data to ${folder}`
-
-  try {
-    Bun.spawnSync(['git', 'tag', '-a', tagName, '-m', tagMessage], {
-      cwd: '../../tilda-static-data',
-    })
-    Bun.spawnSync(['git', 'push', 'origin', tagName], {
-      cwd: '../../tilda-static-data',
-    })
-    console.log(`Tag '${tagName}' has been created and pushed to GitHub.`)
-  } catch (error) {
-    console.error('Failed to create or push git tag:', error)
+// The script runs from agents. This tells the agent to let the user decide about MLT per dataset.
+if (foldersWithoutTileEncoding.length > 0) {
+  yellow(
+    `${foldersWithoutTileEncoding.length} dataset(s) have no \`tileEncoding\` in meta.ts, so their PMTiles use Mapbox Vector Tiles (MVT):`,
+  )
+  for (const folder of foldersWithoutTileEncoding.slice(0, 20)) yellow(`  - ${folder}`)
+  if (foldersWithoutTileEncoding.length > 20) {
+    yellow(`  - … and ${foldersWithoutTileEncoding.length - 20} more`)
   }
+  yellow(
+    "  Set `tileEncoding` explicitly for every dataset you update, so this list gets shorter with each update. Ask the user which one: `'mlt'` (MapLibre Tiles, about 20 % smaller files) only if no other app loads the PMTiles file (search the other FMC repos for the upload slug; nudafa, Trassenscout, infravelo-apps and the iD radnetz editor cannot read MLT yet), otherwise `'mvt'`. Add it below `dataSourceType` in meta.ts; for `'mlt'` run the script again for that folder.",
+  )
 }
 
 if (failedFolders.length > 0) {

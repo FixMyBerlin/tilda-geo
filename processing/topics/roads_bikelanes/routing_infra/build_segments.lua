@@ -1,13 +1,16 @@
 -- Enumerates routing edges per `source_table` (`roads`, `bikelanes`, `roadsPathClasses`).
 -- One edge per source object; direction via `oneway` / `oneway_motor` + geometry (README.md).
+-- A way that is only in `bikelanes` (`context.access`, see `helper/access_restriction.lua`) keeps
+-- its bikelane edges as they are. It has no carriageway or path edge: there is no `roads` /
+-- `roadsPathClasses` row to join.
 local merge_table = require('topics.helper.merge_table')
-local default_id = require('topics.helper.default_id')
 local road_classification_road_value = require('topics.roads_bikelanes.roads.road_classification_road_value')
 local derive_oneway = require('topics.roads_bikelanes.bikelanes.derive_oneway')
 local reverse_linestring = require('topics.roads_bikelanes.routing_infra.reverse_linestring')
+local LINE_DIRECTION = require('topics.roads_bikelanes.helper.line_direction')
 local SET = require('topics.helper.sets')
 local HIGHWAYS = require('topics.helper.highway_classes')
-local excluded_from_roads_tables = require('topics.roads_bikelanes.helper.excluded_from_roads_tables')
+local SIDEPATH = require('topics.roads_bikelanes.bikelanes.categories.category_is_sidepath')
 
 local road_highway_classes = SET.join_sets({
   HIGHWAYS.trunk_motorway_classes,
@@ -35,6 +38,7 @@ local lane_within_carriageway_categories = SET.set({
   'needsClarification',
 })
 
+
 -- One carriageway edge per OSM way (`id` = `source_id` = `roads.id`), like path and bikelane edges.
 -- `oneway=yes`: geometry points in the legal direction. `oneway=no` with `oneway_motor=yes`: cars
 -- are one-way, bikes both ways; geometry points along the car direction, so riding against the
@@ -47,14 +51,10 @@ local lane_within_carriageway_categories = SET.set({
 local function emit_carriageway_edge(segments, object_tags, object_geom, object_default_id, road_value)
   local derived_oneway = derive_oneway(object_tags, { implicitOneWay = false })
   local geom = object_geom
-  if object_tags.oneway == '-1' then
+  if LINE_DIRECTION.way_reversed(object_tags) then
     geom = reverse_linestring(object_geom)
   end
   local edge_oneway = routing_oneway[derived_oneway]
-  if object_tags.oneway == '-1' and derived_oneway ~= 'car_not_bike' then
-    -- derive_oneway has no `-1` case (falls to assumed_no).
-    edge_oneway = 'yes'
-  end
 
   local tags = merge_table({ road = road_value, parent_id = object_default_id, _side = 'self' }, object_tags)
   tags.oneway = edge_oneway
@@ -84,14 +84,12 @@ local function emit_path_edge(segments, object_tags, object_geom, object_default
   local bikelane_category_id = self_cycleway and self_cycleway.category or nil
   local derived_oneway = (self_cycleway and self_cycleway.oneway)
     or derive_oneway(object_tags, { implicitOneWay = false })
-  local edge_oneway = 'yes'
+  -- Bikes may ride both ways on `no`, `assumed_no` and `car_not_bike` (only motor traffic is oneway).
+  local edge_oneway = routing_oneway[derived_oneway]
   local edge_geom = object_geom
-  if object_tags.oneway == '-1' and derived_oneway ~= 'car_not_bike' then
-    -- Directed against the OSM way; derive_oneway has no `-1` case (falls to assumed_no).
+  -- Same line direction as `bikelanes` and `roadsPathClasses`, also when only motor traffic is one-way.
+  if LINE_DIRECTION.way_reversed(object_tags) then
     edge_geom = reverse_linestring(object_geom)
-  elseif derived_oneway == 'no' or derived_oneway == 'assumed_no' or derived_oneway == 'car_not_bike' then
-    -- Bikes may ride both ways (car_not_bike: only motor traffic is oneway).
-    edge_oneway = 'no'
   end
 
   local tags = merge_table({
@@ -122,7 +120,7 @@ local function build_segments(context)
   local has_virtual_infra = false
   local virtual_uses_centerline_id = false
   local self_cycleway = nil
-  local object_default_id = default_id({ type = object_tags._type, id = object_tags._id })
+  local object_default_id = context.id
 
   for _, cycleway in ipairs(context.cycleways) do
     if cycleway._side == 'self' then
@@ -134,16 +132,8 @@ local function build_segments(context)
       local geom = nil
       local edge_oneway = routing_oneway[cycleway.oneway]
       local oneway_motor = nil
-      if side == 'self' and object_tags.oneway == '-1' then
-        -- Same as carriageway/path edges: point along the (motor) direction of `oneway=-1`.
-        -- derive_oneway has no `-1` case, so a bike-too oneway becomes `yes` here.
-        geom = reverse_linestring(object_geom)
-        if cycleway.oneway ~= 'car_not_bike' then
-          edge_oneway = 'yes'
-        end
-      end
-      if side == 'left' then
-        -- Same as `bikelanes`: left-side lines run against the OSM way (right-hand-traffic flow).
+      if cycleway._line_reversed then
+        -- Same line direction as `bikelanes` (see `LINE_DIRECTION.bikelane_reversed`), also on `oneway=-1`.
         geom = reverse_linestring(object_geom)
       end
       if side == 'self' and cycleway.oneway == 'car_not_bike' then
@@ -180,12 +170,21 @@ local function build_segments(context)
     end
   end
 
+  -- Carriageway and path edges join the `roads` / `roadsPathClasses` row; without it only the
+  -- bikelane edges above.
+  if not context.access.in_roads then
+    return segments
+  end
+
   if road_highway_classes[object_tags.highway] and not virtual_uses_centerline_id then
     local road_value = context.shared_result_tags.road or road_classification_road_value(object_tags)
     emit_carriageway_edge(segments, object_tags, object_geom, object_default_id, road_value)
   elseif HIGHWAYS.path_classes[object_tags.highway] and not has_virtual_infra and not virtual_uses_centerline_id then
-    -- Path edges always join roadsPathClasses; skip when that table would omit the way.
-    if not excluded_from_roads_tables(object_tags) then
+    -- Path edges always join roadsPathClasses (`source_id` = path `id`); skip when that table would
+    -- omit the way: OSM sidewalks and derived sidepaths (`roads_bikelanes_roads.lua`, same check).
+    -- Not for bikelane edges: `category_is_sidepath` is true when `parent_road` is set, which would
+    -- drop the centerline-derived `footwayBicycleYes*` / `sidewalk:*` virtuals that join `bikelanes`.
+    if not SIDEPATH.category_is_sidepath(object_tags) then
       emit_path_edge(
         segments,
         object_tags,

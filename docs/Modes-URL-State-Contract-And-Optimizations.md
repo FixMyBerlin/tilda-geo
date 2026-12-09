@@ -16,7 +16,8 @@ Mode filters sit on that shared layout search (not on child `validateSearch`) so
 | `notes`   | `zodNotesModeParam`       | `{ key?, search?, extent?, completed?, commented?, notReacted?, user?, new? }` (`new` is a map-param string compose pin)                                                                       |
 | `review`  | `zodReviewListsModeParam` | `{ key?, search?, extent?, status?, source?, new?, move? }`                                                                                                                                    |
 | `space`   | `zodSpaceFinderModeParam` | `{ key?, score?, opacity?, minArea?, new?, edit? }` (`key` is the Variante id; the Gebiet is derived from it; `minArea: true` turns the Gesuchte-Fläche filter on, the m² stay on the variant) |
-| `sum`     | `zodCalculatorModeParam`  | `{ key?, filter?, style?, areas? }` (`key`: dataset; `filter`: tag values; `style`: tag to color by; `areas`: GeoJSON)                                                                         |
+| `filter`  | `zodMapFilterParam`       | `{ by? }` (all modes; `by`: conditions per table or static dataset: values, `{ min?, max? }`, `{ q }`)                                                                                         |
+| `sum`     | `zodCalculatorModeParam`  | `{ key?, filter?, style?, areas?, mapFilter? }` (`key`: dataset; `filter`: tag values; `style`: tag to color by; `areas`: GeoJSON; `mapFilter: false`: sums without the map filter)            |
 | `measure` | `zodMeasureModeParam`     | `{ lines?, areas?, bg? }` (`lines`, `areas`: GeoJSON; `bg`: background picked while measuring)                                                                                                 |
 
 `optionalSearchJson` drops the whole object if the Zod object fails. Each field therefore uses `.catch` so a stale bookmark field (retired status, bad chip) does not wipe the rest. QA `key` stays strict — without it there is nothing to show.

@@ -19,6 +19,7 @@ import {
   reviewListGeojsonClientMetadataSchema,
   reviewListGeojsonResponseMetadataSchema,
 } from '@/server/review-lists/reviewListUpload.schemas'
+import type { ReviewListStatusStyles } from '@/shared/reviewLists/reviewListStatusStyles'
 import { useModeCollectionManager } from '../useModeCollectionManager'
 
 type ReviewListCommandsInput = {
@@ -26,6 +27,8 @@ type ReviewListCommandsInput = {
   lists: ReviewListForRegion[]
   selectedListId: number | undefined
   onSelect: (listId: number) => void
+  /** Runs after the selected list was deleted, e.g. to drop its id from the URL. */
+  onDeleted: () => void
 }
 
 export const useReviewListCommands = ({
@@ -33,6 +36,7 @@ export const useReviewListCommands = ({
   lists,
   selectedListId,
   onSelect,
+  onDeleted,
 }: ReviewListCommandsInput) => {
   const [uploadError, setUploadError] = useState<string | null>(null)
   const [uploadModalOpen, setUploadModalOpen] = useState(false)
@@ -53,13 +57,22 @@ export const useReviewListCommands = ({
 
   const { invalidate, create, rename, remove } = useModeCollectionManager({
     createFn: (name) => createReviewListFn({ data: { regionSlug, name } }),
-    renameFn: ({ id, name }) => updateReviewListFn({ data: { regionSlug, listId: id, name } }),
+    renameFn: ({
+      id,
+      name,
+      statusStyles,
+    }: {
+      id: number
+      name: string
+      statusStyles: ReviewListStatusStyles
+    }) => updateReviewListFn({ data: { regionSlug, listId: id, name, statusStyles } }),
     deleteFn: (id) => deleteReviewListFn({ data: { regionSlug, listId: id } }),
     invalidateKeys: [
       reviewListsQueryOptions(regionSlug).queryKey,
       ['review-lists', 'getReviewEntriesForList'],
     ],
     onAfterCreate: (list) => onSelect(list.id),
+    onAfterDelete: onDeleted,
   })
 
   const importFromS3 = useMutation({

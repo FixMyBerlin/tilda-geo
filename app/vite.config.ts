@@ -105,6 +105,12 @@ export default defineConfig({
     tsconfigPaths: true,
     alias: [
       {
+        // Build pmtiles from its TypeScript source, which `patches/pmtiles@4.4.1.patch` changes
+        // (`encoding` in the TileJSON, upstream protomaps/PMTiles#693). Remove with the patch.
+        find: /^pmtiles$/,
+        replacement: fileURLToPath(new URL('./node_modules/pmtiles/src/index.ts', import.meta.url)),
+      },
+      {
         find: '@/scripts',
         replacement: fileURLToPath(new URL('./scripts', import.meta.url)),
       },

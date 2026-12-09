@@ -3,6 +3,7 @@ import { adminBulletedListClassName } from '@/components/admin/adminClasses'
 import { AdminTable, adminTableClasses } from '@/components/admin/AdminTable'
 import { AdminTableActions, AdminTableViewLink } from '@/components/admin/AdminTableActions'
 import { buildUploadsListSearch } from '@/components/admin/map-dataset-uploads/pageMapDatasetUploads/mapDatasetUploadsListSearch'
+import { staticDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 import { Link } from '@/components/shared/links/Link'
 import { Pill } from '@/components/shared/text/Pill'
 import type { UploadKind } from '@/lib/mapDatasetUploadsSearchSchema'
@@ -66,7 +67,8 @@ export const MapDatasetUploadsTable = ({
               <ul className={adminBulletedListClassName}>
                 {upload.layerConfigs.map((layerConfig) => (
                   <li key={layerConfig.id}>
-                    {layerConfig.name} — Category: {layerConfig.categoryKey || '-'}
+                    {staticDatasetFullName(layerConfig)} — Category:{' '}
+                    {layerConfig.categoryKey || '-'}
                   </li>
                 ))}
               </ul>

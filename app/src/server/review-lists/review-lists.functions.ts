@@ -6,6 +6,7 @@ import {
   ReviewChecklistAnswerValueSchema,
   ReviewChecklistTemplateIdSchema,
 } from '@/shared/reviewLists/reviewChecklist'
+import { ReviewListStatusStylesSchema } from '@/shared/reviewLists/reviewListStatusStyles'
 import { reviewEntryGeometrySchema } from './geojson'
 import { createReviewEntriesFromGeojson } from './mutations/createReviewEntriesFromGeojson.server'
 import { createReviewEntriesFromSpaceFinder } from './mutations/createReviewEntriesFromSpaceFinder.server'
@@ -55,8 +56,11 @@ export const createReviewListFn = createServerFn({ method: 'POST' })
   .validator(CreateListInput)
   .handler(async ({ data }) => createReviewList(data, getRequestHeaders()))
 
-// Members may only rename. Region links are admin-only (`updateReviewListForAdminFn`).
-const UpdateListInput = ListInRegion.extend({ name: z.string().trim().min(1) })
+// Members edit name and status styles. Region links are admin-only (`updateReviewListForAdminFn`).
+const UpdateListInput = ListInRegion.extend({
+  name: z.string().trim().min(1),
+  statusStyles: ReviewListStatusStylesSchema.optional(),
+})
 export const updateReviewListFn = createServerFn({ method: 'POST' })
   .validator(UpdateListInput)
   .handler(async ({ data }) => updateReviewList(data, getRequestHeaders()))

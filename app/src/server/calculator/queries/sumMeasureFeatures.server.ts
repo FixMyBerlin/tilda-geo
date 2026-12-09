@@ -7,7 +7,7 @@ import {
   calculatorCombinedAreaId,
 } from '@/components/regionen/pageRegionSlug/modes/calculator/calculatorModeParam'
 import type { AreasParam } from '@/components/regionen/pageRegionSlug/modes/drawAreasParam'
-import { geoDataClient } from '@/server/prisma-client.server'
+import { withStatementTimeout } from '@/server/withStatementTimeout.server'
 
 const STATEMENT_TIMEOUT_MS = 30_000
 
@@ -30,37 +30,27 @@ type SumRow = {
   missing: Record<string, number>
 }
 
-const isStatementTimeout = (error: unknown) =>
-  /statement timeout|57014/.test(error instanceof Error ? error.message : String(error))
-
 /**
  * How much of the datasets lies inside each drawn area, and inside all of them together: one row
  * per area, part and combination of the `groupByKeys` values. The measuring is the SQL function
  * `tilda_measure_sum` (`processing/measure/measure_functions.sql`).
  */
 export async function sumMeasureFeatures({ datasets, areas, groupByKeys, metrics }: Props) {
-  try {
-    const rows = await geoDataClient.$transaction(
-      async (tx) => {
-        await tx.$executeRaw`SELECT set_config('statement_timeout', ${String(STATEMENT_TIMEOUT_MS)}, TRUE)`
-        return tx.$queryRaw<SumRow[]>`
-          SELECT area, part, properties, sums, missing
-          FROM tilda_measure_sum(${datasets}::text[], ${JSON.stringify(areas)}, ${groupByKeys}::text[], ${metrics}::text[])
-        `
-      },
-      { timeout: STATEMENT_TIMEOUT_MS + 5_000 },
-    )
-    return {
-      status: 'ok' as const,
-      rows: rows.map(({ area, part, properties, sums, missing }) => ({
-        area: area === null ? calculatorCombinedAreaId : calculatorAreaId(area),
-        properties: { ...properties, [calculatorPartKey]: part },
-        sums,
-        missing,
-      })),
-    }
-  } catch (error) {
-    if (isStatementTimeout(error)) return { status: 'timeout' as const, rows: [] }
-    throw error
+  const rows = await withStatementTimeout(
+    STATEMENT_TIMEOUT_MS,
+    (tx) => tx.$queryRaw<SumRow[]>`
+      SELECT area, part, properties, sums, missing
+      FROM tilda_measure_sum(${datasets}::text[], ${JSON.stringify(areas)}, ${groupByKeys}::text[], ${metrics}::text[])
+    `,
+  )
+  if (!rows) return { status: 'timeout' as const, rows: [] }
+  return {
+    status: 'ok' as const,
+    rows: rows.map(({ area, part, properties, sums, missing }) => ({
+      area: area === null ? calculatorCombinedAreaId : calculatorAreaId(area),
+      properties: { ...properties, [calculatorPartKey]: part },
+      sums,
+      missing,
+    })),
   }
 }

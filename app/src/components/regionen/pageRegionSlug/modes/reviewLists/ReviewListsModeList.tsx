@@ -7,7 +7,11 @@ import { useFeaturesParam } from '@/components/regionen/pageRegionSlug/hooks/use
 import { reviewEntriesSourceId } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/reviewEntriesLayers.const'
 import { mergeModeUrlFeature } from '@/components/regionen/pageRegionSlug/Map/utils/partitionClickedFeatures'
 import { SmallSpinner } from '@/components/shared/Spinner/SmallSpinner'
-import type { ReviewEntrySource } from '@/prisma/generated/enums'
+import {
+  type ReviewListStatusStyles,
+  type ReviewStatus,
+  readableTextColor,
+} from '@/shared/reviewLists/reviewListStatusStyles'
 import { reviewCommentDraftId } from '../composerDrafts/composerDraftIds'
 import { ComposerDraftDot } from '../composerDrafts/DraftIndicatorDot'
 import { flyMapToIfOffscreen } from '../flyMapToIfOffscreen'
@@ -24,21 +28,11 @@ import {
 } from '../modePanel.const'
 import { ModePanelEmpty } from '../ModePanelEmpty'
 import { ModeCommentsPill, ModePanelPill } from '../ModePanelPill'
-import { useMapExtentFilter } from '../useMapExtentFilter'
 import { formatReviewEntryDataSummary } from './reviewEntryDataSummary'
 import { REVIEW_ENTRY_SOURCE_LABEL } from './reviewEntrySourceLabel'
-import { STATUS_LABEL, type ReviewStatus } from './reviewListsModeFilters'
+import { useReviewListEntries } from './useReviewListEntries'
 import { useReviewListsModeParam } from './useReviewListsModeParam'
-
-const firstPosition = (geometry: Geometry) => {
-  if (!('coordinates' in geometry)) return null
-  let coords: unknown = geometry.coordinates
-  while (Array.isArray(coords) && Array.isArray(coords[0])) coords = coords[0]
-  if (!Array.isArray(coords)) return null
-  const [lng, lat] = coords
-  if (typeof lng !== 'number' || typeof lat !== 'number') return null
-  return [lng, lat] satisfies [number, number]
-}
+import { useReviewListStatusStyles } from './useReviewListStatusStyles'
 
 const REVIEW_TABLE_COLUMNS = [
   { id: 'id', label: '#', className: 'w-[8%]' },
@@ -49,85 +43,42 @@ const REVIEW_TABLE_COLUMNS = [
   { id: 'data', label: 'Daten', className: 'w-[44%]' },
 ] as const
 
-const ReviewStatusBadge = ({ status }: { status: ReviewStatus }) => {
-  switch (status) {
-    case 'PROBLEM':
-      return (
-        <ModePanelPill className="bg-red-100 text-red-800">{STATUS_LABEL.PROBLEM}</ModePanelPill>
-      )
-    case 'OK':
-      return (
-        <ModePanelPill className="bg-green-100 text-green-800">{STATUS_LABEL.OK}</ModePanelPill>
-      )
-    case 'OPEN':
-      return <ModePanelPill>{STATUS_LABEL.OPEN}</ModePanelPill>
-  }
+/**
+ * Rough width of the status column from the longest label: ~0.42rem per `text-xs` char plus pill and cell padding,
+ * clamped so short labels keep a sensible column and long ones truncate in the pill.
+ */
+const statusColumnWidth = (statusStyles: ReviewListStatusStyles) => {
+  const longest = Math.max(...Object.values(statusStyles).map((style) => style.label.length))
+  return `${Math.min(12, Math.max(6, longest * 0.42 + 2.5)).toFixed(1)}rem`
 }
 
-type ReviewListEntryFeature = {
-  geometry: Geometry
-  properties: {
-    id: number
-    status: ReviewStatus
-    source: ReviewEntrySource
-    geometryType: string
-    authorName?: string | null
-    authorOsmName?: string | null
-    commentCount: number
-    data?: Record<string, string>
-  }
-}
+const ReviewStatusBadge = ({ style }: { style: ReviewListStatusStyles[ReviewStatus] }) => (
+  <ModePanelPill
+    backgroundColor={style.color}
+    style={{ color: readableTextColor(style.color) }}
+    // Shrinks with its cell or row (`max-w-full` of the pill) instead of a fixed cap.
+    className="min-w-0 shrink"
+  >
+    {style.label}
+  </ModePanelPill>
+)
 
 type Props = {
-  features: ReviewListEntryFeature[]
-  isLoading: boolean
-  selectedListId: number | undefined
   onOpenNewEntry: () => void
   onOpenUpload: (origin: HTMLElement) => void
 }
 
 /**
- * Review-list entry rows. Status/search/extent filters run here. Clicking a row selects it in `f`
+ * Review-list entry rows. Entries and filters come from `useReviewListEntries`. Clicking a row selects it in `f`
  * and pans if it is off-screen (zoom unchanged).
  */
-export const ReviewListsModeList = ({
-  features,
-  isLoading,
-  selectedListId,
-  onOpenNewEntry,
-  onOpenUpload,
-}: Props) => {
+export const ReviewListsModeList = ({ onOpenNewEntry, onOpenUpload }: Props) => {
   const { mainMap } = useMap()
   const { featuresParam, setFeaturesParam } = useFeaturesParam()
   const { reviewListsMode, setReviewListsModeParam } = useReviewListsModeParam()
-  const search = reviewListsMode.search ?? ''
+  const statusStyles = useReviewListStatusStyles()
   const extent = reviewListsMode.extent ?? 'view'
-  const passesExtent = useMapExtentFilter(extent)
-
-  const mappedEntries = features.map((feature) => ({
-    feature,
-    coordinates: firstPosition(feature.geometry),
-  }))
-  const matchingFilters = mappedEntries.filter(
-    (
-      entry,
-    ): entry is {
-      feature: (typeof features)[number]
-      coordinates: [number, number]
-    } => {
-      if (!entry.coordinates) return false // skip empty/degenerate geometry
-      const props = entry.feature.properties
-      if (reviewListsMode.status && props.status !== reviewListsMode.status) return false
-      if (reviewListsMode.source && props.source !== reviewListsMode.source) return false
-      if (search) {
-        const haystack =
-          `${props.id} ${props.authorName ?? ''} ${props.authorOsmName ?? ''} ${JSON.stringify(props.data ?? {})}`.toLowerCase()
-        if (!haystack.includes(search.toLowerCase())) return false
-      }
-      return true
-    },
-  )
-  const entries = matchingFilters.filter((entry) => passesExtent(entry.coordinates))
+  const { selectedListId, isLoading, features, matchingFilters, entries } = useReviewListEntries()
 
   // Match on source + id (the `f` param carries both); review entries all share the same source,
   // but this keeps the selection unambiguous if ids ever overlap across sources.
@@ -206,7 +157,11 @@ export const ReviewListsModeList = ({
 
   return (
     <ModeDataTable
-      columns={[...REVIEW_TABLE_COLUMNS]}
+      columns={REVIEW_TABLE_COLUMNS.map((column) =>
+        column.id === 'status'
+          ? { ...column, className: undefined, style: { width: statusColumnWidth(statusStyles) } }
+          : column,
+      )}
       list={
         <ul>
           {entries.map(({ feature, coordinates }) => {
@@ -235,8 +190,8 @@ export const ReviewListsModeList = ({
                     ) : null}
                     <ComposerDraftDot draftId={reviewCommentDraftId(id)} />
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    <ReviewStatusBadge status={props.status} />
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <ReviewStatusBadge style={statusStyles[props.status]} />
                     <ModeCommentsPill count={props.commentCount} />
                   </span>
                 </div>
@@ -266,7 +221,7 @@ export const ReviewListsModeList = ({
                 #{id}
                 <ComposerDraftDot draftId={reviewCommentDraftId(id)} />
               </span>,
-              <ReviewStatusBadge key="status" status={props.status} />,
+              <ReviewStatusBadge key="status" style={statusStyles[props.status]} />,
               <span key="source" className={modePanelListMetaClassName}>
                 {REVIEW_ENTRY_SOURCE_LABEL[props.source]}
               </span>,

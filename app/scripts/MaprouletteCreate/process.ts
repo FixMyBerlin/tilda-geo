@@ -13,6 +13,13 @@ import type { CreateMapRouletteChallengeType, UpdateMapRouletteChallengeType } f
 import { CreateMapRouletteChallengeSchema, UpdateMapRouletteChallengeSchema } from './schema'
 import { maprouletteChallengeUrl } from './utils/maprouletteChallengeUrl'
 
+// BROKEN: MapRoulette disabled API keys (v2) in Oct 2026, and API v3 cannot create or update challenges yet.
+// Kept for the migration once v3 offers that. Until then create challenges on maproulette.org, see README.md.
+console.error(
+  styleText('red', 'MaprouletteCreate is broken: MapRoulette API v3 cannot create challenges yet.'),
+)
+process.exit(1)
+
 const maprouletteEnv = getValidatedEnv(maprouletteSchema)
 
 // https://bun.sh/guides/process/argv

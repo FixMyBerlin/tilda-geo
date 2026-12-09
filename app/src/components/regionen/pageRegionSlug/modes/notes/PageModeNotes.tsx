@@ -41,6 +41,7 @@ import { OsmNotesNewForm } from './new/OsmNotesNewForm'
 import { NoteFolderManageMenu, NoteFolderSelect } from './NoteFolderSelect'
 import { NotesModeFilterBar } from './NotesModeFilterBar'
 import { NotesModeList } from './NotesModeList'
+import { NotesModeListCount } from './NotesModeListCount'
 import {
   compactNotesModeParam,
   notesOsmCollectionKey,
@@ -105,6 +106,7 @@ export const PageModeNotes = () => {
     folders,
     selectedFolderId,
     onSelect: onSelectFolder,
+    onDeleted: () => setNotesModeParam({ ...notesMode, key: undefined }),
   })
 
   const selectedNoteId = selected ? Number(selected.id) : undefined
@@ -273,6 +275,7 @@ export const PageModeNotes = () => {
             showReactionFilter={capabilities.showReactionFilter}
             showExtentFilter={capabilities.showExtentFilter}
             authorOptions={authorOptions}
+            countLabel={<NotesModeListCount />}
           />
         )
       }

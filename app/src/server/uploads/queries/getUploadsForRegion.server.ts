@@ -6,12 +6,17 @@ import type {
   MetaDataUser,
 } from '@/scripts/StaticDatasets/types'
 import { getAppSession } from '@/server/auth/session.server'
+import { memberRegionIds } from '@/server/authorization/isAdminOrRegionMember.server'
 import db from '@/server/db.server'
 import {
   categoryPresentationForConfigCategory,
   loadMapDatasetCategoryMap,
 } from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
-import { parseMapDatasetUploadConfigs } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import {
+  parseMapDatasetUploadConfigs,
+  type StaticDatasetMapFilter,
+} from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import { parseMapDatasetUploadStyleGroups } from '@/server/uploads/mapDatasetUploadStyleGroups'
 
 type UploadFields = {
   public: boolean
@@ -23,6 +28,7 @@ type UploadFields = {
   geojsonUrl: string | null
   pmtilesUrl: string | null
   systemLayer: boolean
+  promoteId: string | null
 }
 
 type CategoryPresentationFields = {
@@ -39,12 +45,32 @@ type RegionDatasetFileLevelFields = {
   licenceOsmCompatible?: MetaDataFileLevelMetadata['licenceOsmCompatible'] | null
 }
 
-export type RegionDatasetUser = MetaDataUser['configs'][number] &
+/** The style group a config belongs to; one sidebar entry per group, radio button per config. */
+type RegionDatasetStyleGroup = {
+  /** Unique across uploads: `<upload slug>:<group id>` */
+  key: string
+  pretitle?: string
+  title: string
+  subtitle?: string
+  /** Position of this config within its group (order in `meta.ts`); 0 = default style */
+  position: number
+}
+
+type StyleGroupFields = { styleGroup: RegionDatasetStyleGroup | null }
+
+/** A config as stored: the upload script adds the `mapFilter` of the dataset, resolved against the data file (`deriveMapFilter.ts`). */
+type StoredUserConfig = MetaDataUser['configs'][number] & {
+  mapFilter?: StaticDatasetMapFilter
+}
+
+export type RegionDatasetUser = Omit<StoredUserConfig, 'styleGroup'> &
+  StyleGroupFields &
   RegionDatasetFileLevelFields &
   UploadFields &
   CategoryPresentationFields
 
-export type RegionDatasetSystemLayer = MetaDataSystemLayer['configs'][number] &
+export type RegionDatasetSystemLayer = Omit<MetaDataSystemLayer['configs'][number], 'styleGroup'> &
+  StyleGroupFields &
   RegionDatasetFileLevelFields &
   UploadFields &
   CategoryPresentationFields
@@ -65,7 +91,7 @@ type UploadRow = Awaited<ReturnType<typeof queryUploadsForRegion>>[number]
 
 /** Script-written metadata.json: user uploads use MetaDataUser.configs. */
 type UploadRowWithUserConfigs = Omit<UploadRow, 'configs'> & {
-  configs: MetaDataUser['configs']
+  configs: StoredUserConfig[]
 }
 
 /** Script-written metadata.json: system layers use MetaDataSystemLayer.configs. */
@@ -97,8 +123,8 @@ async function getFilteredUploadsForRegion(
   } else if (session.role === 'ADMIN') {
     filtered = uploads
   } else {
-    const memberships = await db.membership.findMany({ where: { userId: session.userId } })
-    const membershipRegionIds = memberships.map((m) => m.regionId)
+    // Same member rule as the file route: a membership of a DEACTIVATED region does not count.
+    const membershipRegionIds = await memberRegionIds(session.userId)
     filtered = uploads.filter(
       (upload) => upload.public || upload.regions.some((r) => membershipRegionIds.includes(r.id)),
     )
@@ -131,6 +157,7 @@ function uploadFieldsFromRow(upload: UploadShapeForFields) {
     geojsonUrl: upload.geojsonUrl,
     pmtilesUrl: upload.pmtilesUrl,
     systemLayer: upload.systemLayer,
+    promoteId: upload.promoteId,
   } satisfies UploadFields
 }
 
@@ -145,16 +172,35 @@ function fileLevelFieldsFromRow(upload: UploadShapeForFields) {
   } satisfies RegionDatasetFileLevelFields
 }
 
+/** Style group of each config (same order as `configs`); parses `styleGroups` once per upload. */
+function styleGroupsForConfigs(upload: UploadShapeForFields, configs: StoredUserConfig[]) {
+  const groups = parseMapDatasetUploadStyleGroups(upload.styleGroups)
+  return configs.map((config) => {
+    const group = groups.find(({ id }) => id === config.styleGroup)
+    if (!group) return null
+    const members = configs.filter(({ styleGroup }) => styleGroup === group.id)
+    return {
+      key: `${upload.slug}:${group.id}`,
+      pretitle: group.pretitle,
+      title: group.title,
+      subtitle: group.subtitle,
+      position: members.indexOf(config),
+    } satisfies RegionDatasetStyleGroup
+  })
+}
+
 function transformUserUploadsToRegionDatasets(
   uploads: UploadRowWithUserConfigs[],
   categoryMap: CategoryMap,
 ) {
   return uploads.flatMap((upload) => {
-    const configs = parseMapDatasetUploadConfigs(upload.configs) as MetaDataUser['configs']
+    const configs = parseMapDatasetUploadConfigs(upload.configs) as StoredUserConfig[]
+    const styleGroups = styleGroupsForConfigs(upload, configs)
     return configs.map(
-      (config) =>
+      (config, index) =>
         ({
           ...config,
+          styleGroup: styleGroups[index] ?? null,
           ...categoryPresentationForConfigCategory(config.categoryKey, categoryMap),
           ...uploadFieldsFromRow(upload),
           ...fileLevelFieldsFromRow(upload),
@@ -170,6 +216,7 @@ function transformSystemUploadsToRegionDatasets(uploads: UploadRowWithSystemConf
       (config) =>
         ({
           ...config,
+          styleGroup: null,
           ...emptyPresentation,
           ...uploadFieldsFromRow(upload),
           ...fileLevelFieldsFromRow(upload),

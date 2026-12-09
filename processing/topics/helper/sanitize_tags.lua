@@ -1,173 +1,285 @@
--- Provides a collection of named sanitizer functions that clean and normalise OSM tag values
--- before they are written to the database. Each sanitizer enforces a strict, predictable value
--- range. Unknown values are returned as 'DISALLOWED_VALUE' so they surface in monitoring without
--- being persisted. Values that are known but intentionally irrelevant are silently dropped (nil).
+-- Shared sanitizers: every value we publish passes one of them, so the database never holds raw OSM values.
+--
+-- A sanitizer reads its key from the tags: `sanitizer(tags, rejected)`. It returns the value to publish
+-- or `nil`. Given a `rejected` table, it records unknown raw values there under the OSM key it read
+-- (`rejected[key] = raw`); result builders log that table as `SANITIZED_VALUE`. Decision code omits `rejected`.
+-- Free text (`safe_string`) and traffic signs (`traffic_sign`) never reject anything; they take the value.
+--
+-- Topic sanitizers are built from `allowlist` in `<topic>/helper/sanitize_<topic>_tags.lua` (or at the top of
+-- the topic's only result builder). That table also lists the shared sanitizers the topic uses, so a result
+-- builder imports one table, named `SANITIZE`.
 
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
-local sanitize_for_logging = require('topics.helper.sanitize_for_logging')
 local parse_length = require('topics.helper.parse_length')
 local sanitize_string = require('topics.helper.sanitize_string')
+local to_semicolon_list = require('topics.helper.to_semicolon_list')
 
---- Value fed into `operator_type` before transformation / allowlist (for `separate_tags` logging).
----@param tags OsmTags|nil
----@return string|nil
-local function operator_type_input(tags)
-  if not tags then return nil end
-  local value = tags['operator:type']
-  if value == nil then
-    if tags.operator == 'private' then return 'private' end
-    if tags.operator == 'public' then return 'public' end
-    return nil
-  end
-  return value
+---@alias Sanitizer fun(tags: OsmTags, rejected: OsmTags|nil): string|nil
+---@alias ValueCheck fun(value: string|nil, key: string, rejected: OsmTags|nil): string|nil
+
+---@class CheckOptions
+---@field allowed string[] values that are published as they are
+---@field aliases table<string, string>|nil OSM values published as the given value (`earth = 'ground'`)
+---@field ignored string[]|nil known values that become `nil` without a record in `rejected`
+
+---@class AllowlistOptions: CheckOptions
+---@field key string|nil OSM key the sanitizer reads
+---@field keys string[]|nil OSM keys the sanitizer reads, the first one with a value wins (instead of `key`)
+
+---@param list string[]|nil
+---@return table<string, true>
+local function to_set(list)
+  local set = {}
+  for _, value in ipairs(list or {}) do set[value] = true end
+  return set
 end
 
+--- Builds a check for a value that was read elsewhere (sides, fallbacks, derived values).
+--- Use `allowlist` when the sanitizer reads its value from one key or a fixed list of keys.
+---@param options CheckOptions
+---@return ValueCheck
+local function check(options)
+  local allowed_set = to_set(options.allowed)
+  local ignored_set = to_set(options.ignored)
+  local aliases = options.aliases or {}
+
+  return function(value, key, rejected)
+    if value == nil then return nil end
+    if allowed_set[value] then return value end
+    local alias = aliases[value]
+    if alias then return alias end
+    if rejected and not ignored_set[value] then
+      rejected[key] = value
+    end
+    return nil
+  end
+end
+
+--- Builds a sanitizer that publishes only `allowed` (and `aliases`) values of `key`, or of the first of `keys` with a value.
+---@param options AllowlistOptions
+---@return Sanitizer
+local function allowlist(options)
+  local value_check = check(options)
+  local key = options.key
+  if key then
+    return function(tags, rejected)
+      return value_check(tags[key], key, rejected)
+    end
+  end
+
+  local keys = options.keys
+  assert(keys, 'sanitize allowlist needs `key` or `keys`')
+  return function(tags, rejected)
+    for i = 1, #keys do
+      local read_key = keys[i]
+      local value = tags[read_key]
+      if value ~= nil then
+        return value_check(value, read_key, rejected)
+      end
+    end
+    return nil
+  end
+end
+
+local SURFACE_CHECK = check({
+  allowed = {
+    -- Common
+    'asphalt',
+    -- Unspecific
+    'paved', 'unpaved',
+    -- Concrete
+    'concrete', 'concrete:plates', 'concrete:lanes',
+    -- Stone/brick types
+    'paving_stones', 'paving_stones:lanes', 'sett', 'bricks', 'stone',
+    -- Ground/earthy
+    'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'gravel', 'pebblestone',
+    -- Material
+    'wood', 'woodchips', 'metal', 'metal_grid', 'plastic', 'rubber', 'grass_paver',
+  },
+  aliases = {
+    -- Ground
+    earth = 'ground', mud = 'ground', clay = 'ground', dirt = 'ground',
+    ['dirt/sand'] = 'ground',
+    -- Sett
+    cobblestone = 'large_sett',
+    unhewn_cobblestone = 'large_sett',
+    ['cobblestone:flattened'] = 'large_sett',
+    -- Stone
+    rock = 'stone', ['stone:plates'] = 'stone',
+    -- Paving Stones (we don't publish `paving_stones:length` for now because we don't use it)
+    ['paving_stones:20'] = 'paving_stones',
+    ['paving_stones:30'] = 'paving_stones',
+    -- Other
+    tartan = 'rubber',
+  },
+  ignored = { 'ice', 'snow', 'salt' },
+})
+
+--- Surface for `value` read from `key`; `sett` is split by `sett:length`
+--- (https://wiki.openstreetmap.org/wiki/Tag:surface%3Dsett#Size).
+---@param value string|nil
+---@param sett_length string|nil
+---@param key string
+---@param rejected OsmTags|nil
+---@return string|nil
+local function surface_value(value, sett_length, key, rejected)
+  if value == 'sett' then
+    local size = parse_length(sett_length)
+    if size and size <= 0.08 then return 'mosaic_sett' end
+    if size and size <= 0.13 then return 'small_sett' end
+    if size and size > 0.13 then return 'large_sett' end
+  end
+  return SURFACE_CHECK(value, key, rejected)
+end
+
+local OPERATOR_TYPE_CHECK = check({
+  allowed = { 'public', 'private' },
+  -- DOCs: to revalidate this query, use…
+  -- curl -g https://postpass.geofabrik.de/api/0.2/interpreter --data-urlencode 'options[geojson]=false' --data-urlencode 'data=
+  --   SELECT line.tags->>'operator:type' AS operator_type, COUNT(*) AS way_count
+  --   FROM postpass_line AS line WHERE line.tags ? 'highway' GROUP BY line.tags->>'operator:type' ORDER BY way_count DESC'
+  aliases = { government = 'public', council = 'public', university = 'public', business = 'private', privat = 'private', private_non_profit = 'private', military = 'private' },
+})
+
+local ONEWAY_ROAD_CHECK = check({
+  allowed = { 'yes' },
+  aliases = { ['-1'] = 'yes' },
+  ignored = { 'no' },
+})
+
 ---@class SanitizeTags
----@field safe_string fun(value: string|nil): string|nil
----@field road_name fun(tags: OsmTags): string|nil
----@field oneway_road fun(tags: OsmTags): string|nil
----@field oneway_bicycle fun(value: string|nil): string|nil
----@field boolean_yes fun(value: string|nil): string|nil
----@field tunnel fun(value: string|nil): string|nil
----@field access fun(value: string|nil): string|nil
----@field wheelchair fun(value: string|nil): string|nil
----@field traffic_sign fun(value: string|nil): string|nil
----@field surface fun(tags: OsmTags): string|nil
----@field operator_type_log_source fun(tags: OsmTags|nil): string|nil
----@field operator_type fun(tags: OsmTags): string|nil
----@field indoor fun(value: string|nil): string|nil
----@field informal fun(value: string|nil): string|nil
----@field covered fun(value: string|nil): string|nil
----@field covered_or_indoor fun(tags: OsmTags): string|nil
----@type SanitizeTags
 local SANITIZE_TAGS = {
-  safe_string = function (value)
+  check = check,
+  allowlist = allowlist,
+
+  --- Free text, never rejected.
+  ---@param value string|nil
+  ---@return string|nil
+  safe_string = function(value)
     return sanitize_string(value)
   end,
-  road_name = function (tags)
-    local name = tags.name or tags.ref or tags['is_sidepath:of:name'] or tags['street:name']
-    return sanitize_string(name)
-  end,
-  oneway_road = function (tags)
-    if tags.oneway == 'yes' and tags.dual_carriageway == 'yes' then
-      return 'yes_dual_carriageway'
-    end
-    return sanitize_for_logging(tags.oneway, { 'yes' }, { 'no' })
-  end,
-  oneway_bicycle = function (value)
-    return sanitize_for_logging(value, { 'yes', 'no' })
-  end,
-  boolean_yes = function (value)
-    return sanitize_for_logging(value, { 'yes' }, { 'no' })
-  end,
-  -- OSM `tunnel=building_passage` is a passage through a building, not a road tunnel,
-  -- but it is still a tunnel for map styling and filtering.
-  tunnel = function (value)
-    if value == 'building_passage' then
-      return 'yes'
-    end
-    return sanitize_for_logging(value, { 'yes' }, { 'no' })
-  end,
-  access = function (value)
-    if value == 'yes' then
-      return 'public'
-    end
-    if value == 'construction' then
-      return 'private'
-    end
-    return sanitize_for_logging(value, { 'no', 'private', 'permissive', 'permit', 'employees', 'customers', 'delivery', 'destination', 'residents', 'public' })
-  end,
-  wheelchair = function (value)
-    return sanitize_for_logging(value, { 'yes', 'limited', 'no', 'designated' })
-  end,
-  traffic_sign = function (value)
+
+  --- Free text, never rejected.
+  ---@param value string|nil
+  ---@return string|nil
+  traffic_sign = function(value)
     return sanitize_traffic_sign(value)
   end,
-  surface = function (tags)
-    if tags.surface == nil then return nil end
-    -- Transform known but unsupported values to values that we support:
-    local transformations = {
-      -- Ground
-      earth = 'ground', mud = 'ground', clay = 'ground', dirt = 'ground',
-      ['dirt/sand'] = 'ground',
-      -- Sett
-      cobblestone = 'large_sett',
-      unhewn_cobblestone = 'large_sett',
-      ['cobblestone:flattened'] = 'large_sett',
-      -- Stone
-      rock = 'stone', ['stone:plates'] = 'stone',
-      -- Paving Stones
-      ['paving_stones:20'] = 'paving_stones', -- we don't transform the tags['paving_stones:length'] = 20 for now because we don't use it
-      ['paving_stones:30'] = 'paving_stones', -- we don't transform the tags (yet)
-      -- Other
-      tartan = 'rubber',
-    }
-    if transformations[tags.surface] then
-      return transformations[tags.surface]
-    end
-    -- Treat special cases:
-    -- https://wiki.openstreetmap.org/wiki/Tag:surface%3Dsett#Size
-    if tags.surface == 'sett' then
-      local size = parse_length(tags['sett:length'])
-      if size and size <= 0.08 then return 'mosaic_sett' end
-      if size and size <= 0.13 then return 'small_sett' end
-      if size and size > 0.13 then return 'large_sett' end
-    end
-    -- sanitize values:
-    return sanitize_for_logging(tags.surface, {
-        -- Common
-        'asphalt',
-        -- Unspecific
-        'paved', 'unpaved',
-        -- Concrete
-        'concrete', 'concrete:plates', 'concrete:lanes',
-        -- Stone/brick types
-        'paving_stones', 'paving_stones:lanes', 'sett', 'bricks', 'stone',
-        -- Ground/earthy
-        'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'gravel', 'pebblestone',
-        -- Material
-        'wood', 'woodchips', 'metal', 'metal_grid', 'plastic', 'rubber', 'grass_paver',
-      },
-      -- Values that we ignore (not part of the logging, just silently `nil`ed)
-      { 'ice', 'snow', 'salt', }
-    )
-  end,
-  -- Keep a dedicated API key for `separate_tags` source mapping while reusing
-  -- the exact same input extraction logic as `operator_type`.
-  operator_type_log_source = operator_type_input,
-  operator_type = function(tags)
-    local value = operator_type_input(tags)
-    if value == nil then return nil end
 
-    -- DOCs: to revalidate this query, use…
-    -- curl -g https://postpass.geofabrik.de/api/0.2/interpreter --data-urlencode 'options[geojson]=false' --data-urlencode 'data=
-    --   SELECT line.tags->>'operator:type' AS operator_type, COUNT(*) AS way_count
-    --   FROM postpass_line AS line WHERE line.tags ? 'highway' GROUP BY line.tags->>'operator:type' ORDER BY way_count DESC'
-    -- Transform known but unsupported values to values that we support:
-    local transformations = {
-      ['government'] = 'public',
-      ['council'] = 'public',
-      ['university'] = 'public',
-      ['business'] = 'private',
-      ['privat'] = 'private',
-      ['private_non_profit'] = 'private',
-      ['military'] = 'private',
-    }
-    if transformations[value] then
-      return transformations[value]
+  --- Mapillary image ids (digits) from several tag values, each may hold a `;` list: sorted, without
+  --- duplicates, joined with `;`. Other values are tagging errors; they are dropped and recorded under `key`.
+  ---@param values (string|nil)[]
+  ---@param key string published field, the key for `rejected`
+  ---@param rejected OsmTags|nil
+  ---@return string|nil
+  mapillary_ids = function(values, key, rejected)
+    local list = to_semicolon_list(values)
+    if not list then return nil end
+    local ids = {}
+    for value in list:gmatch('[^;]+') do
+      local id = value:match('^%s*(%d+)%s*$')
+      if id then
+        table.insert(ids, id)
+      elseif rejected then
+        rejected[key] = value
+      end
     end
+    return to_semicolon_list(ids)
+  end,
 
-    return sanitize_for_logging(value, { 'public', 'private' })
+  --- The lifecycle values our lifecycle transformations write; other `lifecycle` values from OSM are dropped.
+  lifecycle = allowlist({
+    key = 'lifecycle',
+    allowed = { 'construction', 'construction_no_access', 'blocked', 'temporary' },
+  }),
+
+  ---@param tags OsmTags
+  ---@return string|nil
+  road_name = function(tags)
+    return sanitize_string(tags.name or tags.ref or tags['is_sidepath:of:name'] or tags['street:name'])
   end,
-  indoor = function(value)
-    return sanitize_for_logging(value, { 'yes' }, { 'no' })
+
+  -- `-1` becomes `yes`: the published line is reversed (see `roads_bikelanes/helper/line_direction.lua`).
+  ---@type Sanitizer
+  oneway_road = function(tags, rejected)
+    local oneway = ONEWAY_ROAD_CHECK(tags.oneway, 'oneway', rejected)
+    if oneway == 'yes' and tags.dual_carriageway == 'yes' then
+      return 'yes_dual_carriageway'
+    end
+    return oneway
   end,
-  informal = function(value)
-    return sanitize_for_logging(value, { 'yes' }, { 'no', 'unknown' })
+
+  -- `-1` becomes `yes`: the published line is reversed (see `roads_bikelanes/helper/line_direction.lua`).
+  oneway_bicycle = allowlist({
+    key = 'oneway:bicycle',
+    allowed = { 'yes', 'no' },
+    aliases = { ['-1'] = 'yes' },
+  }),
+
+  bridge = allowlist({
+    key = 'bridge',
+    allowed = { 'yes' },
+    ignored = { 'no' },
+  }),
+
+  -- OSM `tunnel=building_passage` is a passage through a building, not a road tunnel,
+  -- but it is still a tunnel for map styling and filtering.
+  tunnel = allowlist({
+    key = 'tunnel',
+    allowed = { 'yes' },
+    aliases = { building_passage = 'yes' },
+    ignored = { 'no' },
+  }),
+
+  access = allowlist({
+    key = 'access',
+    allowed = { 'no', 'private', 'permissive', 'permit', 'employees', 'customers', 'delivery', 'destination', 'residents', 'public' },
+    aliases = { yes = 'public', construction = 'private' },
+  }),
+
+  ---@type Sanitizer
+  surface = function(tags, rejected)
+    return surface_value(tags.surface, tags['sett:length'], 'surface', rejected)
   end,
-  covered = function(value)
-    return sanitize_for_logging(value, { 'yes', 'partial' }, { 'no' })
+
+  --- Sanitized surface for a value from another key (`surface:bicycle`, `surface:right`, …), with the way's `sett:length`.
+  --- `nil` for values outside the allowlist, so callers can fall back to the next value.
+  ---@param value string|nil
+  ---@param tags OsmTags
+  ---@return string|nil
+  allowed_surface = function(value, tags)
+    return surface_value(value, tags['sett:length'], 'surface')
   end,
+
+  --- `operator:type`, else `operator=private|public`.
+  ---@type Sanitizer
+  operator_type = function(tags, rejected)
+    local value = tags['operator:type']
+    if value == nil then
+      if tags.operator == 'private' or tags.operator == 'public' then return tags.operator end
+      return nil
+    end
+    return OPERATOR_TYPE_CHECK(value, 'operator:type', rejected)
+  end,
+
+  indoor = allowlist({
+    key = 'indoor',
+    allowed = { 'yes' },
+    ignored = { 'no' },
+  }),
+  informal = allowlist({
+    key = 'informal',
+    allowed = { 'yes' },
+    ignored = { 'no', 'unknown' },
+  }),
+  covered = allowlist({
+    key = 'covered',
+    allowed = { 'yes', 'partial' },
+    ignored = { 'no' },
+  }),
+
+  ---@param tags OsmTags
+  ---@return string|nil
   covered_or_indoor = function(tags)
     -- Arcades are open on one side; we still treat them as covered.
     if tags.covered == 'yes' or tags.covered == 'arcade' then
@@ -177,9 +289,8 @@ local SANITIZE_TAGS = {
       -- Note: indoor=partial used <10 times
     elseif tags.indoor == 'yes' then
       return 'indoor'
-    else
-      return nil
     end
+    return nil
   end,
 }
 

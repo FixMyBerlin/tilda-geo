@@ -422,6 +422,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -460,12 +462,19 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
       },
       parent_maxspeed: {
         name: 'Höchstgeschwindigkeit der zugeordneten Straße',
+        type: 'number',
+        suffix: 'km/h',
+      },
+      maxspeed: {
+        name: 'Höchstgeschwindigkeit',
         type: 'number',
         suffix: 'km/h',
       },
@@ -503,6 +512,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -773,7 +784,31 @@ const data = {
         },
       },
       route_relations: 'Routen',
-      description: 'Hinweis aus OSM',
+      description: {
+        name: 'Hinweise',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          TILDA_surface_bicycle:
+            'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_right:
+            'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_left:
+            'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_right:
+            'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_left:
+            'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_strip:
+            'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          TILDA_shared_agricultural:
+            'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          TILDA_closed_construction: 'Weg gesperrt aufgrund einer Baustelle.',
+          TILDA_closed_blocked: 'Weg gesperrt (Sperrung).',
+        },
+      },
       operator_type: {
         name: 'Betreibertyp',
         condition: 'contains',
@@ -860,6 +895,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       surface_confidence: {
@@ -1177,6 +1215,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -1266,7 +1306,31 @@ const data = {
           none: 'Unbeschildert',
         },
       },
-      description: 'Hinweis aus OSM',
+      description: {
+        name: 'Hinweise',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          TILDA_surface_bicycle:
+            'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_right:
+            'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_left:
+            'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_right:
+            'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_left:
+            'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_strip:
+            'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          TILDA_shared_agricultural:
+            'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          TILDA_closed_construction: 'Weg gesperrt aufgrund einer Baustelle.',
+          TILDA_closed_blocked: 'Weg gesperrt (Sperrung).',
+        },
+      },
       operator_type: {
         name: 'Betreibertyp',
         condition: 'contains',
@@ -1356,12 +1420,44 @@ const data = {
       },
       population_date: 'Bevölkerungsstand',
       name: 'Name',
-      name_prefix: 'Namenspräfix',
+      name_prefix: {
+        name: 'Namenspräfix',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          Ortsteil: 'Ortsteil',
+          Stadt: 'Stadt',
+          Kernstadt: 'Kernstadt',
+          Amt: 'Amt',
+          'Amtsfreie Stadt': 'Amtsfreie Stadt',
+          Bezirk: 'Bezirk',
+          Landkreis: 'Landkreis',
+          Gemeinde: 'Gemeinde',
+          Gemeindeteil: 'Gemeindeteil',
+          'Kreisfreie Stadt': 'Kreisfreie Stadt',
+        },
+      },
       wikidata: 'Wikidata',
       wikipedia: 'Wikipedia',
       regionalschluessel: 'Regionalschlüssel',
-      category_municipality: 'Gemeindekategorie',
-      category_district: 'Kreiskategorie',
+      category_municipality: {
+        name: 'Gemeindekategorie',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          Gemeinde: 'Gemeinde',
+          'Kreisfreie Stadt': 'Kreisfreie Stadt',
+        },
+      },
+      category_district: {
+        name: 'Kreiskategorie',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          Landkreis: 'Landkreis',
+          'Kreisfreie Stadt': 'Kreisfreie Stadt',
+        },
+      },
     },
   },
   busroutes: {
@@ -1490,6 +1586,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -1598,7 +1696,31 @@ const data = {
           none: 'Unbeschildert',
         },
       },
-      description: 'Hinweis aus OSM',
+      description: {
+        name: 'Hinweise',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          TILDA_surface_bicycle:
+            'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_right:
+            'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_left:
+            'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_right:
+            'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_left:
+            'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_strip:
+            'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          TILDA_shared_agricultural:
+            'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          TILDA_closed_construction: 'Weg gesperrt aufgrund einer Baustelle.',
+          TILDA_closed_blocked: 'Weg gesperrt (Sperrung).',
+        },
+      },
       operator_type: {
         name: 'Betreibertyp',
         condition: 'contains',
@@ -1710,6 +1832,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       surface_confidence: {
@@ -1818,6 +1943,8 @@ const data = {
           private: 'Privat',
           public: 'Öffentlich (explizit)',
           no: 'Kein Zugang',
+          permit: 'Mit Genehmigung',
+          destination: 'Anlieger frei',
         },
       },
       name: 'Name',
@@ -1863,7 +1990,6 @@ const data = {
           'multi-storey': 'Parkhaus',
           rooftop: 'Dachparkplatz',
           carport: 'Carport',
-          carports: 'Carports',
           garage_boxes: 'Garagenboxen',
           garage: 'Garage',
         },
@@ -2075,6 +2201,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       orientation: {
@@ -2364,6 +2493,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -2501,6 +2632,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       direction: {
@@ -2676,7 +2810,7 @@ const data = {
           small_electric_vehicle_parking: 'Abstellfläche für Elektrokleinstfahrzeuge',
           street_cabinet: 'Schaltkasten, Straßenkasten, u.ä.',
           street_lamp: 'Straßenlaterne',
-          traffic_calming_choker: 'Angelegte Fahrbahnverengung',
+          traffic_calming_choker: 'Fahrbahnverengung',
           traffic_sign: 'Verkehrszeichen',
           tram_stop: 'Straßenbahnhaltestelle',
           tree: 'Baum',
@@ -2738,8 +2872,32 @@ const data = {
       },
       road: 'Fahrbahn-Referenz (Einfahrt)',
       'street:name': 'Straßenname (Einfahrt)',
-      amenity: 'OSM-Kategorie "amenity"',
-      barrier: 'OSM-Kategorie "barrier"',
+      amenity: {
+        name: 'Einrichtung',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          bicycle_parking: 'Fahrradparkplatz',
+          bicycle_rental: 'Fahrradverleih',
+          loading_ramp: 'Transportüberweg',
+          mobility_hub: 'Mobilitätsstation',
+          motorcycle_parking: 'Motorradparkplatz',
+          recycling: 'Recyclingstation',
+          small_electric_vehicle_parking: 'Abstellfläche für Elektrokleinstfahrzeuge',
+          vending_machine: 'Parkscheinautomat',
+        },
+      },
+      barrier: {
+        name: 'Barriere',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          kerb: 'Bordstein',
+          collision_protection: 'Baumschutzbügel',
+          bollard: 'Poller',
+          fence: 'Zaun',
+        },
+      },
       capacity: {
         name: 'Kapazität (OSM / Zwischenwert)',
         type: 'number',
@@ -2748,20 +2906,90 @@ const data = {
         name: 'Kapazität Lastenrad (OSM)',
         type: 'number',
       },
-      direction: 'Richtung (OSM)',
-      emergency: 'OSM-Kategorie "emergency"',
+      direction: {
+        name: 'Richtung (OSM)',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          both: 'Beide Richtungen',
+          forward: 'In Linienrichtung',
+          backward: 'Gegen Linienrichtung',
+        },
+      },
+      emergency: {
+        name: 'Notfall',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          fire_hydrant: 'Hydrant',
+        },
+      },
       geom_sources: 'Geometrie-Quellen',
-      geometry_source: 'Geometrieherkunft',
-      kerb: 'Bordstein (OSM-Kategorie "kerb")',
-      landuse: 'Flächennutzung (OSM-Kategorie "landuse")',
-      man_made: 'Künstliche Objekte (OSM-Kategorie "man_made")',
+      geometry_source: {
+        name: 'Geometrieherkunft',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          original: 'Geometrie aus OSM',
+          generated: 'Erzeugte Geometrie',
+        },
+      },
+      kerb: {
+        name: 'Bordstein',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          lowered: 'Abgesenkter Bordstein',
+          flush: 'Bündiger Bordstein',
+        },
+      },
+      landuse: {
+        name: 'Flächennutzung',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          tree_pit: 'Baumscheibe',
+        },
+      },
+      man_made: {
+        name: 'Künstliche Objekte',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          water_well: 'Straßenbrunnen / Wasserstelle',
+        },
+      },
       name: 'Name (OSM)',
-      natural: 'Natur (OSM-Kategorie "natural")',
+      natural: {
+        name: 'Natur',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          tree: 'Baum',
+          tree_stump: 'Baumstumpf',
+        },
+      },
       operator: 'Betreiber (OSM)',
-      ref: 'Referenz (OSM-Kategorie "ref")',
-      separate_parking: 'Separater Parkplatz (OSM-Bezug)',
+      ref: 'Referenz',
+      separate_parking: {
+        name: 'Separater Parkplatz (OSM-Bezug)',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          true: 'Ja',
+          false: 'Nein',
+        },
+      },
       tag_sources: 'Tag-Quellen',
-      traffic_calming: 'Verkehrsberuhigung (OSM-Kategorie "traffic_calming")',
+      traffic_calming: {
+        name: 'Verkehrsberuhigung',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          choker: 'Fahrbahnverengung',
+          kerb_extension: 'Gehwegvorstreckung',
+        },
+      },
     },
   },
   parkings_edges: {
@@ -2830,6 +3058,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -3298,6 +3528,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -3435,6 +3667,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       direction: {
@@ -3698,6 +3933,7 @@ const data = {
           'shop-wine': 'Weinhandel',
           'leisure-stadium': 'Stadion',
           'amenity-events_venue': 'Veranstaltungsstätte',
+          'amenity-exhibition_centre': 'Ausstellungszentrum',
           'shop-yes': 'Geschäft (nicht spezifizierter Typ)',
           'shop-cosmetics': 'Kosmetikladen',
           'amenity-hospital': 'Krankenhaus',
@@ -3908,7 +4144,15 @@ const data = {
       wikipedia: 'Wikipedia',
       description: 'Beschreibung',
       network: 'Verkehrsnetz',
-      network_short: 'Verkehrsnetz (Kurzname)',
+      network_short: {
+        name: 'Verkehrsnetz (Kurzname)',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          VBB: 'Verkehrsverbund Berlin-Brandenburg (VBB)',
+          VVS: 'Verkehrs- und Tarifverbund Stuttgart (VVS)',
+        },
+      },
     },
   },
   roads: {
@@ -3947,6 +4191,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -4136,7 +4382,31 @@ const data = {
           none: 'Unbeschildert',
         },
       },
-      description: 'Hinweis aus OSM',
+      description: {
+        name: 'Hinweise',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          TILDA_surface_bicycle:
+            'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_right:
+            'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_left:
+            'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_right:
+            'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_left:
+            'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_strip:
+            'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          TILDA_shared_agricultural:
+            'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          TILDA_closed_construction: 'Weg gesperrt aufgrund einer Baustelle.',
+          TILDA_closed_blocked: 'Weg gesperrt (Sperrung).',
+        },
+      },
       operator_type: {
         name: 'Betreibertyp',
         condition: 'contains',
@@ -4303,9 +4573,14 @@ const data = {
         condition: 'contains',
         type: 'string',
         format: {
-          maxspeed: 'In OSM erfasst als Tag `maxspeed`',
-          maxspeed_tag: 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
-          zone: 'OSM-Zonen-Tag',
+          maxspeed_tag: 'In OSM erfasst',
+          maxspeed_forward_tag: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
+          maxspeed_backward_tag: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+          maxspeed_conditional_tag:
+            'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
+          urban_rural: 'Regelgeschwindigkeit innerorts oder außerorts',
+          zone: 'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
+          inferred_from_bicycle_road: 'Fahrradstraße (30 km/h)',
           inferred_from_highway: 'Abgeleitet vom `highway`-Tag',
         },
       },
@@ -4319,9 +4594,37 @@ const data = {
           low: 'Niedrig',
         },
       },
-      'osm_maxspeed:backward': 'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-      'osm_maxspeed:forward': 'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
-      'osm_maxspeed:conditional': 'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
+      maxspeed_conditional: {
+        name: 'Zweite Höchstgeschwindigkeit',
+        type: 'number',
+        suffix: 'km/h',
+      },
+      maxspeed_conditional_category: {
+        name: 'Wann die zweite Höchstgeschwindigkeit gilt',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          night: 'Nachts',
+          night_and_weekend: 'Nachts und am Wochenende',
+          weekend: 'Am Wochenende',
+          day: 'Werktags zu bestimmten Zeiten am Tag',
+          direction: 'Dauerhaft in einer Fahrtrichtung',
+          weather: 'Bei Nässe oder Schnee',
+          vehicle: 'Für bestimmte Fahrzeuge',
+          other: 'Unter einer anderen Bedingung',
+          invalid: 'Nicht lesbar',
+        },
+      },
+      maxspeed_conditional_direction: {
+        name: 'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          forward: 'In Linienrichtung',
+          backward: 'Gegen die Linienrichtung',
+        },
+      },
+      maxspeed_details: 'Alle Höchstgeschwindigkeiten',
       lit: {
         name: 'Beleuchtung',
         condition: 'contains',
@@ -4376,6 +4679,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       surface_confidence: {
@@ -4471,6 +4777,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -4580,7 +4888,31 @@ const data = {
           none: 'Unbeschildert',
         },
       },
-      description: 'Hinweis aus OSM',
+      description: {
+        name: 'Hinweise',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          TILDA_surface_bicycle:
+            'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_right:
+            'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_bicycle_left:
+            'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+          TILDA_surface_right:
+            'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_left:
+            'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+          TILDA_surface_strip:
+            'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
+          TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
+          TILDA_shared_agricultural:
+            'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+          TILDA_closed_construction: 'Weg gesperrt aufgrund einer Baustelle.',
+          TILDA_closed_blocked: 'Weg gesperrt (Sperrung).',
+        },
+      },
       operator_type: {
         name: 'Betreibertyp',
         condition: 'contains',
@@ -4676,6 +5008,9 @@ const data = {
           tag_transformed: 'Aus OSM-Tag normalisiert',
           parent_highway_tag: 'Von zugeordneter Straße (OSM)',
           parent_highway_tag_transformed: 'Von zugeordneter Straße, normalisiert',
+          tag_directional: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          parent_highway_tag_directional:
+            'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
         },
       },
       surface_confidence: {
@@ -4896,6 +5231,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -4983,6 +5320,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -5021,6 +5360,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -5059,6 +5400,8 @@ const data = {
           tertiary_link: 'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
           tertiary: 'Kreis&shy;straße/Untergeordnete Durchgangs&shy;straße',
           track: 'Wald- / Feldweg',
+          trunk: 'Kraftfahrstraße',
+          trunk_link: 'Kraftfahrstraßen-Anschluss',
           unclassified: 'Nebenstraße mit Verbindungscharakter',
           unspecified_road: 'Unkategorisierte Straße',
         },
@@ -5175,19 +5518,56 @@ const data = {
         type: 'number',
         suffix: 'm',
       },
+      informal: {
+        name: 'Trampelpfad',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          yes: 'Weg als informeller Weg erfasst',
+        },
+      },
+      tunnel: {
+        name: 'Tunnel',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          yes: 'Ja',
+        },
+      },
+      dual_carriageway: {
+        name: 'Richtungsfahrbahn',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          yes: 'Ja',
+        },
+      },
+      roundabout: {
+        name: 'Kreisverkehr',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          yes: 'Ja',
+        },
+      },
       access_bicycle: {
         name: 'Zugang Radverkehr',
         condition: 'contains',
         type: 'string',
         format: {
           yes: 'Ja',
-          no: 'Nein',
           designated: 'Gebaut / vorgesehen',
           permissive: 'Geduldet',
-          use_sidepath: 'Seitenweg benutzen',
-          optional_sidepath: 'Seitenweg optional',
+          use_sidepath: 'Benutzungspflichtiger Radweg daneben',
           discouraged: 'Unerwünscht',
           dismount: 'Absteigen',
+          destination: 'Anlieger frei',
+          private: 'Privat',
+          customers: 'Kunden',
+          delivery: 'Lieferverkehr',
+          permit: 'Mit Genehmigung',
+          agricultural_or_forestry: 'Land- und Forstwirtschaft',
+          no: 'Nein',
         },
       },
     },
@@ -5230,6 +5610,7 @@ const data = {
         format: {
           tag_degrees: 'Aus OSM-Tag als Winkel',
           tag_cardinal: 'Aus OSM-Tag als Himmelsrichtung',
+          way_orientation: 'Aus Richtung der Linie',
         },
       },
       description: 'Beschreibung',
@@ -5245,7 +5626,16 @@ const data = {
           },
         },
       },
-      'osm_traffic_sign:direction': 'OSM `traffic_sign:direction`',
+      'osm_traffic_sign:direction': {
+        name: 'OSM `traffic_sign:direction`',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          forward: 'Vorwärts',
+          backward: 'Rückwärts',
+          both: 'Beide Richtungen',
+        },
+      },
       'osm_traffic_sign:forward': 'OSM `traffic_sign:forward`',
       'osm_traffic_sign:backward': 'OSM `traffic_sign:backward`',
       'osm_traffic_sign:both': 'OSM `traffic_sign:both`',

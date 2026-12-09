@@ -5,6 +5,16 @@ import { layers_maxspeed_all } from './layers/maxspeed_all'
 import { layers_maxspeed_below30 } from './layers/maxspeed_below30'
 import { wrapSourceLayers } from './layers/utils/wrapSourceLayers'
 
+const DESC_DAY = [
+  'Tempo werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung wird die höhere Geschwindigkeit gewählt.',
+]
+const DESC_BELOW_30 = [
+  'Höchstens 30 km/h werktags (Mo–Fr) tagsüber (7–19 Uhr). Nachts oder am Wochenende kann mehr erlaubt sein, siehe „≥ 40 km/h zeitweise“.',
+]
+const DESC_SOMETIMES_40 = [
+  'Mindestens 40 km/h zu irgendeiner Zeit, auch wenn werktags tagsüber Tempo 30 gilt. Die Farbe zeigt das höchste Tempo der Woche.',
+]
+
 const subcatId = 'maxspeed'
 const source = 'atlas_roads'
 const sourceLayer = 'roads'
@@ -20,7 +30,7 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
     defaultStyleHidden,
     {
       id: 'default',
-      name: 'Alle Höchstgeschwindigkeiten',
+      name: 'Werktags tagsüber',
       layers: wrapSourceLayers({
         layers: layers_maxspeed_all,
         source,
@@ -29,39 +39,45 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
       legends: [
         {
           id: 'tl-80',
-          name: 'TL ≥ 80 km/h',
+          name: '≥ 80 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#b80505', width: 2 },
         },
         {
           id: 'tl-60',
-          name: 'TL ≥ 60 km/h',
+          name: '≥ 60 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#e92d07', width: 2 },
         },
         {
           id: 'tl-50',
-          name: 'TL ≥ 50 km/h',
+          name: '≥ 50 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#fc7c40', width: 2 },
         },
         {
           id: 'tl-40',
-          name: 'TL ≥ 40 km/h',
+          name: '≥ 40 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#eeb449', width: 2 },
         },
         {
           id: 'tl-30',
-          name: 'TL ≥ 30 km/h',
+          name: '≥ 30 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#2cb587', width: 2 },
         },
         {
           id: 'tl-20',
-          name: 'TL ≥ 20 km/h',
+          name: '≥ 20 km/h',
+          desc: DESC_DAY,
           style: { type: 'line', color: '#08aec4', width: 2 },
         },
       ],
     },
     {
       id: 'below30',
-      name: 'Nur Höchstgeschwindigkeit ≤30 km/h',
+      name: '≤ 30 km/h werktags tagsüber',
       layers: wrapSourceLayers({
         layers: layers_maxspeed_below30,
         source,
@@ -70,19 +86,21 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
       legends: [
         {
           id: 'tl-30',
-          name: 'TL ≥ 30 km/h',
+          name: '≥ 30 km/h',
+          desc: DESC_BELOW_30,
           style: { type: 'line', color: '#2cb587', width: 2 },
         },
         {
           id: 'tl-20',
-          name: 'TL ≥ 20 km/h',
+          name: '≥ 20 km/h',
+          desc: DESC_BELOW_30,
           style: { type: 'line', color: '#08aec4', width: 2 },
         },
       ],
     },
     {
       id: 'above40',
-      name: 'Nur Höchstgeschwindigkeiten ≥40 km/h',
+      name: '≥ 40 km/h zeitweise',
       layers: wrapSourceLayers({
         layers: layers_maxspeed_above40,
         source,
@@ -91,22 +109,26 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
       legends: [
         {
           id: 'tl-80',
-          name: 'TL ≥ 80 km/h',
+          name: '≥ 80 km/h',
+          desc: DESC_SOMETIMES_40,
           style: { type: 'line', color: '#b80505', width: 2 },
         },
         {
           id: 'tl-60',
-          name: 'TL ≥ 60 km/h',
+          name: '≥ 60 km/h',
+          desc: DESC_SOMETIMES_40,
           style: { type: 'line', color: '#e92d07', width: 2 },
         },
         {
           id: 'tl-50',
-          name: 'TL ≥ 50 km/h',
+          name: '≥ 50 km/h',
+          desc: DESC_SOMETIMES_40,
           style: { type: 'line', color: '#fc7c40', width: 2 },
         },
         {
           id: 'tl-40',
-          name: 'TL ≥ 40 km/h',
+          name: '≥ 40 km/h',
+          desc: DESC_SOMETIMES_40,
           style: { type: 'line', color: '#eeb449', width: 2 },
         },
       ],

@@ -9,8 +9,8 @@ const noteFoldersSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/admin/note-folders/')({
-  ssr: true,
   validateSearch: noteFoldersSearchSchema,
+  ssr: true,
   loaderDeps: ({ search }) => ({ regionSlug: search.regionSlug }),
   // Region filter options (`AdminRegionFilter`) load once in the parent `/admin` route.
   loader: ({ deps }) => getAdminNoteFoldersLoaderFn({ data: deps }),

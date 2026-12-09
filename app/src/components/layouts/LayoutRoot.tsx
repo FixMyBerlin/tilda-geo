@@ -21,10 +21,18 @@ const FULL_BLEED_MAP_ROUTE_IDS = new Set([
 const ADMIN_ROUTE_ID = '/admin'
 
 export function LayoutRoot() {
-  const { queryClient } = useRouteContext({ from: '__root__' })
-  const matches = useMatches()
-  const isFullBleedMapRoute = matches.some((m) => FULL_BLEED_MAP_ROUTE_IDS.has(m.routeId))
-  const isAdminRoute = matches.some((m) => m.routeId === ADMIN_ROUTE_ID)
+  // Select single values so the document shell re-renders only when they change,
+  // not on every router state update (loading, pending matches, search changes).
+  const queryClient = useRouteContext({
+    from: '__root__',
+    select: (context) => context.queryClient,
+  })
+  const isFullBleedMapRoute = useMatches({
+    select: (matches) => matches.some((m) => FULL_BLEED_MAP_ROUTE_IDS.has(m.routeId)),
+  })
+  const isAdminRoute = useMatches({
+    select: (matches) => matches.some((m) => m.routeId === ADMIN_ROUTE_ID),
+  })
   const hideAppChrome = isFullBleedMapRoute || isAdminRoute
 
   useVisibleViewportHeightVar(isFullBleedMapRoute)

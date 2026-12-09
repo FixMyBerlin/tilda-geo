@@ -30,6 +30,7 @@ const validBase: RegionWriteInput = {
   mapLat: 52.5,
   mapLng: 13.4,
   mapZoom: 12,
+  backgroundStyle: 'atlas',
   logoWhiteBackgroundRequired: false,
   headerLogoId: null,
   bbox: null,
@@ -200,6 +201,7 @@ const regionFormBase = {
   mapLat: '52.5',
   mapLng: '13.4',
   mapZoom: '10',
+  backgroundStyle: 'atlas' as const,
   headerLogoId: '',
   logoWhiteBackgroundRequired: 'false' as const,
   downloadsEnabled: 'false' as const,
@@ -396,6 +398,19 @@ describe('RegionFormSchema', () => {
     expect(result.success).toBe(false)
   })
 
+  test('reversed bbox form fields → error on the field', () => {
+    const result = RegionFormSchema.safeParse({
+      ...regionFormBase,
+      downloadsEnabled: 'true',
+      exports: 'parkings',
+      bboxMinLng: '13.8',
+      bboxMinLat: '52.3',
+      bboxMaxLng: '13.0',
+      bboxMaxLat: '52.7',
+    })
+    expect(result.error?.issues.map((issue) => issue.path)).toContainEqual(['bboxMaxLng'])
+  })
+
   test('disabled + empty → cacheWarming null', () => {
     const parsed = RegionFormSchema.parse(regionFormBase)
     expect(parsed.cacheWarming).toBeNull()
@@ -465,6 +480,19 @@ describe('RegionFormSchema', () => {
     const parsed = RegionFormSchema.parse(formValues)
     expect(parsed.maskOsmRelationIds).toEqual([2787952, 62504])
     expect(parsed.maskBufferKm).toBe(1.5)
+  })
+
+  test('accepts a mask buffer of 0 and rejects a negative one', () => {
+    const formValues = regionConfigToFormValues({
+      ...validBase,
+      maskOsmRelationIds: [2787952],
+      maskBufferKm: 0,
+    })
+    expect(RegionFormSchema.parse(formValues).maskBufferKm).toBe(0)
+    expect(RegionWriteSchema.safeParse({ ...validBase, maskBufferKm: 0 }).success).toBe(true)
+
+    expect(RegionFormSchema.safeParse({ ...formValues, maskBufferKm: '-1' }).success).toBe(false)
+    expect(RegionWriteSchema.safeParse({ ...validBase, maskBufferKm: -1 }).success).toBe(false)
   })
 })
 

@@ -12,6 +12,7 @@ import {
   dockerComposeProjectFromEnv,
 } from '../predev/ensureDevStack'
 import { BBOX_PRESETS } from './bboxPresets'
+import { topicsChangedSince } from './changedTopics'
 
 const repoRootFromScript = path.resolve(import.meta.dir, '../../..')
 dotenv.config({ path: path.join(repoRootFromScript, '.env') })
@@ -28,6 +29,9 @@ const CUSTOM_COORDS = '__custom__'
 const VIEWER_BASE = 'https://viewer.tilda-geo.de'
 
 type TopicsRunMode = 'all' | 'daily' | 'specific'
+
+const TOPICS_FLAGS_ERROR =
+  'Use exactly one of --all-topics, --all-daily-topics, --topics, --topics-changed-since'
 
 function allTopicIds() {
   return [...topicsConfig.keys()].sort((a, b) => a.localeCompare(b))
@@ -59,6 +63,7 @@ function topicsCliFlagsPresent() {
   if (argPresent('--all-topics')) n++
   if (argPresent('--all-daily-topics')) n++
   if (argPresent('--topics')) n++
+  if (argPresent('--topics-changed-since')) n++
   return n
 }
 
@@ -130,7 +135,6 @@ const ENV_ORDER_BEFORE_DIFF_MODE = [
   'SKIP_DOWNLOAD',
   'SKIP_UNCHANGED',
   'SKIP_WARM_CACHE',
-  'WAIT_FOR_FRESH_DATA',
   'OSM2PGSQL_LOG_LEVEL',
   'PROCESS_GEOFABRIK_DOWNLOAD_URL',
 ] as const
@@ -146,13 +150,13 @@ const { values } = parseArgs({
     'only-bbox': { type: 'string' },
     'diff-mode': { type: 'string' },
     topics: { type: 'string' },
+    'topics-changed-since': { type: 'string' },
     'all-topics': { type: 'boolean', default: false },
     'all-daily-topics': { type: 'boolean', default: false },
     'osm2pgsql-log-level': { type: 'string' },
     'skip-download': { type: 'string' },
     'skip-unchanged': { type: 'string' },
     'skip-warm-cache': { type: 'string' },
-    'wait-fresh-data': { type: 'string' },
     'download-url': { type: 'string' },
     'dry-run': { type: 'boolean', default: false },
     detach: { type: 'boolean', short: 'd', default: false },
@@ -188,14 +192,31 @@ function topicsChoiceSatisfied() {
   return topicsCliFlagsPresent() === 1
 }
 
-function resolveTopicsFromCli() {
+async function resolveTopicsFromCli(repoRoot: string) {
   const flagCount = topicsCliFlagsPresent()
   if (flagCount > 1) {
-    console.error('Use exactly one of --all-topics, --all-daily-topics, --topics')
+    console.error(TOPICS_FLAGS_ERROR)
     process.exit(1)
   }
   if (argPresent('--all-topics')) return resolveProcessOnlyTopics('all')
   if (argPresent('--all-daily-topics')) return resolveProcessOnlyTopics('daily')
+  if (argPresent('--topics-changed-since')) {
+    const rev = values['topics-changed-since']?.trim() ?? ''
+    if (!rev) {
+      console.error('--topics-changed-since requires a git revision (the baseline of the diff)')
+      process.exit(1)
+    }
+    const { topics, reasons } = await topicsChangedSince(repoRoot, rev, allTopicIds())
+    for (const reason of reasons) console.error(`processing: affected ${reason}`)
+    if (topics.length === 0) {
+      console.error(
+        `processing: no topic is affected by the changes since ${rev}; nothing to diff.`,
+      )
+      process.exit(1)
+    }
+    console.error(`processing: PROCESS_ONLY_TOPICS=${topics.join(',')} (changed since ${rev})`)
+    return topics.join(',')
+  }
   const csv = values.topics?.trim() ?? ''
   if (!csv) {
     console.error('--topics requires a non-empty CSV')
@@ -215,8 +236,6 @@ function isFullNonInteractiveBatch() {
   if (!argPresent('--skip-download')) return false
   if (!argPresent('--skip-unchanged')) return false
   if (!argPresent('--skip-warm-cache')) return false
-  const skipDl = values['skip-download']
-  if (skipDl === '1' && !argPresent('--wait-fresh-data')) return false
   if (!topicsChoiceSatisfied()) return false
   const rk = explicitRunKind()
   return rk === 'dry' || rk === 'detach' || rk === 'foreground'
@@ -238,8 +257,8 @@ Non-interactive (CI, agents): pass **all** of the following (see example):
     Optional with --preset: --distinct-diff-bbox, --diff-bbox (override diff area)
   • --diff-mode <off|previous|fixed|reference>
   • Topics: exactly one of --all-topics (incl. weekly)  |  --all-daily-topics  |  --topics <csv>
+    |  --topics-changed-since <git-rev> (only topics whose code differs from <git-rev>; reasons go to stderr)
   • --skip-download <0|1>  --skip-unchanged <0|1>  --skip-warm-cache <0|1>
-  • If --skip-download 1: --wait-fresh-data <0|1>  (when --skip-download 0, flag optional)
   • Exactly one output mode: --dry-run  |  --detach (-d)  |  --foreground
     (--dry-run and --foreground both produce docker compose up processing; --detach uses up -d)
 
@@ -254,7 +273,6 @@ Example (preset, all daily topics; bun run injects skip defaults):
     --skip-download 1 \\
     --skip-unchanged 0 \\
     --skip-warm-cache 1 \\
-    --wait-fresh-data 0 \\
     --foreground
 
 Bbox presets: ${PRESET_SLUGS_FOR_HELP.join(', ')}
@@ -526,27 +544,6 @@ async function binaryFromCliOrPrompt(
   return selectBinaryFlag(message, initial, when1, when0)
 }
 
-function resolveWaitFreshData(skipDownload: '0' | '1') {
-  const message = 'Wait for fresh Geofabrik data? (WAIT_FOR_FRESH_DATA)'
-  const when1 = 'Yes — wait until extract is fresh'
-  const when0 = 'No — not waiting'
-
-  if (skipDownload === '0') {
-    if (argPresent('--wait-fresh-data') && values['wait-fresh-data'] !== '0') {
-      p.log.warn(
-        '--wait-fresh-data ignored when --skip-download 0 (download runs; fresh-data wait is disabled).',
-      )
-    }
-    return '0' as const
-  }
-  if (argPresent('--wait-fresh-data')) {
-    const v = parseBin('--wait-fresh-data', values['wait-fresh-data'], '0')
-    logCliResolvedBinary(message, '--wait-fresh-data', v, when1, when0)
-    return v
-  }
-  return '0' as const
-}
-
 type RunPlan = { overrides: Record<string, string>; detach: boolean }
 
 async function pickProcessOnlyTopics() {
@@ -637,8 +634,6 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
   )
   if (skipWarm === undefined) return undefined
 
-  const waitFresh = resolveWaitFreshData(skipDownload)
-
   let downloadUrl: string | undefined
   if (argPresent('--download-url')) {
     const u = values['download-url']?.trim() ?? ''
@@ -683,7 +678,6 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
     SKIP_DOWNLOAD: skipDownload,
     SKIP_UNCHANGED: skipUnchanged,
     SKIP_WARM_CACHE: skipWarm,
-    WAIT_FOR_FRESH_DATA: waitFresh,
   }
   if (downloadUrl) overrides.PROCESS_GEOFABRIK_DOWNLOAD_URL = downloadUrl
   if (logLevel) overrides.OSM2PGSQL_LOG_LEVEL = logLevel
@@ -694,7 +688,7 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
   }
 }
 
-function buildOverridesFromCliBatch() {
+async function buildOverridesFromCliBatch(repoRoot: string) {
   const rk = explicitRunKind()
   if (rk === 'ambiguous') {
     console.error('Use exactly one of --dry-run, --detach (-d), --foreground')
@@ -708,7 +702,7 @@ function buildOverridesFromCliBatch() {
   }
 
   if (topicsCliFlagsPresent() > 1) {
-    console.error('Use exactly one of --all-topics, --all-daily-topics, --topics')
+    console.error(TOPICS_FLAGS_ERROR)
     process.exit(1)
   }
 
@@ -740,11 +734,9 @@ function buildOverridesFromCliBatch() {
   onlyBbox = readBboxCsv(onlyBbox)
   diffBbox = readBboxCsv(diffBbox)
 
-  const topicsStr = resolveTopicsFromCli()
+  const topicsStr = await resolveTopicsFromCli(repoRoot)
 
   const skipDl = parseBin('--skip-download', values['skip-download'], '1')
-  const waitFresh =
-    skipDl === '0' ? '0' : parseBin('--wait-fresh-data', values['wait-fresh-data'], '0')
 
   const overrides: Record<string, string> = {
     PROCESSING_DIFFING_MODE: parseDiffMode(values['diff-mode']),
@@ -754,7 +746,6 @@ function buildOverridesFromCliBatch() {
     SKIP_DOWNLOAD: skipDl,
     SKIP_UNCHANGED: parseBin('--skip-unchanged', values['skip-unchanged'], '0'),
     SKIP_WARM_CACHE: parseBin('--skip-warm-cache', values['skip-warm-cache'], '1'),
-    WAIT_FOR_FRESH_DATA: waitFresh,
   }
 
   if (values['osm2pgsql-log-level']) {
@@ -799,7 +790,7 @@ if (!fullBatch) {
   }
   if (userArgs.length > 0) {
     console.warn(
-      'processing: incomplete CLI flag set — opening interactive prompts. Skip/wait/download-url/osm2pgsql-log-level flags on the command line are applied; pass a full non-interactive set (see --help) to avoid prompts.',
+      'processing: incomplete CLI flag set — opening interactive prompts. Skip/download-url/osm2pgsql-log-level flags on the command line are applied; pass a full non-interactive set (see --help) to avoid prompts.',
     )
   }
   p.intro('processing')
@@ -811,7 +802,7 @@ if (!fullBatch) {
   await finishInteractive(repoRoot, plan.overrides, plan.detach)
 }
 
-const batch = buildOverridesFromCliBatch()
+const batch = await buildOverridesFromCliBatch(repoRoot)
 overrides = batch.overrides
 detach = batch.detach
 

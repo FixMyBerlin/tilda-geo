@@ -10,8 +10,8 @@ const SearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/admin/memberships/new')({
-  ssr: true,
   validateSearch: (search) => SearchSchema.parse(search),
+  ssr: true,
   loader: async () => {
     return await getAdminMembershipNewLoaderFn()
   },

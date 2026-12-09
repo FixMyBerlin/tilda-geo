@@ -29,6 +29,7 @@ const mockRegion = (slug: string, contract: TRegionContract | null = null): TReg
     notesInternal: false,
     spaceFinderEnabled: true,
     map: { lat: 0, lng: 0, zoom: 10 },
+    backgroundStyle: 'atlas',
     mask: null,
     logoPath: null,
     logoWhiteBackgroundRequired: false,

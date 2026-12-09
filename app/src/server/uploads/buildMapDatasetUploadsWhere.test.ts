@@ -18,7 +18,15 @@ describe('buildMapDatasetUploadsWhere', () => {
     const [first] = where.AND as Array<{ OR: Array<Record<string, unknown>> }>
     expect(first?.OR).toContainEqual({ slug: { contains: 'radweg', mode: 'insensitive' } })
     expect(first?.OR).toContainEqual({
-      layerConfigs: { some: { name: { contains: 'radweg', mode: 'insensitive' } } },
+      layerConfigs: {
+        some: {
+          OR: [
+            { pretitle: { contains: 'radweg', mode: 'insensitive' } },
+            { title: { contains: 'radweg', mode: 'insensitive' } },
+            { subtitle: { contains: 'radweg', mode: 'insensitive' } },
+          ],
+        },
+      },
     })
   })
 })

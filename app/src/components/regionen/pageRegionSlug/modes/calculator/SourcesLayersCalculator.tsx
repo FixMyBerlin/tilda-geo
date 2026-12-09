@@ -10,6 +10,7 @@ import {
 import { layerVisibility } from '@/components/regionen/pageRegionSlug/Map/utils/layerVisibility'
 import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
+import { tagTextExpression } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterConditions'
 import {
   type CalculatorDataset,
   calculatorLayerId,
@@ -26,6 +27,7 @@ import {
 type Props = {
   dataset: Pick<CalculatorDataset, 'id' | 'parts'>
   filter: CalculatorFilter
+  mapFilterByPart: Map<string, ExpressionSpecification>
   /** Colors of the active style (`sum.style`), if any. */
   styleColors: CalculatorStyleColors | undefined
 }
@@ -37,16 +39,23 @@ const FILL_OPACITY = 0.4
 const DIMMED = 0.25
 
 /**
- * True for the features that match the filter (a missing or empty tag is `''`, like in the rows
- * of the server). `undefined` while the filter narrows nothing. A filter on the part is the same
+ * True for the features that match the filter and the map filter (a missing or empty tag is `''`,
+ * like in the rows of the server). `undefined` while neither narrows anything. A filter on the part is the same
  * for all features of the layer.
  */
-const summedExpression = (filter: CalculatorFilter, partId: string) => {
-  const conditions = Object.entries(filter).map(([key, values]) =>
-    key === calculatorPartKey
-      ? values.includes(partId)
-      : ['in', ['to-string', ['coalesce', ['get', key], '']], ['literal', values]],
-  )
+const summedExpression = (
+  filter: CalculatorFilter,
+  partId: string,
+  mapFilter: ExpressionSpecification | undefined,
+) => {
+  const conditions = [
+    ...Object.entries(filter).map(([key, values]) =>
+      key === calculatorPartKey
+        ? values.includes(partId)
+        : ['in', tagTextExpression(key), ['literal', values]],
+    ),
+    ...(mapFilter ? [mapFilter] : []),
+  ]
   return conditions.length > 0 ? (['all', ...conditions] as ExpressionSpecification) : undefined
 }
 
@@ -55,7 +64,12 @@ const summedExpression = (filter: CalculatorFilter, partId: string) => {
  * not a category: the mode owns them, so they are only on the map while the dataset is selected
  * in the Summieren mode.
  */
-export const SourcesLayersCalculator = ({ dataset, filter, styleColors }: Props) => {
+export const SourcesLayersCalculator = ({
+  dataset,
+  filter,
+  mapFilterByPart,
+  styleColors,
+}: Props) => {
   const debugLayerStyles = useMapDebugDebugLayerStyles()
   const { backgroundParam } = useBackgroundParam()
 
@@ -80,7 +94,7 @@ export const SourcesLayersCalculator = ({ dataset, filter, styleColors }: Props)
         )
       })}
       {dataset.parts.flatMap((part) => {
-        const summed = summedExpression(filter, part.id)
+        const summed = summedExpression(filter, part.id, mapFilterByPart.get(part.id))
         // Colored by part, all features of the layer have the one color of their part.
         const styleColor =
           styleColors?.key === calculatorPartKey

@@ -9,8 +9,8 @@ const qaConfigsSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/admin/qa-configs/')({
-  ssr: true,
   validateSearch: qaConfigsSearchSchema,
+  ssr: true,
   loaderDeps: ({ search }) => ({ regionSlug: search.regionSlug }),
   // Region filter options (`AdminRegionFilter`) load once in the parent `/admin` route.
   loader: ({ deps }) => getAdminQaConfigsLoaderFn({ data: deps }),

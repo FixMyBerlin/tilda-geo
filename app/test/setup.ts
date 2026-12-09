@@ -1,5 +1,5 @@
 import '@/lib/zodDeLocale'
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // Avoid "Missing database env" when test files import code that loads prisma/database-url at module load.
 // Unit tests that only exercise pure logic never connect; integration tests skip when CI or DB is unavailable.

@@ -223,6 +223,8 @@ const data = {
   'atlas_bikelanes--adjoining_road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_bikelanes--adjoining_road=track': 'Wald- / Feldweg',
+  'atlas_bikelanes--adjoining_road=trunk': 'Kraftfahrstraße',
+  'atlas_bikelanes--adjoining_road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_bikelanes--adjoining_road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_bikelanes--adjoining_road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_bikelanes--bridge--key': 'Brücke',
@@ -274,7 +276,27 @@ const data = {
     'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
   'atlas_bikelanes--covered=indoor': 'In einem Gebäude',
   'atlas_bikelanes--covered=partial': 'Teilweise überdacht',
-  'atlas_bikelanes--description--key': 'Hinweis aus OSM',
+  'atlas_bikelanes--description--key': 'Hinweise',
+  'atlas_bikelanes--description=TILDA_access_road': 'Radinfrastruktur auf einem Zufahrtsweg.',
+  'atlas_bikelanes--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
+  'atlas_bikelanes--description=TILDA_closed_construction':
+    'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_bikelanes--description=TILDA_shared_agricultural':
+    'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+  'atlas_bikelanes--description=TILDA_smoothness_strip':
+    'Die übrige Straße hat die Fahrqualität `{value}`.',
+  'atlas_bikelanes--description=TILDA_surface_bicycle':
+    'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikelanes--description=TILDA_surface_bicycle_left':
+    'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikelanes--description=TILDA_surface_bicycle_right':
+    'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikelanes--description=TILDA_surface_left':
+    'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_bikelanes--description=TILDA_surface_right':
+    'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_bikelanes--description=TILDA_surface_strip':
+    'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
   'atlas_bikelanes--informal--key': 'Trampelpfad',
   'atlas_bikelanes--informal=yes': 'Weg als informeller Weg erfasst',
   'atlas_bikelanes--length--key': 'Länge',
@@ -310,18 +332,20 @@ const data = {
   'atlas_bikelanes--marking_right=pictogram': 'Piktogramm',
   'atlas_bikelanes--marking_right=solid_line': 'Durchgezogene Linie',
   'atlas_bikelanes--marking_right=surface': 'Oberfläche',
+  'atlas_bikelanes--maxspeed--key': 'Höchstgeschwindigkeit',
   'atlas_bikelanes--name--key': 'Name',
   'atlas_bikelanes--offset--key': 'Linien-Offset',
   'atlas_bikelanes--oneway--key': 'Verkehrsrichtung',
   'atlas_bikelanes--oneway=assumed_no': 'Wahrscheinlich beide Richtungen',
   'atlas_bikelanes--oneway=assumed_no--description':
-    'Keine explizite OSM-Angabe zur Verkehrsrichtung vorhanden. Aus Führungsform und Umfeld wird hier beide Richtungen als wahrscheinlich angenommen.',
+    'Keine OSM-Angabe zur Verkehrsrichtung. Bei Radwegen, Geh- und Radwegen und Gehwegen mit „Radfahrer frei“ abseits der Straße nehmen wir beide Richtungen an, ebenso bei reinen Radwegen, deren Lage zur Straße unbekannt ist, und bei einem an der Straße getaggten Radweg (`cycleway:<side>=track`), wenn auf der anderen Straßenseite weder ein Radweg noch ein für Fahrräder freigegebener Gehweg getaggt ist.',
   'atlas_bikelanes--oneway=car_not_bike': 'Beide Richtungen für Fahrrad; Einbahnstraße für Kfz',
   'atlas_bikelanes--oneway=implicit_yes': 'Eine Richtung (abgeleitet)',
   'atlas_bikelanes--oneway=implicit_yes--description':
-    'Keine explizite OSM-Angabe (`oneway` / `oneway:bicycle`). Aus der Führungsform abgeleitet (z. B. Schutzstreifen), nicht aus einem oneway-Tag gelesen.',
+    'Keine OSM-Angabe zur Verkehrsrichtung. Aus der Führungsform abgeleitet, denn Schutz- und Radfahrstreifen sowie gemeinsam mit dem Kfz-Verkehr genutzte Fahrstreifen sind fast immer nur in eine Richtung befahrbar. Straßenbegleitende Radwege, Geh- und Radwege und Gehwege mit „Radfahrer frei“ dürfen nach StVO § 2 Abs. 4 nur rechts in Fahrtrichtung befahren werden, links nur mit Schild. Außerorts sind gemeinsame Geh- und Radwege oft per Schild in beide Richtungen freigegeben.',
   'atlas_bikelanes--oneway=no': 'Beide Richtungen',
   'atlas_bikelanes--oneway=yes': 'Eine Richtung',
+  'atlas_bikelanes--oneway=yes--description': 'Laut OSM-Daten nur in eine Richtung befahrbar.',
   'atlas_bikelanes--operator_type--key': 'Betreibertyp',
   'atlas_bikelanes--operator_type=private': 'Privat',
   'atlas_bikelanes--operator_type=public': 'Öffentlich',
@@ -359,6 +383,8 @@ const data = {
   'atlas_bikelanes--parent_road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_bikelanes--parent_road=track': 'Wald- / Feldweg',
+  'atlas_bikelanes--parent_road=trunk': 'Kraftfahrstraße',
+  'atlas_bikelanes--parent_road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_bikelanes--parent_road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_bikelanes--parent_road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_bikelanes--prefix--key': 'Quellpräfix',
@@ -397,6 +423,8 @@ const data = {
   'atlas_bikelanes--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_bikelanes--road=track': 'Wald- / Feldweg',
+  'atlas_bikelanes--road=trunk': 'Kraftfahrstraße',
+  'atlas_bikelanes--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_bikelanes--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_bikelanes--road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_bikelanes--route_relations--key': 'Routen',
@@ -477,9 +505,13 @@ const data = {
   'atlas_bikelanes--surface_confidence=medium': 'Mittel',
   'atlas_bikelanes--surface_source--key': 'Herkunft der Oberfläche',
   'atlas_bikelanes--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'atlas_bikelanes--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'atlas_bikelanes--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'atlas_bikelanes--surface_source=tag': 'Explizite Angabe aus OSM',
+  'atlas_bikelanes--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'atlas_bikelanes--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'atlas_bikelanes--surface--key': 'Oberfläche',
   'atlas_bikelanes--surface=asphalt': 'Asphalt',
@@ -530,16 +562,16 @@ const data = {
   'atlas_bikelanes--traffic_sign:backward--key': 'Beschilderung in Gegenrichtung',
   'atlas_bikelanes--traffic_sign:backward=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign:backward=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign:backward=none': 'Unbeschildert',
   'atlas_bikelanes--traffic_sign:forward--key': 'Beschilderung in Verkehrsrichtung',
   'atlas_bikelanes--traffic_sign:forward=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign:forward=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign:forward=none': 'Unbeschildert',
   'atlas_bikelanes--traffic_sign=never': 'Kein Verkehrszeichen erwartet',
   'atlas_bikelanes--traffic_sign=never--description':
-    'Wird aktuell intern für `category=cyclewayOnHighwayBetweenLanes` verwendet um klarzustellen, dass hier nie ein Verkehrszeichen zu erwarten ist.',
+    'Wird gesetzt, wo kein Verkehrszeichen zu erwarten ist und keins erfasst ist, für `category=cyclewayOnHighway_advisory` (Schutzstreifen) und `category=cyclewayOnHighwayBetweenLanes`. Ein Zeichen 237 an einer unterbrochenen Linie ist unwirksam; ein erfasstes Zeichen bleibt trotzdem erhalten.',
   'atlas_bikelanes--traffic_sign=none': 'Unbeschildert',
   'atlas_bikelanes--tunnel--key': 'Tunnel',
   'atlas_bikelanes--tunnel=yes': 'Ja',
@@ -738,7 +770,27 @@ const data = {
     'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
   'atlas_bikeSuitability--covered=indoor': 'In einem Gebäude',
   'atlas_bikeSuitability--covered=partial': 'Teilweise überdacht',
-  'atlas_bikeSuitability--description--key': 'Hinweis aus OSM',
+  'atlas_bikeSuitability--description--key': 'Hinweise',
+  'atlas_bikeSuitability--description=TILDA_access_road': 'Radinfrastruktur auf einem Zufahrtsweg.',
+  'atlas_bikeSuitability--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
+  'atlas_bikeSuitability--description=TILDA_closed_construction':
+    'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_bikeSuitability--description=TILDA_shared_agricultural':
+    'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+  'atlas_bikeSuitability--description=TILDA_smoothness_strip':
+    'Die übrige Straße hat die Fahrqualität `{value}`.',
+  'atlas_bikeSuitability--description=TILDA_surface_bicycle':
+    'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikeSuitability--description=TILDA_surface_bicycle_left':
+    'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikeSuitability--description=TILDA_surface_bicycle_right':
+    'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_bikeSuitability--description=TILDA_surface_left':
+    'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_bikeSuitability--description=TILDA_surface_right':
+    'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_bikeSuitability--description=TILDA_surface_strip':
+    'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
   'atlas_bikeSuitability--informal--key': 'Trampelpfad',
   'atlas_bikeSuitability--informal=yes': 'Weg als informeller Weg erfasst',
   'atlas_bikeSuitability--length--key': 'Länge',
@@ -793,6 +845,8 @@ const data = {
   'atlas_bikeSuitability--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_bikeSuitability--road=track': 'Wald- / Feldweg',
+  'atlas_bikeSuitability--road=trunk': 'Kraftfahrstraße',
+  'atlas_bikeSuitability--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_bikeSuitability--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_bikeSuitability--road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_bikeSuitability--smoothness--key': 'Ober&shy;flächen&shy;qualität',
@@ -834,11 +888,31 @@ const data = {
   'atlas_bikeSuitability--traffic_sign--key': 'Beschilderung',
   'atlas_bikeSuitability--traffic_sign=none': 'Unbeschildert',
   'atlas_boundaries--admin_level--key': 'Grenzen Level',
+  'atlas_boundaries--admin_level=10': 'Level 10 — Meistens Ortsteil, Stadtteil',
+  'atlas_boundaries--admin_level=11': 'Level 11 — Meistens Stadtviertel',
+  'atlas_boundaries--admin_level=4': 'Level 4 — Meistens Bundesland',
+  'atlas_boundaries--admin_level=5': 'Level 5 — Meistens Regierungsbezirk',
+  'atlas_boundaries--admin_level=6': 'Level 6 — Meistens Landkreis, kreisfreie Stadt',
   'atlas_boundaries--admin_level=7': 'Level 7 — Meistens Verwaltungsgemeinschaft, Amt',
   'atlas_boundaries--admin_level=8': 'Level 8 — Meistens (Kreisangehörige) Gemeinde / Stadt',
+  'atlas_boundaries--admin_level=9': 'Level 9 — Meistens Stadtbezirk, Ortsteil',
   'atlas_boundaries--category_district--key': 'Kreiskategorie',
+  'atlas_boundaries--category_district=Kreisfreie Stadt': 'Kreisfreie Stadt',
+  'atlas_boundaries--category_district=Landkreis': 'Landkreis',
   'atlas_boundaries--category_municipality--key': 'Gemeindekategorie',
+  'atlas_boundaries--category_municipality=Gemeinde': 'Gemeinde',
+  'atlas_boundaries--category_municipality=Kreisfreie Stadt': 'Kreisfreie Stadt',
   'atlas_boundaries--name_prefix--key': 'Namenspräfix',
+  'atlas_boundaries--name_prefix=Amt': 'Amt',
+  'atlas_boundaries--name_prefix=Amtsfreie Stadt': 'Amtsfreie Stadt',
+  'atlas_boundaries--name_prefix=Bezirk': 'Bezirk',
+  'atlas_boundaries--name_prefix=Gemeinde': 'Gemeinde',
+  'atlas_boundaries--name_prefix=Gemeindeteil': 'Gemeindeteil',
+  'atlas_boundaries--name_prefix=Kernstadt': 'Kernstadt',
+  'atlas_boundaries--name_prefix=Kreisfreie Stadt': 'Kreisfreie Stadt',
+  'atlas_boundaries--name_prefix=Landkreis': 'Landkreis',
+  'atlas_boundaries--name_prefix=Ortsteil': 'Ortsteil',
+  'atlas_boundaries--name_prefix=Stadt': 'Stadt',
   'atlas_boundaries--name--key': 'Name',
   'atlas_boundaries--population_date--key': 'Bevölkerungsstand',
   'atlas_boundaries--population--key': 'Bevölkerung',
@@ -881,8 +955,10 @@ const data = {
   'atlas_entrances--wheelchair=yes': 'Ja',
   'atlas_landuse--access--key': 'Zugang',
   'atlas_landuse--access=customers': 'Kund:innen',
+  'atlas_landuse--access=destination': 'Anlieger frei',
   'atlas_landuse--access=no': 'Kein Zugang',
   'atlas_landuse--access=permissive': 'Öffentliche Nutzung geduldet',
+  'atlas_landuse--access=permit': 'Mit Genehmigung',
   'atlas_landuse--access=private': 'Privat',
   'atlas_landuse--access=public': 'Öffentlich (explizit)',
   'atlas_landuse--access=yes': 'Öffentlich',
@@ -980,6 +1056,7 @@ const data = {
   'atlas_poiClassification--type=amenity-dojo': 'Kampfsportstudio',
   'atlas_poiClassification--type=amenity-driving_school': 'Fahrschule',
   'atlas_poiClassification--type=amenity-events_venue': 'Veranstaltungsstätte',
+  'atlas_poiClassification--type=amenity-exhibition_centre': 'Ausstellungszentrum',
   'atlas_poiClassification--type=amenity-fallback': 'Einrichtung (Auffangkategorie)',
   'atlas_poiClassification--type=amenity-fallback--description':
     'Auffangkategorie für seltene oder uneinheitliche amenity-Werte unterhalb des Volumen-Schwellenwertes.',
@@ -1232,6 +1309,8 @@ const data = {
   'atlas_publicTransport--description--key': 'Beschreibung',
   'atlas_publicTransport--name--key': 'Name',
   'atlas_publicTransport--network_short--key': 'Verkehrsnetz (Kurzname)',
+  'atlas_publicTransport--network_short=VBB': 'Verkehrsverbund Berlin-Brandenburg (VBB)',
+  'atlas_publicTransport--network_short=VVS': 'Verkehrs- und Tarifverbund Stuttgart (VVS)',
   'atlas_publicTransport--network--key': 'Verkehrsnetz',
   'atlas_publicTransport--operator--key': 'Betreiber',
   'atlas_publicTransport--title': 'ÖPNV-Haltepunkte und Fähranleger',
@@ -1381,7 +1460,26 @@ const data = {
     'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
   'atlas_roads--covered=indoor': 'In einem Gebäude',
   'atlas_roads--covered=partial': 'Teilweise überdacht',
-  'atlas_roads--description--key': 'Hinweis aus OSM',
+  'atlas_roads--description--key': 'Hinweise',
+  'atlas_roads--description=TILDA_access_road': 'Radinfrastruktur auf einem Zufahrtsweg.',
+  'atlas_roads--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
+  'atlas_roads--description=TILDA_closed_construction': 'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_roads--description=TILDA_shared_agricultural':
+    'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+  'atlas_roads--description=TILDA_smoothness_strip':
+    'Die übrige Straße hat die Fahrqualität `{value}`.',
+  'atlas_roads--description=TILDA_surface_bicycle':
+    'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roads--description=TILDA_surface_bicycle_left':
+    'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roads--description=TILDA_surface_bicycle_right':
+    'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roads--description=TILDA_surface_left':
+    'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_roads--description=TILDA_surface_right':
+    'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_roads--description=TILDA_surface_strip':
+    'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
   'atlas_roads--highway--key': 'OSM-Straßentyp',
   'atlas_roads--highway=cycleway': 'Radweg',
   'atlas_roads--highway=footway': 'Fußweg',
@@ -1428,15 +1526,55 @@ const data = {
   'atlas_roads--mapillary_forward--key': 'Mapillary in Linienrichtung',
   'atlas_roads--mapillary_traffic_sign--key': 'Mapillary für Verkehrszeichen',
   'atlas_roads--mapillary--key': 'Straßenfotos (Mapillary)',
+  'atlas_roads--maxspeed_conditional_category--key': 'Wann die zweite Höchstgeschwindigkeit gilt',
+  'atlas_roads--maxspeed_conditional_category=day': 'Werktags zu bestimmten Zeiten am Tag',
+  'atlas_roads--maxspeed_conditional_category=day--description':
+    'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+  'atlas_roads--maxspeed_conditional_category=direction': 'Dauerhaft in einer Fahrtrichtung',
+  'atlas_roads--maxspeed_conditional_category=direction--description':
+    'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+  'atlas_roads--maxspeed_conditional_category=invalid': 'Nicht lesbar',
+  'atlas_roads--maxspeed_conditional_category=invalid--description':
+    'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
+  'atlas_roads--maxspeed_conditional_category=night': 'Nachts',
+  'atlas_roads--maxspeed_conditional_category=night_and_weekend': 'Nachts und am Wochenende',
+  'atlas_roads--maxspeed_conditional_category=night_and_weekend--description':
+    'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+  'atlas_roads--maxspeed_conditional_category=night--description':
+    'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+  'atlas_roads--maxspeed_conditional_category=other': 'Unter einer anderen Bedingung',
+  'atlas_roads--maxspeed_conditional_category=other--description':
+    'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+  'atlas_roads--maxspeed_conditional_category=vehicle': 'Für bestimmte Fahrzeuge',
+  'atlas_roads--maxspeed_conditional_category=vehicle--description':
+    'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+  'atlas_roads--maxspeed_conditional_category=weather': 'Bei Nässe oder Schnee',
+  'atlas_roads--maxspeed_conditional_category=weekend': 'Am Wochenende',
+  'atlas_roads--maxspeed_conditional_category=weekend--description':
+    'Gilt an Samstagen, Sonntagen und Feiertagen.',
+  'atlas_roads--maxspeed_conditional_direction--key':
+    'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+  'atlas_roads--maxspeed_conditional_direction=backward': 'Gegen die Linienrichtung',
+  'atlas_roads--maxspeed_conditional_direction=forward': 'In Linienrichtung',
+  'atlas_roads--maxspeed_conditional--key': 'Zweite Höchstgeschwindigkeit',
   'atlas_roads--maxspeed_confidence--key': 'Konfidenz Höchstgeschwindigkeit',
   'atlas_roads--maxspeed_confidence=high': 'Hoch',
   'atlas_roads--maxspeed_confidence=low': 'Niedrig',
   'atlas_roads--maxspeed_confidence=medium': 'Mittel',
+  'atlas_roads--maxspeed_details--key': 'Alle Höchstgeschwindigkeiten',
   'atlas_roads--maxspeed_source--key': 'Höchstgeschwindigkeit Quelle',
+  'atlas_roads--maxspeed_source=inferred_from_bicycle_road': 'Fahrradstraße (30 km/h)',
   'atlas_roads--maxspeed_source=inferred_from_highway': 'Abgeleitet vom `highway`-Tag',
-  'atlas_roads--maxspeed_source=maxspeed': 'In OSM erfasst als Tag `maxspeed`',
-  'atlas_roads--maxspeed_source=maxspeed_tag': 'In OSM erfasst über einen `maxspeed`-Kategorie-Tag',
-  'atlas_roads--maxspeed_source=zone': 'OSM-Zonen-Tag',
+  'atlas_roads--maxspeed_source=maxspeed_backward_tag':
+    'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+  'atlas_roads--maxspeed_source=maxspeed_conditional_tag':
+    'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
+  'atlas_roads--maxspeed_source=maxspeed_forward_tag':
+    'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
+  'atlas_roads--maxspeed_source=maxspeed_tag': 'In OSM erfasst',
+  'atlas_roads--maxspeed_source=urban_rural': 'Regelgeschwindigkeit innerorts oder außerorts',
+  'atlas_roads--maxspeed_source=zone':
+    'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
   'atlas_roads--maxspeed--key': 'Höchstgeschwindigkeit',
   'atlas_roads--name_ref--key': 'Referenzname',
   'atlas_roads--name--key': 'Name',
@@ -1447,15 +1585,11 @@ const data = {
   'atlas_roads--oneway=no': 'Beide Richtungen',
   'atlas_roads--oneway=yes': 'Einbahnstraße',
   'atlas_roads--oneway=yes_dual_carriageway': 'Einbahnstraße da separate Geometrie pro Seite',
+  'atlas_roads--oneway=yes--description':
+    'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
   'atlas_roads--operator_type--key': 'Betreibertyp',
   'atlas_roads--operator_type=private': 'Privat',
   'atlas_roads--operator_type=public': 'Öffentlich',
-  'atlas_roads--osm_maxspeed:backward--key':
-    'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-  'atlas_roads--osm_maxspeed:conditional--key':
-    'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
-  'atlas_roads--osm_maxspeed:forward--key':
-    'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
   'atlas_roads--road--key': 'Straßentyp',
   'atlas_roads--road=bicycle_road': 'Fahrradstraße',
   'atlas_roads--road=construction': 'Straße ist in Bau',
@@ -1489,6 +1623,8 @@ const data = {
   'atlas_roads--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_roads--road=track': 'Wald- / Feldweg',
+  'atlas_roads--road=trunk': 'Kraftfahrstraße',
+  'atlas_roads--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_roads--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_roads--road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_roads--route_relations--key': 'Routen',
@@ -1518,9 +1654,13 @@ const data = {
   'atlas_roads--surface_confidence=medium': 'Mittel',
   'atlas_roads--surface_source--key': 'Herkunft der Oberfläche',
   'atlas_roads--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'atlas_roads--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'atlas_roads--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'atlas_roads--surface_source=tag': 'Explizite Angabe aus OSM',
+  'atlas_roads--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'atlas_roads--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'atlas_roads--surface--key': 'Oberfläche',
   'atlas_roads--surface=asphalt': 'Asphalt',
@@ -1608,6 +1748,8 @@ const data = {
   'atlas_roadsPathClasses--adjoining_road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_roadsPathClasses--adjoining_road=track': 'Wald- / Feldweg',
+  'atlas_roadsPathClasses--adjoining_road=trunk': 'Kraftfahrstraße',
+  'atlas_roadsPathClasses--adjoining_road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_roadsPathClasses--adjoining_road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_roadsPathClasses--adjoining_road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_roadsPathClasses--bikelane_left--key': 'Radinfrastruktur links',
@@ -1763,7 +1905,28 @@ const data = {
     'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
   'atlas_roadsPathClasses--covered=indoor': 'In einem Gebäude',
   'atlas_roadsPathClasses--covered=partial': 'Teilweise überdacht',
-  'atlas_roadsPathClasses--description--key': 'Hinweis aus OSM',
+  'atlas_roadsPathClasses--description--key': 'Hinweise',
+  'atlas_roadsPathClasses--description=TILDA_access_road':
+    'Radinfrastruktur auf einem Zufahrtsweg.',
+  'atlas_roadsPathClasses--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
+  'atlas_roadsPathClasses--description=TILDA_closed_construction':
+    'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_roadsPathClasses--description=TILDA_shared_agricultural':
+    'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+  'atlas_roadsPathClasses--description=TILDA_smoothness_strip':
+    'Die übrige Straße hat die Fahrqualität `{value}`.',
+  'atlas_roadsPathClasses--description=TILDA_surface_bicycle':
+    'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roadsPathClasses--description=TILDA_surface_bicycle_left':
+    'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roadsPathClasses--description=TILDA_surface_bicycle_right':
+    'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'atlas_roadsPathClasses--description=TILDA_surface_left':
+    'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_roadsPathClasses--description=TILDA_surface_right':
+    'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'atlas_roadsPathClasses--description=TILDA_surface_strip':
+    'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
   'atlas_roadsPathClasses--informal--key': 'Trampelpfad',
   'atlas_roadsPathClasses--informal=yes': 'Weg als informeller Weg erfasst',
   'atlas_roadsPathClasses--length--key': 'Länge',
@@ -1794,6 +1957,8 @@ const data = {
   'atlas_roadsPathClasses--oneway=yes': 'Einbahnstraße',
   'atlas_roadsPathClasses--oneway=yes_dual_carriageway':
     'Einbahnstraße da separate Geometrie pro Seite',
+  'atlas_roadsPathClasses--oneway=yes--description':
+    'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
   'atlas_roadsPathClasses--operator_type--key': 'Betreibertyp',
   'atlas_roadsPathClasses--operator_type=private': 'Privat',
   'atlas_roadsPathClasses--operator_type=public': 'Öffentlich',
@@ -1830,6 +1995,8 @@ const data = {
   'atlas_roadsPathClasses--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'atlas_roadsPathClasses--road=track': 'Wald- / Feldweg',
+  'atlas_roadsPathClasses--road=trunk': 'Kraftfahrstraße',
+  'atlas_roadsPathClasses--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'atlas_roadsPathClasses--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'atlas_roadsPathClasses--road=unspecified_road': 'Unkategorisierte Straße',
   'atlas_roadsPathClasses--route_relations--key': 'Routen',
@@ -1859,9 +2026,13 @@ const data = {
   'atlas_roadsPathClasses--surface_confidence=medium': 'Mittel',
   'atlas_roadsPathClasses--surface_source--key': 'Herkunft der Oberfläche',
   'atlas_roadsPathClasses--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'atlas_roadsPathClasses--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'atlas_roadsPathClasses--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'atlas_roadsPathClasses--surface_source=tag': 'Explizite Angabe aus OSM',
+  'atlas_roadsPathClasses--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'atlas_roadsPathClasses--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'atlas_roadsPathClasses--surface--key': 'Oberfläche',
   'atlas_roadsPathClasses--surface=asphalt': 'Asphalt',
@@ -1911,6 +2082,7 @@ const data = {
   'atlas_trafficSigns--direction_source--key': 'Herkunft der Ausrichtung',
   'atlas_trafficSigns--direction_source=tag_cardinal': 'Aus OSM-Tag als Himmelsrichtung',
   'atlas_trafficSigns--direction_source=tag_degrees': 'Aus OSM-Tag als Winkel',
+  'atlas_trafficSigns--direction_source=way_orientation': 'Aus Richtung der Linie',
   'atlas_trafficSigns--direction--key': 'Ausrichtung',
   'atlas_trafficSigns--mapillary--key': 'Straßenfotos (Mapillary)',
   'atlas_trafficSigns--offset--key': 'Offset entlang der Linie',
@@ -1918,6 +2090,9 @@ const data = {
   'atlas_trafficSigns--osm_traffic_sign:backward--key': 'OSM `traffic_sign:backward`',
   'atlas_trafficSigns--osm_traffic_sign:both--key': 'OSM `traffic_sign:both`',
   'atlas_trafficSigns--osm_traffic_sign:direction--key': 'OSM `traffic_sign:direction`',
+  'atlas_trafficSigns--osm_traffic_sign:direction=backward': 'Rückwärts',
+  'atlas_trafficSigns--osm_traffic_sign:direction=both': 'Beide Richtungen',
+  'atlas_trafficSigns--osm_traffic_sign:direction=forward': 'Vorwärts',
   'atlas_trafficSigns--osm_traffic_sign:forward--key': 'OSM `traffic_sign:forward`',
   'atlas_trafficSigns--title': 'Beschilderung',
   'atlas_trafficSigns--traffic_sign--key': 'Verkehrszeichen',
@@ -1930,7 +2105,27 @@ const data = {
     'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
   'tilda_highwayAreas--covered=indoor': 'In einem Gebäude',
   'tilda_highwayAreas--covered=partial': 'Teilweise überdacht',
-  'tilda_highwayAreas--description--key': 'Hinweis aus OSM',
+  'tilda_highwayAreas--description--key': 'Hinweise',
+  'tilda_highwayAreas--description=TILDA_access_road': 'Radinfrastruktur auf einem Zufahrtsweg.',
+  'tilda_highwayAreas--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
+  'tilda_highwayAreas--description=TILDA_closed_construction':
+    'Weg gesperrt aufgrund einer Baustelle.',
+  'tilda_highwayAreas--description=TILDA_shared_agricultural':
+    'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
+  'tilda_highwayAreas--description=TILDA_smoothness_strip':
+    'Die übrige Straße hat die Fahrqualität `{value}`.',
+  'tilda_highwayAreas--description=TILDA_surface_bicycle':
+    'Am Rand der Straße kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'tilda_highwayAreas--description=TILDA_surface_bicycle_left':
+    'Am linken Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'tilda_highwayAreas--description=TILDA_surface_bicycle_right':
+    'Am rechten Rand (in Linienrichtung) kann der Radverkehr einen `{value}`-Streifen nutzen.',
+  'tilda_highwayAreas--description=TILDA_surface_left':
+    'Die linke Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'tilda_highwayAreas--description=TILDA_surface_right':
+    'Die rechte Hälfte des Weges (in Linienrichtung) hat die Oberfläche `{value}`.',
+  'tilda_highwayAreas--description=TILDA_surface_strip':
+    'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
   'tilda_highwayAreas--informal--key': 'Trampelpfad',
   'tilda_highwayAreas--informal=yes': 'Weg als informeller Weg erfasst',
   'tilda_highwayAreas--lifecycle--key': 'Status',
@@ -1960,6 +2155,8 @@ const data = {
   'tilda_highwayAreas--oneway=yes': 'Einbahnstraße',
   'tilda_highwayAreas--oneway=yes_dual_carriageway':
     'Einbahnstraße da separate Geometrie pro Seite',
+  'tilda_highwayAreas--oneway=yes--description':
+    'Auch Kreisverkehre ohne eigene Angabe und Einbahnstraßen gegen die Zeichenrichtung des Weges (`oneway=-1`).',
   'tilda_highwayAreas--operator_type--key': 'Betreibertyp',
   'tilda_highwayAreas--operator_type=private': 'Privat',
   'tilda_highwayAreas--operator_type=public': 'Öffentlich',
@@ -1996,6 +2193,8 @@ const data = {
   'tilda_highwayAreas--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'tilda_highwayAreas--road=track': 'Wald- / Feldweg',
+  'tilda_highwayAreas--road=trunk': 'Kraftfahrstraße',
+  'tilda_highwayAreas--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'tilda_highwayAreas--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'tilda_highwayAreas--road=unspecified_road': 'Unkategorisierte Straße',
   'tilda_highwayAreas--smoothness_confidence--key': 'Konfidenz Ober&shy;flächen&shy;qualität',
@@ -2019,9 +2218,13 @@ const data = {
   'tilda_highwayAreas--surface_confidence=medium': 'Mittel',
   'tilda_highwayAreas--surface_source--key': 'Herkunft der Oberfläche',
   'tilda_highwayAreas--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'tilda_highwayAreas--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'tilda_highwayAreas--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'tilda_highwayAreas--surface_source=tag': 'Explizite Angabe aus OSM',
+  'tilda_highwayAreas--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'tilda_highwayAreas--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'tilda_highwayAreas--surface--key': 'Oberfläche',
   'tilda_highwayAreas--surface=asphalt': 'Asphalt',
@@ -2063,8 +2266,21 @@ const data = {
   'tilda_highwayAreas--width_source=ALKIS': 'Aus ALKIS Daten ausgemessen',
   'tilda_highwayAreas--width_source=ARCore': 'Mit dem Handy-Metermaß von StreetComplete gemessen',
   'tilda_highwayAreas--width--key': 'Breite',
-  'tilda_parkings_cutouts--amenity--key': 'OSM-Kategorie "amenity"',
-  'tilda_parkings_cutouts--barrier--key': 'OSM-Kategorie "barrier"',
+  'tilda_parkings_cutouts--amenity--key': 'Einrichtung',
+  'tilda_parkings_cutouts--amenity=bicycle_parking': 'Fahrradparkplatz',
+  'tilda_parkings_cutouts--amenity=bicycle_rental': 'Fahrradverleih',
+  'tilda_parkings_cutouts--amenity=loading_ramp': 'Transportüberweg',
+  'tilda_parkings_cutouts--amenity=mobility_hub': 'Mobilitätsstation',
+  'tilda_parkings_cutouts--amenity=motorcycle_parking': 'Motorradparkplatz',
+  'tilda_parkings_cutouts--amenity=recycling': 'Recyclingstation',
+  'tilda_parkings_cutouts--amenity=small_electric_vehicle_parking':
+    'Abstellfläche für Elektrokleinstfahrzeuge',
+  'tilda_parkings_cutouts--amenity=vending_machine': 'Parkscheinautomat',
+  'tilda_parkings_cutouts--barrier--key': 'Barriere',
+  'tilda_parkings_cutouts--barrier=bollard': 'Poller',
+  'tilda_parkings_cutouts--barrier=collision_protection': 'Baumschutzbügel',
+  'tilda_parkings_cutouts--barrier=fence': 'Zaun',
+  'tilda_parkings_cutouts--barrier=kerb': 'Bordstein',
   'tilda_parkings_cutouts--buffer_radius--key': 'Radius der Stanzung',
   'tilda_parkings_cutouts--capacity--key': 'Kapazität (OSM / Zwischenwert)',
   'tilda_parkings_cutouts--capacity:cargo_bike--key': 'Kapazität Lastenrad (OSM)',
@@ -2106,7 +2322,7 @@ const data = {
     'Abstellfläche für Elektrokleinstfahrzeuge',
   'tilda_parkings_cutouts--category=street_cabinet': 'Schaltkasten, Straßenkasten, u.ä.',
   'tilda_parkings_cutouts--category=street_lamp': 'Straßenlaterne',
-  'tilda_parkings_cutouts--category=traffic_calming_choker': 'Angelegte Fahrbahnverengung',
+  'tilda_parkings_cutouts--category=traffic_calming_choker': 'Fahrbahnverengung',
   'tilda_parkings_cutouts--category=traffic_sign': 'Verkehrszeichen',
   'tilda_parkings_cutouts--category=tram_stop': 'Straßenbahnhaltestelle',
   'tilda_parkings_cutouts--category=tree': 'Baum',
@@ -2114,23 +2330,37 @@ const data = {
   'tilda_parkings_cutouts--category=vending_parking_tickets': 'Parkscheinautomat',
   'tilda_parkings_cutouts--category=water_well': 'Straßenbrunnen / Wasserstelle',
   'tilda_parkings_cutouts--direction--key': 'Richtung (OSM)',
-  'tilda_parkings_cutouts--emergency--key': 'OSM-Kategorie "emergency"',
+  'tilda_parkings_cutouts--direction=backward': 'Gegen Linienrichtung',
+  'tilda_parkings_cutouts--direction=both': 'Beide Richtungen',
+  'tilda_parkings_cutouts--direction=forward': 'In Linienrichtung',
+  'tilda_parkings_cutouts--emergency--key': 'Notfall',
+  'tilda_parkings_cutouts--emergency=fire_hydrant': 'Hydrant',
   'tilda_parkings_cutouts--geom_sources--key': 'Geometrie-Quellen',
   'tilda_parkings_cutouts--geometry_source--key': 'Geometrieherkunft',
-  'tilda_parkings_cutouts--kerb--key': 'Bordstein (OSM-Kategorie "kerb")',
-  'tilda_parkings_cutouts--landuse--key': 'Flächennutzung (OSM-Kategorie "landuse")',
-  'tilda_parkings_cutouts--man_made--key': 'Künstliche Objekte (OSM-Kategorie "man_made")',
+  'tilda_parkings_cutouts--geometry_source=generated': 'Erzeugte Geometrie',
+  'tilda_parkings_cutouts--geometry_source=original': 'Geometrie aus OSM',
+  'tilda_parkings_cutouts--kerb--key': 'Bordstein',
+  'tilda_parkings_cutouts--kerb=flush': 'Bündiger Bordstein',
+  'tilda_parkings_cutouts--kerb=lowered': 'Abgesenkter Bordstein',
+  'tilda_parkings_cutouts--landuse--key': 'Flächennutzung',
+  'tilda_parkings_cutouts--landuse=tree_pit': 'Baumscheibe',
+  'tilda_parkings_cutouts--man_made--key': 'Künstliche Objekte',
+  'tilda_parkings_cutouts--man_made=water_well': 'Straßenbrunnen / Wasserstelle',
   'tilda_parkings_cutouts--name--key': 'Name (OSM)',
-  'tilda_parkings_cutouts--natural--key': 'Natur (OSM-Kategorie "natural")',
+  'tilda_parkings_cutouts--natural--key': 'Natur',
+  'tilda_parkings_cutouts--natural=tree': 'Baum',
+  'tilda_parkings_cutouts--natural=tree_stump': 'Baumstumpf',
   'tilda_parkings_cutouts--no_cutout_for_restrictions--key':
     'Gilt nicht bei Park-/Halteverbot entlang der Linie',
   'tilda_parkings_cutouts--no_cutout_for_restrictions=true':
     'Ja (Stanzung wird bei echten Verbotssegmenten nicht angewendet)',
   'tilda_parkings_cutouts--operator--key': 'Betreiber (OSM)',
   'tilda_parkings_cutouts--radius--key': 'Pufferradius',
-  'tilda_parkings_cutouts--ref--key': 'Referenz (OSM-Kategorie "ref")',
+  'tilda_parkings_cutouts--ref--key': 'Referenz',
   'tilda_parkings_cutouts--road--key': 'Fahrbahn-Referenz (Einfahrt)',
   'tilda_parkings_cutouts--separate_parking--key': 'Separater Parkplatz (OSM-Bezug)',
+  'tilda_parkings_cutouts--separate_parking=false': 'Nein',
+  'tilda_parkings_cutouts--separate_parking=true': 'Ja',
   'tilda_parkings_cutouts--side--key': 'Seite relativ zur Fahrbahn',
   'tilda_parkings_cutouts--side=left': 'Links',
   'tilda_parkings_cutouts--side=platform': 'Bahnsteig / ohne Kerb-Seite',
@@ -2153,8 +2383,9 @@ const data = {
   'tilda_parkings_cutouts--street:name--key': 'Straßenname (Einfahrt)',
   'tilda_parkings_cutouts--tag_sources--key': 'Tag-Quellen',
   'tilda_parkings_cutouts--title': 'Parkraumstanzungen',
-  'tilda_parkings_cutouts--traffic_calming--key':
-    'Verkehrsberuhigung (OSM-Kategorie "traffic_calming")',
+  'tilda_parkings_cutouts--traffic_calming--key': 'Verkehrsberuhigung',
+  'tilda_parkings_cutouts--traffic_calming=choker': 'Fahrbahnverengung',
+  'tilda_parkings_cutouts--traffic_calming=kerb_extension': 'Gehwegvorstreckung',
   'tilda_parkings_cutouts--width--key': 'Breite',
   'tilda_parkings_no--_staggered_maneuvering_loss--key':
     '(Intern) Manövrierraumverlust (alternierendes Parken)',
@@ -2384,6 +2615,8 @@ const data = {
   'tilda_parkings_no--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'tilda_parkings_no--road=track': 'Wald- / Feldweg',
+  'tilda_parkings_no--road=trunk': 'Kraftfahrstraße',
+  'tilda_parkings_no--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'tilda_parkings_no--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'tilda_parkings_no--road=unspecified_road': 'Unkategorisierte Straße',
   'tilda_parkings_no--side--key': 'Straßenseite',
@@ -2404,9 +2637,13 @@ const data = {
   'tilda_parkings_no--surface_confidence=medium': 'Mittel',
   'tilda_parkings_no--surface_source--key': 'Herkunft der Oberfläche',
   'tilda_parkings_no--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'tilda_parkings_no--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'tilda_parkings_no--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'tilda_parkings_no--surface_source=tag': 'Explizite Angabe aus OSM',
+  'tilda_parkings_no--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'tilda_parkings_no--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'tilda_parkings_no--surface--key': 'Oberfläche',
   'tilda_parkings_no--surface=asphalt': 'Asphalt',
@@ -2607,7 +2844,6 @@ const data = {
   'tilda_parkings_off_street--orientation=perpendicular': 'Querparken',
   'tilda_parkings_off_street--parking--key': 'Parkplatztyp',
   'tilda_parkings_off_street--parking=carport': 'Carport',
-  'tilda_parkings_off_street--parking=carports': 'Carports',
   'tilda_parkings_off_street--parking=garage': 'Garage',
   'tilda_parkings_off_street--parking=garage_boxes': 'Garagenboxen',
   'tilda_parkings_off_street--parking=multi-storey': 'Parkhaus',
@@ -2620,9 +2856,13 @@ const data = {
   'tilda_parkings_off_street--surface_confidence=medium': 'Mittel',
   'tilda_parkings_off_street--surface_source--key': 'Herkunft der Oberfläche',
   'tilda_parkings_off_street--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'tilda_parkings_off_street--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'tilda_parkings_off_street--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'tilda_parkings_off_street--surface_source=tag': 'Explizite Angabe aus OSM',
+  'tilda_parkings_off_street--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'tilda_parkings_off_street--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'tilda_parkings_off_street--surface--key': 'Oberfläche',
   'tilda_parkings_off_street--surface=asphalt': 'Asphalt',
@@ -3011,6 +3251,8 @@ const data = {
   'tilda_parkings--road=tertiary_link':
     'Zufahrt einer Kreis&shy;straße/untergeordneten Durchgangs&shy;straße',
   'tilda_parkings--road=track': 'Wald- / Feldweg',
+  'tilda_parkings--road=trunk': 'Kraftfahrstraße',
+  'tilda_parkings--road=trunk_link': 'Kraftfahrstraßen-Anschluss',
   'tilda_parkings--road=unclassified': 'Nebenstraße mit Verbindungscharakter',
   'tilda_parkings--road=unspecified_road': 'Unkategorisierte Straße',
   'tilda_parkings--side--key': 'Straßenseite',
@@ -3090,9 +3332,13 @@ const data = {
   'tilda_parkings--surface_right=woodchips': 'Hackschnitzel',
   'tilda_parkings--surface_source--key': 'Herkunft der Oberfläche',
   'tilda_parkings--surface_source=parent_highway_tag': 'Von zugeordneter Straße (OSM)',
+  'tilda_parkings--surface_source=parent_highway_tag_directional':
+    'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
   'tilda_parkings--surface_source=parent_highway_tag_transformed':
     'Von zugeordneter Straße, normalisiert',
   'tilda_parkings--surface_source=tag': 'Explizite Angabe aus OSM',
+  'tilda_parkings--surface_source=tag_directional':
+    'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
   'tilda_parkings--surface_source=tag_transformed': 'Aus OSM-Tag normalisiert',
   'tilda_parkings--surface--key': 'Oberfläche',
   'tilda_parkings--surface=asphalt': 'Asphalt',

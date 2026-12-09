@@ -20,7 +20,11 @@ export function ReviewEntryButtonGroup<T extends string>({
   disabled = false,
 }: Props<T>) {
   return (
-    <div className="isolate inline-flex rounded-md shadow-sm" role="group" aria-label={label}>
+    <div
+      className="isolate inline-flex max-w-full rounded-md shadow-sm"
+      role="group"
+      aria-label={label}
+    >
       {options.map(([option, optionLabel]) => (
         <button
           key={option}
@@ -29,11 +33,13 @@ export function ReviewEntryButtonGroup<T extends string>({
           onClick={() => onSelect(option)}
           className={twMerge(
             value === option ? buttonStylesOnYellow : buttonStyles,
-            '-ml-px rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
+            '-ml-px min-w-0 rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
           )}
           aria-pressed={value === option}
+          // Labels can be long (status labels are set per list): cut, full text on hover.
+          title={optionLabel}
         >
-          {optionLabel}
+          <span className="min-w-0 truncate whitespace-nowrap">{optionLabel}</span>
         </button>
       ))}
     </div>
