@@ -1,19 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useEffectEvent, useRef } from 'react'
-import {
-  useSpaceFinderCarriagewaysVisible,
-  useSpaceFinderCensusVisible,
-  useSpaceFinderLayersActions,
-  useSpaceFinderVegetationVisible,
-} from '@/components/regionen/pageRegionSlug/hooks/mapState/space-finder-layers-store'
+import { useEffect, useRef } from 'react'
 import { useMapActions } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapState'
 import { Spinner } from '@/components/shared/Spinner/Spinner'
-import { toastSuccess } from '@/components/shared/toast/toastSuccess'
+import { toastInfo } from '@/components/shared/toast/toastInfo'
 import {
   spaceFinderJobQueryOptions,
   spaceFinderVariantQueryOptions,
 } from '@/server/space-finder/spaceFinderQueryOptions'
-import { useActivateSpaceFinderFactorLayers } from '../display/useActivateSpaceFinderFactorLayers'
 import { deriveScoringStep, SpaceFinderRunSteps } from './SpaceFinderRunSteps'
 
 const LABELS: Record<string, string> = {
@@ -32,8 +25,8 @@ const COLORS: Record<string, string> = {
 
 /**
  * Polls a job until DONE/FAILED. On DONE, shows the run on the map + refreshes variant, and
- * switches on the map layers with the input data of the weighted factors, the normal ones and
- * the mode's own (Vegetation, Fahrbahnen, Zensus).
+ * points to where the map layers with the input data can be switched on. Layers are never
+ * switched on automatically.
  */
 export const JobStatusBadge = ({ jobId, variantId }: { jobId: number; variantId: number }) => {
   const queryClient = useQueryClient()
@@ -48,50 +41,20 @@ export const JobStatusBadge = ({ jobId, variantId }: { jobId: number; variantId:
   })
 
   // Only a job that was seen running here counts as "just finished": opening a variant whose
-  // job is long done must not switch layers on again that the user has hidden since.
+  // job is long done shows no hint.
   const activeJobId = useRef<number | null>(null)
-  const activateFactorLayers = useActivateSpaceFinderFactorLayers()
-  const { setVegetationVisible, setCarriagewaysVisible, setCensusVisible } =
-    useSpaceFinderLayersActions()
-  const vegetationVisible = useSpaceFinderVegetationVisible()
-  const carriagewaysVisible = useSpaceFinderCarriagewaysVisible()
-  const censusVisible = useSpaceFinderCensusVisible()
-  const showFactorLayers = useEffectEvent(() => {
-    if (!data) return
-    let switchedOn = activateFactorLayers(data.weights)
-    // Only ever on, never off: a layer the user switched on stays.
-    // The aerial-image phase also runs (and stores the layer) for Versiegelung alone.
-    if (
-      !vegetationVisible &&
-      ((data.weights.w_vegetation ?? 0) > 0 || (data.weights.w_versiegelung ?? 0) > 0)
-    ) {
-      setVegetationVisible(true)
-      switchedOn = true
-    }
-    if (!carriagewaysVisible && data.excludeCarriageways) {
-      setCarriagewaysVisible(true)
-      switchedOn = true
-    }
-    if (!censusVisible && (data.weights.w_bewohnerbedarf ?? 0) > 0) {
-      setCensusVisible(true)
-      switchedOn = true
-    }
-    if (switchedOn) {
-      toastSuccess('Relevante Kartenebenen wurden eingeblendet', {
-        id: 'space-finder-layers-switched-on',
-        description:
-          'Die Ebenen der gewichteten Faktoren sind jetzt sichtbar. Ausblenden können Sie sie links unter »Kategorien« und im Flächenfinder-Panel unter »Anzeige«.',
-        duration: 15_000,
-      })
-    }
-  })
 
   useEffect(() => {
     if (data?.status === 'QUEUED' || data?.status === 'RUNNING') activeJobId.current = jobId
     if (data?.status !== 'DONE' || data.resultRunId == null) return
     if (activeJobId.current === jobId) {
       activeJobId.current = null
-      showFactorLayers()
+      toastInfo('Eingangsdaten auf der Karte anzeigen', {
+        id: 'space-finder-input-layers-hint',
+        description:
+          'OSM-Daten wie Radwege, ÖPNV oder Parken schalten Sie links unter »Kategorien« ein. Flächenfinder-Ebenen wie Vegetation, Fahrbahnen oder Zensus finden Sie im Flächenfinder-Panel unter »Anzeige«.',
+        duration: 15_000,
+      })
     }
     // No explicit "show this run" write: the shown run is always `variant.currentRunId` (D7), which
     // the worker already set server-side — this invalidation just refetches it.

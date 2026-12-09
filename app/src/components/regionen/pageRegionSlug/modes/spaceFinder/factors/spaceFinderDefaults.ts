@@ -103,25 +103,25 @@ export const TOP_FILTER_LABEL = 'Beste Standorte'
 
 export const FACTOR_HELP: Record<string, string> = {
   w_cyclepath:
-    'Nähe zu Radwegen hebt den Bedarf: volle Punkte bis 20 m, danach abnehmend bis zur Maximaldistanz. Nach der Berechnung eingeblendet: „Radinfrastruktur“.',
+    'Nähe zu Radwegen hebt den Bedarf: volle Punkte bis 20 m, danach abnehmend bis zur Maximaldistanz. Kartenebene links unter »Kategorien«: „Radinfrastruktur“.',
   w_transit:
-    'Nähe zu ÖPNV-Haltestellen und Bikesharing-Stationen hebt den Bedarf. „ÖPNV-Arten“ legt das Verhältnis der beiden fest. Nach der Berechnung eingeblendet: „ÖPNV-Haltepunkte und Fähranleger“ und „Fahrrad- & Mikromobilitätsparken“ bzw. „Fahrradparken / Anzahl Stellplätze“.',
+    'Nähe zu ÖPNV-Haltestellen und Bikesharing-Stationen hebt den Bedarf. „ÖPNV-Arten“ legt das Verhältnis der beiden fest. Kartenebenen links unter »Kategorien«: „ÖPNV-Haltepunkte und Fähranleger“ und „Fahrrad- & Mikromobilitätsparken“ bzw. „Fahrradparken / Anzahl Stellplätze“.',
   w_target:
-    'Gebäude mit Alltagszielen geben direkt daneben einen Zuschlag, bis 20 m abnehmend. „Zielort-Arten“ legt das Verhältnis der vier Arten fest. Nach der Berechnung eingeblendet: „Quellen & Ziele“.',
+    'Gebäude mit Alltagszielen geben direkt daneben einen Zuschlag, bis 20 m abnehmend. „Zielort-Arten“ legt das Verhältnis der vier Arten fest. Kartenebene links unter »Kategorien«: „Quellen & Ziele“.',
   w_fussgaengerzone:
     'Zuschlag an Ecken, wo eine Straße auf eine Fußgängerzone trifft: voll rund 5–8 m von der Ecke, bis zum Radius abnehmend.',
   w_bestand:
-    'Bestehende Fahrradabstellanlagen ziehen Punkte ab: voller Abzug im Einzugskreis (aus der Kapazität, sonst Standard-Durchmesser). Nach der Berechnung eingeblendet: „Fahrrad- & Mikromobilitätsparken“ bzw. „Fahrradparken / Anzahl Stellplätze“.',
+    'Bestehende Fahrradabstellanlagen ziehen Punkte ab: voller Abzug im Einzugskreis (aus der Kapazität, sonst Standard-Durchmesser). Kartenebene links unter »Kategorien«: „Fahrrad- & Mikromobilitätsparken“ bzw. „Fahrradparken / Anzahl Stellplätze“.',
   w_slope:
     'Flaches Gelände (bis etwa 2°) ist ideal, ab etwa 10° ist die Fläche ausgeschlossen. Bei Gewicht 0 entfällt auch der Ausschluss.',
   w_vegetation:
-    'Grünanteil aus Infrarot-Luftbildern. Das Luftbild zeigt die Draufsicht: Baumkronen zählen als Grün, auch wenn darunter Gehweg oder Fahrbahn liegt. „Grün schützen“ zieht ab, „Grün bevorzugen“ gibt Zuschlag, je mehr Grün, desto stärker. Nach der Berechnung eingeblendet: „Vegetationsflächen“.',
+    'Grünanteil aus Infrarot-Luftbildern. Das Luftbild zeigt die Draufsicht: Baumkronen zählen als Grün, auch wenn darunter Gehweg oder Fahrbahn liegt. „Grün schützen“ zieht ab, „Grün bevorzugen“ gibt Zuschlag, je mehr Grün, desto stärker. Kartenebene im Flächenfinder unter »Anzeige«: „Vegetationsflächen“.',
   w_intersection:
     'Zuschlag an Straßenecken: voll rund 5–8 m von der Bordsteinecke, bis zum Radius abnehmend.',
   w_parken:
-    'Kfz-Parkflächen eignen sich zur Umwidmung: voller Zuschlag direkt auf dem Parken, bis zum Radius abnehmend. Nach der Berechnung eingeblendet: „Öffentliches Straßenparken“ und „Öffentliches Parken abseits des Straßenraums“.',
+    'Kfz-Parkflächen eignen sich zur Umwidmung: voller Zuschlag direkt auf dem Parken, bis zum Radius abnehmend. Kartenebenen links unter »Kategorien«: „Öffentliches Straßenparken“ und „Öffentliches Parken abseits des Straßenraums“.',
   w_tempo30:
-    'Auf Straßen mit Tempo 30 oder weniger (auch verkehrsberuhigte Bereiche und Fahrradstraßen) kann eine Anlage direkt auf die Fahrbahn statt auf den Gehweg. Zuschlag nur auf der Fahrbahn selbst (Breite aus OSM oder geschätzt), plus Toleranz ab Fahrbahnrand. Fahrradstraßen zählen immer, andere Straßen ohne Tempoangabe geben keinen Zuschlag. Nicht kombinierbar mit „Fahrbahnen ausschließen“. Nach der Berechnung eingeblendet: „Höchstgeschwindigkeit“.',
+    'Auf Straßen mit Tempo 30 oder weniger (auch verkehrsberuhigte Bereiche und Fahrradstraßen) kann eine Anlage direkt auf die Fahrbahn statt auf den Gehweg. Zuschlag nur auf der Fahrbahn selbst (Breite aus OSM oder geschätzt), plus Toleranz ab Fahrbahnrand. Fahrradstraßen zählen immer, andere Straßen ohne Tempoangabe geben keinen Zuschlag. Nicht kombinierbar mit „Fahrbahnen ausschließen“. Kartenebene links unter »Kategorien«: „Höchstgeschwindigkeit“.',
   w_platz:
     'Auf Plätzen gibt „Belebung bevorzugen“ einen Zuschlag, „Platz freihalten“ einen Abzug — nur direkt auf dem Platz.',
   w_versiegelung:
@@ -129,7 +129,7 @@ export const FACTOR_HELP: Record<string, string> = {
   w_eigendaten:
     'Eigene Punkte, Linien oder Flächen: Bonus und Abzug verschieben den Score innerhalb, Ausschluss setzt ihn innen oder außen auf null. Dateien und Modus gelten am Planungsgebiet, die Stärke stellt jede Variante je Datensatz ein.',
   w_bewohnerbedarf:
-    'Einwohner aus dem Zensus 2022 heben den Bedarf neben bewohnten Gebäuden, bis 20 m abnehmend; mehrere Gebäude addieren sich. Der Wert ist die Summe für den vollen Zuschlag, vorbelegt aus dem Zensus des Planungsgebiets. Nach der Berechnung eingeblendet: „Zensus-Einwohner“.',
+    'Einwohner aus dem Zensus 2022 heben den Bedarf neben bewohnten Gebäuden, bis 20 m abnehmend; mehrere Gebäude addieren sich. Der Wert ist die Summe für den vollen Zuschlag, vorbelegt aus dem Zensus des Planungsgebiets. Kartenebene im Flächenfinder unter »Anzeige«: „Zensus-Einwohner“.',
   min_score_threshold: `Nur Flächen ab diesem Gesamtscore zählen zur zusammenhängenden Kandidatenfläche. Der Filter „${MIN_AREA_FILTER_LABEL}“ im Panel nutzt diese Cluster. Der Score selbst ändert sich dadurch nicht.`,
 }
 

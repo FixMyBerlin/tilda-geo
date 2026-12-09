@@ -86,7 +86,7 @@ const PARKING_DATA_HINT = 'Keine Parkdaten für dieses Gebiet verfügbar — Fak
  * driveways, parking aisles and paths are missing outside the parking data — the tooltip adds
  * that when `parkingDataAvailable` is false. */
 const CARRIAGEWAYS_HELP =
-  'Straßenflächen (aus erfasster oder geschätzter Breite) werden ausgeschlossen. Nach der Berechnung eingeblendet: „Fahrbahnen“.'
+  'Straßenflächen (aus erfasster oder geschätzter Breite) werden ausgeschlossen. Kartenebene im Flächenfinder unter »Anzeige«: „Fahrbahnen“.'
 
 /** „Hinterhöfe ausschließen“: courtyards fully enclosed by buildings (`scoring/courtyards.py`). */
 const COURTYARDS_HELP =
