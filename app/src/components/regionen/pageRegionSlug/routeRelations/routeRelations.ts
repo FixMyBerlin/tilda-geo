@@ -61,10 +61,6 @@ type RouteRelationDetail = { ref: string | null; name: string | null }
 export const routeRelationTitle = (relationId: number, detail?: RouteRelationDetail) =>
   [detail?.ref, detail?.name].filter(Boolean).join(' – ') || `relation/${relationId}`
 
-/** Short label for links: the ref, else the name, else the relation id. */
-export const routeRelationShortTitle = (relationId: number, detail?: RouteRelationDetail) =>
-  detail?.ref || detail?.name || `relation/${relationId}`
-
 /**
  * Matches features whose `route_relations` contain the relation id or pseudo class. The value is
  * wrapped in `;`. A relation id follows `:` (first of its route) or `,` and is followed by `,` or
