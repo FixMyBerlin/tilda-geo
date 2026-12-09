@@ -56,6 +56,7 @@ model User {
   noteFoldersUpdated         NoteFolder[]         @relation("NoteFolderUpdatedBy")
   spaceFinderAreasCreated    SpaceFinderArea[]    @relation("SpaceFinderAreaCreatedBy")
   spaceFinderVariantsCreated SpaceFinderVariant[] @relation("SpaceFinderVariantCreatedBy")
+  spaceFinderVariantsUpdated SpaceFinderVariant[] @relation("SpaceFinderVariantUpdatedBy")
 
   @@map("User")
   @@schema("prisma")
@@ -638,6 +639,10 @@ model ReviewEntry {
   // Evaluation status set by members in the Prüflisten panel; OPEN → OK | PROBLEM.
   status       ReviewEntryStatus       @default(OPEN)
   //
+  // Prüfkriterien: a copy of a checklist template (from the code) with the answers given so far,
+  // see `reviewChecklistSchema`. Null for entries without a checklist.
+  checklist    Json?
+  //
   comments     ReviewEntryComment[]
 
   // Serves both list scans and import matching (listId is a prefix of this composite).
@@ -859,6 +864,9 @@ model SpaceFinderVariant {
   //
   createdBy    User?                @relation("SpaceFinderVariantCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdById  String?
+  // Last person who changed the variant: factors, title, a run, or a Prüfliste made from it.
+  updatedBy    User?                @relation("SpaceFinderVariantUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById  String?
   //
   parent       SpaceFinderVariant?  @relation("Lineage", fields: [parentId], references: [id], onDelete: SetNull)
   parentId     Int?

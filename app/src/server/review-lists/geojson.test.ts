@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { Prisma } from '@/prisma/generated/client'
+import { createReviewChecklist } from '@/shared/reviewLists/reviewChecklist'
 import { REVIEW_UPLOAD_MAX_FEATURES } from '@/shared/reviewLists/reviewEntryImport'
 import {
   entriesToFeatureCollection,
@@ -153,6 +154,30 @@ describe('featureCollectionToEntries()', () => {
     expect(reimported[1]?.importId).toBe('from-feature')
     expect(reimported[0]?.properties).toEqual({ name: 'ohne-id' })
     expect(reimported[1]?.properties).toEqual({ name: 'with-id' })
+  })
+
+  test('exports a checklist as flat columns without answerer ids', () => {
+    const checklist = createReviewChecklist('fahrradbuegel')
+    const answered = {
+      ...checklist,
+      answers: { zugang: { value: 'NO' as const, userId: 'u1', at: '2026-12-09T10:00:00.000Z' } },
+    }
+    const [exported] = entriesToFeatureCollection([
+      {
+        id: 1,
+        geometry: { type: 'Point', coordinates: [1, 2] },
+        properties: {},
+        status: 'OPEN',
+        source: 'SPACE_FINDER',
+        checklist: answered,
+      },
+    ]).features
+    expect(exported?.properties).toMatchObject({
+      tilda_checklist: 'Fahrradbügel',
+      tilda_checklist_zugang: 'Nein',
+      tilda_checklist_flaechengroesse: '',
+    })
+    expect(JSON.stringify(exported?.properties)).not.toContain('u1')
   })
 
   test('empty features yield an empty array', () => {

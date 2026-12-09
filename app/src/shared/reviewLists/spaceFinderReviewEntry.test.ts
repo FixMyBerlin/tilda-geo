@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest'
-import { SPACE_FINDER_CHECKLIST } from './spaceFinderChecklist.const'
 import {
   buildSpaceFinderReviewProperties,
   parseSpaceFinderSourceMeta,
@@ -10,6 +9,7 @@ const base = {
   areaTitle: 'Mitte',
   variantTitle: 'Standard',
   h3Id: '8b1f',
+  useCaseLabel: 'Fahrradabstellanlage',
 }
 
 describe('spaceFinderImportId', () => {
@@ -44,12 +44,10 @@ describe('buildSpaceFinderReviewProperties', () => {
       Planungsgebiet: 'Mitte',
       Variante: 'Standard',
       'H3-ID': '8b1f',
+      Anwendungsfall: 'Fahrradabstellanlage',
       Teilscores_markdown:
         '**Bedarf 72**\n\n- Radweg 80\n- ÖPNV + Bikesharing 60\n\n' +
         '**Bebauung 55**\n\n- Zu- und Abschläge\n  - Vegetation −3\n  - Plätze 0\n  - Parken +2',
-      Prüfkriterien_markdown: SPACE_FINDER_CHECKLIST.map(
-        (c, index) => `${index + 1}. ${c.label}`,
-      ).join('\n'),
     })
   })
 
@@ -109,13 +107,6 @@ describe('buildSpaceFinderReviewProperties', () => {
     )
   })
 
-  test('adds the same checklist to every candidate as a numbered Markdown list', () => {
-    const properties = buildSpaceFinderReviewProperties({ ...base, candidateProperties: {} })
-    const lines = properties.Prüfkriterien_markdown!.split('\n')
-    expect(lines).toHaveLength(SPACE_FINDER_CHECKLIST.length)
-    expect(lines.every((line, index) => line.startsWith(`${index + 1}. `))).toBe(true)
-  })
-
   test('omits missing or invalid values', () => {
     const properties = buildSpaceFinderReviewProperties({
       ...base,
@@ -124,8 +115,8 @@ describe('buildSpaceFinderReviewProperties', () => {
     expect(Object.keys(properties)).toEqual([
       'Planungsgebiet',
       'Variante',
+      'Anwendungsfall',
       'H3-ID',
-      'Prüfkriterien_markdown',
     ])
   })
 

@@ -18,7 +18,7 @@ import {
 import { useRegionSlug } from '../../../regionUtils/useRegionSlug'
 import { DEFAULT_FACTOR_TEMPLATE } from '../factors/spaceFinderDefaults'
 import {
-  firstSpaceFinderVariantId,
+  latestSpaceFinderVariantId,
   type SpaceFinderAreasRow,
   type SpaceFinderSelectedVariant,
 } from './spaceFinderCollectionOptions'
@@ -132,7 +132,7 @@ export const useSpaceFinderCommands = ({
     onSuccess: async (_result, areaId) => {
       await invalidateAreas()
       if (selectedOption?.areaId !== areaId) return
-      onSelect(firstSpaceFinderVariantId(areas.filter((a) => a.id !== areaId)))
+      onSelect(latestSpaceFinderVariantId(areas.filter((a) => a.id !== areaId)))
     },
   })
 

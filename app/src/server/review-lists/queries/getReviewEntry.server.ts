@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { type MemberCaller, getMemberSession } from '@/server/auth/memberCaller.server'
 import { canAccessMemberModeForRegion } from '@/server/authorization/canAccessMemberModeForRegion.server'
 import db from '@/server/db.server'
+import { parseReviewChecklist } from '@/shared/reviewLists/reviewChecklist'
 import { parseSpaceFinderSourceMeta } from '@/shared/reviewLists/spaceFinderReviewEntry'
 import { parseStoredProperties } from '../geojson'
 
@@ -28,6 +29,7 @@ export async function getReviewEntry(input: z.infer<typeof Schema>, caller: Memb
       sourceMeta: true,
       geometryType: true,
       properties: true,
+      checklist: true,
       createdAt: true,
       updatedAt: true,
       createdBy: { select: { id: true, osmName: true, firstName: true, lastName: true } },
@@ -59,5 +61,10 @@ export async function getReviewEntry(input: z.infer<typeof Schema>, caller: Memb
         })
       : null
 
-  return { ...entry, properties: parseStoredProperties(entry.properties), spaceFinderVariant }
+  return {
+    ...entry,
+    properties: parseStoredProperties(entry.properties),
+    checklist: parseReviewChecklist(entry.checklist),
+    spaceFinderVariant,
+  }
 }

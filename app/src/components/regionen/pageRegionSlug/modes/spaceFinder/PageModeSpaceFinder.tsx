@@ -18,7 +18,7 @@ import { ModePanel } from '../ModePanel'
 import { modePanelHeaderIconButtonClassName, modePanelMutedClassName } from '../modePanel.const'
 import { SpaceFinderCandidateSelectionReset } from './candidates/SpaceFinderCandidatesSection'
 import {
-  firstSpaceFinderVariantId,
+  latestSpaceFinderVariantId,
   sortedSpaceFinderAreas,
   spaceFinderActiveSelection,
   spaceFinderRunUpToDate,
@@ -99,16 +99,16 @@ export const PageModeSpaceFinder = () => {
   // hook keeps adding it to the deps array and editors keep removing it again).
   const selectVariant = useEffectEvent((variantId: number | undefined) => onSelect(variantId))
 
-  // Auto-select the first variant of the oldest Gebiet when entering the mode without a
-  // selection, or when the URL still points at a deleted (orphaned) variant. Skipped while the
-  // create wizard owns the selection (`space.new`).
+  // Auto-select the variant the user changed last when entering the mode without a selection,
+  // or when the URL still points at a deleted (orphaned) variant. Skipped while the create
+  // wizard owns the selection (`space.new`).
   useEffect(
-    function selectFirstVariantWhenOrphaned() {
+    function selectLatestVariantWhenOrphaned() {
       if (spaceFinderMode.new) return
       if (spaceFinderSelectedVariant(areas, spaceFinderMode.key)) return
-      const firstVariantId = firstSpaceFinderVariantId(areas)
-      if (firstVariantId === spaceFinderMode.key) return
-      selectVariant(firstVariantId)
+      const latestVariantId = latestSpaceFinderVariantId(areas)
+      if (latestVariantId === spaceFinderMode.key) return
+      selectVariant(latestVariantId)
     },
     [areas, spaceFinderMode],
   )

@@ -24,6 +24,7 @@ export async function duplicateSpaceFinderVariant(
         data: {
           areaId: source.areaId,
           createdById: session.userId,
+          updatedById: session.userId,
           parentId: data.variantId,
           title: `${source.title} (Kopie)`,
           factorConfig: source.factorConfig as Prisma.InputJsonValue,

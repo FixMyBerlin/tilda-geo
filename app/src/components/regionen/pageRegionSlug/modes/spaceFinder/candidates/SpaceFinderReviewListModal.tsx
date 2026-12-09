@@ -1,13 +1,25 @@
+import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { twJoin } from 'tailwind-merge'
 import type { SpaceFinderCandidate } from '@/components/regionen/pageRegionSlug/hooks/mapState/space-finder-candidates-store'
+import { DisclosureChevron } from '@/components/shared/DisclosureChevron/DisclosureChevron'
+import {
+  choiceControlClassName,
+  choiceOptionClassName,
+  choiceOptionListClassName,
+  choiceTextClassName,
+} from '@/components/shared/form/fields/sharedStyles'
 import { buttonStylesOnYellow } from '@/components/shared/links/styles'
 import { ModalDialog } from '@/components/shared/Modal/ModalDialog'
 import { getErrorMessage } from '@/components/shared/toast/toastError'
 import { reviewListsQueryOptions } from '@/server/regions/regionQueryOptions'
 import { createReviewEntriesFromSpaceFinderFn } from '@/server/review-lists/review-lists.functions'
+import {
+  REVIEW_CHECKLIST_TEMPLATES,
+  type ReviewChecklistTemplateId,
+} from '@/shared/reviewLists/reviewChecklist'
 import { modeRoutePaths } from '../../useCurrentMode'
 
 type Props = {
@@ -21,9 +33,66 @@ type Props = {
 
 type Target = 'new' | 'existing'
 
+const TEMPLATE_OPTIONS = [
+  { value: null, label: 'Keine Prüfkriterien' },
+  ...Object.entries(REVIEW_CHECKLIST_TEMPLATES).map(([key, template]) => ({
+    value: key as ReviewChecklistTemplateId,
+    label: template.title,
+  })),
+]
+
+/** Optional Prüfkriterien for the taken-over entries; collapsed, with »Keine« as the default. */
+const ChecklistTemplateDisclosure = ({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: ReviewChecklistTemplateId | null
+  onChange: (value: ReviewChecklistTemplateId | null) => void
+  disabled: boolean
+}) => (
+  <Disclosure as="div" className="rounded-lg border border-gray-200">
+    {({ open }) => (
+      <>
+        <DisclosureButton className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold text-gray-900 hover:bg-gray-50">
+          <span>
+            Prüfkriterien:{' '}
+            <span className="font-normal">
+              {value ? REVIEW_CHECKLIST_TEMPLATES[value].title : 'keine'}
+            </span>
+          </span>
+          <DisclosureChevron open={open} side="trailing" className="size-4 text-gray-500" />
+        </DisclosureButton>
+        <DisclosurePanel className="space-y-3 border-t border-gray-200 px-3 py-3">
+          <p className="text-sm text-gray-600">
+            Mit einer Maßnahme bekommt jeder neue Eintrag deren Prüfkriterien zum Abhaken.
+            Kandidaten, die schon in der Liste sind, bleiben unverändert.
+          </p>
+          <fieldset className={choiceOptionListClassName} disabled={disabled}>
+            <legend className="sr-only">Prüfkriterien</legend>
+            {TEMPLATE_OPTIONS.map((option) => (
+              <label key={option.value ?? 'none'} className={choiceOptionClassName}>
+                <input
+                  type="radio"
+                  name="review-list-checklist-template"
+                  checked={value === option.value}
+                  onChange={() => onChange(option.value)}
+                  className={choiceControlClassName(false)}
+                />
+                <span className={choiceTextClassName({})}>{option.label}</span>
+              </label>
+            ))}
+          </fieldset>
+        </DisclosurePanel>
+      </>
+    )}
+  </Disclosure>
+)
+
 /**
- * »In Prüfliste übernehmen«: candidates go into a new or an existing Prüfliste of the region. On
- * success the modal offers to open that list in the Prüflisten mode.
+ * »In Prüfliste übernehmen«: candidates go into a new or an existing Prüfliste of the region,
+ * optionally with the Prüfkriterien of one measure. On success the modal offers to open that list
+ * in the Prüflisten mode.
  */
 export const SpaceFinderReviewListModal = ({
   open,
@@ -37,6 +106,9 @@ export const SpaceFinderReviewListModal = ({
   const { data } = useQuery({ ...reviewListsQueryOptions(regionSlug), enabled: open })
   const lists = data?.lists ?? []
 
+  const [checklistTemplateId, setChecklistTemplateId] = useState<ReviewChecklistTemplateId | null>(
+    null,
+  )
   const [target, setTarget] = useState<Target>('new')
   const [newListName, setNewListName] = useState(defaultListName)
   const [existingListId, setExistingListId] = useState<number | null>(null)
@@ -48,6 +120,7 @@ export const SpaceFinderReviewListModal = ({
         data: {
           regionSlug,
           runId,
+          checklistTemplateId,
           target:
             target === 'new'
               ? { newListName: newListName.trim() }
@@ -87,6 +160,7 @@ export const SpaceFinderReviewListModal = ({
       }}
       onExitComplete={() => {
         submit.reset()
+        setChecklistTemplateId(null)
         setTarget('new')
         setNewListName(defaultListName)
         setExistingListId(null)
@@ -197,6 +271,12 @@ export const SpaceFinderReviewListModal = ({
               </span>
             </label>
           </fieldset>
+
+          <ChecklistTemplateDisclosure
+            value={checklistTemplateId}
+            onChange={setChecklistTemplateId}
+            disabled={submit.isPending}
+          />
 
           {submit.isError && (
             <p className="text-sm text-red-700" role="alert">

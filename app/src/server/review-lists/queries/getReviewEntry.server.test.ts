@@ -73,6 +73,7 @@ describe('getReviewEntry', () => {
 
     await expect(getReviewEntry({ regionSlug: 'berlin', entryId: 7 }, headers)).resolves.toEqual({
       ...entryRow,
+      checklist: null,
       spaceFinderVariant: null,
     })
     expect(spaceFinderVariantFindFirst).not.toHaveBeenCalled()

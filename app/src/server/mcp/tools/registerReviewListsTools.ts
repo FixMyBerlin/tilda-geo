@@ -10,12 +10,14 @@ import { createReviewList } from '@/server/review-lists/mutations/createReviewLi
 import { deleteReviewEntry } from '@/server/review-lists/mutations/deleteReviewEntry.server'
 import { deleteReviewEntryComment } from '@/server/review-lists/mutations/deleteReviewEntryComment.server'
 import { deleteReviewList } from '@/server/review-lists/mutations/deleteReviewList.server'
+import { setReviewEntryChecklistAnswer } from '@/server/review-lists/mutations/setReviewEntryChecklistAnswer.server'
 import { updateReviewEntry } from '@/server/review-lists/mutations/updateReviewEntry.server'
 import { updateReviewEntryComment } from '@/server/review-lists/mutations/updateReviewEntryComment.server'
 import { updateReviewListForAdmin } from '@/server/review-lists/mutations/updateReviewListForAdmin.server'
 import { getReviewEntriesForList } from '@/server/review-lists/queries/getReviewEntriesForList.server'
 import { getReviewEntry } from '@/server/review-lists/queries/getReviewEntry.server'
 import { getReviewListsForRegion } from '@/server/review-lists/queries/getReviewListsForRegion.server'
+import { ReviewChecklistAnswerValueSchema } from '@/shared/reviewLists/reviewChecklist'
 import { idInput, regionSlugInput } from './mcpToolInputs'
 import { registerCollectionTools } from './registerCollectionTools'
 
@@ -62,8 +64,9 @@ export function registerReviewListsTools(
     {
       description:
         'Get one review entry with status, source (UPLOAD|MANUAL|SPACE_FINDER), sourceMeta ' +
-        '(Flächenfinder: areaTitle, variantTitle, runId, h3Id), display attributes, author and ' +
-        'all comments. The geometry is part of review_entries_list.',
+        '(Flächenfinder: areaTitle, variantTitle, runId, h3Id), display attributes, checklist ' +
+        '(Prüfkriterien: items and answers, null when the entry has none), author and all ' +
+        'comments. The geometry is part of review_entries_list.',
       inputSchema: { regionSlug: regionSlugInput, entryId: idInput },
     },
     (args) => run(() => getReviewEntry(args, caller)),
@@ -100,6 +103,23 @@ export function registerReviewListsTools(
       },
     },
     (args) => run(() => updateReviewEntry(args, caller)),
+  )
+
+  server.registerTool(
+    'review_entries_set_checklist_answer',
+    {
+      description:
+        "Answer one item of a review entry's checklist (Prüfkriterien) as the API token owner: " +
+        'YES, NO or UNCLEAR; null removes the answer. itemId is an item id from ' +
+        'review_entries_get. Fails when the entry has no checklist.',
+      inputSchema: {
+        regionSlug: regionSlugInput,
+        entryId: idInput,
+        itemId: z.string(),
+        value: ReviewChecklistAnswerValueSchema.nullable(),
+      },
+    },
+    (args) => run(() => setReviewEntryChecklistAnswer(args, caller)),
   )
 
   server.registerTool(

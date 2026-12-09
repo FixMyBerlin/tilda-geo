@@ -171,6 +171,7 @@ Everything is member/admin-only. A list can be linked to several regions; the ac
 | Delete list                                           | Member, admin: only empty lists linked to this region only. Admin (`/admin/review-lists`): any list, cascades |
 | Change which regions a list is linked to              | Admin only (`updateReviewListForAdmin`)                                                                       |
 | Create, edit, delete entries; upload GeoJSON; comment | Member, admin. Author edits and deletes own comment (`updateReviewEntryComment`, `deleteReviewEntryComment`)  |
+| Answer Prüfkriterien of an entry                      | Member, admin (`setReviewEntryChecklistAnswer`)                                                               |
 
 The admin MCP (`/mcp`, tools `review_lists_*`, `review_entries_*`, `review_entry_comments_*`) offers the member actions of the table except the GeoJSON upload and download. As for Hinweise it calls the same functions with the owner of the `AdminApiToken` as session, so it deletes only empty lists linked to one region. `review_lists_update` is the admin update (rename and region links).
 

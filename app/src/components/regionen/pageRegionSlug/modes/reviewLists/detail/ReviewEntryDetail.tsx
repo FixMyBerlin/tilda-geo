@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { twMerge } from 'tailwind-merge'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'
 import { TimeWithRelativeTooltip } from '@/components/shared/date/TimeWithRelativeTooltip'
-import { buttonStyles, buttonStylesOnYellow } from '@/components/shared/links/styles'
 import { ReviewEntryStatus } from '@/prisma/generated/enums'
 import {
   createReviewEntryCommentFn,
@@ -17,10 +15,16 @@ import { REVIEW_ENTRY_MOVE_COLOR, REVIEW_ENTRY_MOVE_COLOR_LABEL } from '../revie
 import { REVIEW_ENTRY_SOURCE_DETAIL_LABEL } from '../reviewEntrySourceLabel'
 import { STATUS_LABEL } from '../reviewListsModeFilters'
 import { useReviewListsModeValue } from '../useReviewListsModeParam'
+import { ReviewEntryButtonGroup } from './ReviewEntryButtonGroup'
+import { ReviewEntryChecklist } from './ReviewEntryChecklist'
 import { ReviewEntryComment } from './ReviewEntryComment'
 import { ReviewEntryProperties } from './ReviewEntryProperties'
 
 type Props = { entryId: number }
+
+const STATUS_OPTIONS = Object.values(ReviewEntryStatus).map(
+  (status) => [status, STATUS_LABEL[status]] as const,
+)
 
 export const ReviewEntryDetail = ({ entryId }: Props) => {
   const regionSlug = useRegionSlug()
@@ -100,25 +104,24 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
           </p>
         ) : null}
 
-        <div className="isolate inline-flex rounded-md shadow-sm" role="group" aria-label="Status">
-          {Object.values(ReviewEntryStatus).map((status) => (
-            <button
-              key={status}
-              type="button"
-              disabled={setStatus.isPending}
-              onClick={() => setStatus.mutate(status)}
-              className={twMerge(
-                entry.status === status ? buttonStylesOnYellow : buttonStyles,
-                '-ml-px rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
-              )}
-              aria-pressed={entry.status === status}
-            >
-              {STATUS_LABEL[status]}
-            </button>
-          ))}
-        </div>
+        <ReviewEntryButtonGroup
+          label="Status"
+          options={STATUS_OPTIONS}
+          value={entry.status}
+          onSelect={(status) => setStatus.mutate(status)}
+          disabled={setStatus.isPending}
+        />
 
         <ReviewEntryProperties properties={entry.properties} />
+
+        {entry.checklist ? (
+          <ReviewEntryChecklist
+            regionSlug={regionSlug}
+            entryId={entryId}
+            checklist={entry.checklist}
+            onSaved={invalidate}
+          />
+        ) : null}
       </div>
 
       <div className={modePanelTintHairlineTopClassName}>

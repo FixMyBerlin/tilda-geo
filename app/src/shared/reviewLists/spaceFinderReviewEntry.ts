@@ -3,7 +3,6 @@ import {
   SPACE_FINDER_SCORE_GROUPS,
   SPACE_FINDER_SCORE_LABELS,
 } from '@/shared/regionen/spaceFinderScoreLabels.const'
-import { SPACE_FINDER_CHECKLIST } from './spaceFinderChecklist.const'
 
 /** Import identity of a Flächenfinder candidate in a review list; makes re-imports detectable. */
 export const spaceFinderImportId = (h3Id: string) => `flaechenfinder:${h3Id}`
@@ -86,13 +85,6 @@ const scoreBreakdown = (props: CandidateProperties, names?: EigendatenNames) => 
 }
 
 /**
- * The checklist as a numbered Markdown list. It needs line breaks, so the single-line attribute
- * editor flattens it when someone edits and saves the attributes (known, accepted for now).
- */
-const checklistMarkdown = () =>
-  SPACE_FINDER_CHECKLIST.map((criterion, index) => `${index + 1}. ${criterion.label}`).join('\n')
-
-/**
  * Readable snapshot of a candidate for the review list (shown and editable there). Keys are German
  * on purpose; missing values are omitted. No `tilda_` keys (reserved for export/system data).
  * `Teilscores_markdown` is rendered as Markdown by the entry detail.
@@ -102,12 +94,15 @@ export const buildSpaceFinderReviewProperties = ({
   areaTitle,
   variantTitle,
   h3Id,
+  useCaseLabel,
   eigendatenNames,
 }: {
   candidateProperties: CandidateProperties
   areaTitle: string
   variantTitle: string
   h3Id: string
+  /** The Anwendungsfall picked at take-over, if any; an attribute so the list can filter by it. */
+  useCaseLabel?: string
   /** Names of the run's Eigene-Daten datasets (ID → name), if any. */
   eigendatenNames?: EigendatenNames
 }) => {
@@ -128,9 +123,9 @@ export const buildSpaceFinderReviewProperties = ({
   }
   properties.Planungsgebiet = areaTitle
   properties.Variante = variantTitle
+  if (useCaseLabel) properties.Anwendungsfall = useCaseLabel
   properties['H3-ID'] = h3Id
   if (breakdown) properties.Teilscores_markdown = breakdown
-  properties.Prüfkriterien_markdown = checklistMarkdown()
   return properties
 }
 

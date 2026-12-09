@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  firstSpaceFinderVariantId,
+  latestSpaceFinderVariantId,
   type SpaceFinderAreasRow,
   sortedSpaceFinderAreas,
   spaceFinderActiveSelection,
@@ -19,16 +19,30 @@ const area = (overrides: Partial<SpaceFinderAreasRow>) =>
     ...overrides,
   }) as SpaceFinderAreasRow
 
-const variant = (id: number, title = 'Variante') =>
-  ({ id, title, currentRunId: null, jobs: [], runs: [] }) as never
+const variant = (
+  id: number,
+  title = 'Variante',
+  updatedAt = new Date('2026-03-01'),
+  updatedByCurrentUser = false,
+) =>
+  ({ id, title, currentRunId: null, jobs: [], runs: [], updatedAt, updatedByCurrentUser }) as never
 
+// Variant 10 was changed by the current user, 20 last by someone else.
 const areas = [
-  area({ id: 2, title: 'Neu', createdAt: new Date('2026-02-01'), variants: [variant(20)] }),
+  area({
+    id: 2,
+    title: 'Neu',
+    createdAt: new Date('2026-02-01'),
+    variants: [variant(20, 'Variante', new Date('2026-03-03'))],
+  }),
   area({
     id: 1,
     title: 'Alt',
     createdAt: new Date('2026-01-01'),
-    variants: [variant(10, 'Standard'), variant(11, 'B')],
+    variants: [
+      variant(10, 'Standard', new Date('2026-03-01'), true),
+      variant(11, 'B', new Date('2026-03-02')),
+    ],
   }),
 ]
 
@@ -38,13 +52,25 @@ describe('sortedSpaceFinderAreas', () => {
   })
 })
 
-describe('firstSpaceFinderVariantId', () => {
-  test('picks the first variant of the oldest area', () => {
-    expect(firstSpaceFinderVariantId(areas)).toBe(10)
+describe('latestSpaceFinderVariantId', () => {
+  test('picks the variant the current user changed last, even if others changed one later', () => {
+    expect(latestSpaceFinderVariantId(areas)).toBe(10)
+  })
+
+  test('without own changes picks the variant anyone changed last', () => {
+    const others = areas.map((a) => ({
+      ...a,
+      variants: a.variants.map((v) => ({ ...v, updatedByCurrentUser: false })),
+    }))
+    expect(latestSpaceFinderVariantId(others)).toBe(20)
   })
 
   test('skips areas without variants', () => {
-    expect(firstSpaceFinderVariantId([area({ id: 1, variants: [] }), areas[0]!])).toBe(20)
+    expect(latestSpaceFinderVariantId([area({ id: 1, variants: [] }), areas[0]!])).toBe(20)
+  })
+
+  test('returns undefined without any variant', () => {
+    expect(latestSpaceFinderVariantId([area({ variants: [] })])).toBeUndefined()
   })
 })
 
@@ -98,7 +124,7 @@ describe('spaceFinderVariantIdToPrime', () => {
     expect(spaceFinderVariantIdToPrime(areas, 11)).toBe(11)
   })
 
-  test('falls back to the first variant when the key is missing or deleted', () => {
+  test('falls back to the latest variant when the key is missing or deleted', () => {
     expect(spaceFinderVariantIdToPrime(areas, undefined)).toBe(10)
     expect(spaceFinderVariantIdToPrime(areas, 99)).toBe(10)
   })

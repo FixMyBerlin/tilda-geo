@@ -70,9 +70,16 @@ export const spaceFinderActiveSelection = (
   } satisfies SpaceFinderActiveSelection
 }
 
-/** First variant of the oldest Gebiet that has one — the implicit selection. */
-export const firstSpaceFinderVariantId = (areas: readonly SpaceFinderAreasRow[]) =>
-  sortedSpaceFinderAreas(areas).find((area) => area.variants.length > 0)?.variants[0]?.id
+/**
+ * The implicit selection: the variant the current user changed last (factors, run, Prüfliste),
+ * otherwise the variant anyone changed last.
+ */
+export const latestSpaceFinderVariantId = (areas: readonly SpaceFinderAreasRow[]) => {
+  const byLatest = areas
+    .flatMap((area) => area.variants)
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
+  return (byLatest.find((variant) => variant.updatedByCurrentUser) ?? byLatest[0])?.id
+}
 
 /**
  * Variant the Flächenfinder loader should prefetch. A key that is still in the list wins.
@@ -84,7 +91,7 @@ export const spaceFinderVariantIdToPrime = (
   key: number | undefined,
 ) => {
   if (key != null && spaceFinderSelectedVariant(areas, key)) return key
-  return firstSpaceFinderVariantId(areas)
+  return latestSpaceFinderVariantId(areas)
 }
 
 export type SpaceFinderVariantStatus = 'running' | 'stale' | 'complete' | 'none'

@@ -82,6 +82,7 @@ export async function updateSpaceFinderVariant(
       db.spaceFinderVariant.update({
         where: { id: data.variantId },
         data: {
+          updatedById: session.userId,
           ...(data.title !== undefined && { title: data.title }),
           ...(data.description !== undefined && { description: data.description }),
           ...(stored !== undefined && {

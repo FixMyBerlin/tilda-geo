@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { AuthorizationError } from '@/server/auth/errors'
+import { createReviewChecklist } from '@/shared/reviewLists/reviewChecklist'
 
 // Guard + behavior test for the Flächenfinder take-over: authorization aborts before any write,
 // duplicates are skipped, and a freshly created list does not stay behind when the insert fails.
@@ -9,6 +10,7 @@ const { db, authorizeSpaceFinderRegion, assertListInRegion, createReviewList } =
     spaceFinderRun: { findUnique: vi.fn() },
     reviewEntry: { findMany: vi.fn(), createMany: vi.fn() },
     reviewList: { delete: vi.fn() },
+    spaceFinderVariant: { updateMany: vi.fn() },
   },
   authorizeSpaceFinderRegion: vi.fn(),
   assertListInRegion: vi.fn(),
@@ -62,6 +64,7 @@ const input = (
 ) => ({
   regionSlug: 'berlin',
   runId: 9,
+  checklistTemplateId: 'ueberdachte_abstellanlage' as const,
   target,
   candidates,
 })
@@ -130,9 +133,29 @@ describe('createReviewEntriesFromSpaceFinder', () => {
       properties: expect.objectContaining({
         Gesamtscore: '80',
         Planungsgebiet: 'Mitte',
+        Anwendungsfall: 'Überdachte Fahrradabstellanlage',
       }),
+      checklist: createReviewChecklist('ueberdachte_abstellanlage'),
       sourceMeta: expect.objectContaining({ areaId: 3, variantId: 5, runId: 9, h3Id: 'a' }),
     })
+  })
+
+  test('marks the variant as last changed by the caller', async () => {
+    await createReviewEntriesFromSpaceFinder(input({ listId: 1 }), headers)
+    expect(db.spaceFinderVariant.updateMany).toHaveBeenCalledWith({
+      where: { id: 5 },
+      data: { updatedById: 'u1' },
+    })
+  })
+
+  test('without a measure the entries get no checklist and no Anwendungsfall', async () => {
+    await createReviewEntriesFromSpaceFinder(
+      { ...input({ listId: 1 }), checklistTemplateId: null },
+      headers,
+    )
+    const { data } = db.reviewEntry.createMany.mock.calls[0]![0]
+    expect(data[0].checklist).toBeUndefined()
+    expect(data[0].properties).not.toHaveProperty('Anwendungsfall')
   })
 
   test('skips candidates already in the list and reports them', async () => {

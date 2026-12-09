@@ -87,7 +87,7 @@ export function extendWithAuditLog(client: PrismaClient) {
             if (model === 'AuditLog') return true
             if (operation === 'update' && skipUpdateModels.has(model)) return true
 
-            if (operation === 'update') {
+            if (operation === 'update' || operation === 'updateMany') {
               const ignored = AUDIT_IGNORED_FIELDS[model as keyof typeof AUDIT_IGNORED_FIELDS]
               if (ignored) {
                 const data = args?.data as Record<string, unknown> | undefined

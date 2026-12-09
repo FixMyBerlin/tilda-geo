@@ -19,6 +19,7 @@ export const AUDIT_IGNORED_FIELDS = {
   // A change still shows as `inputUpdatedAt`. The census figures are computed from the geometry.
   // `studyArea` is logged like other drawn geometries (e.g. `ReviewEntry.geometry`).
   SpaceFinderArea: ['userDatasets', 'censusSaettigungEw', 'censusEwPerHa', 'censusComputedAt'],
-  // Set by the space-finder-worker when a run finishes.
-  SpaceFinderVariant: ['currentRunId'],
+  // `currentRunId`: set by the space-finder-worker when a run finishes. `updatedById`: a run start
+  // or a Prüfliste take-over touches only this; the audit row's `userId` already names the person.
+  SpaceFinderVariant: ['currentRunId', 'updatedById'],
 } as const

@@ -117,6 +117,7 @@ describe('runs from before several own datasets', () => {
       areaTitle: 'Rixdorf',
       variantTitle: 'Standard',
       h3Id: '8d1f18b21c56bbf',
+      useCaseLabel: 'Fahrradboxen',
       eigendatenNames: names,
     })
     expect(names).toEqual({ d1: 'Eigene Daten' })

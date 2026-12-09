@@ -61,6 +61,7 @@ import { createReviewList } from './createReviewList.server'
 import { deleteReviewEntry } from './deleteReviewEntry.server'
 import { deleteReviewEntryComment } from './deleteReviewEntryComment.server'
 import { deleteReviewList } from './deleteReviewList.server'
+import { setReviewEntryChecklistAnswer } from './setReviewEntryChecklistAnswer.server'
 import { updateReviewEntry } from './updateReviewEntry.server'
 import { updateReviewList } from './updateReviewList.server'
 
@@ -80,6 +81,11 @@ const mutations = {
     ),
   updateReviewEntry: () =>
     updateReviewEntry({ regionSlug: 'berlin', entryId: 1, status: 'OK' }, headers),
+  setReviewEntryChecklistAnswer: () =>
+    setReviewEntryChecklistAnswer(
+      { regionSlug: 'berlin', entryId: 1, itemId: 'x', value: 'YES' },
+      headers,
+    ),
   deleteReviewEntry: () => deleteReviewEntry({ regionSlug: 'berlin', entryId: 1 }, headers),
   createReviewEntryComment: () =>
     createReviewEntryComment({ regionSlug: 'berlin', entryId: 1, body: 'x' }, headers),

@@ -60,9 +60,11 @@ export async function updateSpaceFinderArea(
         const current = parseVariantFactorConfig(variant.factorConfig)
         const synced = syncEigendatenWeights(current, data.userDatasets)
         if (jsonEqual(synced, current)) continue
+        // Counts as a change by this person: `updatedAt` moves, so `updatedById` must match it
+        // (start selection, `latestSpaceFinderVariantId`).
         await db.spaceFinderVariant.update({
           where: { id: variant.id },
-          data: { factorConfig: synced as Prisma.InputJsonValue },
+          data: { factorConfig: synced as Prisma.InputJsonValue, updatedById: session.userId },
         })
       }
     }

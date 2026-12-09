@@ -9,6 +9,11 @@ import {
 import db from '@/server/db.server'
 import { authorizeSpaceFinderRegion } from '@/server/space-finder/authorizeSpaceFinderRegion.server'
 import { parseFactorConfigSnapshot } from '@/server/space-finder/factorConfigSchema'
+import {
+  createReviewChecklist,
+  REVIEW_CHECKLIST_TEMPLATES,
+  ReviewChecklistTemplateIdSchema,
+} from '@/shared/reviewLists/reviewChecklist'
 import { REVIEW_UPLOAD_MAX_FEATURES } from '@/shared/reviewLists/reviewEntryImport'
 import {
   buildSpaceFinderReviewProperties,
@@ -21,6 +26,8 @@ import { createReviewList } from './createReviewList.server'
 const Schema = z.object({
   regionSlug: z.string(),
   runId: z.number(),
+  /** Measure (Anwendungsfall) picked at take-over; selects the checklist the entries get. null: none. */
+  checklistTemplateId: ReviewChecklistTemplateIdSchema.nullable(),
   target: z.union([
     z.object({ listId: z.number() }),
     z.object({ newListName: z.string().trim().min(1) }),
@@ -43,14 +50,14 @@ const Schema = z.object({
 /**
  * Take over Flächenfinder candidates (hexagons of one run) into a review list (source =
  * SPACE_FINDER). Creates the list when `target.newListName` is given. Candidates already in the
- * list (same `importId`) are skipped and counted.
+ * list (same `importId`) are skipped and counted. With a `checklistTemplateId`, every new entry gets that checklist.
  */
 export async function createReviewEntriesFromSpaceFinder(
   input: z.infer<typeof Schema>,
   caller: MemberCaller,
 ) {
   const session = await requireMemberSession(caller)
-  const { regionSlug, runId, target, candidates } = Schema.parse(input)
+  const { regionSlug, runId, checklistTemplateId, target, candidates } = Schema.parse(input)
 
   // Member check plus the region's `spaceFinderEnabled` flag.
   await authorizeSpaceFinderRegion(session, regionSlug)
@@ -102,6 +109,9 @@ export async function createReviewEntriesFromSpaceFinder(
         areaTitle: area.title,
         variantTitle: variant.title,
         h3Id: candidate.h3Id,
+        useCaseLabel: checklistTemplateId
+          ? REVIEW_CHECKLIST_TEMPLATES[checklistTemplateId].title
+          : undefined,
         eigendatenNames,
       }),
     })),
@@ -128,6 +138,7 @@ export async function createReviewEntriesFromSpaceFinder(
   const listId = newList?.id ?? ('listId' in target ? target.listId : 0)
 
   const importedAt = new Date().toISOString()
+  const checklist = checklistTemplateId ? createReviewChecklist(checklistTemplateId) : undefined
   try {
     const result = await runWithAuditContextAsync(memberAuditContext(caller, session.userId), () =>
       db.reviewEntry.createMany({
@@ -137,6 +148,7 @@ export async function createReviewEntriesFromSpaceFinder(
           geometryType: entry.geometryType,
           properties: entry.properties as Prisma.InputJsonValue,
           importId: entry.importId,
+          checklist,
           source: 'SPACE_FINDER' as const,
           sourceMeta: {
             areaId: area.id,
@@ -150,6 +162,14 @@ export async function createReviewEntriesFromSpaceFinder(
           createdById: session.userId,
           updatedById: session.userId,
         })),
+      }),
+    )
+    // A Prüfliste made from the variant counts as working on it (start selection in the Flächenfinder).
+    // `updateMany`: a variant deleted in the meantime must not fail a take-over that already saved.
+    await runWithAuditContextAsync(memberAuditContext(caller, session.userId), () =>
+      db.spaceFinderVariant.updateMany({
+        where: { id: variant.id },
+        data: { updatedById: session.userId },
       }),
     )
     return { listId, createdCount: result.count, skippedCount }

@@ -51,6 +51,7 @@ export async function createSpaceFinderArea(
         data: {
           areaId: area.id,
           createdById: session.userId,
+          updatedById: session.userId,
           title: data.variantTitle ?? 'Variante 1',
           factorConfig: syncEigendatenWeights(
             stripAutoSaettigung(data.factorConfig ?? {}),

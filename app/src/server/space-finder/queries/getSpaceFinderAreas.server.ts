@@ -9,7 +9,7 @@ export async function getSpaceFinderAreas(data: z.infer<typeof RegionSlugInput>,
   const session = await requireAuth(headers)
   await authorizeSpaceFinderRegion(session, data.regionSlug)
   const regionId = await getRegionIdBySlug(data.regionSlug)
-  return db.spaceFinderArea.findMany({
+  const areas = await db.spaceFinderArea.findMany({
     where: { regionId },
     orderBy: { createdAt: 'desc' },
     select: {
@@ -28,6 +28,7 @@ export async function getSpaceFinderAreas(data: z.infer<typeof RegionSlugInput>,
           createdAt: true,
           updatedAt: true,
           createdBy: { select: { id: true, osmName: true } },
+          updatedById: true,
           jobs: {
             orderBy: { createdAt: 'desc' },
             take: 1,
@@ -42,4 +43,12 @@ export async function getSpaceFinderAreas(data: z.infer<typeof RegionSlugInput>,
       },
     },
   })
+  // Start selection: the variant the caller worked on last (`latestSpaceFinderVariantId`).
+  return areas.map((area) => ({
+    ...area,
+    variants: area.variants.map(({ updatedById, ...variant }) => ({
+      ...variant,
+      updatedByCurrentUser: updatedById === session.userId,
+    })),
+  }))
 }
