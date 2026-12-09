@@ -57,7 +57,7 @@ export const WeekChart = <T,>({ blocks, runStyle }: Props<T>) => {
                           tabIndex={0}
                           aria-label={tooltip}
                           className={twJoin(
-                            'flex size-full items-center justify-center text-[9px] leading-none font-medium',
+                            'flex size-full cursor-help items-center justify-center text-[9px] leading-none font-medium',
                             'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gray-900',
                             style.darkText ? 'text-gray-900' : 'text-white',
                           )}

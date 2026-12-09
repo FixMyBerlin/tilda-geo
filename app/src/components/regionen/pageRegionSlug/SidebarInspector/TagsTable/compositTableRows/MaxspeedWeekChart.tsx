@@ -30,16 +30,16 @@ export default function MaxspeedWeekChart({ details, formatNumber, directionLabe
 
   const speedText = (speed: Speed) =>
     speed === 'none' ? 'keine Begrenzung' : `${formatNumber(speed)} km/h`
-  const runStyle = ({ speed, entry }: MaxspeedEntry) => ({
+  const runStyle = ({ speed }: MaxspeedEntry) => ({
     color: speedColor(speed),
     text: speed === 'none' ? '∞' : formatNumber(speed),
     // Dark text on the light colors below 50 km/h
     darkText: speed !== 'none' && speed < 50,
-    tooltip: `${speedText(speed)}\nOSM: ${entry}`,
+    tooltip: speedText(speed),
   })
 
   return (
-    <div className="space-y-2 pb-1">
+    <div className="space-y-2 py-1">
       {week.directions.length > 0 && (
         <WeekChart
           blocks={week.directions.map(({ direction, rows }) => ({
