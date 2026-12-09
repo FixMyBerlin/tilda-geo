@@ -81,8 +81,12 @@ export const TagsTableRow = ({ sourceId, tagKey, tagValue, children }: TagsTable
       label={<ConditionalFormattedKey sourceId={sourceId} tagKey={tagKey} />}
       tone={isSecondaryRow ? 'secondary' : 'primary'}
     >
-      {tagValue === null && <NodataFallback />}
-      {tagValue === undefined && !children && <NodataFallback />}
+      {(tagValue === null || (tagValue === undefined && !children)) && (
+        // The field hint also explains why a value is empty
+        <TagsTableRowValueWithTooltip sourceId={sourceId} tagKey={tagKey}>
+          <NodataFallback />
+        </TagsTableRowValueWithTooltip>
+      )}
       {tagValue && (
         <TagsTableRowMaybeList sourceId={sourceId} tagKey={tagKey} tagValue={tagValue} />
       )}

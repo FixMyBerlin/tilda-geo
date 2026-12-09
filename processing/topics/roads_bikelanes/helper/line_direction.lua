@@ -60,8 +60,13 @@ end
 local FORWARD_BACKWARD_PAIRS = {
   { 'mapillary_forward', 'mapillary_backward' },
   { 'traffic_sign:forward', 'traffic_sign:backward' },
-  { 'osm_maxspeed:forward', 'osm_maxspeed:backward' },
 }
+
+-- Keys whose value is `forward` or `backward`.
+local FORWARD_BACKWARD_VALUE_KEYS = { 'maxspeed_conditional_direction' }
+local OPPOSITE_DIRECTION = { forward = 'backward', backward = 'forward' }
+-- Keys whose text names `forward` and `backward` as words.
+local FORWARD_BACKWARD_TEXT_KEYS = { 'maxspeed_details' }
 
 local LEFT_RIGHT_PAIRS = {
   { 'bikelane_left', 'bikelane_right' },
@@ -86,14 +91,23 @@ end
 ---@param tags table
 ---@return table new table
 local function swap_lane_tags(tags)
-  return swapped(tags, FORWARD_BACKWARD_PAIRS)
+  local result = swapped(tags, FORWARD_BACKWARD_PAIRS)
+  for _, key in ipairs(FORWARD_BACKWARD_VALUE_KEYS) do
+    result[key] = OPPOSITE_DIRECTION[result[key]] or result[key]
+  end
+  for _, key in ipairs(FORWARD_BACKWARD_TEXT_KEYS) do
+    if result[key] then
+      result[key] = result[key]:gsub('%f[%a]%a+ward%f[%A]', function(word) return OPPOSITE_DIRECTION[word] end)
+    end
+  end
+  return result
 end
 
 --- Tags of the reversed line of the way itself: forward and backward, and left and right.
 ---@param tags table
 ---@return table new table
 local function swap_way_tags(tags)
-  return swapped(swapped(tags, FORWARD_BACKWARD_PAIRS), LEFT_RIGHT_PAIRS)
+  return swapped(swap_lane_tags(tags), LEFT_RIGHT_PAIRS)
 end
 
 --- Geometry and tags of the line of the way itself (`roads`, `roadsPathClasses`, `bikeSuitability`,

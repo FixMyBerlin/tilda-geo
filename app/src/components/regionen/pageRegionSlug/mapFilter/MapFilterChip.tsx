@@ -192,6 +192,7 @@ const MapFilterControl = (props: ControlProps) => {
   switch (filterKey.kind) {
     case 'enum':
     case 'mixed':
+    case 'list':
       return <MapFilterValueControl {...props} />
     case 'text':
       return (

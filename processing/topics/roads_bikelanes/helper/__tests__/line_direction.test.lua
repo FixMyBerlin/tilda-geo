@@ -99,6 +99,17 @@ describe('line_direction', function()
       }, swapped)
     end)
 
+    it('turns the direction of a conditional speed with the line', function()
+      local swapped = LINE_DIRECTION.swap_way_tags({ maxspeed_conditional = 30, maxspeed_conditional_direction = 'forward' })
+
+      assert.are.same({ maxspeed_conditional = 30, maxspeed_conditional_direction = 'backward' }, swapped)
+    end)
+
+    it('turns the directions named in the speed details', function()
+      local swapped = LINE_DIRECTION.swap_way_tags({ maxspeed_details = 'forward 70;backward 50;backward 30 (wet)' })
+      assert.are.same({ maxspeed_details = 'backward 70;forward 50;forward 30 (wet)' }, swapped)
+    end)
+
     it('moves a value without its pair to the other key', function()
       local swapped = LINE_DIRECTION.swap_lane_tags({ mapillary_backward = 'photo-against-way' })
 
@@ -107,8 +118,6 @@ describe('line_direction', function()
 
     it('swaps the forward and backward and the left and right pairs of the way itself', function()
       local swapped = LINE_DIRECTION.swap_way_tags({
-        ['osm_maxspeed:forward'] = '30',
-        ['osm_maxspeed:backward'] = '50',
         bikelane_left = 'cyclewayOnHighway_advisory',
         bikelane_right = 'missing',
         traffic_mode_left = 'parking',
@@ -122,8 +131,6 @@ describe('line_direction', function()
       })
 
       assert.are.same({
-        ['osm_maxspeed:forward'] = '50',
-        ['osm_maxspeed:backward'] = '30',
         bikelane_left = 'missing',
         bikelane_right = 'cyclewayOnHighway_advisory',
         traffic_mode_left = 'motor_vehicle',

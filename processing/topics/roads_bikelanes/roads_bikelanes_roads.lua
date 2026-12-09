@@ -56,8 +56,9 @@ local function roads_bikelanes_roads(context)
   end
   result_tags.description = DESC.build(object_tags, surface_hints)
 
+  local rejected = merge_table({}, context.shared_rejected)
   if not highway_classes.sidepath_highway_classes[object_tags.highway] then
-    merge_table(result_tags, maxspeed(object_tags))
+    merge_table(result_tags, maxspeed(object_tags, rejected))
   end
   local todos = collect_todos(road_todo_categories, object_tags, result_tags)
   result_tags._todo_list = to_todo_tags(todos)
@@ -66,7 +67,7 @@ local function roads_bikelanes_roads(context)
   transform_highway_path_with_foot_or_bicycle_no(object_tags)
   result_tags.road = road_classification_road_value(object_tags)
 
-  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, context.shared_rejected, 'roads_bikelanes_roads')
+  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, rejected, 'roads_bikelanes_roads')
 
   -- Lines of the way point in the direction of travel (`LINE_DIRECTION.way_line`); the todo line
   -- below keeps the drawing direction, like the todos of bikelanes.

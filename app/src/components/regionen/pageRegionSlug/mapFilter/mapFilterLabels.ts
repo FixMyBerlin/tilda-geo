@@ -27,10 +27,18 @@ const mapFilterValueLabel = (filterKey: Pick<MapFilterKey, 'values'>, value: str
 }
 
 /** The checked values of a values condition, "other" as `*`. */
-export const mapFilterSelectedValues = (condition: MapFilterCondition | undefined) =>
-  condition?.kind === 'values'
-    ? [...condition.values, ...(condition.other ? [mapFilterOtherValue] : [])]
-    : []
+export const mapFilterSelectedValues = (condition: MapFilterCondition | undefined) => {
+  switch (condition?.kind) {
+    case 'values':
+      return [...condition.values, ...(condition.other ? [mapFilterOtherValue] : [])]
+    case 'list':
+      return condition.values
+    case 'range':
+    case 'text':
+    case undefined:
+      return []
+  }
+}
 
 /** The text of a condition on a chip: `Asphalt, Pflaster`, `2 m – 5 m`, `enthält „haupt“`, `Alle`. */
 export const mapFilterConditionSummary = (
@@ -38,7 +46,7 @@ export const mapFilterConditionSummary = (
   condition: MapFilterCondition | undefined,
 ) =>
   propertyFilterConditionSummary(
-    condition?.kind === 'values'
+    condition?.kind === 'values' || condition?.kind === 'list'
       ? mapFilterSelectedValues(condition)
       : condition?.kind === 'text'
         ? { q: condition.q }

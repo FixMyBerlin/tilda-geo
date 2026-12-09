@@ -69,6 +69,16 @@ export const roundToStep = (round: (value: number) => number, value: number, ste
 export const propertyFilterText = (value: unknown) =>
   value === null || value === undefined ? '' : String(value).trim()
 
+/** What separates the items of a list property like `"Berlin-Dresden; Spreeradweg"`. */
+export const PROPERTY_FILTER_LIST_SEPARATOR = ';'
+
+/** The items of a list property (see `propertyFilterText`): split at `;`, trimmed, none empty. */
+export const propertyFilterListItems = (text: string) =>
+  text
+    .split(PROPERTY_FILTER_LIST_SEPARATOR)
+    .map((item) => item.trim())
+    .filter((item) => item !== '')
+
 /** The checked values of a condition (none for a range or a text condition). */
 export const conditionValues = (condition: PropertyFilterCondition | undefined) => {
   const classified = condition === undefined ? undefined : classifyCondition(condition)

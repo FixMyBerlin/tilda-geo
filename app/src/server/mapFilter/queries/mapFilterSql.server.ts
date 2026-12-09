@@ -8,7 +8,10 @@ import {
 import { PROPERTY_FILTER_NUMBER_PATTERN } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
 import { Prisma } from '@/prisma/generated/client'
 
-const conditionSql = (condition: MapFilterCondition) => {
+/** Tables have no `list` tag (`mapFilterKeys.ts`): it is a kind of the static datasets only. */
+export type MapFilterTableCondition = Exclude<MapFilterCondition, { kind: 'list' }>
+
+const conditionSql = (condition: MapFilterTableCondition) => {
   const text = Prisma.sql`COALESCE(btrim(tags ->> ${condition.key}), '')`
   switch (condition.kind) {
     case 'values': {
@@ -31,5 +34,5 @@ const conditionSql = (condition: MapFilterCondition) => {
 }
 
 /** Tag names and values are parameters; nothing of the SQL text comes from the conditions. */
-export const mapFilterSqlWhere = (conditions: MapFilterCondition[]) =>
+export const mapFilterSqlWhere = (conditions: MapFilterTableCondition[]) =>
   conditions.length > 0 ? Prisma.join(conditions.map(conditionSql), ' AND ') : Prisma.sql`TRUE`

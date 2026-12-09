@@ -12,6 +12,8 @@ A filter belongs to a **data set**, a table of the processing (`bikelanes`, `par
 
 The map expression, the SQL of the counts (`server/mapFilter/`) and `mapFilterMatches` are built from the same checked conditions (`mapFilterConditions.ts`) and must select the same features. The tests only compare the map with `mapFilterMatches`. The SQL and `mapFilterMatches` trim a value, the map does not, and the map's `to-number` reads more as a number than the SQL number pattern (`"1e3"`); processing writes neither, so they agree on the data.
 
+A `list` tag ([what it is](../../../../../scripts/StaticDatasets/README.md#make-a-dataset-filterable)): MapLibre can neither split nor trim, so the map looks for `;<item>;` in `;<tag>;` with and without one space on either side of the item. Tables have no `list` tag, so the SQL has none.
+
 ## Limits
 
 - Below the zoom `interactivityConfiguration` sets for a table its tiles only hold the styling keys: the map shows the table unfiltered and the chip says from which zoom the filter applies.

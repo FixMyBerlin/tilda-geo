@@ -17,6 +17,7 @@ import { useMapFilterChips } from './useMapFilterChips'
 const kindHint = {
   enum: 'Werte',
   mixed: 'Werte',
+  list: 'Werte',
   number: 'Zahl',
   text: 'Text',
 } satisfies Record<MapFilterKey['kind'], string>

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   PROPERTY_FILTER_NUMBER_PATTERN,
+  PROPERTY_FILTER_LIST_SEPARATOR,
+  propertyFilterListItems,
   roundToStep,
   withoutFloatNoise,
 } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
@@ -17,10 +19,7 @@ const MAX_INTEGER_STEPS = 500
 
 const keyInputSchema = z.object({
   key: z.string(),
-  /**
-   * Default: `number` when every value is a number (also as a string like `"24.0"`), `enum` for
-   * up to 30 distinct values, else `text`
-   */
+  /** Default: `number`, `enum` or `text`, derived from the values; `list` only when set */
   kind: staticDatasetMapFilterKindSchema.optional(),
   /** `number` only: the ends and the step of the slider. Default: derived from the values */
   min: z.number().optional(),
@@ -89,6 +88,18 @@ const deriveRange = (
   return { min, max, step }
 }
 
+const compareText = (a: string, b: string) => a.localeCompare(b, 'de', { numeric: true })
+
+const listItems = (key: string) => (text: string) => {
+  const items = text.split(PROPERTY_FILTER_LIST_SEPARATOR)
+  if (items.some((item) => item.trim() !== '' && !/^ ?\S(.*\S)? ?$/.test(item))) {
+    throw new Error(
+      `mapFilter: "${key}" has the value "${text}". The map finds an item of a list only with at most one space next to "${PROPERTY_FILTER_LIST_SEPARATOR}": write it like "a; b".`,
+    )
+  }
+  return propertyFilterListItems(text)
+}
+
 type Feature = z.infer<typeof featureCollectionSchema>['features'][number]
 type MapFilterKey = StaticDatasetMapFilter['keys'][number]
 
@@ -122,10 +133,12 @@ const deriveKey = (
 
   switch (kind) {
     case 'enum':
+      return { key, kind, values: [...texts].sort(compareText) } satisfies MapFilterKey
+    case 'list':
       return {
         key,
         kind,
-        values: [...texts].sort((a, b) => a.localeCompare(b, 'de', { numeric: true })),
+        values: [...new Set([...texts].flatMap(listItems(key)))].sort(compareText),
       } satisfies MapFilterKey
     case 'text':
       return { key, kind } satisfies MapFilterKey
@@ -139,8 +152,8 @@ const deriveKey = (
 
 /**
  * Resolves the `mapFilter` of a dataset against the data file: for every listed property the
- * distinct values (`enum`) or the range (`number`), so the app needs nothing but the stored
- * result. A property no feature has throws: it is a typo in `meta.ts`.
+ * distinct values (`enum`), the distinct items (`list`) or the range (`number`), so the app needs
+ * nothing but the stored result. A property no feature has throws: it is a typo in `meta.ts`.
  */
 export const deriveMapFilter = (
   featureCollection: unknown,

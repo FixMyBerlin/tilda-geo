@@ -274,17 +274,27 @@
     {
       "key": "maxspeed:forward",
       "object_types": ["way"],
-      "description": "Used as directional maxspeed source for roads."
+      "description": "Used as directional maxspeed source for roads; a direction that is always slower gives the second speed (maxspeed_conditional, category direction)."
     },
     {
       "key": "maxspeed:backward",
       "object_types": ["way"],
-      "description": "Used as directional maxspeed source for roads."
+      "description": "Used as directional maxspeed source for roads; a direction that is always slower gives the second speed (maxspeed_conditional, category direction)."
     },
     {
       "key": "maxspeed:conditional",
       "object_types": ["way"],
-      "description": "Used to preserve conditional maxspeed information."
+      "description": "Used for the day speed on workdays and a second speed by night, on weekends, when wet or for some vehicles."
+    },
+    {
+      "key": "maxspeed:forward:conditional",
+      "object_types": ["way"],
+      "description": "Used like maxspeed:conditional, for one direction."
+    },
+    {
+      "key": "maxspeed:backward:conditional",
+      "object_types": ["way"],
+      "description": "Used like maxspeed:conditional, for one direction."
     },
     {
       "key": "maxspeed:type",

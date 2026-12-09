@@ -314,8 +314,10 @@ describe('roads_bikelanes_roads', function()
       local tags = rows.roads[1].tags
       assert.are.equal(tags.bikelane_left, 'missing')
       assert.are.equal(tags.bikelane_right, 'cyclewayOnHighway_advisory')
-      assert.are.equal(tags['osm_maxspeed:forward'], '50')
-      assert.are.equal(tags['osm_maxspeed:backward'], '30')
+      assert.are.equal(tags.maxspeed, 50)
+      assert.are.equal(tags.maxspeed_conditional, 30)
+      assert.are.equal(tags.maxspeed_conditional_category, 'direction')
+      assert.are.equal(tags.maxspeed_conditional_direction, 'backward')
     end)
 
     it('reverses the bike suitability line', function()

@@ -4,6 +4,13 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `roads`, `bikelanes`: `maxspeed` is the day speed on workdays, a second speed for nights, weekends, conditions and one direction
+
+- `maxspeed` is the speed on workdays (Mo–Fr) during the day. A `maxspeed:conditional` rule for that time now replaces it (`maxspeed_source=maxspeed_conditional_tag`): `maxspeed=50` + `30 @ (Mo-Fr 07:00-17:00)` gives `maxspeed=30`, before 50. `bikelanes.maxspeed`, `bikelanes.parent_maxspeed` and `routing` take this speed too.
+- New `roads.maxspeed_conditional` with `maxspeed_conditional_category` and `maxspeed_conditional_direction`: the second speed and when it applies (night, weekend, a condition, one direction). New `roads.maxspeed_details`: every speed that was read, e.g. `50;30 (Mo-Fr 07:00-17:00);backward 30 (wet)`.
+- Removed `roads.osm_maxspeed:conditional`, `osm_maxspeed:forward` and `osm_maxspeed:backward`. The `maxspeed_source` values `maxspeed:forward_tag` and `maxspeed:backward_tag` are now `maxspeed_forward_tag` and `maxspeed_backward_tag`. Unreadable conditional values go to `roads_bikelanes_errors`.
+- Rules, examples with OSM links, counts and known limits: [topics/roads_bikelanes/maxspeed/README.md](topics/roads_bikelanes/maxspeed/README.md).
+
 ### `todos_lines` (bikelanes): one line per way
 
 - `bikelanes` writes one `todos_lines` line per OSM way instead of one per side (`self`, `cycleway:left|right`, `sidewalk:left|right`). A MapRoulette task and a campaign count are per way; before, a way with the same todo on both sides showed up twice in a challenge when the sides differed in category or other todos.

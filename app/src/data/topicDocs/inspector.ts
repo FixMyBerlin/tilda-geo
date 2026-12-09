@@ -137,3 +137,25 @@ export const getDescriptionForInspectorTag = (
   }
   return sourceDescriptions.keys[tagKey]
 }
+
+/**
+ * A hint from the inspector translations, for static datasets that bring their own: the key
+ * `<sourceId>--<key>=<value>--description` (one value) wins over `<sourceId>--<key>--description`
+ * (the field). Only plain string messages count.
+ */
+export const getDescriptionFromInspectorTranslations = (
+  messages: Readonly<Record<string, unknown>>,
+  sourceId: string,
+  tagKey: string,
+  tagValue: InspectorTagValue,
+) => {
+  const valueKey = getInspectorValueTranslationKey(sourceId, tagKey, tagValue)
+  for (const key of [
+    valueKey && `${valueKey}--description`,
+    `${sourceId}--${tagKey}--description`,
+  ]) {
+    const message = key ? messages[key] : undefined
+    if (typeof message === 'string' && message) return message
+  }
+  return undefined
+}

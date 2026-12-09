@@ -4513,8 +4513,10 @@ const data = {
         type: 'string',
         format: {
           maxspeed_tag: 'In OSM erfasst',
-          'maxspeed:forward_tag': 'In OSM erfasst, nur in Linienrichtung',
-          'maxspeed:backward_tag': 'In OSM erfasst, nur gegen die Linienrichtung',
+          maxspeed_forward_tag: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
+          maxspeed_backward_tag: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+          maxspeed_conditional_tag:
+            'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
           urban_rural: 'Regelgeschwindigkeit innerorts oder außerorts',
           zone: 'Zone oder Bereich mit festem Tempo, z. B. Tempo-30-Zone, Fahrradstraße, verkehrsberuhigter Bereich',
           inferred_from_bicycle_road: 'Fahrradstraße (30 km/h)',
@@ -4531,9 +4533,37 @@ const data = {
           low: 'Niedrig',
         },
       },
-      'osm_maxspeed:backward': 'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-      'osm_maxspeed:forward': 'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
-      'osm_maxspeed:conditional': 'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
+      maxspeed_conditional: {
+        name: 'Zweite Höchstgeschwindigkeit',
+        type: 'number',
+        suffix: 'km/h',
+      },
+      maxspeed_conditional_category: {
+        name: 'Wann die zweite Höchstgeschwindigkeit gilt',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          night: 'Nachts',
+          night_and_weekend: 'Nachts und am Wochenende',
+          weekend: 'Am Wochenende',
+          day: 'Werktags zu bestimmten Zeiten am Tag',
+          direction: 'Dauerhaft in einer Fahrtrichtung',
+          weather: 'Bei Nässe oder Schnee',
+          vehicle: 'Für bestimmte Fahrzeuge',
+          other: 'Unter einer anderen Bedingung',
+          invalid: 'Nicht lesbar',
+        },
+      },
+      maxspeed_conditional_direction: {
+        name: 'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          forward: 'In Linienrichtung',
+          backward: 'Gegen die Linienrichtung',
+        },
+      },
+      maxspeed_details: 'Alle Höchstgeschwindigkeiten',
       lit: {
         name: 'Beleuchtung',
         condition: 'contains',
