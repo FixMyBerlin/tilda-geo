@@ -4,6 +4,12 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `parkings` (and all parking tables with `condition_category`): `;` between the rules of a condition stays
+
+- Inside the brackets of `condition_category`, a `;` stays a `;` as in OSM; before, it became `, `. After a `;` a new rule starts that replaces the days before it, a `,` adds to the rule before ([opening_hours specification](https://wiki.openstreetmap.org/wiki/Key:opening_hours/specification#explain:time_domain)). Example `parking:right:restriction:conditional=no_stopping @ (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`: now `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)` (Tuesday 9–12), before `no_stopping (Mo-Fr 12:00-14:00, Tu 09:00-12:00)` (read as Tuesday 9–14).
+- The classes are still separated by `;`. Readers split only outside of brackets, as `condition_category_primary` and the inspector do; a plain split at `;` now cuts conditions apart.
+- Most changed values are times that processing writes itself (days with different times, e.g. `Mo-Fr 07:00-09:00; Sa 08:00-12:00`). Their days do not overlap, so only the text changes. Berlin: about 16,100 of 150,950 parkings.
+
 ### `roads`, `bikelanes`: `maxspeed` is the day speed on workdays, a second speed for nights, weekends, conditions and one direction
 
 - `maxspeed` is the speed on workdays (Mo–Fr) during the day. A `maxspeed:conditional` rule for that time now replaces it (`maxspeed_source=maxspeed_conditional_tag`): `maxspeed=50` + `30 @ (Mo-Fr 07:00-17:00)` gives `maxspeed=30`, before 50. `bikelanes.maxspeed`, `bikelanes.parent_maxspeed` and `routing` take this speed too.

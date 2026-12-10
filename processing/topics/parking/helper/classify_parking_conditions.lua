@@ -621,14 +621,11 @@ local function classify(tags, default_category)
     end
   end
 
-  -- Replace semicolons/separators in conditions by commas, to ensure separability of classes
-  -- and ensure that each comma is followed by a whitespace for consistency and better readability
-  local sep = ','
-  if sep == SEPARATOR then
-    sep = ';'
-  end
+  -- A `;` inside the brackets stays: it starts a new rule of the condition (`Mo-Fr 07:00-18:00; Th 07:00-20:00`),
+  -- a `,` adds to the rule before. Readers split the classes at `;` outside of brackets.
+  -- Each `,` and `;` is followed by one whitespace for consistency and better readability.
   for i, class in ipairs(condition_class) do
-    local s = string.gsub(class, SEPARATOR, sep)
+    local s = string.gsub(class, '%s*;%s*', '; ')
     condition_class[i] = string.gsub(s, ',%s*', ', ')
   end
 

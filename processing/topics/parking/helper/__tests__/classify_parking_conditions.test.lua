@@ -14,6 +14,16 @@ describe('classify_parking_conditions', function()
     assert.are.equal(result.condition_category, 'mixed')
   end)
 
+  it('keeps the `;` between the rules of a condition', function()
+    local tags = { fee = 'yes', ['fee:conditional'] = 'no @ (Mo-Fr 18:00-24:00;Sa,Su 00:00-24:00)' }
+    local result = classify_parking_conditions(tags, 'assumed_free')
+    assert.are.equal('paid (Mo-Fr 00:00-18:00)', result.condition_category)
+
+    tags = { restriction = 'no_stopping', ['restriction:conditional'] = 'no_stopping @ (Mo-Fr 07:00-18:00; Th 07:00-20:00)' }
+    result = classify_parking_conditions(tags, 'assumed_free')
+    assert.are.equal('no_stopping (Mo-Fr 07:00-18:00; Th 07:00-20:00)', result.condition_category)
+  end)
+
   it('creates residents condition_category for private access with zone', function()
     local tags = { access = 'private', zone = 'residential' }
     local result = classify_parking_conditions(tags, 'assumed_free')
