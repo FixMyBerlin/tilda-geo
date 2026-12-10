@@ -15,6 +15,8 @@ type Props = {
 /**
  * The row at the top left of the map: the button of the categories, then the map filter, which
  * belongs to the data like the categories do. Its chips wrap before the search on the right.
+ * The row spans the map up to the search, so only its buttons take clicks: the mode toolbar at
+ * the map center and the map itself stay usable below it.
  */
 export const LayerControlsTopRow = ({ children, className }: Props) => (
   <motion.div
@@ -23,7 +25,7 @@ export const LayerControlsTopRow = ({ children, className }: Props) => (
     exit={{ opacity: 0, transition: { duration: 0.08 } }}
     transition={{ duration: 0.15 }}
     className={twJoin(
-      'absolute top-(--map-overlay-inset) z-30 flex items-start gap-2 *:shrink-0',
+      'pointer-events-none absolute top-(--map-overlay-inset) z-30 flex items-start gap-2 *:pointer-events-auto *:shrink-0',
       className,
       mapOverlayLeftOfTopRightControlsClassName,
     )}
