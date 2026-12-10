@@ -37,20 +37,14 @@ import {
 } from '@/shared/regionen/spaceFinderScoreMode.const'
 import { getLayerHighlightId } from '../utils/layerHighlight'
 import { LayerHighlight } from './LayerHighlight'
+import {
+  CANDIDATE_LIST_ITEM_ID_PREFIX,
+  type HexagonGrid,
+  spaceFinderHexagonsLayerIds,
+  spaceFinderHexagonsSourceIds,
+  spaceFinderHexagonsSourceLayer,
+} from './spaceFinderLayers.const'
 
-type HexagonGrid = 'coarse' | 'fine'
-
-// One source per grid, each pinned to its H3 resolution with `res` (see
-// spaceFinderHexagonResolution.ts). Around the switch both are drawn: one grid colored, the other
-// only as fading outlines.
-export const spaceFinderHexagonsSourceIds: Record<HexagonGrid, string> = {
-  coarse: 'space-finder-hexagons-coarse-source',
-  fine: 'space-finder-hexagons-fine-source',
-}
-export const spaceFinderHexagonsLayerIds: Record<HexagonGrid, string> = {
-  coarse: 'space-finder-hexagons-coarse',
-  fine: 'space-finder-hexagons-fine',
-}
 const hexagonGridResolution = { coarse: '11', fine: '13' } as const
 /**
  * Two invisible anchor layers, mounted on the first render (with or without a `runId`) and
@@ -70,8 +64,6 @@ const hexagonGridResolution = { coarse: '11', fine: '13' } as const
  */
 const spaceFinderOverlayFloorLayerId = 'space-finder-overlay-floor'
 const spaceFinderOverlayCeilingLayerId = 'space-finder-overlay-ceiling'
-/** MVT layer name of the `space_finder_hexagons` tile function (see registerSpaceFinderFunctions.server.ts). */
-export const spaceFinderHexagonsSourceLayer = 'space_finder_hexagons'
 /**
  * Separate point layer with the hexagon center, each hexagon contained in exactly one
  * tile (see registerSpaceFinderFunctions.server.ts). The fill layer
@@ -403,10 +395,6 @@ const UserObstaclesLayer = () => {
 //
 // The candidate clicked in the list (`focusedH3Id`) and the one hovered there also get
 // a fill and a thicker outline, even when the tool is off.
-const CANDIDATE_LIST_ITEM_ID_PREFIX = 'spaceFinder-candidate-'
-export const spaceFinderCandidateListItemId = (h3Id: string) =>
-  `${CANDIDATE_LIST_ITEM_ID_PREFIX}${h3Id}`
-
 const CandidateHighlightLayer = ({ runKey }: { runKey: string | null }) => {
   const selectActive = useSpaceFinderCandidateSelectActive()
   const candidates = useSpaceFinderCandidates(runKey)

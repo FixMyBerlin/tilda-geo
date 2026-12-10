@@ -10,7 +10,7 @@ import type {
   MapStyleDataEvent,
   MapStyleImageMissingEvent,
 } from 'maplibre-gl'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type {
   MapGeoJSONFeature,
   MapLayerMouseEvent,
@@ -45,7 +45,6 @@ import {
 } from '@/components/shared/utils/playwright'
 import { mapStyleUrl } from '@/server/api/map-style/mapStyleUrl.const'
 import { SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
-import { getSpaceFinderHexagonGeomFn } from '@/server/space-finder/space-finder.functions'
 import { CalculatorMap } from '../modes/calculator/CalculatorMap'
 import { useCalculatorDraw } from '../modes/calculator/drawing/useCalculatorDraw'
 import { useModeListActions } from '../modes/mode-list-store'
@@ -56,7 +55,6 @@ import { useNotesComposeActive } from '../modes/notes/useNotesComposeActive'
 import { ReviewMapDrawing } from '../modes/reviewLists/drawing/ReviewMapDrawing'
 import { useReviewDraw } from '../modes/reviewLists/drawing/useReviewDraw'
 import { useReviewDrawActive } from '../modes/reviewLists/useReviewDrawActive'
-import { SpaceFinderMapDrawing } from '../modes/spaceFinder/drawing/SpaceFinderMapDrawing'
 import { useSpaceFinderDraw } from '../modes/spaceFinder/drawing/useSpaceFinderDraw'
 import {
   isActiveHexagonGrid,
@@ -76,16 +74,15 @@ import { AllLayers } from './SourcesAndLayers/AllLayers'
 import { AllSources } from './SourcesAndLayers/AllSources'
 import { MAPTERHORN_DEM_SOURCE_ID } from './SourcesAndLayers/mapterhornDem'
 import { SourcesLayersReviewEntries } from './SourcesAndLayers/SourcesLayersReviewEntries'
-import {
-  spaceFinderHexagonsSourceLayer,
-  SourcesLayersSpaceFinder,
-} from './SourcesAndLayers/SourcesLayersSpaceFinder'
+import { spaceFinderHexagonsSourceLayer } from './SourcesAndLayers/spaceFinderLayers.const'
 import { TerrainProfileHoverMarkerLayer } from './SourcesAndLayers/TerrainProfileHoverMarkerLayer'
 import { UpdateFeatureState } from './UpdateFeatureState'
 import { MASK_INTERACTIVE_LAYER_IDS } from './utils/maskLayerUtils'
 import { partitionClickedFeatures } from './utils/partitionClickedFeatures'
 import { safeSetFeatureState } from './utils/safeSetFeatureState'
 import { useInteractiveLayers } from './utils/useInteractiveLayers'
+
+const SpaceFinderMap = lazy(() => import('../modes/spaceFinder/SpaceFinderMap'))
 
 // On lower zoom level, our source data is stripped down to only styling data
 // We do not show those features in our Inspector, which would show wrong data
@@ -204,7 +201,10 @@ export const RegionMap = () => {
         })
         // The tile geometry is clipped at tile borders; replace it with the full hexagon.
         if (added) {
-          getSpaceFinderHexagonGeomFn({ data: { runId, h3Id: candidateId } })
+          import('@/server/space-finder/space-finder.functions')
+            .then(({ getSpaceFinderHexagonGeomFn }) =>
+              getSpaceFinderHexagonGeomFn({ data: { runId, h3Id: candidateId } }),
+            )
             .then((geometry) => setCandidateGeometry(runKey, candidateId, geometry))
             .catch((error) => console.error('Candidate geometry not loaded', error))
         }
@@ -461,10 +461,9 @@ export const RegionMap = () => {
       <SearchResultLayers />
       <NotesNewRelatedGeometry />
       {currentMode.isSpaceFinder && (
-        <>
-          <SourcesLayersSpaceFinder />
-          <SpaceFinderMapDrawing />
-        </>
+        <Suspense>
+          <SpaceFinderMap />
+        </Suspense>
       )}
       {/* Last in tree + moveLayer: stay above remounted highlights. Do not use this layer as beforeId. */}
       <TerrainProfileHoverMarkerLayer />

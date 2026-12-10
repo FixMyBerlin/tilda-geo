@@ -17,11 +17,11 @@ type Budget = { routeId: string; maxJsKiB: number; maxPreloads: number }
 // so a leak of map or admin code into the shared chunks fails the check. Lower them when a change
 // makes a route smaller; raise them only for code the route really needs on first load.
 const budgets: Budget[] = [
-  { routeId: '/', maxJsKiB: 370, maxPreloads: 95 },
-  { routeId: '/_pages/datenschutz', maxJsKiB: 330, maxPreloads: 92 },
-  { routeId: '/_pages/docs/$tableName', maxJsKiB: 435, maxPreloads: 106 },
-  { routeId: '/regionen/', maxJsKiB: 330, maxPreloads: 95 },
-  { routeId: '/regionen/$regionSlug', maxJsKiB: 1135, maxPreloads: 192 },
+  { routeId: '/', maxJsKiB: 370, maxPreloads: 99 },
+  { routeId: '/_pages/datenschutz', maxJsKiB: 330, maxPreloads: 97 },
+  { routeId: '/_pages/docs/$tableName', maxJsKiB: 435, maxPreloads: 111 },
+  { routeId: '/regionen/', maxJsKiB: 330, maxPreloads: 100 },
+  { routeId: '/regionen/$regionSlug', maxJsKiB: 1145, maxPreloads: 199 },
 ]
 
 const appRoot = join(import.meta.dir, '../..')

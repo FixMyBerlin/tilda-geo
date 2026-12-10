@@ -1,14 +1,19 @@
+import { lazy, Suspense } from 'react'
 import type { StoreFeaturesInspector } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapState'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
-import { spaceFinderHexagonsSourceIds } from '../Map/SourcesAndLayers/SourcesLayersSpaceFinder'
+import { spaceFinderHexagonsSourceIds } from '../Map/SourcesAndLayers/spaceFinderLayers.const'
 import { SelectedFeatureTerrainProfilePanel } from '../terrainProfile/ui/SelectedFeatureTerrainProfilePanel'
 import { createInspectorFeatureKey } from '../utils/sourceKeyUtils/createInspectorFeatureKey'
 import { parseSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
-import { InspectorFeatureSpaceFinderHexagon } from './InspectorFeatureSpaceFinderHexagon'
 import { InspectorFeatureStaticDataset } from './InspectorFeatureStaticDataset'
 import { InspectorFeatureTilda } from './InspectorFeatureTilda'
 import { InspectorHints } from './InspectorHints'
 import { ToolsMissingTranslations } from './Tools/ToolsMissingTranslations'
+
+// Only Flächenfinder results show these, so the other region pages do not load its code.
+const InspectorFeatureSpaceFinderHexagon = lazy(
+  () => import('./InspectorFeatureSpaceFinderHexagon'),
+)
 
 export type InspectorFeatureProperty = NonNullable<GeoJSON.GeoJsonProperties>
 
@@ -34,7 +39,9 @@ export const Inspector = ({ features }: Props) => {
         const content = Object.values(spaceFinderHexagonsSourceIds).includes(
           String(inspectObject.source),
         ) ? (
-          <InspectorFeatureSpaceFinderHexagon feature={inspectObject} />
+          <Suspense>
+            <InspectorFeatureSpaceFinderHexagon feature={inspectObject} />
+          </Suspense>
         ) : regionDatasets.some(
             (d) => d.id === parseSourceKeyStaticDatasets(sourceKey).sourceId,
           ) ? (

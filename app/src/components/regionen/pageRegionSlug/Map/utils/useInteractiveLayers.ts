@@ -19,7 +19,7 @@ import { reviewEntriesInteractiveLayerIds } from '../SourcesAndLayers/reviewEntr
 import { internalNotesLayerId } from '../SourcesAndLayers/SourcesLayersInternalNotes'
 import { osmNotesLayerId } from '../SourcesAndLayers/SourcesLayersOsmNotes'
 import { qaLayerId } from '../SourcesAndLayers/SourcesLayersQa'
-import { spaceFinderHexagonsLayerIds } from '../SourcesAndLayers/SourcesLayersSpaceFinder'
+import { spaceFinderHexagonsLayerIds } from '../SourcesAndLayers/spaceFinderLayers.const'
 import { MASK_INTERACTIVE_LAYER_IDS } from './maskLayerUtils'
 
 type Props = { categories: MapDataCategoryConfig[] | undefined }

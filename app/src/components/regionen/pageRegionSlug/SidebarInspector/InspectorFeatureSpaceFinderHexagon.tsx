@@ -204,7 +204,7 @@ const versiegelungHint = (pct: unknown) =>
     ? `Versiegelter Anteil: ${Math.round(pct)} %`
     : undefined
 
-export const InspectorFeatureSpaceFinderHexagon = ({ feature }: Props) => {
+export default function InspectorFeatureSpaceFinderHexagon({ feature }: Props) {
   const { spaceFinderMode } = useSpaceFinderModeParam()
   const minAreaDraft = useSpaceFinderMinAreaDraft()
   const { runId, variant } = useSpaceFinderSelection()
