@@ -158,12 +158,12 @@
       "description": "Internal atlas API key."
     },
     {
-      "name": "MAPROULETTE_API_KEY",
-      "sourceEnv": "SECRET_MAPROULETTE_API_KEY",
+      "name": "MAPROULETTE_TOKEN",
+      "sourceEnv": "SECRET_MAPROULETTE_TOKEN",
       "required": true,
       "sensitive": true,
-      "githubSource": "secrets.MAPROULETTE_API_KEY",
-      "description": "MapRoulette API key."
+      "githubSource": "secrets.MAPROULETTE_TOKEN",
+      "description": "MapRoulette personal access token (scope `challenges:write`)."
     },
     {
       "name": "BREVO_API_KEY",
