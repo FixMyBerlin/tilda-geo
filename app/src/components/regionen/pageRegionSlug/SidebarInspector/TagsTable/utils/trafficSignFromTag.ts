@@ -13,9 +13,9 @@ export type TrafficSignDisplayItem = {
 function signToDisplayItem(sign: SignStateType) {
   return {
     key: sign.osmValuePart,
-    recognized: sign.recodgnizedSign,
+    recognized: sign.recognized,
     label: sign.descriptiveName ?? sign.osmValuePart,
-    svgName: sign.recodgnizedSign ? sign.svgName : null,
+    svgName: sign.recognized ? sign.svgName : null,
   } satisfies TrafficSignDisplayItem
 }
 

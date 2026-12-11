@@ -32,12 +32,20 @@ local function attach_supplementary_signs(traffic_sign)
   return attached
 end
 
---- sanitize a traffic sign value by stripping whitespaces and empty signs, attaching supplementary signs
---- and sanitizing the string
+--- The country prefix is written once, at the start: `DE:239;DE:240` → `DE:239;240`.
+---@param traffic_sign string
+---@return string
+local function strip_repeated_prefix(traffic_sign)
+  local stripped = string.gsub(traffic_sign, '([;,])DE:', '%1')
+  return stripped
+end
+
+--- sanitize a traffic sign value by stripping whitespaces and empty signs, attaching supplementary signs,
+--- writing the country prefix once and sanitizing the string
 ---@param value string
 ---@return string|nil
 local function sanitize_value(value)
-  return sanitize_string(attach_supplementary_signs(strip_empty_signs(strip_whitespaces(value))))
+  return sanitize_string(strip_repeated_prefix(attach_supplementary_signs(strip_empty_signs(strip_whitespaces(value)))))
 end
 
 local SUBSTITUTIONS = {

@@ -4,11 +4,11 @@ import invariant from 'tiny-invariant'
 import { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
 import { mapillaryUrl } from '@/components/regionen/pageRegionSlug/SidebarInspector/Tools/osmUrls/osmUrls'
 import { pointFromGeometry } from '@/components/regionen/pageRegionSlug/SidebarInspector/Tools/osmUrls/pointFromGeometry'
-import type { TodoId } from '@/data/processingTypes/todoId.generated.const'
 import { campaigns } from '@/data/radinfra-de/campaigns'
 
 type Props = {
-  projectKey: TodoId
+  /** Campaign id; its `taskTemplate` is the text */
+  projectKey: string
   osmTypeIdString: string
   /** `bikelane.category` or `roads.road` */
   kind: string
@@ -61,7 +61,7 @@ export const buildTaskInstructions = ({ projectKey, osmTypeIdString, kind, geome
   // REMINDER: This is not the full text. This just what is added to MR with `{task_markdown}`
   //           Some other parts are added by the default instructions when we create/update the challenge.
   //           This is done because we need to use Mustache tags for some features which cannot be part of this string.
-  const campaign = campaigns.find((c) => c.id === (projectKey as string))
+  const campaign = campaigns.find((c) => c.id === projectKey)
 
   let text = campaign?.taskTemplate || ''
   replacements.forEach((value, key) => {

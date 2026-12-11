@@ -3,6 +3,7 @@ import { type TodoId, todoIds } from '@/data/processingTypes/todoId.generated.co
 import { campaigns } from '@/data/radinfra-de/campaigns'
 import { maprouletteChallengeUrl } from '@/scripts/MaprouletteCreate/utils/maprouletteChallengeUrl'
 import { campaignTaskFeatures, toNdjson } from './campaignTaskFeatures.server'
+import { loadTagFixTaskFeatures, tagFixTodoId } from './tagFixes.server'
 import { uploadChallengeTasks } from './uploadChallengeTasks'
 
 const logPrefix = '[MaprouletteRebuild]'
@@ -18,7 +19,10 @@ export async function rebuildCampaignTasks(token: string) {
 
   for (const campaign of campaigns) {
     const challenge = campaign.maprouletteChallenge
-    if (challenge.enabled === false || !challenge.id || !isTodoId(campaign.id)) {
+    // A tag fix campaign takes its tasks from the todo of its rule
+    const todoId =
+      challenge.enabled && challenge.tagFix ? tagFixTodoId(challenge.tagFix) : campaign.id
+    if (challenge.enabled === false || !challenge.id || !isTodoId(todoId)) {
       console.log('\t', logPrefix, styleText('white', '↷ SKIP'), campaign.id)
       continue
     }
@@ -32,7 +36,10 @@ export async function rebuildCampaignTasks(token: string) {
 
     let ndjson: string
     try {
-      const features = await campaignTaskFeatures(campaign.id)
+      const allFeatures = await campaignTaskFeatures(campaign.id, todoId)
+      const features = challenge.tagFix
+        ? await loadTagFixTaskFeatures(challenge.tagFix, allFeatures)
+        : allFeatures
       // An empty upload would close every open task of the challenge
       if (features.length === 0) throw new Error(`No tasks for ${campaign.id}`)
       ndjson = toNdjson(features)

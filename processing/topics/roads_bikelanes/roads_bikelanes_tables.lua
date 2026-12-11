@@ -139,6 +139,20 @@ local todo_lines_table = osm2pgsql.define_table({
   }
 })
 
+-- Internal (leading `_`, not in tiles or exports): raw `traffic_sign*` values of the
+-- `malformed_traffic_sign` todos, see `bikelanes/raw_traffic_signs.lua`.
+local todo_traffic_sign_raw_table = osm2pgsql.define_table({
+  name = '_todos_lines_traffic_sign_raw',
+  ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },
+  columns = {
+    { column = 'id', type = 'text', not_null = true },
+    { column = 'tags', type = 'jsonb', not_null = true },
+  },
+  indexes = {
+    { column = { 'id' }, method = 'btree', unique = true },
+  }
+})
+
 
 local highway_areas_table = osm2pgsql.define_table({
   name = 'highwayAreas',
@@ -163,6 +177,7 @@ local highway_areas_table = osm2pgsql.define_table({
 ---@field bikelanes_presence_table Osm2pgsqlTable
 ---@field bike_suitability_table Osm2pgsqlTable
 ---@field todo_lines_table Osm2pgsqlTable
+---@field todo_traffic_sign_raw_table Osm2pgsqlTable
 ---@field highway_areas_table Osm2pgsqlTable
 
 ---@type RoadsBikelanesTables
@@ -174,5 +189,6 @@ return {
   bike_suitability_table = bike_suitability_table,
   routing_infra_table = routing_infra_table,
   todo_lines_table = todo_lines_table,
+  todo_traffic_sign_raw_table = todo_traffic_sign_raw_table,
   highway_areas_table = highway_areas_table,
 }

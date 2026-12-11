@@ -4,6 +4,11 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `traffic_sign`: country prefix written once
+
+- A repeated country prefix after `;` or `,` is removed: `DE:239;DE:240` → `DE:239;240`, `DE:331.1,DE:327` → `DE:331.1,327`. Ways with such a value (OSM data of 2026-10-27, all ways with `traffic_sign*`, not only bikelanes): Germany 30,907, Berlin 114.
+- Bikelanes with such a value now get the todo `malformed_traffic_sign`.
+
 ### All tables written by Lua: no rows without geometry
 
 - A way or relation at the edge of the extract whose nodes or members are missing has no geometry. It is no longer written; before, it got a row with `geom` `NULL`. Germany: e.g. 26 `roads`, 6 `bikelanes`, 4 `todos_lines`, 154 `bikeroutes`, 977 `poiClassification`, 2153 `boundaryLabels`.

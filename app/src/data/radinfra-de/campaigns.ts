@@ -6,6 +6,7 @@ import { currentness_too_old__mapillary } from './campaigns/currentness_too_old_
 import { deprecated_cycleway_shared } from './campaigns/deprecated_cycleway_shared'
 import { malformed_traffic_sign } from './campaigns/malformed_traffic_sign'
 import { malformed_traffic_sign__mapillary } from './campaigns/malformed_traffic_sign__mapillary'
+import { malformed_traffic_sign__tag_fix } from './campaigns/malformed_traffic_sign__tag_fix'
 import { missing_access_tag_240 } from './campaigns/missing_access_tag_240'
 import { missing_access_tag_bicycle_road } from './campaigns/missing_access_tag_bicycle_road'
 import { missing_oneway } from './campaigns/missing_oneway'
@@ -42,6 +43,7 @@ const rawCampaigns = [
   currentness_too_old,
   deprecated_cycleway_shared,
   malformed_traffic_sign__mapillary,
+  malformed_traffic_sign__tag_fix,
   malformed_traffic_sign,
   missing_access_tag_240,
   missing_access_tag_bicycle_road,

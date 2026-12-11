@@ -46,8 +46,8 @@ describe('sanitize_traffic_sign', function()
     assert.are.same(sanitize_traffic_sign('DE:244.1;,1020-30'), 'DE:244.1,1020-30')
   end)
 
-  it('removes empty signs `DE:240;;DE:250,` to `DE:240;DE:250`', function()
-    assert.are.same(sanitize_traffic_sign('DE:240;;DE:250,'), 'DE:240;DE:250')
+  it('removes empty signs `DE:240;;DE:250,` to `DE:240;250`', function()
+    assert.are.same(sanitize_traffic_sign('DE:240;;DE:250,'), 'DE:240;250')
   end)
 
   it('removes empty signs after cleaning spaces `DE:240; ,1022-10` to `DE:240,1022-10`', function()
@@ -62,12 +62,20 @@ describe('sanitize_traffic_sign', function()
     assert.are.same(sanitize_traffic_sign('DE:260;DE:1020-30;DE:1026-36'), 'DE:260,1020-30,1026-36')
   end)
 
-  it('keeps several main signs `DE:274[30];DE:276`', function()
-    assert.are.same(sanitize_traffic_sign('DE:274[30];DE:276'), 'DE:274[30];DE:276')
+  it('keeps several main signs and writes the prefix once `DE:274[30];DE:276` to `DE:274[30];276`', function()
+    assert.are.same(sanitize_traffic_sign('DE:274[30];DE:276'), 'DE:274[30];276')
   end)
 
-  it('keeps numbers that only start like a supplementary sign `DE:250;DE:10000`', function()
-    assert.are.same(sanitize_traffic_sign('DE:250;DE:10000'), 'DE:250;DE:10000')
+  it('keeps numbers that only start like a supplementary sign `DE:250;DE:10000` to `DE:250;10000`', function()
+    assert.are.same(sanitize_traffic_sign('DE:250;DE:10000'), 'DE:250;10000')
+  end)
+
+  it('writes the prefix once `DE:239;DE:240,DE:1020-30` to `DE:239;240,1020-30`', function()
+    assert.are.same(sanitize_traffic_sign('DE:239;DE:240,DE:1020-30'), 'DE:239;240,1020-30')
+  end)
+
+  it('writes the prefix once after fixing it `DE.239;DE:240` to `DE:239;240`', function()
+    assert.are.same(sanitize_traffic_sign('DE.239;DE:240'), 'DE:239;240')
   end)
 
   -- Allow

@@ -61,6 +61,7 @@
 ---@field cycleways table[]
 ---@field cycleway_presence CyclewayPresence|nil
 ---@field access AccessDecision in which tables the way is, see `roads_bikelanes/helper/access_restriction.lua`
+---@field raw_traffic_sign_tags table<string, string>|nil untransformed `traffic_sign*` values, internal only
 
 ---@alias SideKey 'left'|'right'|'self'
 ---@alias SideFilter fun(tags: OsmTags): boolean

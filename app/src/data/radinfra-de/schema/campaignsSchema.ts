@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { maprouletteTagFixIds } from '../tagFix/maprouletteTagFixIds.const'
 import { campaignCategories } from './utils/campaignCategorySelect'
 import { recommendedActions } from './utils/recommendedActionSelect'
 import { visibilityOptions } from './utils/visibilitySelect'
@@ -20,6 +21,10 @@ const MaprouletteEnabled = z.object({
   // The results are ordered by length, shorter ways are cut of first.
   // This field is used to show a notice to users so they know this is likely to happen.
   resultsLimited: z.boolean(),
+  // Tag fix campaign: its challenge gets only the ways of the rule's todo that have a safe suggestion,
+  // each with the tag fix (cooperative work). MapRoulette API v3 cannot mix tasks with and without one yet.
+  // The rules are in `@/server/maproulette/tagFixes.server.ts`.
+  tagFix: z.enum(maprouletteTagFixIds).optional(),
 })
 const MaprouletteDisabled = z.object({ enabled: z.literal(false) })
 

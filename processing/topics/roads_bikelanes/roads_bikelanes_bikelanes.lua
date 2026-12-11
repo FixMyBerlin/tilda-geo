@@ -8,6 +8,7 @@ local reverse_linestring = require('topics.roads_bikelanes.routing_infra.reverse
 local pseudo_route_relations = require('topics.roads_bikelanes.route_relations.pseudo_route_relations')
 local LOG_ERROR = require('topics.roads_bikelanes.roads_bikelanes_errors')
 local merge_side_todos = require('topics.roads_bikelanes.bikelanes.merge_side_todos')
+local RAW_TRAFFIC_SIGNS = require('topics.roads_bikelanes.bikelanes.raw_traffic_signs')
 
 local bikelanes_table = roads_bikelanes_tables.bikelanes_table
 local bikelanes_presence_table = roads_bikelanes_tables.bikelanes_presence_table
@@ -71,6 +72,8 @@ local function roads_bikelanes_bikelanes(context)
         geom = geom,
         minzoom = bikelane_generalization(object_tags, result_tags)
       })
+
+      RAW_TRAFFIC_SIGNS.insert(cycleway, context.raw_traffic_sign_tags)
     end
   end
 
