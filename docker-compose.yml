@@ -127,6 +127,14 @@ services:
     configs:
       - source: martin_conf
         target: /config.yaml
+    # The image's own check; `start_period` because table discovery after a restart can take minutes,
+    # and Traefik drops the cacheless route while the container is unhealthy.
+    healthcheck:
+      test: ['CMD', '/usr/local/bin/martin', 'health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
     depends_on:
       db:
         condition: service_healthy
