@@ -43,24 +43,32 @@ export async function campaignTaskFeatures(campaignId: TodoId) {
       geometry: LineString
     }[]
   >`
-    SELECT
-      todos_lines.osm_type as osm_type,
-      todos_lines.osm_id as osm_id,
-      todos_lines.id as id,
-      todos_lines.tags->>${campaignId} as priority,
-      todos_lines.meta->'category' AS kind,
-      ST_AsGeoJSON(
-        ST_Transform(
-          -- Simplify before the transform: the tolerance is in the units of geom (EPSG:3857, about meters); in EPSG:4326 0.75 degrees would reduce most ways to their two ends
-          ST_SimplifyPreserveTopology(todos_lines.geom, 0.75),
-          4326
-        ),
-        6
-      )::jsonb AS geometry
-    FROM public.todos_lines as todos_lines
-    WHERE todos_lines.tags ? ${campaignId}
-    ORDER BY todos_lines.length DESC
-    LIMIT ${MAX_TASKS};
+    SELECT osm_type, osm_id, id, priority, kind, ST_AsGeoJSON(geom, 6)::jsonb AS geometry
+    FROM (
+      SELECT
+        todos_lines.osm_type as osm_type,
+        todos_lines.osm_id as osm_id,
+        todos_lines.id as id,
+        todos_lines.tags->>${campaignId} as priority,
+        todos_lines.meta->'category' AS kind,
+        todos_lines.length as length,
+        ST_SnapToGrid(
+          ST_Transform(
+            -- Simplify before the transform: the tolerance is in the units of geom (EPSG:3857, about meters); in EPSG:4326 0.75 degrees would reduce most ways to their two ends
+            ST_SimplifyPreserveTopology(todos_lines.geom, 0.75),
+            4326
+          ),
+          -- The precision of the GeoJSON below
+          0.000001
+        ) AS geom
+      FROM public.todos_lines as todos_lines
+      WHERE todos_lines.tags ? ${campaignId}
+      ORDER BY todos_lines.length DESC
+      LIMIT ${MAX_TASKS}
+    ) AS lines
+    -- MapRoulette rejects the whole upload for one line with less than two distinct points, e.g. a way of 2 cm
+    WHERE ST_NPoints(ST_RemoveRepeatedPoints(geom)) >= 2
+    ORDER BY length DESC;
   `
 
   const ids = new Set<string>()
