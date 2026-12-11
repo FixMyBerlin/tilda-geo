@@ -56,12 +56,12 @@ describe('is_unusual_width', function()
 
     it('is written for roads', function()
       local todos = road_todo_tags({ highway = 'residential', width = '-1' })
-      assert.are.equal(todos.unusual_width, 'prio2')
+      assert.are.equal(todos.unusual_width, 2)
     end)
 
     it('has priority 1 with mapillary coverage', function()
       local todos = road_todo_tags({ highway = 'residential', width = '250', mapillary_coverage = 'regular' })
-      assert.are.equal(todos.unusual_width, 'prio1')
+      assert.are.equal(todos.unusual_width, 1)
     end)
 
     it('is left to bikelanes when the self row has it', function()
@@ -73,7 +73,7 @@ describe('is_unusual_width', function()
     it('stays on the road when the self row does not have it', function()
       local object_tags = { highway = 'residential', width = '0' }
       local todos = to_todo_tags(collect_todos(road_todos, object_tags, { _self_bikelane_has_unusual_width = false }))
-      assert.are.equal(todos.unusual_width, 'prio2')
+      assert.are.equal(todos.unusual_width, 2)
     end)
 
     it('is table-only', function()
@@ -84,7 +84,7 @@ describe('is_unusual_width', function()
     it('is written for a separate cycleway', function()
       local tags = { highway = 'cycleway', width = '0', _id = 1, _type = 'way', _length = 100 }
       local result = bikelanes(tags, 'way/' .. tags._id)
-      assert.are.equal(result[1]._todo_list.unusual_width, 'prio2')
+      assert.are.equal(result[1]._todo_list.unusual_width, 2)
       assert.is_nil(result[1].width)
     end)
 
@@ -103,7 +103,7 @@ describe('is_unusual_width', function()
       for _, row in ipairs(result) do
         if row._side == 'right' then
           found = true
-          assert.are.equal(row._todo_list.unusual_width, 'prio2')
+          assert.are.equal(row._todo_list.unusual_width, 2)
         end
       end
       assert.is_true(found)

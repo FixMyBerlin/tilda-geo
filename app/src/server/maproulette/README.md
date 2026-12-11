@@ -11,7 +11,7 @@
 
 The upload is atomic and logs the counts. MapRoulette no longer pulls data from us.
 
-The todo priority sets the task priority with the reserved property `mr:priority` (`prio1` → `high`, `prio2` → `medium`, `prio3` → `low`). The old priority rules of API v2 are not used any more.
+The todo priority sets the task priority with the reserved property `mr:priority` (`1` → `high`, `2` → `medium`, `3` → `low`). The old priority rules of API v2 are not used any more.
 
 The task properties fill the placeholders of the challenge instruction on MapRoulette (`{{osmIdentifier}}`, `{{task_markdown}}`, `{{data_updated_at}}`, `{{blank}}`). The instruction itself is set with [MaprouletteCreate](../../../scripts/MaprouletteCreate/README.md).
 

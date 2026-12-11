@@ -4,6 +4,11 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `todos_lines`: priorities are numbers
+
+- The values in `tags` are the numbers `1`, `2` or `3` (`1` is the most urgent) instead of the strings `prio1`, `prio2` or `prio3`: `{"missing_surface": 1}`, before `{"missing_surface": "prio1"}`.
+- The MapRoulette upload maps them to the task priority `high`, `medium` or `low` (`mr:priority`).
+
 ### `parkings` (and all parking tables with `condition_category`): `;` between the rules of a condition stays
 
 - Inside the brackets of `condition_category`, a `;` stays a `;` as in OSM; before, it became `, `. After a `;` a new rule starts that replaces the days before it, a `,` adds to the rule before ([opening_hours specification](https://wiki.openstreetmap.org/wiki/Key:opening_hours/specification#explain:time_domain)). Example `parking:right:restriction:conditional=no_stopping @ (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`: now `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)` (Tuesday 9–12), before `no_stopping (Mo-Fr 12:00-14:00, Tu 09:00-12:00)` (read as Tuesday 9–14).

@@ -1,5 +1,5 @@
 
----@param array `Array<{id: string, priority: string, todoTableOnly: boolean}>`
+---@param array `Array<{id: string, priority: integer, todoTableOnly: boolean}>`
 ---@return string|nil
 -- Transform a list of todo objects into a Markdown list
 local function to_markdown_list(array)
