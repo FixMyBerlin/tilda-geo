@@ -110,10 +110,6 @@ import { Route as ApiAdminRegionUploadsUploadRouteImport } from './routes/api/ad
 import { Route as ApiAdminRegionsSlugRouteImport } from './routes/api/admin/regions.$slug'
 import { Route as ApiExportOgrRegionSlugTableNameRouteImport } from './routes/api/export-ogr.$regionSlug.$tableName'
 import { Route as ApiExportRegionSlugTableNameRouteImport } from './routes/api/export.$regionSlug.$tableName'
-import { Route as ApiMaprouletteDataProjectKeyRouteImport } from './routes/api/maproulette.data.$projectKey'
-import { Route as ApiMaprouletteDataTest_tag_fixRouteImport } from './routes/api/maproulette.data.test_tag_fix'
-import { Route as ApiMaprouletteDataTest_tag_fix_cyclewaySharedRouteImport } from './routes/api/maproulette.data.test_tag_fix_cycleway-shared'
-import { Route as ApiMaprouletteDataTest_tag_fix_twoRouteImport } from './routes/api/maproulette.data.test_tag_fix_two'
 import { Route as ApiNotesRegionSlugFolderIdRouteImport } from './routes/api/notes.$regionSlug.$folderId'
 import { Route as ApiNotesRegionSlugDownloadRouteImport } from './routes/api/notes.$regionSlug.download'
 import { Route as ApiRegionUploadsIdFilenameRouteImport } from './routes/api/region-uploads.$id.$filename'
@@ -652,30 +648,6 @@ const ApiExportRegionSlugTableNameRoute =
     path: '/api/export/$regionSlug/$tableName',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiMaprouletteDataProjectKeyRoute =
-  ApiMaprouletteDataProjectKeyRouteImport.update({
-    id: '/api/maproulette/data/$projectKey',
-    path: '/api/maproulette/data/$projectKey',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMaprouletteDataTest_tag_fixRoute =
-  ApiMaprouletteDataTest_tag_fixRouteImport.update({
-    id: '/api/maproulette/data/test_tag_fix',
-    path: '/api/maproulette/data/test_tag_fix',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute =
-  ApiMaprouletteDataTest_tag_fix_cyclewaySharedRouteImport.update({
-    id: '/api/maproulette/data/test_tag_fix_cycleway-shared',
-    path: '/api/maproulette/data/test_tag_fix_cycleway-shared',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiMaprouletteDataTest_tag_fix_twoRoute =
-  ApiMaprouletteDataTest_tag_fix_twoRouteImport.update({
-    id: '/api/maproulette/data/test_tag_fix_two',
-    path: '/api/maproulette/data/test_tag_fix_two',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiNotesRegionSlugFolderIdRoute =
   ApiNotesRegionSlugFolderIdRouteImport.update({
     id: '/$folderId',
@@ -826,10 +798,6 @@ export interface FileRoutesByFullPath {
   '/api/admin/regions/$slug': typeof ApiAdminRegionsSlugRoute
   '/api/export-ogr/$regionSlug/$tableName': typeof ApiExportOgrRegionSlugTableNameRoute
   '/api/export/$regionSlug/$tableName': typeof ApiExportRegionSlugTableNameRoute
-  '/api/maproulette/data/$projectKey': typeof ApiMaprouletteDataProjectKeyRoute
-  '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
-  '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
-  '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -927,10 +895,6 @@ export interface FileRoutesByTo {
   '/api/admin/regions/$slug': typeof ApiAdminRegionsSlugRoute
   '/api/export-ogr/$regionSlug/$tableName': typeof ApiExportOgrRegionSlugTableNameRoute
   '/api/export/$regionSlug/$tableName': typeof ApiExportRegionSlugTableNameRoute
-  '/api/maproulette/data/$projectKey': typeof ApiMaprouletteDataProjectKeyRoute
-  '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
-  '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
-  '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -1043,10 +1007,6 @@ export interface FileRoutesById {
   '/api/admin/regions/$slug': typeof ApiAdminRegionsSlugRoute
   '/api/export-ogr/$regionSlug/$tableName': typeof ApiExportOgrRegionSlugTableNameRoute
   '/api/export/$regionSlug/$tableName': typeof ApiExportRegionSlugTableNameRoute
-  '/api/maproulette/data/$projectKey': typeof ApiMaprouletteDataProjectKeyRoute
-  '/api/maproulette/data/test_tag_fix': typeof ApiMaprouletteDataTest_tag_fixRoute
-  '/api/maproulette/data/test_tag_fix_cycleway-shared': typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
-  '/api/maproulette/data/test_tag_fix_two': typeof ApiMaprouletteDataTest_tag_fix_twoRoute
   '/api/notes/$regionSlug/$folderId': typeof ApiNotesRegionSlugFolderIdRouteWithChildren
   '/api/notes/$regionSlug/download': typeof ApiNotesRegionSlugDownloadRoute
   '/api/region-uploads/$id/$filename': typeof ApiRegionUploadsIdFilenameRoute
@@ -1159,10 +1119,6 @@ export interface FileRouteTypes {
     | '/api/admin/regions/$slug'
     | '/api/export-ogr/$regionSlug/$tableName'
     | '/api/export/$regionSlug/$tableName'
-    | '/api/maproulette/data/$projectKey'
-    | '/api/maproulette/data/test_tag_fix'
-    | '/api/maproulette/data/test_tag_fix_cycleway-shared'
-    | '/api/maproulette/data/test_tag_fix_two'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1260,10 +1216,6 @@ export interface FileRouteTypes {
     | '/api/admin/regions/$slug'
     | '/api/export-ogr/$regionSlug/$tableName'
     | '/api/export/$regionSlug/$tableName'
-    | '/api/maproulette/data/$projectKey'
-    | '/api/maproulette/data/test_tag_fix'
-    | '/api/maproulette/data/test_tag_fix_cycleway-shared'
-    | '/api/maproulette/data/test_tag_fix_two'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1375,10 +1327,6 @@ export interface FileRouteTypes {
     | '/api/admin/regions/$slug'
     | '/api/export-ogr/$regionSlug/$tableName'
     | '/api/export/$regionSlug/$tableName'
-    | '/api/maproulette/data/$projectKey'
-    | '/api/maproulette/data/test_tag_fix'
-    | '/api/maproulette/data/test_tag_fix_cycleway-shared'
-    | '/api/maproulette/data/test_tag_fix_two'
     | '/api/notes/$regionSlug/$folderId'
     | '/api/notes/$regionSlug/download'
     | '/api/region-uploads/$id/$filename'
@@ -1424,10 +1372,6 @@ export interface RootRouteChildren {
   ApiAdminDataSchemaImportRoute: typeof ApiAdminDataSchemaImportRoute
   ApiExportOgrRegionSlugTableNameRoute: typeof ApiExportOgrRegionSlugTableNameRoute
   ApiExportRegionSlugTableNameRoute: typeof ApiExportRegionSlugTableNameRoute
-  ApiMaprouletteDataProjectKeyRoute: typeof ApiMaprouletteDataProjectKeyRoute
-  ApiMaprouletteDataTest_tag_fixRoute: typeof ApiMaprouletteDataTest_tag_fixRoute
-  ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute: typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute
-  ApiMaprouletteDataTest_tag_fix_twoRoute: typeof ApiMaprouletteDataTest_tag_fix_twoRoute
   ApiRegionUploadsIdFilenameRoute: typeof ApiRegionUploadsIdFilenameRoute
   ApiAdminQaConfigsIdExportCsvRoute: typeof ApiAdminQaConfigsIdExportCsvRoute
   ApiPrivateBackgroundsSlugZXYRoute: typeof ApiPrivateBackgroundsSlugZXYRoute
@@ -2142,34 +2086,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiExportRegionSlugTableNameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/maproulette/data/$projectKey': {
-      id: '/api/maproulette/data/$projectKey'
-      path: '/api/maproulette/data/$projectKey'
-      fullPath: '/api/maproulette/data/$projectKey'
-      preLoaderRoute: typeof ApiMaprouletteDataProjectKeyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/maproulette/data/test_tag_fix': {
-      id: '/api/maproulette/data/test_tag_fix'
-      path: '/api/maproulette/data/test_tag_fix'
-      fullPath: '/api/maproulette/data/test_tag_fix'
-      preLoaderRoute: typeof ApiMaprouletteDataTest_tag_fixRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/maproulette/data/test_tag_fix_cycleway-shared': {
-      id: '/api/maproulette/data/test_tag_fix_cycleway-shared'
-      path: '/api/maproulette/data/test_tag_fix_cycleway-shared'
-      fullPath: '/api/maproulette/data/test_tag_fix_cycleway-shared'
-      preLoaderRoute: typeof ApiMaprouletteDataTest_tag_fix_cyclewaySharedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/maproulette/data/test_tag_fix_two': {
-      id: '/api/maproulette/data/test_tag_fix_two'
-      path: '/api/maproulette/data/test_tag_fix_two'
-      fullPath: '/api/maproulette/data/test_tag_fix_two'
-      preLoaderRoute: typeof ApiMaprouletteDataTest_tag_fix_twoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/notes/$regionSlug/$folderId': {
       id: '/api/notes/$regionSlug/$folderId'
       path: '/$folderId'
@@ -2645,12 +2561,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminDataSchemaImportRoute: ApiAdminDataSchemaImportRoute,
   ApiExportOgrRegionSlugTableNameRoute: ApiExportOgrRegionSlugTableNameRoute,
   ApiExportRegionSlugTableNameRoute: ApiExportRegionSlugTableNameRoute,
-  ApiMaprouletteDataProjectKeyRoute: ApiMaprouletteDataProjectKeyRoute,
-  ApiMaprouletteDataTest_tag_fixRoute: ApiMaprouletteDataTest_tag_fixRoute,
-  ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute:
-    ApiMaprouletteDataTest_tag_fix_cyclewaySharedRoute,
-  ApiMaprouletteDataTest_tag_fix_twoRoute:
-    ApiMaprouletteDataTest_tag_fix_twoRoute,
   ApiRegionUploadsIdFilenameRoute: ApiRegionUploadsIdFilenameRoute,
   ApiAdminQaConfigsIdExportCsvRoute: ApiAdminQaConfigsIdExportCsvRoute,
   ApiPrivateBackgroundsSlugZXYRoute: ApiPrivateBackgroundsSlugZXYRoute,

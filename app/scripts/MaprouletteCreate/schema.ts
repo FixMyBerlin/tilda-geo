@@ -1,44 +1,22 @@
 import { z } from 'zod'
 
-// const prioritySchema = z.object({
-//   condition: z.literal('AND'),
-//   rules: z.array(
-//     z.object({ type: z.literal('string'), operator: z.literal('equal'), value: z.string() }),
-//   ),
-// })
-const prioritySchema = z.string()
-
-export const CreateMapRouletteChallengeSchema = z.strictObject({
-  enabled: z.boolean(),
-  checkinComment: z.string(), // "Verkehrszeichen ergänzet #osm_traffic_signs_project #missing_traffic_sign_244 #maproulette",
-  checkinSource: z.string(), // "osm_traffic_signs_project",
-  defaultBasemap: z.literal(-1), // -1,
-  defaultBasemapId: z.literal(''), // "",
-  description: z.string(), // Challenge Level
-  difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]), // 2,
+// `NewChallenge` and `ChallengePatch` of https://maproulette.org/api/v3/openapi.json
+export const NewChallengeSchema = z.strictObject({
+  name: z.string().min(3).max(255),
+  description: z.string().min(1), // Challenge level
   instruction: z.string().refine((val) => val.replace(/\n/g, '').length >= 150, {
-    message: 'Description must be at least 150 characters long',
-  }), // Task Level
-  defaultPriority: z.number(),
-  highPriorityRule: prioritySchema,
-  mediumPriorityRule: prioritySchema,
-  lowPriorityRule: prioritySchema,
-  name: z.string(), // "test",
-  overpassTargetType: z.null(), // null,
-  parent: z.number(), // 57664,
-  remoteGeoJson: z.url(), // "https://tilda-geo.de/api/maproulette/missing_traffic_sign_244",
-  tags: z.string(), // "highway",
-  dataOriginDate: z.iso.datetime(), // "2024-09-29T22:00:00.000Z",
-  presets: z.array(z.string()), // [],
-  taskStyles: z.array(z.string()), // [],
-  infoLink: z.url(),
-  taskWidgetLayout: z.any(),
+    message: 'Instruction must be at least 150 characters long',
+  }), // Task level
+  difficulty: z.enum(['easy', 'normal', 'expert']),
+  changeset_comment: z.string().min(1).max(255),
+  changeset_source: z.string().max(255).nullable(),
+  info_url: z.url().nullable(),
 })
+export type NewChallengeType = z.infer<typeof NewChallengeSchema>
 
-export type CreateMapRouletteChallengeType = z.infer<typeof CreateMapRouletteChallengeSchema>
-
-export const UpdateMapRouletteChallengeSchema = CreateMapRouletteChallengeSchema.extend({
-  id: z.number(),
+export const ChallengePatchSchema = NewChallengeSchema.extend({
+  visibility: z.enum(['public', 'unlisted']).optional(),
+  // Merged into the existing metadata; `null` deletes a key
+  metadata: z.record(z.string(), z.string().nullable()),
 })
-
-export type UpdateMapRouletteChallengeType = z.infer<typeof UpdateMapRouletteChallengeSchema>
+export type ChallengePatchType = z.infer<typeof ChallengePatchSchema>

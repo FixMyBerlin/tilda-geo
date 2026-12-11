@@ -187,11 +187,9 @@ Each campaign has a TypeScript configuration file that defines:
 - Validated against `CampaignSchema`
 - Exported as `campaigns` array
 
-### 6. API Route: Query Todos and Generate GeoJSON
+### 6. Query Todos as MapRoulette Tasks
 
-**Location:** `app/src/routes/api/maproulette/data/$projectKey.ts`
-
-**Endpoint:** `GET /api/maproulette/data/{projectKey}`
+**Location:** `app/src/server/maproulette/campaignTaskFeatures.server.ts`
 
 **Important: Identifier Naming Across the System:**
 The `projectKey` parameter is the same identifier used throughout the system, but it has different names in different contexts:
@@ -199,7 +197,7 @@ The `projectKey` parameter is the same identifier used throughout the system, bu
 - **In LUA:** Called `id` (e.g., `"needs_clarification__mapillary"`)
 - **In `todos_lines.tags`:** Used as JSONB key (e.g., `{"needs_clarification__mapillary": "1"}`)
 - **In campaign configs:** Called `id` (e.g., `id: 'needs_clarification__mapillary'`)
-- **In API route:** Called `projectKey` (URL parameter)
+- **In `campaignTaskFeatures`:** Called `campaignId`
 - **In TypeScript types:** Called `TodoId` (in `todoId.generated.const.ts`)
 
 This identifier is the main link between:
@@ -208,7 +206,7 @@ This identifier is the main link between:
 
 **Process:**
 
-1. **Validate `projectKey`:**
+1. **Validate the campaign id:**
    - Must be a valid todo ID from `todoId.generated.const.ts`
    - This is the same identifier stored as keys in `todos_lines.tags` JSONB
    - Maps to campaign ID in TypeScript configs (e.g., `needs_clarification__mapillary`)
@@ -237,11 +235,11 @@ This identifier is the main link between:
    - This priority is used by MapRoulette to order tasks: higher priority tasks appear first
    - **Geometry Simplification:** Geometries are simplified using `ST_SimplifyPreserveTopology` with tolerance `0.75` to reduce file size
    - **Coordinate Precision:** GeoJSON coordinates are limited to 6 decimal places via `ST_AsGeoJSON(..., 6)`
-   - **Task Limit:** MapRoulette allows 50k tasks per challenge, but we limit to 40k to account for completed tasks
+   - **Task Limit:** At most 40k tasks per challenge, longest ways first
 
 3. **Build Task Instructions:**
    - Uses `buildTaskInstructions()` from `app/src/data/radinfra-de/utils/buildTaskInstructions.ts`
-   - Finds campaign config by `projectKey`
+   - Finds campaign config by campaign id
    - Replaces Mustache placeholders:
      - `%%MAPILLARY_URL_START%%` → Mapillary URL at start of line
      - `%%MAPILLARY_URL_END%%` → Mapillary URL at end of line
@@ -249,31 +247,22 @@ This identifier is the main link between:
      - `%%OSM_URL%%` → OpenStreetMap URL
      - `%%CATEGORY%%` → Infrastructure category name
 
-4. **Generate Newline-Delimited GeoJSON:**
-   - Creates GeoJSON features with properties:
-     - `priority`: Extracted from `todos_lines.tags->>projectKey` (the value stored for this campaign)
-       - This priority string (`"1"` or `"2"`) tells MapRoulette how to order tasks
-       - Higher priority (`"1"`) tasks appear before lower priority (`"2"`) tasks in MapRoulette
-     - `osmIdentifier`: OSM type/id string (e.g., "way/123")
-     - `data_updated_at`: OSM data processing date
-     - `task_updated_at`: Current timestamp
-     - `task_markdown`: Rendered task instructions
-   - Uses Record Separator (`0x1E`) between features (MapRoulette format)
-   - Compresses with gzip if client supports it
-   - Limits to 40,000 tasks (MapRoulette allows 50k, but includes completed tasks)
+4. **Build GeoJSON Features** (feature `id` = `todos_lines.id`, e.g. `way/123`) with properties:
+   - `priority`: Extracted from `todos_lines.tags->>campaignId` (the value stored for this campaign)
+     - This priority string (`"1"` or `"2"`) tells MapRoulette how to order tasks
+     - Higher priority (`"1"`) tasks appear before lower priority (`"2"`) tasks in MapRoulette
+   - `osmIdentifier`: OSM type/id string (e.g., "way/123")
+   - `data_updated_at`: OSM data processing date
+   - `task_markdown`: Rendered task instructions
 
 ### 7. MapRoulette Challenge Creation/Update
 
-**Location:** `app/scripts/MaprouletteCreate/process.ts`
-
-**Script:** `bun run maproulette:create` (with optional `--filter` param)
-
-**Process:**
+**Location:** `app/scripts/MaprouletteCreate/process.ts`, see `app/scripts/MaprouletteCreate/README.md`
 
 1. **Iterate Campaigns:**
    - Reads from `app/src/data/radinfra-de/campaigns.ts`
    - Skips if `maprouletteChallenge.enabled === false`
-   - Can filter by campaign ID using `--filter` param
+   - Can filter by campaign ID using `--filter` param; `--dry-run` prints the payloads
 
 2. **Determine Action:**
    - **CREATE:** If `maprouletteChallenge.id` is missing
@@ -281,25 +270,17 @@ This identifier is the main link between:
 
 3. **Build Challenge Data:**
    - Merges defaults from `default.const.ts` with campaign-specific data
-   - Sets `remoteGeoJson` to: `https://tilda-geo.de/api/maproulette/data/{campaignId}`
    - Builds hashtags via `buildHashtags()`:
      - Always includes: `#radinfra_de`
      - Campaign-specific: `#{campaignId}` (e.g., `#needs_clarification__mapillary`)
      - Category-specific: `#traffic_signs` (if applicable)
      - MapRoulette flag: `#maproulette` (if enabled)
      - These hashtags are used in OSM changeset comments for tracking and attribution
-   - Validates against `CreateMapRouletteChallengeSchema` or `UpdateMapRouletteChallengeSchema`
+   - Validates against `NewChallengeSchema` or `ChallengePatchSchema`
 
-4. **API Calls:**
-   - **CREATE:** `POST https://maproulette.org/api/v2/challenge`
-   - **UPDATE:** `PUT https://maproulette.org/api/v2/challenge/{id}`
-   - Uses `MAPROULETTE_API_KEY` from environment
-   - All challenges belong to project `57664`
-
-5. **Result:**
-   - MapRoulette fetches tasks from `remoteGeoJson` URL
-   - Challenges appear in MapRoulette UI
-   - Contributors can work on tasks with Mapillary imagery links
+4. **API Calls (MapRoulette API v3, `MAPROULETTE_TOKEN`):**
+   - **CREATE:** `POST https://maproulette.org/api/v3/challenges` (starts unlisted, owned by the token's user, no project)
+   - **UPDATE:** `PATCH https://maproulette.org/api/v3/challenges/{id}`; `--publish` also lists the challenge
 
 ### 8. Campaign Listing API (for External Astro Site)
 
@@ -313,34 +294,31 @@ This identifier is the main link between:
 
 - Returns all campaigns from `app/src/data/radinfra-de/campaigns.ts`
 - Adds computed fields:
-  - `remoteGeoJson`: Full URL to MapRoulette data endpoint
   - `hashtags`: Array of hashtags for OSM changesets
+  - `count`: Number of todos per campaign
 
 **Usage:**
 
 - External Astro site fetches this endpoint
 - Generates static pages at `https://radinfra.de/kampagnen/{campaignId}/`
-- Displays campaign information, progress, and links to MapRoulette
+- Displays campaign information and links to MapRoulette; progress and the task download come directly from the public MapRoulette API (`/api/v2/challenge/{id}`, `/api/v2/challenge/view/{id}?bbox=…`)
 
 ### 9. MapRoulette Challenge Rebuild
 
-**Location:** `app/scripts/MaprouletteRebuild/process.ts`
+**Location:** `app/src/server/maproulette/rebuildCampaignTasks.server.ts`, details in `app/src/server/maproulette/README.md`
 
-**Script:** `bun run maproulette:rebuild` (with optional `--filter` param)
-
-**Purpose:** Refreshes task lists when source data changes without recreating the challenge
+**Purpose:** Keeps the tasks of each challenge in sync with the latest `todos_lines`
 
 **Process:**
 
-1. Calls MapRoulette API: `POST /api/v2/challenge/{id}/rebuild`
-2. Deletes all unfinished tasks
-3. Rebuilds tasks from `remoteGeoJson` URL
-4. Used when OSM data is reprocessed and todos_lines table is updated
+1. Builds the tasks of each enabled campaign (step 6)
+2. Uploads them as NDJSON with `PUT https://maproulette.org/api/v3/challenges/{id}/tasks` (token `MAPROULETTE_TOKEN`)
+3. MapRoulette matches tasks by feature id: new ones are created, changed ones updated (status kept), missing open ones closed, closed ones that are back reopened
 
 **Automation:**
 
-- Triggered by GitHub Actions workflow: `.github/workflows/generate-maproulette-tasks.production.yml`
-- Runs periodically to keep MapRoulette tasks in sync with latest TILDA data
+- Triggered by GitHub Actions workflow: `.github/workflows/generate-maproulette-tasks.production.yml` (weekly) or the admin area, both through `/api/private/generate-maproulette-tasks`
+- Runs on production only
 
 ### 10. Map Visualization of Campaigns
 
@@ -414,10 +392,10 @@ graph TB
     end
 
     subgraph C["C: API & Integration Layer"]
-        A7 --> C1[API Route<br/>/api/maproulette/data/[projectKey]]
+        A7 --> C1[Task Features<br/>campaignTaskFeatures.server.ts]
         B2 --> C1
-        C1 --> C2[MapRoulette Create Script<br/>MaprouletteCreate/process.ts]
-        C2 --> C3[MapRoulette Platform]
+        C1 --> C2[Weekly Rebuild<br/>rebuildCampaignTasks.server.ts]
+        C2 --> C3[MapRoulette Platform<br/>API v3 upload]
         C3 --> C4[Contributors]
     end
 

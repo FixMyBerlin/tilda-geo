@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { isProd } from '@/components/shared/utils/isEnv'
 import { campaigns } from '@/data/radinfra-de/campaigns'
 import { buildHashtags } from '@/data/radinfra-de/utils/buildHashtags'
-import { CAMPAIGN_API_BASE_URL } from '@/server/api/maproulette/campaignApiBaseUrl.const'
 import { geoDataClient } from '@/server/prisma-client.server'
 
 type CampaignCountSnapshot = {
@@ -60,7 +59,6 @@ export const Route = createFileRoute('/api/campaigns')({
           const result = campaigns.map((campaign) => {
             return {
               ...campaign,
-              remoteGeoJson: `${CAMPAIGN_API_BASE_URL}${campaign.id}`,
               hashtags: buildHashtags(
                 campaign?.id,
                 campaign?.category,

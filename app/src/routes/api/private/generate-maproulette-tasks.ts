@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { isProd } from '@/components/shared/utils/isEnv'
-import { maprouletteRebuildTasks } from '@/scripts/MaprouletteRebuild/utils/maprouletteRebuildTasks'
 import { guardEndpoint } from '@/server/api/private/guardEndpoint'
+import { rebuildCampaignTasks } from '@/server/maproulette/rebuildCampaignTasks.server'
 
 const Schema = z.object({
   apiKey: z.string(),
@@ -15,15 +15,20 @@ export const Route = createFileRoute('/api/private/generate-maproulette-tasks')(
       GET: ({ request }) => {
         const { access, response } = guardEndpoint(request, Schema)
         if (access === false) return response
-        try {
-          const filter = undefined
-          maprouletteRebuildTasks(filter)
-          return Response.json({ message: 'TRIGGERED' }, { status: 200 })
-        } catch (e) {
-          console.error(e)
-          if (!isProd) throw e
-          return Response.json({ message: 'Internal Server Error' }, { status: 500 })
+
+        // The challenges on maproulette.org are the real ones; only production data may replace their tasks
+        if (!isProd) {
+          return Response.json(
+            { message: 'MapRoulette tasks are only uploaded on production' },
+            { status: 409 },
+          )
         }
+
+        // Runs in the background; the counts per challenge are in the server log
+        rebuildCampaignTasks(process.env.MAPROULETTE_TOKEN).catch((error) => {
+          console.error('[MaprouletteRebuild] failed', error)
+        })
+        return Response.json({ message: 'TRIGGERED' }, { status: 200 })
       },
     },
   },
