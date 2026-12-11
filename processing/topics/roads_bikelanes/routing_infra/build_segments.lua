@@ -4,7 +4,6 @@
 -- its bikelane edges as they are. It has no carriageway or path edge: there is no `roads` /
 -- `roadsPathClasses` row to join.
 local merge_table = require('topics.helper.merge_table')
-local default_id = require('topics.helper.default_id')
 local road_classification_road_value = require('topics.roads_bikelanes.roads.road_classification_road_value')
 local derive_oneway = require('topics.roads_bikelanes.bikelanes.derive_oneway')
 local reverse_linestring = require('topics.roads_bikelanes.routing_infra.reverse_linestring')
@@ -121,7 +120,7 @@ local function build_segments(context)
   local has_virtual_infra = false
   local virtual_uses_centerline_id = false
   local self_cycleway = nil
-  local object_default_id = default_id({ type = object_tags._type, id = object_tags._id })
+  local object_default_id = context.id
 
   for _, cycleway in ipairs(context.cycleways) do
     if cycleway._side == 'self' then

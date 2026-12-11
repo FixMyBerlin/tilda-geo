@@ -1,3 +1,4 @@
+import { LayersMapFilterRest } from '@/components/regionen/pageRegionSlug/mapFilter/LayersMapFilterRest'
 import { LayersRasterBackgrounds } from './SourcesLayerRasterBackgrounds'
 import { LayersInternalNotes } from './SourcesLayersInternalNotes'
 import { SourcesLayersMap3dBuildings } from './SourcesLayersMap3dBuildings'
@@ -20,6 +21,7 @@ export const AllLayers = () => {
       <SourcesLayersMap3dDem />
       <SourcesLayersMap3dBuildings />
       <LayersSystemDatasets />
+      <LayersMapFilterRest />
       <LayersTilda />
       <LayersStaticDatasets />
       <SourcesLayersStreetImagery />

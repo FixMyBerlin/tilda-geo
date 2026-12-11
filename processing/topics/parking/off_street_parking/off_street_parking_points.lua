@@ -12,7 +12,7 @@ local db_table = osm2pgsql.define_table({
     { column = 'id',   type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'point' }, -- default projection for vector tiles
+    { column = 'geom', type = 'point', not_null = true }, -- default projection for vector tiles
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -26,10 +26,10 @@ local function off_street_parking_points(object)
 
   local result = categorize_off_street_parking(object, off_street_parking_point_categories)
   if result.object then
-    local row_data, replaced_tags, rewritten_tags = result_tags(result)
+    local row_data, rejected, rewritten_tags = result_tags(result)
     local row = merge_table({ geom = result.object:as_point() }, row_data)
 
-    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, replaced_tags, 'off_street_parking_points')
+    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, rejected, 'off_street_parking_points')
     LOG_ERROR.REWRITTEN_VALUE(result.object, row.geom, rewritten_tags, 'off_street_parking_points')
     db_table:insert(row)
   end

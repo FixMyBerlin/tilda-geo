@@ -16,8 +16,8 @@ import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
  * validated on the parent region route.
  */
 export const Route = createFileRoute('/regionen/$regionSlug/prueflisten')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('reviewLists')] },
+  ssr: 'data-only',
   loaderDeps: ({ search }) => ({ key: search[searchParamsRegistry.review]?.key }),
   loader: async ({ params, context, deps, location, parentMatchPromise }) => {
     const parent = await parentMatchPromise

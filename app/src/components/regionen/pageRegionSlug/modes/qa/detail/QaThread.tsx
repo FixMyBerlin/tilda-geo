@@ -84,7 +84,7 @@ const QaThreadEntryCard = ({ entry }: { entry: QaThreadEntry }) => {
                       'cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     )}
                   >
-                    <span className="inline-flex items-center gap-0.5">
+                    <span className="inline-flex max-w-full min-w-0 items-center gap-0.5">
                       <DisclosureChevron open={open} side="leading" className="size-3.5" />
                       <QaAttributeLabel label={indicator.label} className="text-gray-700" />
                     </span>

@@ -211,6 +211,8 @@ attributes:
         label: 'Stadion'
       - value: 'amenity-events_venue'
         label: 'Veranstaltungsstätte'
+      - value: 'amenity-exhibition_centre'
+        label: 'Ausstellungszentrum'
       - value: 'shop-yes'
         label: 'Geschäft (nicht spezifizierter Typ)'
       - value: 'shop-cosmetics'

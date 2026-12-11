@@ -12,6 +12,7 @@ import {
   dockerComposeProjectFromEnv,
 } from '../predev/ensureDevStack'
 import { BBOX_PRESETS } from './bboxPresets'
+import { topicsChangedSince } from './changedTopics'
 
 const repoRootFromScript = path.resolve(import.meta.dir, '../../..')
 dotenv.config({ path: path.join(repoRootFromScript, '.env') })
@@ -28,6 +29,9 @@ const CUSTOM_COORDS = '__custom__'
 const VIEWER_BASE = 'https://viewer.tilda-geo.de'
 
 type TopicsRunMode = 'all' | 'daily' | 'specific'
+
+const TOPICS_FLAGS_ERROR =
+  'Use exactly one of --all-topics, --all-daily-topics, --topics, --topics-changed-since'
 
 function allTopicIds() {
   return [...topicsConfig.keys()].sort((a, b) => a.localeCompare(b))
@@ -59,6 +63,7 @@ function topicsCliFlagsPresent() {
   if (argPresent('--all-topics')) n++
   if (argPresent('--all-daily-topics')) n++
   if (argPresent('--topics')) n++
+  if (argPresent('--topics-changed-since')) n++
   return n
 }
 
@@ -145,6 +150,7 @@ const { values } = parseArgs({
     'only-bbox': { type: 'string' },
     'diff-mode': { type: 'string' },
     topics: { type: 'string' },
+    'topics-changed-since': { type: 'string' },
     'all-topics': { type: 'boolean', default: false },
     'all-daily-topics': { type: 'boolean', default: false },
     'osm2pgsql-log-level': { type: 'string' },
@@ -186,14 +192,31 @@ function topicsChoiceSatisfied() {
   return topicsCliFlagsPresent() === 1
 }
 
-function resolveTopicsFromCli() {
+async function resolveTopicsFromCli(repoRoot: string) {
   const flagCount = topicsCliFlagsPresent()
   if (flagCount > 1) {
-    console.error('Use exactly one of --all-topics, --all-daily-topics, --topics')
+    console.error(TOPICS_FLAGS_ERROR)
     process.exit(1)
   }
   if (argPresent('--all-topics')) return resolveProcessOnlyTopics('all')
   if (argPresent('--all-daily-topics')) return resolveProcessOnlyTopics('daily')
+  if (argPresent('--topics-changed-since')) {
+    const rev = values['topics-changed-since']?.trim() ?? ''
+    if (!rev) {
+      console.error('--topics-changed-since requires a git revision (the baseline of the diff)')
+      process.exit(1)
+    }
+    const { topics, reasons } = await topicsChangedSince(repoRoot, rev, allTopicIds())
+    for (const reason of reasons) console.error(`processing: affected ${reason}`)
+    if (topics.length === 0) {
+      console.error(
+        `processing: no topic is affected by the changes since ${rev}; nothing to diff.`,
+      )
+      process.exit(1)
+    }
+    console.error(`processing: PROCESS_ONLY_TOPICS=${topics.join(',')} (changed since ${rev})`)
+    return topics.join(',')
+  }
   const csv = values.topics?.trim() ?? ''
   if (!csv) {
     console.error('--topics requires a non-empty CSV')
@@ -234,6 +257,7 @@ Non-interactive (CI, agents): pass **all** of the following (see example):
     Optional with --preset: --distinct-diff-bbox, --diff-bbox (override diff area)
   • --diff-mode <off|previous|fixed|reference>
   • Topics: exactly one of --all-topics (incl. weekly)  |  --all-daily-topics  |  --topics <csv>
+    |  --topics-changed-since <git-rev> (only topics whose code differs from <git-rev>; reasons go to stderr)
   • --skip-download <0|1>  --skip-unchanged <0|1>  --skip-warm-cache <0|1>
   • Exactly one output mode: --dry-run  |  --detach (-d)  |  --foreground
     (--dry-run and --foreground both produce docker compose up processing; --detach uses up -d)
@@ -664,7 +688,7 @@ async function collectInteractiveConfig(): Promise<RunPlan | undefined> {
   }
 }
 
-function buildOverridesFromCliBatch() {
+async function buildOverridesFromCliBatch(repoRoot: string) {
   const rk = explicitRunKind()
   if (rk === 'ambiguous') {
     console.error('Use exactly one of --dry-run, --detach (-d), --foreground')
@@ -678,7 +702,7 @@ function buildOverridesFromCliBatch() {
   }
 
   if (topicsCliFlagsPresent() > 1) {
-    console.error('Use exactly one of --all-topics, --all-daily-topics, --topics')
+    console.error(TOPICS_FLAGS_ERROR)
     process.exit(1)
   }
 
@@ -710,7 +734,7 @@ function buildOverridesFromCliBatch() {
   onlyBbox = readBboxCsv(onlyBbox)
   diffBbox = readBboxCsv(diffBbox)
 
-  const topicsStr = resolveTopicsFromCli()
+  const topicsStr = await resolveTopicsFromCli(repoRoot)
 
   const skipDl = parseBin('--skip-download', values['skip-download'], '1')
 
@@ -778,7 +802,7 @@ if (!fullBatch) {
   await finishInteractive(repoRoot, plan.overrides, plan.detach)
 }
 
-const batch = buildOverridesFromCliBatch()
+const batch = await buildOverridesFromCliBatch(repoRoot)
 overrides = batch.overrides
 detach = batch.detach
 

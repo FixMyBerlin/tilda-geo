@@ -5,9 +5,9 @@ import { getAdminUploadsLoaderFn } from '@/server/admin/admin.functions'
 import { pageSearchDefaults } from '@/shared/pagination/pageSearchSchema'
 
 export const Route = createFileRoute('/admin/map-dataset-uploads/')({
-  ssr: true,
   validateSearch: mapDatasetUploadsSearchSchema,
   search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
+  ssr: true,
   loaderDeps: ({ search }) => search,
   // Region filter options (`AdminRegionFilter`) load once in the parent `/admin` route.
   loader: ({ deps }) => getAdminUploadsLoaderFn({ data: deps }),

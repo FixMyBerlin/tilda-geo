@@ -39,7 +39,7 @@ attributes:
     description: >-
       Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen,
       Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und
-      gemeinsam genutzten Fahrstreifen.
+      gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.
   - key: prefix
     ref: bikelanes.prefix
   - key: offset

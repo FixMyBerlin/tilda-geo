@@ -1,5 +1,5 @@
 -- Helper function to check if a value is in a table
--- Expect `tbl` to be of this shape: `{ advisory_or_exclusive = 'prio1', missing_surface = 'prio1' }`
+-- Expect `tbl` to be of this shape: `{ advisory_or_exclusive = 1, missing_surface = 1 }`
 local function table_includes(tbl, value)
   if type(tbl) ~= 'table' then
     print('Error: tbl is not a table')

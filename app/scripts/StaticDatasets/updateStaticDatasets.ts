@@ -129,6 +129,7 @@ const datasetFileFolderData = regionGroupFolderPaths
 
 // Track folders that failed so we can summarize at the end without scrolling
 const failedFolders: { folder: string; error: string }[] = []
+const foldersWithoutTileEncoding: string[] = []
 
 for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFolderData) {
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
@@ -206,17 +207,20 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
         if (!geojsonFullFilename) {
           continue
         }
-        const transformedFilepath = await transformFile(
+        const { outputFullFilename: transformedFilepath, mapFilter } = await transformFile(
           datasetFolderPath,
           geojsonFullFilename,
           tempFolder,
           {
             geojsonPrevalidated:
               'geojsonPrevalidated' in metaData && metaData.geojsonPrevalidated === true,
+            featureIdKeys: 'featureIdKeys' in metaData ? metaData.featureIdKeys : undefined,
+            mapFilter: 'mapFilter' in metaData ? metaData.mapFilter : undefined,
           },
         )
         await processLocalSource(
           metaData,
+          mapFilter,
           uploadSlug,
           regionSlugs,
           transformedFilepath,
@@ -226,6 +230,9 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
           appEnv,
           instance,
         )
+        if (!metaData.tileEncoding && metaData.mapRenderFormat !== 'geojson') {
+          foldersWithoutTileEncoding.push(regionAndDatasetFolder)
+        }
         break
       }
     }
@@ -257,6 +264,20 @@ if (keepTemporaryFiles) {
 // Clean up
 if (!keepTemporaryFiles) {
   fs.rmSync(tempFolder, { recursive: true, force: true })
+}
+
+// The script runs from agents. This tells the agent to let the user decide about MLT per dataset.
+if (foldersWithoutTileEncoding.length > 0) {
+  yellow(
+    `${foldersWithoutTileEncoding.length} dataset(s) have no \`tileEncoding\` in meta.ts, so their PMTiles use Mapbox Vector Tiles (MVT):`,
+  )
+  for (const folder of foldersWithoutTileEncoding.slice(0, 20)) yellow(`  - ${folder}`)
+  if (foldersWithoutTileEncoding.length > 20) {
+    yellow(`  - … and ${foldersWithoutTileEncoding.length - 20} more`)
+  }
+  yellow(
+    "  Set `tileEncoding` explicitly for every dataset you update, so this list gets shorter with each update. Ask the user which one: `'mlt'` (MapLibre Tiles, about 20 % smaller files) only if no other app loads the PMTiles file (search the other FMC repos for the upload slug; nudafa, Trassenscout, infravelo-apps and the iD radnetz editor cannot read MLT yet), otherwise `'mvt'`. Add it below `dataSourceType` in meta.ts; for `'mlt'` run the script again for that folder.",
+  )
 }
 
 if (failedFolders.length > 0) {

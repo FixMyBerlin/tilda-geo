@@ -5,6 +5,7 @@ local transform_lifecycle_tags = require('topics.roads_bikelanes.helper.transfor
 local transform_access_values = require('topics.roads_bikelanes.helper.transform_tags.transform_access_values')
 local normalize_oneway_tags = require('topics.helper.normalize_oneway_tags')
 local round = require('topics.helper.round')
+local default_id = require('topics.helper.default_id')
 local metadata = require('topics.helper.metadata')
 local prepare_pseudo_tags_roads_bikelanes = require('topics.roads_bikelanes.pseudo_tags.prepare_pseudo_tags_roads_bikelanes')
 local roads_bikelanes_sidepath_source_paths = require('topics.roads_bikelanes.pseudo_tags_sidepath.roads_bikelanes_sidepath_source_paths')
@@ -42,17 +43,18 @@ local function process_roads_bikelanes_way(object)
   object_tags._type = object.type
   object_tags._id = object.id
   object_tags._timestamp = object.timestamp
+  local way_id = default_id(object) -- computed once, read as `context.id`
 
-  prepare_pseudo_tags_roads_bikelanes(object_tags, object_tags._id, object_geom)
+  prepare_pseudo_tags_roads_bikelanes(object_tags, object_tags._id)
 
   normalize_oneway_tags(object_tags)
   transform_cycleway_opposite_schema(object_tags)
   transform_cycleway_both_postfix(object_tags)
 
   ---@type SharedResultTags
-  local shared_result_tags = result_tags(object_tags)
+  local shared_result_tags, shared_rejected = result_tags(object_tags)
   ---@type BikelaneState
-  local shared_bikelane_state = prepare_shared_bikelane_state_roads_bikelanes(object_tags)
+  local shared_bikelane_state = prepare_shared_bikelane_state_roads_bikelanes(object_tags, way_id)
 
   -- Stage 3: own bike infrastructure puts a `service` / `indoor` / `informal` way in all tables
   access = ACCESS.decide_after_categorisation(access, object_tags, shared_bikelane_state.cycleways)
@@ -60,10 +62,12 @@ local function process_roads_bikelanes_way(object)
 
   ---@type RoadsBikelanesWayContext
   local context = {
+    id = way_id,
     object_meta = metadata(object),
     object_tags = object_tags,
     object_geom = object_geom,
     shared_result_tags = shared_result_tags,
+    shared_rejected = shared_rejected,
     cycleways = shared_bikelane_state.cycleways,
     cycleway_presence = shared_bikelane_state.cycleway_presence,
     access = access,

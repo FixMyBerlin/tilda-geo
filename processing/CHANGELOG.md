@@ -4,6 +4,51 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### All tables written by Lua: no rows without geometry
+
+- A way or relation at the edge of the extract whose nodes or members are missing has no geometry. It is no longer written; before, it got a row with `geom` `NULL`. Germany: e.g. 26 `roads`, 6 `bikelanes`, 4 `todos_lines`, 154 `bikeroutes`, 977 `poiClassification`, 2153 `boundaryLabels`.
+- All `geom` columns of tables that Lua writes are `NOT NULL` (`not_null = true`); osm2pgsql skips such rows. The parking scaffold tables that SQL fills stay nullable.
+
+### `todos_lines`: priorities are numbers
+
+- The values in `tags` are the numbers `1`, `2` or `3` (`1` is the most urgent) instead of the strings `prio1`, `prio2` or `prio3`: `{"missing_surface": 1}`, before `{"missing_surface": "prio1"}`.
+- The MapRoulette upload maps them to the task priority `high`, `medium` or `low` (`mr:priority`).
+
+### `parkings` (and all parking tables with `condition_category`): `;` between the rules of a condition stays
+
+- Inside the brackets of `condition_category`, a `;` stays a `;` as in OSM; before, it became `, `. After a `;` a new rule starts that replaces the days before it, a `,` adds to the rule before ([opening_hours specification](https://wiki.openstreetmap.org/wiki/Key:opening_hours/specification#explain:time_domain)). Example `parking:right:restriction:conditional=no_stopping @ (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`: now `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)` (Tuesday 9–12), before `no_stopping (Mo-Fr 12:00-14:00, Tu 09:00-12:00)` (read as Tuesday 9–14).
+- The classes are still separated by `;`. Readers split only outside of brackets, as `condition_category_primary` and the inspector do; a plain split at `;` now cuts conditions apart.
+- Most changed values are times that processing writes itself (days with different times, e.g. `Mo-Fr 07:00-09:00; Sa 08:00-12:00`). Their days do not overlap, so only the text changes. Berlin: about 16,100 of 150,950 parkings.
+
+### `roads`, `bikelanes`: `maxspeed` is the day speed on workdays, a second speed for nights, weekends, conditions and one direction
+
+- `maxspeed` is the speed on workdays (Mo–Fr) during the day. A `maxspeed:conditional` rule for that time now replaces it (`maxspeed_source=maxspeed_conditional_tag`): `maxspeed=50` + `30 @ (Mo-Fr 07:00-17:00)` gives `maxspeed=30`, before 50. `bikelanes.maxspeed`, `bikelanes.parent_maxspeed` and `routing` take this speed too.
+- New `roads.maxspeed_conditional` with `maxspeed_conditional_category` and `maxspeed_conditional_direction`: the second speed and when it applies (night, weekend, a condition, one direction). New `roads.maxspeed_details`: every speed that was read, e.g. `50;30 (Mo-Fr 07:00-17:00);backward 30 (wet)`.
+- Removed `roads.osm_maxspeed:conditional`, `osm_maxspeed:forward` and `osm_maxspeed:backward`. The `maxspeed_source` values `maxspeed:forward_tag` and `maxspeed:backward_tag` are now `maxspeed_forward_tag` and `maxspeed_backward_tag`. Unreadable conditional values go to `roads_bikelanes_errors`.
+- Rules, examples with OSM links, counts and known limits: [topics/roads_bikelanes/maxspeed/README.md](topics/roads_bikelanes/maxspeed/README.md).
+
+### `todos_lines` (bikelanes): one line per way
+
+- `bikelanes` writes one `todos_lines` line per OSM way instead of one per side (`self`, `cycleway:left|right`, `sidewalk:left|right`). A MapRoulette task and a campaign count are per way; before, a way with the same todo on both sides showed up twice in a challenge when the sides differed in category or other todos.
+- `tags` holds the todo ids of all sides, per id the most urgent priority. `meta.todos` lists them in the order of the todo categories. `meta.category` is the category of the sides with todos, `;`-joined when they differ.
+- `id` is the id of the way (`way/123`). Before, a way with lanes only had ids like `way/123/cycleway/right`; MapRoulette replaces those open tasks once on the next rebuild.
+- The SQL step `3_cleanup_todos_lines.sql`, which removed identical lines of two sides afterwards, is gone.
+
+### `barrierLines`, `barrierAreas`: `highway` only from an allowlist
+
+- `highway` is published only as `motorway`, `motorway_link`, `trunk` or `trunk_link`; any other value stays empty and shows up in `barriers_errors`. Before, the raw OSM value was passed through. Berlin and Brandenburg (DEV data, 2026-12-06): no change, lines already held only these classes and no area had `highway`.
+
+### Error tables: rejected values under the OSM key
+
+- `SANITIZED_VALUE` rows in the `*_errors` tables name the OSM key that was read (for example `cargo_bike`, `bicycle_parking`, `separation:both`, `network:type`) instead of the published attribute (`access_cargo_bike`, `stand_type`, `separation_left`, `network_type`). They also list rejected values that were dropped without a log before: `surface` and `surface:colour` of roads and parkings, `traffic_mode` of bikelanes, `oneway` of the road next to a parking, `amenity` and `operator:type` of off-street parkings.
+- `bikelanes`: `operator_type` and `informal` no longer hold the text `DISALLOWED_VALUE` for unknown values; they stay empty.
+
+### `bikelanes`: two lines with bollards or parking towards the road are a segregated foot and cycle path
+
+- A way of its own (not a road side `cycleway:<side>=*`) with the footway right next to it on the side away from the road (`traffic_mode:right=foot`, no separation there or `separation:right=no`) is no longer `cyclewayOnHighwayProtected` but `footAndCyclewaySegregated_*`, also with bollards or parking towards the road. Before, only `segregated` ended the PBL reading here. A PBL lies on the carriageway and has the kerb on that side (`separation:right=kerb` keeps a separate way a PBL).
+- Road sides keep their reading (Hermannstraße w29892616 stays a PBL).
+- Berlin (DEV data, mid November 2026): 19 separate ways change from PBL to segregated; they are checked by hand in a MAID list (infravelo-radnetz `osm-cleanup/pbl-two-lines-2026-12`).
+
 ### `bikelanes`: `traffic_sign=never` for advisory lanes
 
 - Advisory lanes (`category=cyclewayOnHighway_advisory`, Schutzstreifen) without any `traffic_sign`, `traffic_sign:forward|backward` get `traffic_sign=never` (no sign expected), like `cyclewayOnHighwayBetweenLanes`. A DE:237 next to a dashed line has no legal effect, the lane stays an advisory lane ([radinfra.de#12](https://github.com/FixMyBerlin/radinfra.de/issues/12)). A mapped sign is kept. Berlin: 2369 lanes get `never`; 3763 with `traffic_sign=none` and 490 with `DE:237` stay as mapped.

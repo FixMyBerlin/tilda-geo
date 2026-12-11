@@ -16,7 +16,7 @@ local table = osm2pgsql.define_table({
     { column = 'value_to_check', type = 'text' },
     { column = 'tags',           type = 'jsonb' },
     { column = 'meta',           type = 'jsonb' },
-    { column = 'geom',           type = 'point' },
+    { column = 'geom',           type = 'point', not_null = true },
   }
 })
 

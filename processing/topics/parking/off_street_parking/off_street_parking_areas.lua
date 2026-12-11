@@ -13,7 +13,7 @@ local db_table_area = osm2pgsql.define_table({
     { column = 'id',   type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'polygon' }, -- default projection for vector tiles
+    { column = 'geom', type = 'polygon', not_null = true }, -- default projection for vector tiles
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -29,7 +29,7 @@ local db_table_label = osm2pgsql.define_table({
     { column = 'id',   type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'point' }, -- default projection for vector tiles
+    { column = 'geom', type = 'point', not_null = true }, -- default projection for vector tiles
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -45,10 +45,10 @@ local function off_street_parking_areas(object)
   local result = categorize_off_street_parking(object, off_street_parking_area_categories)
   if result.object then
     local area = area_sqm(result.object)
-    local row_data, replaced_tags, rewritten_tags = result_tags(result, area)
+    local row_data, rejected, rewritten_tags = result_tags(result, area)
     local row = merge_table({ geom = result.object:as_multipolygon() }, row_data)
 
-    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, replaced_tags, 'off_street_parking_areas')
+    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, rejected, 'off_street_parking_areas')
     LOG_ERROR.REWRITTEN_VALUE(result.object, row.geom, rewritten_tags, 'off_street_parking_areas')
     -- `:as_multipolygon()` will create a postgis-polygon or postgis-multipoligon.
     -- With `:num_geometries()` we filter to only allow polygons which is our table column data type.

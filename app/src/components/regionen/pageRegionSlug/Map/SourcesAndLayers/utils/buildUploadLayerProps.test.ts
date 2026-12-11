@@ -1,3 +1,4 @@
+import type { ExpressionSpecification } from 'maplibre-gl'
 import { describe, expect, test } from 'vitest'
 import { buildUploadLayerProps, type RenderableUploadLayer } from './buildUploadLayerProps'
 
@@ -39,5 +40,22 @@ describe('buildUploadLayerProps()', () => {
     })
     expect(result.minzoom).toBeUndefined()
     expect(result.maxzoom).toBeUndefined()
+  })
+
+  test('keeps the filter of the layer and adds the filter of the map filter', () => {
+    const featureFilter = ['==', ['get', 'a'], 'x'] satisfies ExpressionSpecification
+    const layer = {
+      ...fillLayer,
+      filter: ['==', ['get', 'b'], 'y'],
+    } satisfies RenderableUploadLayer
+    expect(buildUploadLayerProps({ ...baseParams, layer, featureFilter }).filter).toEqual([
+      'all',
+      ['all', ['==', ['get', 'b'], 'y']],
+      featureFilter,
+    ])
+    expect(buildUploadLayerProps({ ...baseParams, layer }).filter).toEqual([
+      'all',
+      ['==', ['get', 'b'], 'y'],
+    ])
   })
 })

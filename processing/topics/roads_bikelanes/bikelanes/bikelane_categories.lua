@@ -6,14 +6,10 @@ local create_subcategories_adjoining_or_isolated = require('topics.roads_bikelan
 local sanitize_traffic_sign = require('topics.helper.sanitize_traffic_sign')
 local is_bicycle_road = require('topics.roads_bikelanes.helper.is_bicycle_road')
 local derive_traffic_signs = require('topics.helper.derive_traffic_signs')
-local derive_smoothness = require('topics.helper.derive_smoothness')
-local highway_classes = require('topics.helper.highway_classes')
-local has_tag_with_prefix = require('topics.helper.has_tag_with_prefix')
 local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local SANITIZE_VALUES = require('topics.helper.sanitize_values')
-local inspect = require('inspect')
 local extract_value_from_lanes = require('topics.roads_bikelanes.bikelanes.helper.extract_value_from_lanes')
 local carriageway_side = require('topics.roads_bikelanes.bikelanes.helper.carriageway_side')
+local is_mtb_path = require('topics.roads_bikelanes.bikelanes.helper.is_mtb_path')
 
 local is_crossing_pattern -- forward declaration for use in category conditions below
 
@@ -26,13 +22,12 @@ local function has_cycleway_on_highway_between_lanes_conditions(tags)
     if contains_substring(tags['bicycle:lanes'], '|designated|') then return true end
     -- `cycleway:lanes=*|lane|*` gets unnested to `tags.lanes`
     if contains_substring(tags.lanes, '|lane|') then return true end
-    -- `bicycle:lanes=*|designated|*` does not get copied during transformation, so we need to look at the `_parent`
+    -- The transformation copies `bicycle:lanes` from the parent unless the side has its own value, so we look at the `_parent` as well
     if tags._parent and contains_substring(tags._parent['bicycle:lanes'], '|designated|') then return true end
   end
   return false
 end
 
----@meta
 ---@class BikelaneCategory
 local BikelaneCategory = {}
 BikelaneCategory.__index = BikelaneCategory
@@ -44,8 +39,10 @@ BikelaneCategory.__index = BikelaneCategory
 --- implicitOneWay: boolean,
 --- implicitOneWayConfidence: 'high'|'medium'|'low'|'not_applicable',
 --- copySurfaceSmoothnessFromParent: boolean, -- Whether this category should copy surface/smoothness values from parent highway
---- onParentRoad?: boolean, -- Own space for cycling on the carriageway of a road (lanes): takes the context of its parent road (e.g. `parent_maxspeed`), not of itself. See `derive_bikelane_maxspeed`
+--- isBicycleRoad?: boolean, -- Bicycle road (Fahrradstraße): the way is the road itself, with the road's parking on both sides. See `derive_traffic_mode`
+--- onParentRoad?: boolean, -- Own space for cycling on the carriageway of a road (lanes): takes the context of its parent road (e.g. `parent_maxspeed`), not of itself. See `derive_bikelane_maxspeed`, `derive_traffic_mode`
 --- sharedWithMotorTraffic?: boolean, -- Cycling in the same space as motor traffic (bus lane, shared lane): the road's rules apply to it, like on a bicycle road (e.g. its own `maxspeed`). See `derive_bikelane_maxspeed`
+--- sharedWithBuses?: boolean, -- Bus lane with bicycles or bicycle lane with buses
 --- bicycleSurface?: BikelaneBicycleSurface, -- How `surface:bicycle` applies, see `derive_bikelane_surface_tags`; nil ignores it
 --- position?: 'adjoining'|'isolated'|'adjoiningOrIsolated', -- Set by `create_subcategories_adjoining_or_isolated`
 --- condition: fun(tags: OsmTags): (boolean|nil),
@@ -61,8 +58,10 @@ function BikelaneCategory.new(args)
   self.implicitOneWay = args.implicitOneWay
   self.implicitOneWayConfidence = args.implicitOneWayConfidence
   self.copySurfaceSmoothnessFromParent = args.copySurfaceSmoothnessFromParent
+  self.isBicycleRoad = args.isBicycleRoad == true
   self.onParentRoad = args.onParentRoad == true
   self.sharedWithMotorTraffic = args.sharedWithMotorTraffic == true
+  self.sharedWithBuses = args.sharedWithBuses == true
   self.bicycleSurface = args.bicycleSurface
   self.position = args.position
   self.condition = args.condition
@@ -76,6 +75,8 @@ function BikelaneCategory:is_active(tags)
   return self.condition(tags)
 end
 
+local DATA_NO_VALUES = SET.set({ 'no', 'none' })
+
 local dataNo = BikelaneCategory.new({
   id = 'data_no',
   desc = 'The explicit absence of bike infrastrucute',
@@ -84,8 +85,7 @@ local dataNo = BikelaneCategory.new({
   implicitOneWayConfidence = 'not_applicable',
   copySurfaceSmoothnessFromParent = false,
   condition = function(tags)
-    local nos = SET.set({ 'no', 'none' })
-    if nos[tags.cycleway] then
+    if DATA_NO_VALUES[tags.cycleway] then
       return true
     end
   end
@@ -152,6 +152,7 @@ local bicycleRoad = BikelaneCategory.new({
   id = 'bicycleRoad',
   desc = 'Bicycle road (DE: Fahrradstraße)',
   infrastructureExists = true,
+  isBicycleRoad = true,
   implicitOneWay = false, -- 'oneway=assumed_no' because road is shared
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -176,6 +177,7 @@ local bicycleRoad_vehicleDestination = BikelaneCategory.new({
   desc = 'Bicycle road (DE: Fahrradstraße mit Anlieger/Kfz frei)' ..
       ' with vehicle access `destination`.',
   infrastructureExists = true,
+  isBicycleRoad = true,
   implicitOneWay = false, -- 'oneway=assumed_no' because road is shared
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -202,6 +204,8 @@ local bicycleRoad_vehicleDestination = BikelaneCategory.new({
     end
   end
 })
+
+local FOOT_AND_CYCLEWAY_SHARED_HIGHWAYS = SET.set({ 'cycleway', 'path', 'footway', 'service', 'track' })
 
 -- Case: 'Gemeinsamer Geh- und Radweg'
 -- traffic_sign=DE:240, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:240
@@ -232,10 +236,8 @@ local footAndCyclewayShared = BikelaneCategory.new({
     -- This makes sure 'living_street' is not included in this category https://www.openstreetmap.org/way/25219816
     -- Example highway=service https://www.openstreetmap.org/way/440072364, https://www.openstreetmap.org/way/1154311563, https://www.openstreetmap.org/way/37760785, https://www.openstreetmap.org/way/201687946
     -- Example highway=track https://github.com/FixMyBerlin/radinfra.de/issues/13#issuecomment-3347262698
-    -- REMINDER: Also check `CreateSubcategoriesAdjoiningOrIsolated`; `service|track` required special treatment
-    -- REMINDER: Also check `DeriveOneway`; `service|track` required special treatment
-    local allowed_highways = SET.set({ 'cycleway', 'path', 'footway', 'service', 'track' })
-    if allowed_highways[tags.highway] then
+    -- REMINDER: Also check `categories/create_subcategories_adjoining_or_isolated.lua` and `derive_oneway.lua`; `service|track` required special treatment
+    if FOOT_AND_CYCLEWAY_SHARED_HIGHWAYS[tags.highway] then
       if tags.segregated == 'no' and tags.bicycle == 'designated' and tags.foot == 'designated'  then
         return true
       end
@@ -268,6 +270,20 @@ local footAndCyclewayShared_adjoining, footAndCyclewayShared_isolated, footAndCy
 -- Case: 'Getrennter Rad- und Gehweg'
 -- traffic_sign=DE:241-30, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:241-30
 -- traffic_sign=DE:241-31, https://wiki.openstreetmap.org/wiki/DE:Tag:traffic_sign=DE:241-31
+
+-- The footway right next to the way on `side` (`traffic_mode:<side>=foot`) without a separation there
+-- (a given separation has to be 'no'): the cycle half of a segregated foot and cycle path mapped as two lines.
+---@param tags table
+---@param side 'left'|'right'
+local function foot_next_to_it(tags, side)
+  local separation = SANITIZE_ROAD_TAGS.separation[side](tags)
+  local separation_condition = true
+  if separation ~= nil then
+    separation_condition = separation == 'no'
+  end
+  return SANITIZE_ROAD_TAGS.traffic_mode[side](tags) == 'foot' and separation_condition
+end
+
 local footAndCyclewaySegregated = BikelaneCategory.new({
   id = 'footAndCyclewaySegregated',
   desc = 'Shared bike and foot path (DE: Getrennter Geh- und Radweg)',
@@ -314,16 +330,7 @@ local footAndCyclewaySegregated = BikelaneCategory.new({
     -- But in some cases, it is OK to map traffic_mode:<side>=foot but there is a separation.
     -- Those cases are not `footAndCyclewaySegregated`. So if a separation is given on that side, it has to be 'no'.
     -- Eg. https://www.openstreetmap.org/way/244549219
-    local function foot_next_to_it(side)
-      local separation = SANITIZE_ROAD_TAGS.separation(tags, side)
-      local separation_condition = true
-      if separation ~= nil and separation ~= SANITIZE_VALUES.disallowed then
-        separation_condition = separation == 'no'
-      end
-      return SANITIZE_ROAD_TAGS.traffic_mode(tags, side) == 'foot' and separation_condition
-    end
-
-    if tags.highway == 'cycleway' and (foot_next_to_it('right') or foot_next_to_it('left')) then
+    if tags.highway == 'cycleway' and (foot_next_to_it(tags, 'right') or foot_next_to_it(tags, 'left')) then
       return true
     end
   end
@@ -387,6 +394,17 @@ local footwayBicycleYes = BikelaneCategory.new({
 })
 local footwayBicycleYes_adjoining, footwayBicycleYes_isolated, footwayBicycleYes_adjoiningOrIsolated = create_subcategories_adjoining_or_isolated(footwayBicycleYes)
 
+local CYCLEWAY_SEPARATED_SIGN_HIGHWAYS = SET.set({
+  'living_street',
+  'pedestrian',
+  'service',
+  'track',
+  'bridleway',
+  'path',
+  'footway',
+  'cycleway',
+})
+
 -- Handle different cases for separated bikelanes ('baulich abgesetzte Radwege')
 -- The sub-tagging specifies if the cycleway is part of a road or a separate way.
 -- This part relies heavly on the `is_sidepath` tagging.
@@ -441,16 +459,6 @@ local cyclewaySeparated = BikelaneCategory.new({
     -- Sometimes users add a `traffic_sign=DE:237` right on the `highway=secondard` but it should be `cycleway:right:traffic_sign`
     -- We only allow the follow highway tags. This will still produce false positives but less so.
     -- And looking at the parent_road and left|right|nil|both tags for this is way to complex.
-    local allowed_highways = SET.set({
-      'living_street',
-      'pedestrian',
-      'service',
-      'track',
-      'bridleway',
-      'path',
-      'footway',
-      'cycleway',
-    })
     -- adjoining:
     -- This could be PBLs 'Protected Bike Lanes'
     -- Eg https://www.openstreetmap.org/way/964476026
@@ -459,7 +467,7 @@ local cyclewaySeparated = BikelaneCategory.new({
     -- Case: 'frei geführte Radwege', dedicated cycleways that are not next to a road
     -- Eg https://www.openstreetmap.org/way/27701956
     local traffic_sign = sanitize_traffic_sign(tags.traffic_sign)
-    if allowed_highways[tags.highway] and contains_substring(traffic_sign, '237') then
+    if CYCLEWAY_SEPARATED_SIGN_HIGHWAYS[tags.highway] and contains_substring(traffic_sign, '237') then
       return true
     end
   end
@@ -499,7 +507,7 @@ local crossing = BikelaneCategory.new({
   desc = 'Crossings with relevance for bicycles.' ..
       ' There is no split into more specific infrastrucute categories for now.',
   infrastructureExists = true,
-  implicitOneWay = true, -- 'oneway=implicit_yet' but actually unknown so lets be cautions
+  implicitOneWay = true, -- 'oneway=implicit_yes' but actually unknown so lets be cautions
   implicitOneWayConfidence = 'low',
   copySurfaceSmoothnessFromParent = true,
   condition = function(tags)
@@ -517,7 +525,7 @@ local cyclewayLink = BikelaneCategory.new({
       ' `cycleway=link` is used to connect the road network for routing use cases' ..
       ' when no physical infrastructure is present.',
   infrastructureExists = true,
-  implicitOneWay = true, -- 'oneway=implicit_yet' but actually unknown so lets be cautions
+  implicitOneWay = true, -- 'oneway=implicit_yes' but actually unknown so lets be cautions
   implicitOneWayConfidence = 'low',
   condition = function(tags)
     if tags.highway == 'cycleway' and tags.cycleway == 'link' then
@@ -699,6 +707,11 @@ local cyclewayOnHighwayBetweenLanes = BikelaneCategory.new({
   end
 })
 
+-- We exclude separation that signals that the cycleway is not on the street but on the sidewalk
+local PHYSICAL_SEPARATION_VALUES = SET.set({
+  'bollard', 'flex_post', 'vertical_panel', 'studs', 'bump', 'planter', 'fence', 'jersey_barrier', 'guard_rail'
+})
+
 local cyclewayOnHighwayProtected = BikelaneCategory.new({
   id = 'cyclewayOnHighwayProtected',
   desc = 'Protected bikelanes (PBL) e.g. bikelanes with physical separation from motorized traffic.',
@@ -724,20 +737,25 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
     -- Share busways should not be PBLs
     if tags.cycleway == 'share_busway' or tags.cycleway == 'opposite_share_busway' then return false end
 
-    -- We exclude separation that signals that the cycleway is not on the street but on the sidewalk
-    local allowed_separation_values = SET.set({
-      'bollard', 'flex_post', 'vertical_panel', 'studs', 'bump', 'planter', 'fence', 'jersey_barrier', 'guard_rail'
-    })
-
     -- The second left/right (`separation:left`, `traffic_mode:left`) is relative to the riding direction.
     -- The carriageway usually lies left of the lane but right of it e.g. for `cycleway:left` on `oneway=yes`.
     local road_side, far_side = carriageway_side(tags)
 
     ---@param side 'left'|'right'
     local function physically_separated(side)
-      return allowed_separation_values[SANITIZE_ROAD_TAGS.separation(tags, side)] ~= nil
+      return PHYSICAL_SEPARATION_VALUES[SANITIZE_ROAD_TAGS.separation[side](tags)] ~= nil
     end
-    local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode(tags, far_side) == 'motor_vehicle'
+    local motor_vehicle_on_far_side = SANITIZE_ROAD_TAGS.traffic_mode[far_side](tags) == 'motor_vehicle'
+
+    -- A way of its own with the footway right next to it on the far side lies in the side space ('Seitenraum'):
+    -- the cycle half of a segregated foot and cycle path mapped as two lines, also with bollards or parking
+    -- towards the road. A PBL is on the carriageway and has the kerb on that side.
+    -- Road sides (`cycleway:<side>=*`) are always on the road and keep their reading.
+    local is_road_side = tags._side == 'left' or tags._side == 'right'
+    -- `highway=cycleway` only, as the two-line branch of `footAndCyclewaySegregated`
+    if not is_road_side and is_cycleway and foot_next_to_it(tags, far_side) then
+      return false
+    end
 
     -- Has to have physical separation towards the carriageway
     if physically_separated(road_side) then
@@ -754,7 +772,7 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
     end
 
     -- Parked cars are treated as physical separation when between the bikelane and the carriageway
-    if SANITIZE_ROAD_TAGS.traffic_mode(tags, road_side) == 'parking' then
+    if SANITIZE_ROAD_TAGS.traffic_mode[road_side](tags) == 'parking' then
       -- But not when `segregated` is present, as it indicates infrastructure that is
       -- not on the road ('Seitenraum'), in which case the parking condition does not apply
       if tags.segregated ~= nil then
@@ -776,15 +794,13 @@ local cyclewayOnHighwayProtected = BikelaneCategory.new({
 -- 'Fahrrad frei, Taxi frei' traffic_sign=DE:245,1022-10,1026-30
 --   - https://trafficsigns.osm-verkehrswende.org/?signs=DE%3A245%7CDE%3A1022-10%7CDE%3A1026-30
 -- 'Fahrrad & Mofa frei' traffic_sign=DE:245,1022-14
--- HISTORY:
--- - Until 2023-03-2: This was `cyclewayAlone`
--- - Until 2024-05-02: This was `sharedBusLane` until we introduced `sharedBusLaneBikeWithBus`
 local sharedBusLaneBusWithBike = BikelaneCategory.new({
   id = 'sharedBusLaneBusWithBike',
   desc = 'Bus lane with explicit allowance for bicycles (`cycleway=share_busway`).' ..
       ' (DE: Bussonderfahrstreifen mit Fahrrad frei)',
   infrastructureExists = true,
   sharedWithMotorTraffic = true,
+  sharedWithBuses = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -828,6 +844,7 @@ local sharedBusLaneBikeWithBus = BikelaneCategory.new({
       ' (DE: Radfahrstreifen mit Freigabe Busverkehr)',
   infrastructureExists = true,
   sharedWithMotorTraffic = true,
+  sharedWithBuses = true,
   implicitOneWay = true, -- 'oneway=implicit_yes', its 'shared lane'-like
   implicitOneWayConfidence = 'high',
   copySurfaceSmoothnessFromParent = true,
@@ -855,6 +872,7 @@ local sharedBusLaneBikeWithBus = BikelaneCategory.new({
   end
 })
 
+
 -- This is where we collect bike lanes that do not have sufficient tagging to be categorized well.
 -- They are in OSM, but they need to be improved, which we show in the UI.
 -- GOTCHA:
@@ -870,8 +888,8 @@ local needsClarification = BikelaneCategory.new({
   implicitOneWayConfidence = 'low',
   copySurfaceSmoothnessFromParent = false,
   condition = function(tags)
-    -- HACK: because `cyclewayOnHighwayBetweenLanes` is now detected on the `self` object we need to filter out the sides here
-    -- The fix this properly we would need to double classify objects
+    -- HACK: `cyclewayOnHighwayBetweenLanes` is detected on the `self` object, so we need to filter out the sides here
+    -- To fix this properly we would need to double classify objects
     if has_cycleway_on_highway_between_lanes_conditions(tags) then
       return false
     end
@@ -891,13 +909,9 @@ local needsClarification = BikelaneCategory.new({
       -- NOTE: We could allow some cases later (if needed) when certain traffic_sigsn are present.
       -- See https://github.com/FixMyBerlin/radinfra.de/issues/14
       --
-      -- REMINDER: Also update `BikelaneTodos.lua` > `unexpected_highway_path`
+      -- The todo `unexpected_highway_path` shares `is_mtb_path`.
       if tags.foot == 'no' then
-        local excluded_surfaces = SET.set({ 'ground', 'dirt', 'fine_gravel', 'gravel', 'pebblestone', 'earth' })
-        if has_tag_with_prefix(tags, 'mtb:') or
-          tags.mtb == 'yes' or
-          excluded_surfaces[tags.surface]
-        then
+        if is_mtb_path(tags) then
           return false
         end
 
@@ -950,7 +964,7 @@ local categoryDefinitions = {
 ---@param tags OsmTags
 ---@return BikelaneCategory|nil
 local function categorize_bikelane(tags)
-  for _, category in pairs(categoryDefinitions) do
+  for _, category in ipairs(categoryDefinitions) do
     if category:is_active(tags) then
       if category.process then
         category.process(tags)

@@ -143,7 +143,7 @@ describe('process_roads_bikelanes_way and access restrictions', function()
         if logged.caller_name == 'bikelanes' then table.insert(bikelane_errors, logged) end
       end
       assert.are.equal(1, #bikelane_errors)
-      assert.are.equal('purple', bikelane_errors[1].tags.surface_color)
+      assert.are.equal('purple', bikelane_errors[1].tags['surface:colour'])
       assert.are.equal(7, bikelane_errors[1].object_id)
     end)
   end)

@@ -9,7 +9,7 @@ local db_table = osm2pgsql.define_table({
   ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },
   columns = {
     { column = 'category', type = 'text' },
-    { column = 'geom', type = 'geometry', projection = 5243 },
+    { column = 'geom', type = 'geometry', projection = 5243, not_null = true },
   },
 })
 

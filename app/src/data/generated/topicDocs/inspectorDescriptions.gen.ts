@@ -26,13 +26,13 @@ const data = {
       parent_road:
         'TILDA-Straßentyp (`roads.road`) der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.',
       parent_maxspeed:
-        'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.',
+        'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
       maxspeed:
-        'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.',
+        'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.',
       adjoining_road:
-        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
       adjoining_maxspeed:
-        'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
       length:
         'Ein berechneter Wert für das OpenStreetMap-Straßensegment. Die Berechnung nutzt die Projektion EPSG:5243 und hat somit eine gute Genauigkeit für Deutschland.',
       prefix:
@@ -174,6 +174,14 @@ const data = {
       route_relations: 'Routen und Netze, zu denen der Weg gehört.',
       description:
         'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
+      maxspeed:
+        'Höchstgeschwindigkeit werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung steht hier die höhere Geschwindigkeit. Gilt nachts, am Wochenende, unter einer Bedingung oder in einer Fahrtrichtung ein anderes Tempo, steht es in `maxspeed_conditional`. Bei Tempo 30 werktags 7–17 Uhr und sonst 50 km/h steht hier 30.',
+      maxspeed_conditional:
+        'Höchstgeschwindigkeit, die statt `maxspeed` zu anderen Zeiten, unter einer Bedingung oder in einer Fahrtrichtung gilt, z. B. 30 km/h nachts oder 80 km/h bei Nässe. Wann sie gilt, steht in `maxspeed_conditional_category`. Leer bei gesetzter Kategorie heißt: dann gilt kein Tempolimit (außer bei `invalid`).',
+      maxspeed_conditional_direction:
+        'Nur gesetzt, wenn `maxspeed_conditional` in einer Fahrtrichtung gilt. Leer heißt, sie gilt in beiden Richtungen.',
+      maxspeed_details:
+        'Alle Tempi der Straße aus OSM, mit `;` getrennt: zuerst das Tempo aus `maxspeed`, danach jedes Tempo, das nur zu bestimmten Zeiten oder unter einer Bedingung gilt, mit der Bedingung in Klammern, z. B. `50;30 (Mo-Fr 07:00-17:00);40 (wet)`. Ein `;` in den Klammern trennt die Regeln einer Bedingung. Gilt ein Tempo nur in einer Fahrtrichtung, steht `forward` (in Linienrichtung) oder `backward` (gegen die Linienrichtung) davor. `none` heißt kein Tempolimit, `other_condition` steht für eine Bedingung, die TILDA nicht einordnet. Leer, wenn die Straße nur ein Tempo hat.',
     },
     values: {
       lifecycle: {
@@ -189,6 +197,20 @@ const data = {
       covered: {
         covered:
           'Vollständig überdachte Wege (`covered=yes`) und Arkaden (`covered=arcade`, zur Seite hin offen).',
+      },
+      maxspeed_conditional_category: {
+        night: 'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+        night_and_weekend:
+          'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+        weekend: 'Gilt an Samstagen, Sonntagen und Feiertagen.',
+        day: 'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+        direction:
+          'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+        vehicle: 'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+        other:
+          'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+        invalid:
+          'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
       },
     },
   },
@@ -210,9 +232,9 @@ const data = {
       description:
         'Hinweise zu diesem Weg: von TILDA ergänzte Hinweise, zum Beispiel zu abweichenden Oberflächen einzelner Straßenhälften oder zu Sperrungen, und die Beschreibung und Notiz aus OpenStreetMap (`description`, `note`). Die TILDA-Hinweise sind als Kürzel gespeichert, ihre Bedeutung steht in der Werteliste; `{value}` steht dort für die jeweilige Oberfläche oder Fahrqualität.',
       adjoining_road:
-        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
       adjoining_maxspeed:
-        'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+        'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
     },
     values: {
       lifecycle: {
@@ -368,8 +390,17 @@ const data = {
       buffer_radius: 'Radius der Stanzung in Metern.',
       radius:
         'Radius eines Puffers in Metern, u. a. an Kreuzungs-Ecken (Bordsteinschnittpunkte) und eUVM-Punkten.',
+      amenity: 'Aus dem OSM-Tag `amenity`.',
+      barrier: 'Aus dem OSM-Tag `barrier`.',
+      emergency: 'Aus dem OSM-Tag `emergency`.',
       geom_sources: 'Interne Aufschlüsselung der für die Geometrie verwendeten Quellen (JSON).',
+      kerb: 'Aus dem OSM-Tag `kerb`.',
+      landuse: 'Aus dem OSM-Tag `landuse`.',
+      man_made: 'Aus dem OSM-Tag `man_made`.',
+      natural: 'Aus dem OSM-Tag `natural`.',
+      ref: 'Aus dem OSM-Tag `ref`.',
       tag_sources: 'Interne Aufschlüsselung der OSM-Tag-Herkunft (JSON).',
+      traffic_calming: 'Aus dem OSM-Tag `traffic_calming`.',
     },
     values: {},
   },

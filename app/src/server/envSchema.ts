@@ -34,7 +34,7 @@ const envServerSchema = z.object({
   S3_REGION: z.literal('eu-central-1'),
   S3_BUCKET: requiredString,
   ATLAS_API_KEY: requiredString,
-  MAPROULETTE_API_KEY: requiredString,
+  MAPROULETTE_TOKEN: requiredString,
   BREVO_API_KEY: z.string().optional(),
 })
 

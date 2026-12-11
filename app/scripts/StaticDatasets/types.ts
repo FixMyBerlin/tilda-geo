@@ -12,6 +12,7 @@ import type {
 } from '@/components/regionen/pageRegionSlug/mapData/types'
 import type { InspectorCharts } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import type { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
+import type { StaticDatasetMapFilterInput } from './updateStaticDatasets/deriveMapFilter'
 
 // a modified version of MapDataDatasetsSource from '../../src/regionen/[regionSlug]/_mapData/types'
 type MapDataDatasetsSourceBase = {
@@ -80,8 +81,8 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
         editors?: MapDataSourceInspectorEditor[]
         /** @desc See `SidebarInspector/TagsTable/charts/README.md` */
         charts?: InspectorCharts
-        /** @desc `key` = property with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
-        relatedTildaFeatures?: { key: string }
+        /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
+        relatedTildaFeatures?: { keys: string[] }
       } & (
         | { disableTranslations?: false; translations: typeof translations }
         | { disableTranslations: true; translations?: never }
@@ -156,14 +157,25 @@ export type MetaDataUser = MetaDataFileLevelMetadata &
         systemLayer?: false | undefined
         /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
         dataSourceType: 'local'
-        /** @desc Change the tippecanoe settings  */
+        /** @desc Change the manby (tippecanoe options) settings  */
         geometricPrecision?: 'mask' | 'regular' | 'high' | null
-        /** @desc Lowest zoom level of the PMTiles (tippecanoe `--minimum-zoom`). Default: 7. Lower it for datasets that should be visible for all of Germany (5) */
+        /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7. Lower it for datasets that should be visible for all of Germany (5) */
         minZoom?: number
+        /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+        tileEncoding?: 'mlt' | 'mvt'
         /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
         mapRenderFormat?: 'pmtiles' | 'geojson' | 'auto'
         /** @desc The GeoJSON was already checked (e.g. once with the check on). Skips the GeoJSON check and writes the intermediate file without indentation, so very large files fit into memory. Default: false */
         geojsonPrevalidated?: boolean
+        /** @desc Properties whose values, joined with `-`, form a readable feature id that survives re-uploads, e.g. for deep links. Without it, the id is a hash of the whole feature and changes with every edit. */
+        featureIdKeys?: [string, ...string[]]
+        /**
+         * @desc Makes the dataset filterable in the map filter: names the properties of the data
+         * file to filter by. The upload script reads the values from the file and stores the result
+         * (`StaticDatasetMapFilter`) with every config. The filter applies to all configs of the
+         * dataset. Omit = not filterable.
+         */
+        mapFilter?: StaticDatasetMapFilterInput
         /** @desc Configuration for user-selectable datasets */
         configs: MapDataDatasetsSource[]
         /** @desc Groups that `configs[].styleGroup` refers to; one sidebar entry per group */
@@ -199,10 +211,12 @@ export type MetaDataSystemLayer = MetaDataFileLevelMetadata & {
   systemLayer: true
   /** @desc Data source type: source data local file from disk (Github) and S3 on the server */
   dataSourceType: 'local'
-  /** @desc Change the tippecanoe settings  */
+  /** @desc Change the manby (tippecanoe options) settings  */
   geometricPrecision?: 'mask' | 'regular' | 'high' | null
-  /** @desc Lowest zoom level of the PMTiles (tippecanoe `--minimum-zoom`). Default: 7 */
+  /** @desc Lowest zoom level of the PMTiles (manby/tippecanoe `--minimum-zoom`). Default: 7 */
   minZoom?: number
+  /** @desc Tile encoding in the PMTiles file. 'mlt' (MapLibre Tiles, about 20 % smaller) only when no other app loads the file. 'mvt' (Mapbox Vector Tiles) for datasets that other apps load and that cannot read MLT yet (nudafa, Trassenscout, infravelo-apps, iD radnetz editor). Missing: MVT, and the script asks to decide. */
+  tileEncoding?: 'mlt' | 'mvt'
   /** @desc Which file format to use for map rendering. Default: 'auto' (PMTiles for large files, GeoJSON for small) */
   mapRenderFormat?: 'pmtiles' | 'geojson'
   /** @desc Configuration for system layers (masks, etc.) - minimal properties, always active */

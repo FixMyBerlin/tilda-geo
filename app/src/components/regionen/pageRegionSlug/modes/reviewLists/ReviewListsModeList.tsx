@@ -42,8 +42,22 @@ const REVIEW_TABLE_COLUMNS = [
   { id: 'data', label: 'Daten', className: 'w-[44%]' },
 ] as const
 
+/**
+ * Rough width of the status column from the longest label: ~0.42rem per `text-xs` char plus pill and cell padding,
+ * clamped so short labels keep a sensible column and long ones truncate in the pill.
+ */
+const statusColumnWidth = (statusStyles: ReviewListStatusStyles) => {
+  const longest = Math.max(...Object.values(statusStyles).map((style) => style.label.length))
+  return `${Math.min(12, Math.max(6, longest * 0.42 + 2.5)).toFixed(1)}rem`
+}
+
 const ReviewStatusBadge = ({ style }: { style: ReviewListStatusStyles[ReviewStatus] }) => (
-  <ModePanelPill backgroundColor={style.color} style={{ color: readableTextColor(style.color) }}>
+  <ModePanelPill
+    backgroundColor={style.color}
+    style={{ color: readableTextColor(style.color) }}
+    // Shrinks with its cell or row (`max-w-full` of the pill) instead of a fixed cap.
+    className="min-w-0 shrink"
+  >
     {style.label}
   </ModePanelPill>
 )
@@ -142,7 +156,11 @@ export const ReviewListsModeList = ({ onOpenNewEntry, onOpenUpload }: Props) => 
 
   return (
     <ModeDataTable
-      columns={[...REVIEW_TABLE_COLUMNS]}
+      columns={REVIEW_TABLE_COLUMNS.map((column) =>
+        column.id === 'status'
+          ? { ...column, className: undefined, style: { width: statusColumnWidth(statusStyles) } }
+          : column,
+      )}
       list={
         <ul>
           {entries.map(({ feature, coordinates }) => {
@@ -171,7 +189,7 @@ export const ReviewListsModeList = ({ onOpenNewEntry, onOpenUpload }: Props) => 
                     ) : null}
                     <ComposerDraftDot draftId={reviewCommentDraftId(id)} />
                   </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     <ReviewStatusBadge style={statusStyles[props.status]} />
                     <ModeCommentsPill count={props.commentCount} />
                   </span>

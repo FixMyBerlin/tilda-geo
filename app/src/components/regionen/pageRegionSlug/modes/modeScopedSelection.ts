@@ -20,12 +20,13 @@ const modeScopedSourceModes = {
   [qaSourceId]: 'qa',
 } as const satisfies Record<string, RegionMode>
 
-export const modeForSource = (sourceId: string) =>
+export const modeForSource = (sourceId: string | number) =>
   (modeScopedSourceModes as Record<string, RegionMode>)[sourceId]
 
-export const isModeOwnedSource = (sourceId: string) => modeForSource(sourceId) !== undefined
+export const isModeOwnedSource = (sourceId: string | number) =>
+  modeForSource(sourceId) !== undefined
 
-export const isSelectionSourceAllowedInMode = (sourceId: string, mode: RegionMode) => {
+export const isSelectionSourceAllowedInMode = (sourceId: string | number, mode: RegionMode) => {
   const requiredMode = modeForSource(sourceId)
   if (!requiredMode) return true
   return requiredMode === mode
@@ -36,7 +37,7 @@ export const filterInspectorFeaturesForMode = <T extends { source: string }>(
   mode: RegionMode,
 ) => features.filter((feature) => isSelectionSourceAllowedInMode(feature.source, mode))
 
-export const filterUrlFeaturesForMode = <T extends { sourceId: string }>(
+export const filterUrlFeaturesForMode = <T extends { sourceId: string | number }>(
   features: T[],
   mode: RegionMode,
 ) => features.filter((feature) => isSelectionSourceAllowedInMode(feature.sourceId, mode))

@@ -14,27 +14,27 @@ describe('bicycleParking result_tags', function()
     end
   end)
 
-  it('reports non-numeric capacities as replaced', function()
-    local cleaned_tags, replaced_tags = result_tags({
+  it('reports non-numeric capacities as rejected', function()
+    local cleaned_tags, rejected = result_tags({
       amenity = 'bicycle_parking',
       capacity = 'ca. 60',
       ['capacity:cargo_bike'] = 'unknown',
     })
 
     assert.is_nil(cleaned_tags.capacity)
-    assert.are.equal(replaced_tags.capacity, 'ca. 60')
-    assert.are.equal(replaced_tags['capacity:cargo_bike'], 'unknown')
+    assert.are.equal(rejected.capacity, 'ca. 60')
+    assert.are.equal(rejected['capacity:cargo_bike'], 'unknown')
   end)
 
   it('reports nothing for numeric capacities', function()
-    local _, replaced_tags = result_tags({
+    local _, rejected = result_tags({
       amenity = 'bicycle_parking',
       capacity = '10',
       ['capacity:cargo_bike'] = '2',
     })
 
-    assert.is_nil(replaced_tags.capacity)
-    assert.is_nil(replaced_tags['capacity:cargo_bike'])
+    assert.is_nil(rejected.capacity)
+    assert.is_nil(rejected['capacity:cargo_bike'])
   end)
 
   it('has no capacity:* keys and no kind or capacity (set per part)', function()
@@ -88,5 +88,31 @@ describe('bicycleParking result_tags', function()
 
     assert.are.equal(cleaned_tags.rental_type, 'docking_station')
     assert.are.equal(cleaned_tags.network, 'nextbike')
+  end)
+
+  it('publishes nil and records the OSM key for unknown values', function()
+    local cleaned_tags, rejected = result_tags({
+      amenity = 'bicycle_parking',
+      cargo_bike = 'maybe',
+      bicycle_parking = 'invented',
+      ['bicycle_parking:position'] = 'moon',
+      covered = 'sometimes',
+    })
+
+    assert.is_nil(cleaned_tags.access_cargo_bike)
+    assert.is_nil(cleaned_tags.stand_type)
+    assert.is_nil(cleaned_tags.position)
+    assert.is_nil(cleaned_tags.covered)
+    assert.are.equal(rejected.cargo_bike, 'maybe')
+    assert.are.equal(rejected.bicycle_parking, 'invented')
+    assert.are.equal(rejected['bicycle_parking:position'], 'moon')
+    assert.are.equal(rejected.covered, 'sometimes')
+  end)
+
+  it('uses implicit_no for missing covered and fee', function()
+    local cleaned_tags = result_tags({ amenity = 'bicycle_parking' })
+
+    assert.are.equal(cleaned_tags.covered, 'implicit_no')
+    assert.are.equal(cleaned_tags.fee, 'implicit_no')
   end)
 end)

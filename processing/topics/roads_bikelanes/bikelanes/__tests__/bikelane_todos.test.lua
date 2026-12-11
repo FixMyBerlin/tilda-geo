@@ -10,7 +10,8 @@ describe('bikelane_todos', function()
   local function run_bikelanes(input_object)
     input_object.tags._id = input_object.id
     input_object.tags._type = input_object.type
-    return bikelanes(input_object.tags)
+    local way_id = input_object.type .. '/' .. input_object.id
+    return bikelanes(input_object.tags, way_id)
   end
 
   describe('`missing_access_tag_240`:', function()
@@ -735,8 +736,8 @@ describe('bikelane_todos', function()
       local lanes = run_advisory_lanes('regular')
       assert.are.equal(table_size(lanes), 2)
       for _, lane in ipairs(lanes) do
-        assert.are.equal(lane._todo_list['advisory_or_exclusive'], 'prio1')
-        assert.are.equal(lane._todo_list['advisory_or_exclusive__mapillary'], 'prio1')
+        assert.are.equal(lane._todo_list['advisory_or_exclusive'], 1)
+        assert.are.equal(lane._todo_list['advisory_or_exclusive__mapillary'], 1)
       end
     end)
 
@@ -744,7 +745,7 @@ describe('bikelane_todos', function()
       local lanes = run_advisory_lanes(nil)
       assert.are.equal(table_size(lanes), 2)
       for _, lane in ipairs(lanes) do
-        assert.are.equal(lane._todo_list['advisory_or_exclusive'], 'prio2')
+        assert.are.equal(lane._todo_list['advisory_or_exclusive'], 2)
         assert.are.equal(table_includes(lane._todo_list, 'advisory_or_exclusive__mapillary'), false)
       end
     end)
@@ -765,8 +766,8 @@ describe('bikelane_todos', function()
         if row._side == 'right' then sidewalk = row end
       end
       assert.is_not_nil(sidewalk)
-      assert.are.equal(sidewalk._todo_list['unexpected_bicycle_access_on_footway'], 'prio1')
-      assert.are.equal(sidewalk._todo_list['unexpected_bicycle_access_on_footway__mapillary'], 'prio1')
+      assert.are.equal(sidewalk._todo_list['unexpected_bicycle_access_on_footway'], 1)
+      assert.are.equal(sidewalk._todo_list['unexpected_bicycle_access_on_footway__mapillary'], 1)
     end)
   end)
 end)

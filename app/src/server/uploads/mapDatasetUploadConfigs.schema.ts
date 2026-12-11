@@ -12,10 +12,14 @@ const osmIdConfigSchema = z.union([
 ])
 
 /**
- * `inspector.relatedTildaFeatures`: the property `key` holds TILDA feature ids separated by `;`,
+ * `inspector.relatedTildaFeatures`: each property in `keys` holds TILDA feature ids separated by `;`,
  * e.g. `way/1;way/2/cycleway/left` (`tilda_ids` of the network matching).
+ * Uploads stored before `keys` have `{ key: string }`; they read as `{ keys: [key] }` until re-uploaded.
  */
-const inspectorRelatedTildaFeaturesSchema = z.object({ key: z.string() })
+const inspectorRelatedTildaFeaturesSchema = z.union([
+  z.object({ keys: z.array(z.string()) }),
+  z.object({ key: z.string() }).transform(({ key }) => ({ keys: [key] })),
+])
 
 const legendIconTypes = z.enum(['symbol', 'line', 'border', 'circle', 'fill', 'heatmap', 'text'])
 
@@ -53,6 +57,39 @@ const inspectorEnabledSchema = z.looseObject({
   relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
 
+/**
+ * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
+ * only), checkboxes of the items of a value like `"a; b"` (`list`, static datasets only, see
+ * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`).
+ */
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number'])
+
+export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
+
+/** The ends and the step of a range slider. */
+export const mapFilterRangeSchema = z.object({
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive(),
+})
+
+/** The `mapFilter` of a config as the upload script stores it, resolved against the data file. */
+const staticDatasetMapFilterSchema = z.object({
+  keys: z.array(
+    z.discriminatedUnion('kind', [
+      /**
+       * `enum`: the distinct values of the data file, as the map compares them (`to-string`).
+       * `list`: the distinct items of these values.
+       */
+      z.object({ key: z.string(), kind: z.enum(['enum', 'list']), values: z.array(z.string()) }),
+      z.object({ key: z.string(), kind: z.literal('text') }),
+      z.object({ key: z.string(), kind: z.literal('number'), range: mapFilterRangeSchema }),
+    ]),
+  ),
+})
+
+export type StaticDatasetMapFilter = z.infer<typeof staticDatasetMapFilterSchema>
+
 const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
 
 /**
@@ -86,6 +123,7 @@ const mapDatasetUploadConfigEntrySchema = z.looseObject({
   inspector: inspectorSchema.optional(),
   legends: z.array(legendSchema).nullish(),
   osmIdConfig: osmIdConfigSchema.nullish(),
+  mapFilter: staticDatasetMapFilterSchema.optional(),
 })
 
 export const mapDatasetUploadConfigsSchema = z
@@ -109,10 +147,11 @@ export type MapDatasetUploadConfigEntry = {
         editors?: z.infer<typeof inspectorEditorSchema>[]
         disableTranslations?: boolean
         charts?: InspectorCharts
-        relatedTildaFeatures?: z.infer<typeof inspectorRelatedTildaFeaturesSchema>
+        relatedTildaFeatures?: z.output<typeof inspectorRelatedTildaFeaturesSchema>
       }
   legends?: z.infer<typeof legendSchema>[] | null
   osmIdConfig?: z.infer<typeof osmIdConfigSchema> | null
+  mapFilter?: StaticDatasetMapFilter
 }
 
 export type MapDatasetUploadConfigs = MapDatasetUploadConfigEntry[]

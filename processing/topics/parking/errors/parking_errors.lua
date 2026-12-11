@@ -21,7 +21,7 @@ local db_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'point' },
+    { column = 'geom', type = 'point', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -33,7 +33,7 @@ local db_table = osm2pgsql.define_table({
 
 -- Called right before other tables are inserted.
 -- Handles point, line and area data but stores them as points (centroid)
--- `tags` are based on sanitize_for_logging.lua and sanitize_cleaner.lua
+-- `tags` are the `rejected` table of a result builder (see `topics/helper/sanitize_tags.lua`)
 return {
   SANITIZED_VALUE = function(object, geom, tags, caller_name)
     insert_topic_error_row(

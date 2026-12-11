@@ -11,7 +11,7 @@ describe('collect_todos', function()
     local expected = {
       [1] = {
         ['id'] = 'deprecated_cycleway_shared',
-        ['priority'] = 'prio2',
+        ['priority'] = 2,
         ['todoTableOnly'] = false,
       },
     }

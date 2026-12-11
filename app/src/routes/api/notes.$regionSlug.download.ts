@@ -76,8 +76,8 @@ function buildPoints(notes: NoteWithComments[], userNameById: Record<string, str
 }
 
 export const Route = createFileRoute('/api/notes/$regionSlug/download')({
-  ssr: false,
   validateSearch: (search) => notesDownloadSearchSchema.parse(search),
+  ssr: false,
   server: {
     handlers: {
       GET: async ({ request, params }) => {

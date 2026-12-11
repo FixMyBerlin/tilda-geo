@@ -1,23 +1,25 @@
 local default_id = require('topics.helper.default_id')
 local metadata = require('topics.helper.metadata')
 local log = require('topics.helper.log')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local classify_parking_conditions = require('topics.parking.helper.classify_parking_conditions')
-local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
-local SANITIZE_PARKING_TAGS = require('topics.parking.helper.sanitize_parking_tags')
+local SANITIZE = require('topics.parking.helper.sanitize_parking_tags')
 local round = require('topics.helper.round')
 local SURFACE_TAGS = require('topics.parking.helper.surface_tags')
 local operator_type = require('topics.parking.helper.operator_type_for_road_parking')
 local area_minzoom = require('topics.parking.off_street_parking.helper.area_minzoom')
 
+---@return table row_data
+---@return OsmTags rejected raw values for `SANITIZED_VALUE`
+---@return OsmTags rewritten_tags
 local function result_tags_off_street_parking(result, area)
+  local rejected = {}
   local id = default_id(result.object)
 
-  local surface_tags_result = SURFACE_TAGS.surface_tags(result.object.tags)
+  local surface_tags_result = SURFACE_TAGS.surface_tags(result.object.tags, rejected)
   local conditional_categories_result = classify_parking_conditions(result.object.tags, 'assumed_private')
   -- Get capacity from category (handles both tag-based and area-based capacity)
   local capacity_tags_result = result.category:get_capacity(result.object.tags, area)
-  local operator_type_result = operator_type.operator_type_for_area(result.object.tags, result.object.type, result.object.id, 'private')
+  local operator_type_result = operator_type.operator_type_for_area(result.object.tags, result.object.type, result.object.id, 'private', rejected)
 
   -- CRITICAL: Keep these lists in sync:
   -- 1. `result_tags` in `processing/topics/parking/parkings/helper/result_tags_parkings.lua`
@@ -38,7 +40,7 @@ local function result_tags_off_street_parking(result, area)
     operator_type = operator_type_result.value,
     operator_type_source = operator_type_result.source,
     operator_type_confidence = operator_type_result.confidence,
-    mapillary = SANITIZE_TAGS.safe_string(result.object.tags.mapillary),
+    mapillary = SANITIZE.mapillary_ids({ result.object.tags.mapillary }, 'mapillary', rejected),
 
     -- Capacity & Area
     capacity = capacity_tags_result.value,
@@ -51,20 +53,20 @@ local function result_tags_off_street_parking(result, area)
     -- Parking properties
     condition_category = conditional_categories_result.condition_category,
     condition_category_primary = conditional_categories_result.condition_category_primary,
-    covered = SANITIZE_TAGS.covered(result.object.tags.covered),
-    direction = SANITIZE_PARKING_TAGS.direction(result.object.tags.direction),
-    informal = SANITIZE_TAGS.informal(result.object.tags.informal),
-    location = SANITIZE_PARKING_TAGS.location(result.object.tags.location),
-    markings = SANITIZE_PARKING_TAGS.markings(result.object.tags.markings),
-    orientation = SANITIZE_PARKING_TAGS.orientation(result.object.tags.orientation),
-    parking = SANITIZE_PARKING_TAGS.parking_off_street(result.object.tags),
-    reason = SANITIZE_PARKING_TAGS.reason(result.object.tags.reason),
+    covered = SANITIZE.covered(result.object.tags, rejected),
+    direction = SANITIZE.direction(result.object.tags, rejected),
+    informal = SANITIZE.informal(result.object.tags, rejected),
+    location = SANITIZE.location(result.object.tags, rejected),
+    markings = SANITIZE.markings(result.object.tags, rejected),
+    orientation = SANITIZE.orientation(result.object.tags, rejected),
+    parking = SANITIZE.parking_off_street(result.object.tags, rejected),
+    reason = SANITIZE.reason(result.object.tags, rejected),
     staggered = nil,
-    traffic_sign = SANITIZE_TAGS.traffic_sign(result.object.tags.traffic_sign),
-    zone = SANITIZE_TAGS.safe_string(result.object.tags.zone),
+    traffic_sign = SANITIZE.traffic_sign(result.object.tags.traffic_sign),
+    zone = SANITIZE.safe_string(result.object.tags.zone),
 
     -- Access
-    access = SANITIZE_TAGS.access(result.object.tags.access),
+    access = SANITIZE.access(result.object.tags, rejected),
 
     -- Surface
     surface = surface_tags_result.value,
@@ -73,22 +75,22 @@ local function result_tags_off_street_parking(result, area)
 
     -- Off street parking attributes:
     category = result.category.id,
-    _log_unexpected_amenity_values = SANITIZE_PARKING_TAGS.amenity_off_street_parking(result.object.tags.amenity),
   }
+  -- Publishes nothing; records unexpected `amenity` values.
+  SANITIZE.amenity_off_street_parking(result.object.tags, rejected)
 
   local result_meta = metadata(result.object)
 
-  local cleaned_tags, replaced_tags = CLEANER.separate_tags(result_tags, result.object.tags)
   for key, value in pairs(conditional_categories_result.dropped_tags or {}) do
-    replaced_tags[key] = value
+    rejected[key] = value
   end
 
   return {
     id = id,
-    tags = cleaned_tags,
+    tags = result_tags,
     meta = result_meta,
     minzoom = area_minzoom(area),
-  }, replaced_tags, conditional_categories_result.rewritten_tags or {}
+  }, rejected, conditional_categories_result.rewritten_tags or {}
 end
 
 return result_tags_off_street_parking

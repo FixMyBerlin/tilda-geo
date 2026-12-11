@@ -1,4 +1,3 @@
-import { bbox } from '@turf/turf'
 import type { MapGeoJSONFeature } from 'react-map-gl/maplibre'
 import { persistableSourceKeys } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useFeaturesParam/url'
 import { parseSourceKeyStaticDatasets } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
@@ -9,7 +8,11 @@ import {
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
 import type { UrlFeature } from '../types'
 import { useRegionSearchNavigation } from '../useRegionSearchNavigation'
-import { parseFeaturesParam, serializeFeaturesParam } from './featuresParamCodec'
+import {
+  parseFeaturesParam,
+  serializeFeaturesParam,
+  urlFeatureCoordinates,
+} from './featuresParamCodec'
 
 const getRegistrySourceKey = (feature: MapGeoJSONFeature) => {
   // Only true for additionalSourceKeys (notes): they use simple source ids that match the registry.
@@ -36,15 +39,11 @@ export const isPersistableFeature = (
 }
 
 export const convertToUrlFeature = (feature: MapGeoJSONFeature) => {
-  const sourceId = getRegistrySourceKey(feature)
-  const coords = (
-    feature.geometry.type === 'Point' ? feature.geometry.coordinates : bbox(feature.geometry)
-  ).map((v) => Number(v.toFixed(6)))
   return {
     // oxlint-disable-next-line typescript/no-non-null-assertion -- All our sources promote a feature id
     id: feature.id!,
-    sourceId,
-    coordinates: coords,
+    sourceId: getRegistrySourceKey(feature),
+    coordinates: urlFeatureCoordinates(feature.geometry),
   } as UrlFeature
 }
 

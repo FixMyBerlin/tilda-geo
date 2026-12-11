@@ -1,26 +1,12 @@
 import { CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/react/20/solid'
+import { useDebouncedValue } from '@tanstack/react-pacer'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { TextField } from '@/components/shared/form/fields/TextField'
 import type { FormApi } from '@/components/shared/form/types'
 import { parseOsmRelationIds } from '@/server/regions/masks/parseOsmRelationIds'
 import { checkMaskBoundaryIdsFn } from '@/server/regions/regions.functions'
 import type { RegionFormInput } from '@/server/regions/regionWriteSchema'
-
-/** Debounce via timer (external-timing effect; same pattern as map geocoding search). */
-function useDebouncedValue(value: string, delayMs: number) {
-  const [debounced, setDebounced] = useState(value)
-  useEffect(
-    function syncDebouncedValue() {
-      const timer = setTimeout(() => setDebounced(value), delayMs)
-      return function cancelDebounce() {
-        clearTimeout(timer)
-      }
-    },
-    [value, delayMs],
-  )
-  return debounced
-}
 
 type Props = {
   form: FormApi<RegionFormInput>
@@ -57,7 +43,7 @@ function RegionMaskOsmRelationIdsFieldInner({
   rawIds: string
   maskEnabled: boolean
 }) {
-  const debouncedRaw = useDebouncedValue(rawIds, 400)
+  const [debouncedRaw] = useDebouncedValue(rawIds, { wait: 400 })
   const [blurPinnedRaw, setBlurPinnedRaw] = useState<string | null>(null)
   const checkRaw = blurPinnedRaw === rawIds ? rawIds : debouncedRaw
 

@@ -1,7 +1,12 @@
-local sanitize_for_logging = require('topics.helper.sanitize_for_logging')
+local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local class_obstacle_category = require('topics.parking.obstacles.helper.class_obstacle_category')
 local two_wheel_parking_helper = require('topics.parking.obstacles.helper.two_wheel_parking_helper')
 local TAG_HELPER = require('topics.parking.obstacles.helper.tag_helper')
+
+local NATURAL = SANITIZE_TAGS.allowlist({
+  key = 'natural',
+  allowed = { 'tree', 'tree_stump' },
+})
 
 return {
   class_obstacle_category.new({
@@ -28,7 +33,7 @@ return {
     conditions = function(tags)
       return TAG_HELPER.is_obstacle_parking(tags) and (tags.natural == 'tree' or tags.natural == 'tree_stump')
     end,
-    tags = function(tags) return { natural = sanitize_for_logging(tags.natural, { 'tree', 'tree_stump' }) } end,
+    tags = function(tags, rejected) return { natural = NATURAL(tags, rejected) } end,
     tags_cc = { 'natural', 'ref' },
   }),
   class_obstacle_category.new({
@@ -61,14 +66,14 @@ return {
     id = 'bicycle_parking',
     buffer_radius = function(tags) return two_wheel_parking_buffer(tags) end,
     conditions = function(tags) return two_wheel_parking_conditions(tags, 'bicycle_parking') end,
-    tags = function(tags) return two_wheel_parking_tags(tags, 'bicycle_parking') end,
+    tags = function(tags, rejected) return two_wheel_parking_tags(tags, 'bicycle_parking', rejected) end,
     tags_cc = two_wheel_parking_tags_cc('bicycle_parking'),
   }),
   class_obstacle_category.new({
     id = 'motorcycle_parking',
     buffer_radius = function(tags) return two_wheel_parking_buffer(tags) end,
     conditions = function(tags) return two_wheel_parking_conditions(tags, 'motorcycle_parking') end,
-    tags = function(tags) return two_wheel_parking_tags(tags, 'motorcycle_parking') end,
+    tags = function(tags, rejected) return two_wheel_parking_tags(tags, 'motorcycle_parking', rejected) end,
     tags_cc = two_wheel_parking_tags_cc('motorcycle_parking'),
   }),
   class_obstacle_category.new({
@@ -76,21 +81,21 @@ return {
     -- Fixed buffer of 5m because SEV don't hava a capacity so our capacity based width does not work
     buffer_radius = function(tags) return 2.5 end,
     conditions = function(tags) return two_wheel_parking_conditions(tags, 'small_electric_vehicle_parking') end,
-    tags = function(tags) return two_wheel_parking_tags(tags, 'small_electric_vehicle_parking') end,
+    tags = function(tags, rejected) return two_wheel_parking_tags(tags, 'small_electric_vehicle_parking', rejected) end,
     tags_cc = two_wheel_parking_tags_cc('small_electric_vehicle_parking'),
   }),
   class_obstacle_category.new({
     id = 'bicycle_rental',
     buffer_radius = function(tags) return two_wheel_parking_buffer(tags) end,
     conditions = function(tags) return two_wheel_parking_conditions(tags, 'bicycle_rental') end,
-    tags = function(tags) return two_wheel_parking_tags(tags, 'bicycle_rental') end,
+    tags = function(tags, rejected) return two_wheel_parking_tags(tags, 'bicycle_rental', rejected) end,
     tags_cc = two_wheel_parking_tags_cc('bicycle_rental'),
   }),
   class_obstacle_category.new({
     id = 'mobility_hub',
     buffer_radius = function(tags) return two_wheel_parking_buffer(tags) end,
     conditions = function(tags) return two_wheel_parking_conditions(tags, 'mobility_hub') end,
-    tags = function(tags) return two_wheel_parking_tags(tags, 'mobility_hub') end,
+    tags = function(tags, rejected) return two_wheel_parking_tags(tags, 'mobility_hub', rejected) end,
     tags_cc = two_wheel_parking_tags_cc('mobility_hub'),
   }),
   class_obstacle_category.new({

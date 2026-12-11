@@ -1,10 +1,10 @@
 describe('transformations', function()
   local log = require('topics.helper.log')
   local osm2pgsql = require('topics.helper.osm2pgsql')
-  local transformations = require('topics.roads_bikelanes.bikelanes.transformations')
+  local TRANSFORMATIONS = require('topics.roads_bikelanes.bikelanes.transformations')
 
   -- transformations for nested tags:
-  local footway_transformation = CenterLineTransformation.new({
+  local footway_transformation = TRANSFORMATIONS.new({
     highway = 'footway',
     prefix = 'sidewalk',
     filter = function(tags)
@@ -12,7 +12,7 @@ describe('transformations', function()
     end,
     direction_reference = 'parent'
   })
-  local cycleway_transformation = CenterLineTransformation.new({
+  local cycleway_transformation = TRANSFORMATIONS.new({
     highway = 'cycleway',
     prefix = 'cycleway',
     direction_reference = 'self'
@@ -28,7 +28,7 @@ describe('transformations', function()
   --       ['width:lanes:forward'] = '1|2|3',
   --       ['width:lanes:backward'] = 'foo|bar',
   --     }
-  --     local results = get_transformed_objects(input_tags, { cycleway_transformation })
+  --     local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
   --     local self = results[1]
   --     assert.are.equal(self.highway, 'tertiary')
   --     assert.are.equal(self['width:lanes:forward'], '1|2|3') -- not changed
@@ -52,11 +52,11 @@ describe('transformations', function()
         oneway = 'yes',
         ['traffic_sign:forward'] = traffic_sign,
       }
-      local results = get_transformed_objects(input_tags, {})
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, {})
       assert.are.equal(traffic_sign, results[1].traffic_sign)
       input_tags['oneway:bicycle'] = 'no'
 
-      results = get_transformed_objects(input_tags, {})
+      results = TRANSFORMATIONS.get_transformed_objects(input_tags, {})
       assert.are.equal(nil, results[1].traffic_sign)
     end)
 
@@ -66,7 +66,7 @@ describe('transformations', function()
           highway = 'primary',
           ['sidewalk:left:traffic_sign:backward'] = traffic_sign,
       }
-      local results = get_transformed_objects(input_tags, { footway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { footway_transformation })
       local result_self = results[1]
       local result_left = results[2]
       assert.are.equal(result_left.traffic_sign, traffic_sign)
@@ -79,7 +79,7 @@ describe('transformations', function()
           highway = 'primary',
           ['cycleway:left:traffic_sign:forward'] = traffic_sign,
       }
-      local results = get_transformed_objects(input_tags, { cycleway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
       local result_self = results[1]
       local result_left = results[2]
       assert.are.equal(result_left.traffic_sign, traffic_sign)
@@ -96,7 +96,7 @@ describe('transformations', function()
         ['source:cycleway:both:width'] = 'both',
         ['source:cycleway:left:width'] = 'side',
       }
-      local results = get_transformed_objects(input_tags, { cycleway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
       local result_left = results[2]
       -- side-specific should win (hierarchy: side > both > general)
       assert.are.equal(result_left['source:width'], 'side')
@@ -110,7 +110,7 @@ describe('transformations', function()
         ['source:sidewalk:both:width'] = 'both',
         ['source:sidewalk:left:width'] = 'side',
       }
-      local results = get_transformed_objects(input_tags, { footway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { footway_transformation })
       local result_left = results[2]
       -- side-specific should win (hierarchy: side > both > general)
       assert.are.equal(result_left['source:width'], 'side')
@@ -124,7 +124,7 @@ describe('transformations', function()
         ['note:cycleway:both'] = 'both',
         ['note:cycleway:left'] = 'side',
       }
-      local results = get_transformed_objects(input_tags, { cycleway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
       local result_left = results[2]
       -- side-specific should win (hierarchy: side > both > general)
       assert.are.equal(result_left.note, 'side')
@@ -137,7 +137,7 @@ describe('transformations', function()
         ['cycleway:left:source:width'] = 'direct_value',
         ['source:cycleway:left:width'] = 'meta_prefixed_value',
       }
-      local results = get_transformed_objects(input_tags, { cycleway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
       local result_left = results[2]
       -- meta-prefixed tags are processed after and overwrite regular tags
       assert.are.equal(result_left['source:width'], 'meta_prefixed_value')
@@ -149,7 +149,7 @@ describe('transformations', function()
         ['cycleway:left'] = 'lane',
         ['source:cycleway:width'] = 'infra3D',
       }
-      local results = get_transformed_objects(input_tags, { cycleway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { cycleway_transformation })
       local result_left = results[2]
       -- general source:cycleway:width should be transformed to source:width
       assert.are.equal(result_left['source:width'], 'infra3D')
@@ -161,7 +161,7 @@ describe('transformations', function()
         ['sidewalk:left'] = 'yes',
         ['source:sidewalk:width'] = 'infra3D',
       }
-      local results = get_transformed_objects(input_tags, { footway_transformation })
+      local results = TRANSFORMATIONS.get_transformed_objects(input_tags, { footway_transformation })
       local result_left = results[2]
       -- general source:sidewalk:width should be transformed to source:width
       assert.are.equal(result_left['source:width'], 'infra3D')

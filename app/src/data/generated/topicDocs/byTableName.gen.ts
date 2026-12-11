@@ -1123,6 +1123,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1256,6 +1264,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1270,7 +1286,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der zugeordneten Straße',
         description:
-          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.',
+          'Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
         values: [],
       },
       {
@@ -1278,7 +1294,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
         description:
-          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.',
+          'Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.',
         values: [],
       },
       {
@@ -1286,7 +1302,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -1406,6 +1422,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -1420,7 +1444,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -3193,6 +3218,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -3596,12 +3629,36 @@ const data = {
         label: 'Grenzen Level',
         values: [
           {
+            value: '4',
+            label: 'Level 4 — Meistens Bundesland',
+          },
+          {
+            value: '5',
+            label: 'Level 5 — Meistens Regierungsbezirk',
+          },
+          {
+            value: '6',
+            label: 'Level 6 — Meistens Landkreis, kreisfreie Stadt',
+          },
+          {
             value: '7',
             label: 'Level 7 — Meistens Verwaltungsgemeinschaft, Amt',
           },
           {
             value: '8',
             label: 'Level 8 — Meistens (Kreisangehörige) Gemeinde / Stadt',
+          },
+          {
+            value: '9',
+            label: 'Level 9 — Meistens Stadtbezirk, Ortsteil',
+          },
+          {
+            value: '10',
+            label: 'Level 10 — Meistens Ortsteil, Stadtteil',
+          },
+          {
+            value: '11',
+            label: 'Level 11 — Meistens Stadtviertel',
           },
         ],
       },
@@ -3627,7 +3684,48 @@ const data = {
         key: 'name_prefix',
         type: 'sanitized_strings',
         label: 'Namenspräfix',
-        values: [],
+        values: [
+          {
+            value: 'Ortsteil',
+            label: 'Ortsteil',
+          },
+          {
+            value: 'Stadt',
+            label: 'Stadt',
+          },
+          {
+            value: 'Kernstadt',
+            label: 'Kernstadt',
+          },
+          {
+            value: 'Amt',
+            label: 'Amt',
+          },
+          {
+            value: 'Amtsfreie Stadt',
+            label: 'Amtsfreie Stadt',
+          },
+          {
+            value: 'Bezirk',
+            label: 'Bezirk',
+          },
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Gemeindeteil',
+            label: 'Gemeindeteil',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'wikidata',
@@ -3651,13 +3749,31 @@ const data = {
         key: 'category_municipality',
         type: 'string',
         label: 'Gemeindekategorie',
-        values: [],
+        values: [
+          {
+            value: 'Gemeinde',
+            label: 'Gemeinde',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
       {
         key: 'category_district',
         type: 'string',
         label: 'Kreiskategorie',
-        values: [],
+        values: [
+          {
+            value: 'Landkreis',
+            label: 'Landkreis',
+          },
+          {
+            value: 'Kreisfreie Stadt',
+            label: 'Kreisfreie Stadt',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -3947,6 +4063,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -4763,6 +4887,14 @@ const data = {
             value: 'no',
             label: 'Kein Zugang',
           },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei',
+          },
         ],
       },
       {
@@ -4925,10 +5057,6 @@ const data = {
           {
             value: 'carport',
             label: 'Carport',
-          },
-          {
-            value: 'carports',
-            label: 'Carports',
           },
           {
             value: 'garage_boxes',
@@ -5708,7 +5836,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -6315,6 +6443,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -6933,7 +7069,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -7092,7 +7228,7 @@ const data = {
           },
           {
             value: 'traffic_calming_choker',
-            label: 'Angelegte Fahrbahnverengung',
+            label: 'Fahrbahnverengung',
           },
           {
             value: 'traffic_sign',
@@ -7239,14 +7375,66 @@ const data = {
       {
         key: 'amenity',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "amenity"',
-        values: [],
+        label: 'Einrichtung',
+        description: 'Aus dem OSM-Tag `amenity`.',
+        values: [
+          {
+            value: 'bicycle_parking',
+            label: 'Fahrradparkplatz',
+          },
+          {
+            value: 'bicycle_rental',
+            label: 'Fahrradverleih',
+          },
+          {
+            value: 'loading_ramp',
+            label: 'Transportüberweg',
+          },
+          {
+            value: 'mobility_hub',
+            label: 'Mobilitätsstation',
+          },
+          {
+            value: 'motorcycle_parking',
+            label: 'Motorradparkplatz',
+          },
+          {
+            value: 'recycling',
+            label: 'Recyclingstation',
+          },
+          {
+            value: 'small_electric_vehicle_parking',
+            label: 'Abstellfläche für Elektrokleinstfahrzeuge',
+          },
+          {
+            value: 'vending_machine',
+            label: 'Parkscheinautomat',
+          },
+        ],
       },
       {
         key: 'barrier',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "barrier"',
-        values: [],
+        label: 'Barriere',
+        description: 'Aus dem OSM-Tag `barrier`.',
+        values: [
+          {
+            value: 'kerb',
+            label: 'Bordstein',
+          },
+          {
+            value: 'collision_protection',
+            label: 'Baumschutzbügel',
+          },
+          {
+            value: 'bollard',
+            label: 'Poller',
+          },
+          {
+            value: 'fence',
+            label: 'Zaun',
+          },
+        ],
       },
       {
         key: 'capacity',
@@ -7264,13 +7452,32 @@ const data = {
         key: 'direction',
         type: 'sanitized_strings',
         label: 'Richtung (OSM)',
-        values: [],
+        values: [
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen Linienrichtung',
+          },
+        ],
       },
       {
         key: 'emergency',
         type: 'sanitized_strings',
-        label: 'OSM-Kategorie "emergency"',
-        values: [],
+        label: 'Notfall',
+        description: 'Aus dem OSM-Tag `emergency`.',
+        values: [
+          {
+            value: 'fire_hydrant',
+            label: 'Hydrant',
+          },
+        ],
       },
       {
         key: 'geom_sources',
@@ -7285,25 +7492,56 @@ const data = {
         type: 'sanitized_strings',
         label: 'Geometrieherkunft',
         purpose: 'qa',
-        values: [],
+        values: [
+          {
+            value: 'original',
+            label: 'Geometrie aus OSM',
+          },
+          {
+            value: 'generated',
+            label: 'Erzeugte Geometrie',
+          },
+        ],
       },
       {
         key: 'kerb',
         type: 'sanitized_strings',
-        label: 'Bordstein (OSM-Kategorie "kerb")',
-        values: [],
+        label: 'Bordstein',
+        description: 'Aus dem OSM-Tag `kerb`.',
+        values: [
+          {
+            value: 'lowered',
+            label: 'Abgesenkter Bordstein',
+          },
+          {
+            value: 'flush',
+            label: 'Bündiger Bordstein',
+          },
+        ],
       },
       {
         key: 'landuse',
         type: 'sanitized_strings',
-        label: 'Flächennutzung (OSM-Kategorie "landuse")',
-        values: [],
+        label: 'Flächennutzung',
+        description: 'Aus dem OSM-Tag `landuse`.',
+        values: [
+          {
+            value: 'tree_pit',
+            label: 'Baumscheibe',
+          },
+        ],
       },
       {
         key: 'man_made',
         type: 'sanitized_strings',
-        label: 'Künstliche Objekte (OSM-Kategorie "man_made")',
-        values: [],
+        label: 'Künstliche Objekte',
+        description: 'Aus dem OSM-Tag `man_made`.',
+        values: [
+          {
+            value: 'water_well',
+            label: 'Straßenbrunnen / Wasserstelle',
+          },
+        ],
       },
       {
         key: 'name',
@@ -7314,8 +7552,18 @@ const data = {
       {
         key: 'natural',
         type: 'sanitized_strings',
-        label: 'Natur (OSM-Kategorie "natural")',
-        values: [],
+        label: 'Natur',
+        description: 'Aus dem OSM-Tag `natural`.',
+        values: [
+          {
+            value: 'tree',
+            label: 'Baum',
+          },
+          {
+            value: 'tree_stump',
+            label: 'Baumstumpf',
+          },
+        ],
       },
       {
         key: 'operator',
@@ -7326,14 +7574,24 @@ const data = {
       {
         key: 'ref',
         type: 'sanitized_strings',
-        label: 'Referenz (OSM-Kategorie "ref")',
+        label: 'Referenz',
+        description: 'Aus dem OSM-Tag `ref`.',
         values: [],
       },
       {
         key: 'separate_parking',
         type: 'sanitized_strings',
         label: 'Separater Parkplatz (OSM-Bezug)',
-        values: [],
+        values: [
+          {
+            value: 'true',
+            label: 'Ja',
+          },
+          {
+            value: 'false',
+            label: 'Nein',
+          },
+        ],
       },
       {
         key: 'tag_sources',
@@ -7346,8 +7604,18 @@ const data = {
       {
         key: 'traffic_calming',
         type: 'sanitized_strings',
-        label: 'Verkehrsberuhigung (OSM-Kategorie "traffic_calming")',
-        values: [],
+        label: 'Verkehrsberuhigung',
+        description: 'Aus dem OSM-Tag `traffic_calming`.',
+        values: [
+          {
+            value: 'choker',
+            label: 'Fahrbahnverengung',
+          },
+          {
+            value: 'kerb_extension',
+            label: 'Gehwegvorstreckung',
+          },
+        ],
       },
       {
         key: 'osm_area:highway',
@@ -7550,7 +7818,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -7798,6 +8066,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -8509,7 +8785,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -8633,7 +8909,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -9267,6 +9543,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -9835,7 +10119,7 @@ const data = {
         id: 'condition-category',
         title: 'Parkbeschränkung',
         markdown:
-          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
       },
       {
         id: 'kanten',
@@ -10368,6 +10652,10 @@ const data = {
           {
             value: 'amenity-events_venue',
             label: 'Veranstaltungsstätte',
+          },
+          {
+            value: 'amenity-exhibition_centre',
+            label: 'Ausstellungszentrum',
           },
           {
             value: 'shop-yes',
@@ -11180,7 +11468,16 @@ const data = {
         key: 'network_short',
         type: 'sanitized_strings',
         label: 'Verkehrsnetz (Kurzname)',
-        values: [],
+        values: [
+          {
+            value: 'VBB',
+            label: 'Verkehrsverbund Berlin-Brandenburg (VBB)',
+          },
+          {
+            value: 'VVS',
+            label: 'Verkehrs- und Tarifverbund Stuttgart (VVS)',
+          },
+        ],
       },
     ],
     chapters: [],
@@ -11317,6 +11614,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -12153,6 +12458,8 @@ const data = {
         key: 'maxspeed',
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit werktags (Mo–Fr) tagsüber (7–19 Uhr). Bei unterschiedlichen Angaben je Fahrtrichtung steht hier die höhere Geschwindigkeit. Gilt nachts, am Wochenende, unter einer Bedingung oder in einer Fahrtrichtung ein anderes Tempo, steht es in `maxspeed_conditional`. Bei Tempo 30 werktags 7–17 Uhr und sonst 50 km/h steht hier 30.',
         values: [],
       },
       {
@@ -12166,12 +12473,16 @@ const data = {
             label: 'In OSM erfasst',
           },
           {
-            value: 'maxspeed:forward_tag',
-            label: 'In OSM erfasst, nur in Linienrichtung',
+            value: 'maxspeed_forward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:forward`)',
           },
           {
-            value: 'maxspeed:backward_tag',
-            label: 'In OSM erfasst, nur gegen die Linienrichtung',
+            value: 'maxspeed_backward_tag',
+            label: 'In OSM für eine Fahrtrichtung erfasst (`maxspeed:backward`)',
+          },
+          {
+            value: 'maxspeed_conditional_tag',
+            label: 'In OSM als zeitlich begrenztes Tempo erfasst, das werktags tagsüber gilt',
           },
           {
             value: 'urban_rural',
@@ -12213,24 +12524,94 @@ const data = {
         ],
       },
       {
-        key: 'osm_maxspeed:backward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit gegen die Linienrichtung',
-        purpose: 'qa',
+        key: 'maxspeed_conditional',
+        type: 'kilometer_per_hour',
+        label: 'Zweite Höchstgeschwindigkeit',
+        description:
+          'Höchstgeschwindigkeit, die statt `maxspeed` zu anderen Zeiten, unter einer Bedingung oder in einer Fahrtrichtung gilt, z. B. 30 km/h nachts oder 80 km/h bei Nässe. Wann sie gilt, steht in `maxspeed_conditional_category`. Leer bei gesetzter Kategorie heißt: dann gilt kein Tempolimit (außer bei `invalid`).',
         values: [],
       },
       {
-        key: 'osm_maxspeed:forward',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit der Linienrichtung',
-        purpose: 'qa',
-        values: [],
+        key: 'maxspeed_conditional_category',
+        type: 'string',
+        label: 'Wann die zweite Höchstgeschwindigkeit gilt',
+        values: [
+          {
+            value: 'night',
+            label: 'Nachts',
+            description:
+              'Gilt nachts, z. B. 22–6 Uhr. Auch frühe Zeiten wie 4–8 Uhr zählen als Nacht.',
+          },
+          {
+            value: 'night_and_weekend',
+            label: 'Nachts und am Wochenende',
+            description:
+              'Gilt nachts und an Samstagen, Sonntagen und Feiertagen; `maxspeed` gilt also nur werktags tagsüber, z. B. Tempo 30 vor Schulen Mo–Fr 7–17 Uhr.',
+          },
+          {
+            value: 'weekend',
+            label: 'Am Wochenende',
+            description: 'Gilt an Samstagen, Sonntagen und Feiertagen.',
+          },
+          {
+            value: 'day',
+            label: 'Werktags zu bestimmten Zeiten am Tag',
+            description:
+              'Gilt werktags nur wenige Stunden am Tag, z. B. 7–9 Uhr zu Schulbeginn oder im Berufsverkehr; sonst gilt `maxspeed`. Gilt ein Tempo fast den ganzen Tag (z. B. 7–17 Uhr), steht es in `maxspeed`. Auch für ein anderes Tempo werktags tagsüber in nur einer Fahrtrichtung.',
+          },
+          {
+            value: 'direction',
+            label: 'Dauerhaft in einer Fahrtrichtung',
+            description:
+              'Gilt immer, aber nur in einer Fahrtrichtung; in der anderen Richtung gilt `maxspeed`.',
+          },
+          {
+            value: 'weather',
+            label: 'Bei Nässe oder Schnee',
+          },
+          {
+            value: 'vehicle',
+            label: 'Für bestimmte Fahrzeuge',
+            description:
+              'Gilt nur für bestimmte Fahrzeuge, etwa Lkw über 7,5 t oder Gefahrguttransporte.',
+          },
+          {
+            value: 'other',
+            label: 'Unter einer anderen Bedingung',
+            description:
+              'Gilt in einem Datumsbereich (etwa an einer Baustelle) oder unter einer Bedingung, die TILDA nicht einordnet.',
+          },
+          {
+            value: 'invalid',
+            label: 'Nicht lesbar',
+            description:
+              'Die Angabe in OSM ist nicht lesbar; ob und wann ein anderes Tempo gilt, ist nicht bekannt.',
+          },
+        ],
       },
       {
-        key: 'osm_maxspeed:conditional',
-        type: 'sanitized_strings',
-        label: 'Spezielle Höchstgeschwindigkeit mit Einschränkungen',
-        purpose: 'qa',
+        key: 'maxspeed_conditional_direction',
+        type: 'string',
+        label: 'Fahrtrichtung der zweiten Höchstgeschwindigkeit',
+        description:
+          'Nur gesetzt, wenn `maxspeed_conditional` in einer Fahrtrichtung gilt. Leer heißt, sie gilt in beiden Richtungen.',
+        values: [
+          {
+            value: 'forward',
+            label: 'In Linienrichtung',
+          },
+          {
+            value: 'backward',
+            label: 'Gegen die Linienrichtung',
+          },
+        ],
+      },
+      {
+        key: 'maxspeed_details',
+        type: 'string',
+        label: 'Alle Höchstgeschwindigkeiten',
+        description:
+          'Alle Tempi der Straße aus OSM, mit `;` getrennt: zuerst das Tempo aus `maxspeed`, danach jedes Tempo, das nur zu bestimmten Zeiten oder unter einer Bedingung gilt, mit der Bedingung in Klammern, z. B. `50;30 (Mo-Fr 07:00-17:00);40 (wet)`. Ein `;` in den Klammern trennt die Regeln einer Bedingung. Gilt ein Tempo nur in einer Fahrtrichtung, steht `forward` (in Linienrichtung) oder `backward` (gegen die Linienrichtung) davor. `none` heißt kein Tempolimit, `other_condition` steht für eine Bedingung, die TILDA nicht einordnet. Leer, wenn die Straße nur ein Tempo hat.',
         values: [],
       },
       {
@@ -12698,6 +13079,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -13675,7 +14064,7 @@ const data = {
         type: 'string',
         label: 'Straßentyp der angrenzenden Straße',
         description:
-          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört). Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße. Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen. Auch gesetzt, wenn der Weg selbstständig geführt ist.',
         chapterRefs: ['adjoining-road'],
         values: [
           {
@@ -13795,6 +14184,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -13809,7 +14206,8 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
-          'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.',
+          'Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und eine andere Straßenklasse nennt als die Schätzung von TILDA.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -14113,6 +14511,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -14244,6 +14650,14 @@ const data = {
           {
             value: 'track',
             label: 'Wald- / Feldweg',
+          },
+          {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
           },
           {
             value: 'unclassified',
@@ -14380,6 +14794,14 @@ const data = {
             label: 'Wald- / Feldweg',
           },
           {
+            value: 'trunk',
+            label: 'Kraftfahrstraße',
+          },
+          {
+            value: 'trunk_link',
+            label: 'Kraftfahrstraßen-Anschluss',
+          },
+          {
             value: 'unclassified',
             label: 'Nebenstraße mit Verbindungscharakter',
           },
@@ -14395,6 +14817,7 @@ const data = {
         label: 'Höchstgeschwindigkeit der angrenzenden Straße',
         description:
           'Höchstgeschwindigkeit der Kfz-Straße aus `adjoining_road`. Auf Schutz- und Radfahrstreifen (auch in Mittellage) die der Straße, auf der sie liegen.',
+        chapterRefs: ['adjoining-road'],
         values: [],
       },
       {
@@ -14402,7 +14825,7 @@ const data = {
         type: 'kilometer_per_hour',
         label: 'Höchstgeschwindigkeit',
         description:
-          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen.',
+          'Höchstgeschwindigkeit auf dem Abschnitt selbst: auf Straßen, Fahrradstraßen, Fußgängerzonen, in denen Radfahren erlaubt ist, Busspuren mit Radverkehr frei und gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.',
         values: [],
       },
       {
@@ -14839,7 +15262,7 @@ const data = {
     sourceIds: ['atlas_todos_lines'],
     title: 'Kampagnen',
     summary:
-      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap.',
+      'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap. Pro OSM-Weg und Quelle gibt es eine Linie; bei Radinfrastruktur stehen die Todos aller Straßenseiten zusammen darin.',
     groups: [
       {
         id: 'atlas',
@@ -14949,6 +15372,10 @@ const data = {
             value: 'tag_cardinal',
             label: 'Aus OSM-Tag als Himmelsrichtung',
           },
+          {
+            value: 'way_orientation',
+            label: 'Aus Richtung der Linie',
+          },
         ],
       },
       {
@@ -14970,7 +15397,20 @@ const data = {
         type: 'sanitized_strings',
         label: 'OSM `traffic_sign:direction`',
         purpose: 'experimentation',
-        values: [],
+        values: [
+          {
+            value: 'forward',
+            label: 'Vorwärts',
+          },
+          {
+            value: 'backward',
+            label: 'Rückwärts',
+          },
+          {
+            value: 'both',
+            label: 'Beide Richtungen',
+          },
+        ],
       },
       {
         key: 'osm_traffic_sign:forward',

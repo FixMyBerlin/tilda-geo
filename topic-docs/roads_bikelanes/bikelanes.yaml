@@ -68,30 +68,32 @@ attributes:
   - key: parent_maxspeed
     label: Höchstgeschwindigkeit der zugeordneten Straße
     format: kilometer_per_hour
-    description: Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr.
+    description: Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.
   - key: maxspeed
     label: Höchstgeschwindigkeit
     format: kilometer_per_hour
-    description: Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Sonst leer.
+    description: Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.
   - key: adjoining_road
     label: Straßentyp der angrenzenden Straße
     valuesRef: roads.road
     chapterRefs:
       - chapterId: adjoining-road
     description: >-
-      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: TILDA-Straßenklasse
-      der relevanten Kfz-Straße (keine Aussage, ob der Weg zu dieser Straße gehört).
-      Bei begleitenden Wegen die parallele Straße; bei Querungen die gequerte Straße.
-      Primär, außer bei Querungen: OSM `is_sidepath:of`, über die TILDA-Straßenklassifikation
-      gemappt (nur die `highway`-Klasse, ohne Untertags). Damit kann eine Kartierung die
-      Schätzung überschreiben. `residential_priority_road` entsteht so nicht; der gröbere
-      `:of`-Wert bleibt. Unbrauchbare `:of`-Werte (Tippfehler, Straßenname, `trunk`) fallen
-      auf die Schätzung zurück. Bei Querungen immer nur die Schätzung (gequerte Straße), nie `:of`.
+      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Straßenklasse der Kfz-Straße, deren Verkehr für
+      diesen Weg relevant ist. Bei begleitenden Wegen ist das die parallele Straße, bei Querungen die gequerte
+      Straße. Der Wert sagt nicht, ob der Weg zu dieser Straße gehört. TILDA schätzt die Straße aus der Lage des
+      Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen.
       Auch gesetzt, wenn der Weg selbstständig geführt ist.
   - key: adjoining_maxspeed
     label: Höchstgeschwindigkeit der angrenzenden Straße
     format: kilometer_per_hour
-    description: 'TILDA-Höchstgeschwindigkeit (gleiche Ableitung wie roads.maxspeed: Tags, Zonen, Straßenklasse) der angrenzenden Straße; Maximum über die zugeordneten Straßensegmente der dominanten Klasse.'
+    chapterRefs:
+      - chapterId: adjoining-road
+    description: >-
+      Ein Indikator für die Gefährdung durch nahen Kfz-Verkehr: Höchstgeschwindigkeit der Straße aus
+      `adjoining_road`, wie bei `roads.maxspeed` das Tempo werktags tagsüber. Grenzen Abschnitte mit
+      verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und
+      eine andere Straßenklasse nennt als die Schätzung von TILDA.
   - key: name
     ref: roads.name
   - key: length

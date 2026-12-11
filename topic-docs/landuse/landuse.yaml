@@ -77,6 +77,10 @@ attributes:
         label: Öffentlich (explizit)
       - value: no
         label: Kein Zugang
+      - value: permit
+        label: Mit Genehmigung
+      - value: destination
+        label: Anlieger frei
   - key: name
     label: Name
     format: sanitized_strings

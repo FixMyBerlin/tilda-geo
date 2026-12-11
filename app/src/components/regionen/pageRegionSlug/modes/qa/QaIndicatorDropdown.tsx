@@ -1,16 +1,8 @@
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
-import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import { twJoin } from 'tailwind-merge'
 import { useQaParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useQaParam'
 import type { QaIndicator } from '@/server/qa-configs/schemas/qaIndicatorsSchema'
-import { mapOverlayMenuClassName } from '../../mapOverlayChrome.const'
+import { ModeFilterPopover } from '../ModeFilterPopover'
 import { modeFilterIcons } from '../ModeFilterSelect'
-import {
-  modeFilterCheckboxClassName,
-  modeFilterCheckboxRowClassName,
-  modeFilterMenuHeadingClassName,
-  modePanelFilterControlClassName,
-} from '../modePanel.const'
+import { modeFilterCheckboxClassName, modeFilterCheckboxRowClassName } from '../modePanel.const'
 
 const AttributesIcon = modeFilterIcons.category
 
@@ -40,54 +32,30 @@ export const QaIndicatorDropdown = ({ indicators }: Props) => {
       : `${selectedKeys.length} ausgewählt`
 
   return (
-    <Popover className="max-w-28 min-w-0">
-      <PopoverButton
-        aria-label={`Attribute: ${triggerLabel}`}
-        title="Attribute"
-        className={twJoin(modePanelFilterControlClassName, 'w-full justify-between gap-1 px-1.5')}
-      >
-        <span className="flex min-w-0 items-center gap-1">
-          <AttributesIcon className="size-3.5 shrink-0 text-gray-500" aria-hidden="true" />
-          <span className="truncate">{triggerLabel}</span>
-        </span>
-        <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
-      </PopoverButton>
-      <PopoverPanel
-        anchor="bottom start"
-        focus
-        className={twJoin(
-          'z-40 min-w-56 space-y-0.5 px-2 pb-2 [--anchor-gap:4px]',
-          mapOverlayMenuClassName,
-        )}
-      >
-        <div className={twJoin(modeFilterMenuHeadingClassName, '-mx-2')}>
-          <AttributesIcon className="size-3.5 shrink-0" aria-hidden="true" />
-          Attribute
-        </div>
-        {indicators.map((indicator) => {
-          const isSelected = selectedKeys.includes(indicator.key)
-          return (
-            <label key={indicator.key} className={modeFilterCheckboxRowClassName}>
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={() => toggleIndicator(indicator.key, allKeys)}
-                className={modeFilterCheckboxClassName}
-              />
-              <span>{indicator.label}</span>
-            </label>
-          )
-        })}
-        <label className={modeFilterCheckboxRowClassName}>
-          <input
-            type="checkbox"
-            checked={noFilterActive}
-            onChange={clearIndicators}
-            className={modeFilterCheckboxClassName}
-          />
-          <span>Alle Attribute</span>
-        </label>
-      </PopoverPanel>
-    </Popover>
+    <ModeFilterPopover label="Attribute" icon={AttributesIcon} value={triggerLabel}>
+      {indicators.map((indicator) => {
+        const isSelected = selectedKeys.includes(indicator.key)
+        return (
+          <label key={indicator.key} className={modeFilterCheckboxRowClassName}>
+            <input
+              type="checkbox"
+              checked={isSelected}
+              onChange={() => toggleIndicator(indicator.key, allKeys)}
+              className={modeFilterCheckboxClassName}
+            />
+            <span>{indicator.label}</span>
+          </label>
+        )
+      })}
+      <label className={modeFilterCheckboxRowClassName}>
+        <input
+          type="checkbox"
+          checked={noFilterActive}
+          onChange={clearIndicators}
+          className={modeFilterCheckboxClassName}
+        />
+        <span>Alle Attribute</span>
+      </label>
+    </ModeFilterPopover>
   )
 }

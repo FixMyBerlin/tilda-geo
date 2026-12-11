@@ -1,22 +1,14 @@
 
 -- Mutate `cycleway=no` to `cycleway:both=no` for consistent transformation handling.
 -- For other cycleway-tags our transformation works fine but for `no` in combination with `bicycle_road=yes` it exited the processing too early.
----@param destTags OsmTags The input table of OSM tags to mutate in-place
----@return OsmTags unmodified_tags A table containing the original values that were overwritten
-local function transform_cycleway_both_postfix(destTags)
-  local unmodified_tags = {}
-
+---@param dest_tags OsmTags The input table of OSM tags to mutate in-place
+local function transform_cycleway_both_postfix(dest_tags)
   -- Check if we have cycleway=no but no side-specific cycleway tags
-  if destTags.cycleway == 'no' and not destTags['cycleway:both'] and not destTags['cycleway:left'] and not destTags['cycleway:right'] then
-    -- Store the original value for debugging
-    unmodified_tags['cycleway'] = destTags['cycleway']
-
+  if dest_tags.cycleway == 'no' and not dest_tags['cycleway:both'] and not dest_tags['cycleway:left'] and not dest_tags['cycleway:right'] then
     -- Convert to cycleway:both=no for consistent transformation handling
-    destTags['cycleway:both'] = 'no'
-    destTags.cycleway = nil
+    dest_tags['cycleway:both'] = 'no'
+    dest_tags.cycleway = nil
   end
-
-  return unmodified_tags
 end
 
 return transform_cycleway_both_postfix

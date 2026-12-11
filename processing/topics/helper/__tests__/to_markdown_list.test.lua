@@ -22,7 +22,7 @@ describe('to_markdown_list', function()
 
   it('Handle empty list with todoTableOnly=true', function()
     local tags_object = { cycleway = 'track', _age_in_days = 5925 }
-    local todos = collect_todos(bikelane_todo_categories, tags_object, {})
+    local todos = collect_todos(bikelane_todo_categories, tags_object, { _category = {} })
     local result = to_markdown_list(todos)
     assert.are.same(result, nil)
   end)

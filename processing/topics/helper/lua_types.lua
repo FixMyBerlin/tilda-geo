@@ -52,10 +52,12 @@
 ---@field cycleway_presence CyclewayPresence|nil
 
 ---@class RoadsBikelanesWayContext
+---@field id string `default_id` of the way, e.g. `way/42`: the id of its rows
 ---@field object_meta ObjectMeta
 ---@field object_tags OsmTags
 ---@field object_geom OsmGeometry
 ---@field shared_result_tags SharedResultTags
+---@field shared_rejected OsmTags|nil unknown OSM values the sanitizers of `shared_result_tags` rejected, logged by `roads`
 ---@field cycleways table[]
 ---@field cycleway_presence CyclewayPresence|nil
 ---@field access AccessDecision in which tables the way is, see `roads_bikelanes/helper/access_restriction.lua`

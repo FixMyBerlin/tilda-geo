@@ -1,5 +1,4 @@
 require('topics.helper.osm2pgsql')
-local SANITIZE_VALUES = require('topics.helper.sanitize_values')
 local ACCESS = require('topics.roads_bikelanes.helper.access_restriction')
 local build_public_tags = require('topics.roads_bikelanes.routing_infra.build_public_tags')
 local build_segments = require('topics.roads_bikelanes.routing_infra.build_segments')
@@ -22,6 +21,7 @@ describe('build_public_tags', function()
     object_tags._id = 42
     object_tags._length = 100
     local context = {
+      id = 'way/42',
       object_tags = object_tags,
       object_geom = line_geom,
       cycleways = cycleways or {},
@@ -181,7 +181,6 @@ describe('build_public_tags', function()
     local function assert_only_sanitized_values(row)
       for key, value in pairs(row) do
         assert.are_not.equal(value, RAW, key)
-        assert.are_not.equal(value, SANITIZE_VALUES.disallowed, key)
       end
     end
 

@@ -38,6 +38,7 @@ const Schema = z
     dataUpdatedNote: z.string().nullish(),
     licence: z.string().nullish(),
     licenceOsmCompatible: z.string().nullish(),
+    promoteId: z.string().nullish(),
     styleGroups: mapDatasetUploadStyleGroupsSchema.nullish(),
   })
   .superRefine(({ styleGroups, configs }, ctx) => {
@@ -77,6 +78,7 @@ export const Route = createFileRoute('/api/uploads/create')({
           dataUpdatedNote,
           licence,
           licenceOsmCompatible,
+          promoteId,
           styleGroups,
         } = data
 
@@ -108,6 +110,7 @@ export const Route = createFileRoute('/api/uploads/create')({
               dataUpdatedNote: dataUpdatedNote ?? null,
               licence: licence ?? null,
               licenceOsmCompatible: licenceOsmCompatible ?? null,
+              promoteId: promoteId ?? null,
               styleGroups: mapDatasetUploadStyleGroupsToPrismaJson(styleGroups),
               // Sync normalized layerConfigs rows from configs[] for the admin UI.
               layerConfigs: { create: layerConfigsCreateFromConfigs(configs) },

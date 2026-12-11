@@ -1,6 +1,5 @@
 local CLONE = require('topics.helper.clones')
 local log = require('topics.helper.log')
-local merge_table = require('topics.helper.merge_table')
 local DIRECTION_SIDE = require('topics.helper.direction_side')
 local transform_point_direction_tags = require('topics.parking.crossings.points.transform_point_direction_tags')
 local crossing_point_categories = require('topics.parking.crossings.points.crossing_point_categories')
@@ -25,10 +24,10 @@ local crossing_point_categories = require('topics.parking.crossings.points.cross
 ---@field right BestCrossingResult
 --
 ---@return table<string, BestCrossingResult>
----@return table<string, string> direction_replace Original `direction=*` when invalid (for `parking_errors`)
+---@return table<string, string> direction_rejected Original `direction=*` when invalid (for `parking_errors`)
 local function categorize_and_transform_crossing_points(object)
   ---@type table<string, string>
-  local direction_replaced = {}
+  local direction_rejected = {}
 
   ---@type table<string, number>
   local max_buffer = { self = -1, left = -1, right = -1 }
@@ -78,10 +77,7 @@ local function categorize_and_transform_crossing_points(object)
         -- CASE: Handle `direction_key` (`foo=bar + direction=forward`)
         -- Handled by the `side_value` code after we modify the tags to follow that schema
         if(category.side_schema == 'direction_key') then
-          local dir_rep = transform_point_direction_tags(object.tags, category.side_key)
-          if next(dir_rep) then
-            merge_table(direction_replaced, dir_rep)
-          end
+          transform_point_direction_tags(object.tags, category.side_key, direction_rejected)
         end
 
         -- CASE: WITH side_key
@@ -129,7 +125,7 @@ local function categorize_and_transform_crossing_points(object)
     end
   end
 
-  return best_result, direction_replaced
+  return best_result, direction_rejected
 end
 
 return categorize_and_transform_crossing_points

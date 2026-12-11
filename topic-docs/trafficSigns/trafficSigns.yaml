@@ -20,6 +20,8 @@ attributes:
         label: Aus OSM-Tag als Winkel
       - value: tag_cardinal
         label: Aus OSM-Tag als Himmelsrichtung
+      - value: way_orientation
+        label: Aus Richtung der Linie
   - key: description
     label: Beschreibung
     format: sanitized_strings
@@ -29,6 +31,13 @@ attributes:
     purpose: experimentation
     label: OSM `traffic_sign:direction`
     format: sanitized_strings
+    values:
+      - value: forward
+        label: Vorwärts
+      - value: backward
+        label: Rückwärts
+      - value: both
+        label: Beide Richtungen
   - key: 'osm_traffic_sign:forward'
     purpose: experimentation
     label: OSM `traffic_sign:forward`

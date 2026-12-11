@@ -4,10 +4,10 @@ import { getAdminQaConfigEditLoaderFn } from '@/server/admin/admin.functions'
 import { createPageSearchSchema, pageSearchDefaults } from '@/shared/pagination/pageSearchSchema'
 
 export const Route = createFileRoute('/admin/qa-configs/$id/edit')({
-  ssr: true,
   // `page`/`pageSize` of the orphaned-evaluations table.
   validateSearch: createPageSearchSchema(),
   search: { middlewares: [stripSearchParams(pageSearchDefaults)] },
+  ssr: true,
   loaderDeps: ({ search }) => ({ page: search.page, pageSize: search.pageSize }),
   loader: async ({ params, deps }) =>
     getAdminQaConfigEditLoaderFn({ data: { id: Number(params.id), ...deps } }),

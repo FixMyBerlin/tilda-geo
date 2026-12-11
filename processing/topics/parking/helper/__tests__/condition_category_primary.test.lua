@@ -15,6 +15,10 @@ describe('condition_category_primary', function()
     assert.are.equal('no_parking', condition_category_primary('no_parking (Mo-Fr 08:00-18:00)'))
   end)
 
+  it('does not split at a `;` inside the brackets', function()
+    assert.are.equal('no_stopping', condition_category_primary('mixed (Mo-Fr 09:00-18:00; Th 09:00-20:00);no_stopping (Mo-Fr 07:00-09:00; Sa 07:00-14:00)'))
+  end)
+
   it('picks by priority, not by segment order', function()
     assert.are.equal('no_stopping', condition_category_primary('paid; no_stopping (Mo-Fr 07:00-09:00)'))
     assert.are.equal('no_parking', condition_category_primary('no_stopping (Mo-Fr 06:00-09:00);no_parking'))

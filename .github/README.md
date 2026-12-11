@@ -60,7 +60,7 @@
 | `S3_REGION` | `secrets.S3_REGION` | yes | S3 region. |
 | `S3_BUCKET` | `secrets.S3_BUCKET` | yes | S3 bucket used by app/scripts. |
 | `ATLAS_API_KEY` | `secrets.ATLAS_API_KEY` | yes | Internal atlas API key. Sensitive. |
-| `MAPROULETTE_API_KEY` | `secrets.MAPROULETTE_API_KEY` | yes | MapRoulette API key. Sensitive. |
+| `MAPROULETTE_TOKEN` | `secrets.MAPROULETTE_TOKEN` | yes | MapRoulette personal access token (scope `challenges:write`). Sensitive. |
 | `BREVO_API_KEY` | `secrets.BREVO_API_KEY` | yes | Brevo API key for transactional email delivery. Sensitive. |
 | `SKIP_DOWNLOAD` | `vars.SKIP_DOWNLOAD` | no | Processing flag (default 1). Default: `1`. |
 | `SKIP_UNCHANGED` | `vars.SKIP_UNCHANGED` | no | Processing flag (default 0). Default: `0`. |

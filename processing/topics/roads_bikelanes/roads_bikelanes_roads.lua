@@ -2,7 +2,6 @@ local highway_classes = require('topics.helper.highway_classes')
 local maxspeed = require('topics.roads_bikelanes.maxspeed.maxspeed')
 local merge_table = require('topics.helper.merge_table')
 local extract_public_tags = require('topics.helper.extract_public_tags')
-local default_id = require('topics.helper.default_id')
 local paths_generalization = require('topics.roads_bikelanes.paths.paths_generalization')
 local road_generalization = require('topics.roads_bikelanes.roads.road_generalization')
 local road_todo_categories = require('topics.roads_bikelanes.roads.road_todo_categories')
@@ -14,8 +13,6 @@ local road_classification_road_value = require('topics.roads_bikelanes.roads.roa
 local transform_highway_path_with_foot_or_bicycle_no = require('topics.roads_bikelanes.helper.transform_tags.transform_highway_path_with_foot_or_bicycle_no')
 local SIDEPATH = require('topics.roads_bikelanes.bikelanes.categories.category_is_sidepath')
 local self_bikelane_has_todo = require('topics.roads_bikelanes.helper.self_bikelane_has_todo')
-local SANITIZE_ROAD_TAGS = require('topics.roads_bikelanes.helper.sanitize_road_tags')
-local CLEANER = require('topics.helper.sanitize_cleaner')
 local LOG_ERROR = require('topics.roads_bikelanes.roads_bikelanes_errors')
 local pseudo_route_relations = require('topics.roads_bikelanes.route_relations.pseudo_route_relations')
 local roads_bikelanes_tables = require('topics.roads_bikelanes.roads_bikelanes_tables')
@@ -59,8 +56,9 @@ local function roads_bikelanes_roads(context)
   end
   result_tags.description = DESC.build(object_tags, surface_hints)
 
+  local rejected = merge_table({}, context.shared_rejected)
   if not highway_classes.sidepath_highway_classes[object_tags.highway] then
-    merge_table(result_tags, maxspeed(object_tags))
+    merge_table(result_tags, maxspeed(object_tags, rejected))
   end
   local todos = collect_todos(road_todo_categories, object_tags, result_tags)
   result_tags._todo_list = to_todo_tags(todos)
@@ -69,17 +67,7 @@ local function roads_bikelanes_roads(context)
   transform_highway_path_with_foot_or_bicycle_no(object_tags)
   result_tags.road = road_classification_road_value(object_tags)
 
-  local public_result_tags = extract_public_tags(result_tags)
-  local cleaned_public, replaced_tags =
-    CLEANER.separate_tags(
-      public_result_tags,
-      object_tags,
-      SANITIZE_ROAD_TAGS.log_source_overrides(object_tags)
-    )
-  for k in pairs(public_result_tags) do
-    result_tags[k] = cleaned_public[k]
-  end
-  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, replaced_tags, 'roads_bikelanes_roads')
+  LOG_ERROR.SANITIZED_VALUE(object_tags._type, object_tags._id, object_geom, rejected, 'roads_bikelanes_roads')
 
   -- Lines of the way point in the direction of travel (`LINE_DIRECTION.way_line`); the todo line
   -- below keeps the drawing direction, like the todos of bikelanes.
@@ -93,7 +81,7 @@ local function roads_bikelanes_roads(context)
 
     local geom, tags = LINE_DIRECTION.way_line(object_tags, object_geom, extract_public_tags(bike_suitability_tags))
     bike_suitability_table:insert({
-      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      id = context.id,
       tags = tags,
       meta = object_meta,
       geom = geom,
@@ -108,7 +96,7 @@ local function roads_bikelanes_roads(context)
       if cycleway._side == 'right' then result_tags['bikelane_right'] = cycleway.category end
     end
 
-    local path_id = default_id({ type = object_tags._type, id = object_tags._id })
+    local path_id = context.id
     local path_tags = merge_table(extract_public_tags(result_tags), {
       _is_sidepath = object_tags._is_sidepath,
       _in_settlement_area = object_tags._in_settlement_area,
@@ -129,7 +117,7 @@ local function roads_bikelanes_roads(context)
     })
   else
     result_tags.name_ref = object_tags.ref
-    local road_id = default_id({ type = object_tags._type, id = object_tags._id })
+    local road_id = context.id
     local geom, tags = LINE_DIRECTION.way_line(object_tags, object_geom, merge_table(extract_public_tags(result_tags), {
       _in_settlement_area = object_tags._in_settlement_area,
       route_relations = pseudo_route_relations(object_tags, road_id),
@@ -150,7 +138,7 @@ local function roads_bikelanes_roads(context)
       mapillary_coverage = object_tags.mapillary_coverage,
     }
     todo_lines_table:insert({
-      id = default_id({ type = object_tags._type, id = object_tags._id }),
+      id = context.id,
       source_table = 'roads',
       tags = result_tags._todo_list,
       meta = merge_table(todo_meta, object_meta),

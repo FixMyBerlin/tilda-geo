@@ -23,6 +23,8 @@
 -- so the inspector keeps working and the lines stay in the data.
 -- `routing`: rows are moved to `_routing_discarded` (with `discard_reason` `island` | `stub`)
 -- so the routing graph never sees them; look up discarded ids there.
+-- `_routing_discarded` is defined in `roads_bikelanes_tables.lua`, so osm2pgsql empties it
+-- together with `routing` on every run, even when this SQL fails afterwards.
 -- `todos_lines` is untouched.
 --
 DO $$ BEGIN RAISE NOTICE 'START hide network noise %', clock_timestamp() AT TIME ZONE 'Europe/Berlin'; END $$;
@@ -343,19 +345,19 @@ BEGIN
 END $$;
 
 -- Move discarded parents out of `routing` (kept for debugging, not exposed as tiles)
-DROP TABLE IF EXISTS public._routing_discarded;
-
-CREATE TABLE public._routing_discarded AS
+INSERT INTO public._routing_discarded (osm_type, osm_id, id, tags, meta, geom, minzoom, discard_reason)
 SELECT
-  r.*,
-  h.kind AS discard_reason
+  r.osm_type,
+  r.osm_id,
+  r.id,
+  r.tags,
+  r.meta,
+  r.geom,
+  r.minzoom,
+  h.kind
 FROM
   public.routing r
   JOIN _network_noise_hidden h ON h.parent_id = r.tags ->> 'parent_id';
-
-CREATE INDEX ON public._routing_discarded (id);
-
-CREATE INDEX ON public._routing_discarded ((tags ->> 'parent_id'));
 
 DO $$ BEGIN RAISE NOTICE 'hide network noise: copy rows to _routing_discarded took %', clock_timestamp() - current_setting('tilda.noise_step')::timestamptz; PERFORM set_config('tilda.noise_step', clock_timestamp()::text, false); END $$;
 

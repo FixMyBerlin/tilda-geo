@@ -17,8 +17,8 @@ import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
  * notes; internal-only notes redirect to /access-denied (`isMemberOnlyMode`).
  */
 export const Route = createFileRoute('/regionen/$regionSlug/hinweise')({
-  ssr: 'data-only',
   search: { middlewares: [modeScopedSearchMiddleware('notes')] },
+  ssr: 'data-only',
   loaderDeps: ({ search }) => {
     const notesMode = search[searchParamsRegistry.notes]
     // Free-text `search` is omitted so typing does not re-run the loader; the panel query follows URL state.

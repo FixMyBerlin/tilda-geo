@@ -51,7 +51,7 @@ describe('newUserRegistrationMailer', () => {
     await mailer.send()
 
     const { sendMail } = await import('./_utils/sendMail')
-    const callArgs = vi.mocked(sendMail).mock.calls[1]?.[0]
+    const callArgs = vi.mocked(sendMail).mock.calls[0]?.[0]
     expect(callArgs).toBeDefined()
     expect(callArgs?.Subject).toBe('Neue Benutzerregistrierung: Another User')
     expect(callArgs?.introMarkdown).toContain('> N/A')
@@ -75,7 +75,7 @@ describe('newUserRegistrationMailer', () => {
     await mailer.send()
 
     const { sendMail } = await import('./_utils/sendMail')
-    const callArgs = vi.mocked(sendMail).mock.calls[2]?.[0]
+    const callArgs = vi.mocked(sendMail).mock.calls[0]?.[0]
     expect(callArgs).toBeDefined()
     expect(callArgs?.Subject).toBe('Neue Benutzerregistrierung: Unbekannt')
     expect(callArgs?.introMarkdown).toContain('OSM-Name:** N/A')

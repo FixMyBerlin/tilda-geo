@@ -11,7 +11,7 @@ local db_table = osm2pgsql.define_table({
     { column = 'id',      type = 'text',      not_null = true },
     { column = 'tags',    type = 'jsonb' },
     { column = 'meta',    type = 'jsonb' },
-    { column = 'geom',    type = 'linestring', projection = 5243 },
+    { column = 'geom',    type = 'linestring', projection = 5243, not_null = true },
   },
 })
 
@@ -21,10 +21,10 @@ local function obstacle_lines(object)
 
   local result = categorize_line(object)
   if result.object then
-    local row_data, replaced_tags = result_tags(result)
+    local row_data, rejected = result_tags(result)
     local row = merge_table({ geom = result.object:as_linestring() }, row_data)
 
-    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, replaced_tags, 'parking_obstacle_lines')
+    LOG_ERROR.SANITIZED_VALUE(result.object, row.geom, rejected, 'parking_obstacle_lines')
     db_table:insert(row)
   end
 end

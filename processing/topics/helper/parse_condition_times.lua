@@ -100,6 +100,7 @@ end
 
 ---@param condition string|nil
 ---@return ConditionTimes|nil times nil for empty input
+---@return string|nil text the condition in the normalized spelling the times were read from
 local function parse_condition_times(condition)
   if type(condition) ~= 'string' or condition:match('^%s*$') then return nil end
 
@@ -169,7 +170,7 @@ local function parse_condition_times(condition)
     if days and not days_handled then add_rule(0, 1440) end
   end
 
-  return result
+  return result, text
 end
 
 return parse_condition_times
