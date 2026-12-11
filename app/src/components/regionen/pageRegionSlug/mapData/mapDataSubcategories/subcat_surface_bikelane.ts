@@ -27,7 +27,7 @@ export const subcat_surface_bikelane: FileMapDataSubcategory = {
         source,
         sourceLayer,
       }),
-      legends: legendSurfaceDefault,
+      legends: legendSurfaceDefault(sourceLayer),
     },
     {
       id: 'bad',
@@ -37,7 +37,7 @@ export const subcat_surface_bikelane: FileMapDataSubcategory = {
         source,
         sourceLayer,
       }),
-      legends: legendSurfaceBad,
+      legends: legendSurfaceBad(sourceLayer),
     },
   ],
 }

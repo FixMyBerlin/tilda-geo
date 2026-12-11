@@ -56,12 +56,7 @@ export const SubcategoryCheckbox = ({ categoryId, subcategory, disabled }: Props
   const inputId = `${categoryId}--${subcategory.id}`
 
   return (
-    <fieldset
-      className={twJoin(
-        'relative flex items-start gap-2 px-2',
-        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-      )}
-    >
+    <fieldset className="relative flex items-start gap-2 px-2">
       {/* Pops once on activation (keyframes start and end at 1, so there is no
           resting scale). initial={false} keeps already-active checkboxes still on mount. */}
       <motion.span

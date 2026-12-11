@@ -24,6 +24,10 @@ A `list` tag ([what it is](../../../../../scripts/StaticDatasets/README.md#make-
 
 A static dataset is filterable when its `meta.ts` has a `mapFilter` ([how](../../../../../scripts/StaticDatasets/README.md#make-a-dataset-filterable)); the upload script stores the resolved keys, values and ranges with every config, the app derives nothing from the data.
 
+## Legend
+
+A legend entry with a `filter` (`{ table, key, condition }` in the style config) is a condition of the map filter: a click on its swatch toggles it. Values of entries on the same tag combine with OR; a range entry replaces the condition of its tag. An entry is greyed out when the counts find none of its features in the view that match the conditions on the other tags (`useLegendMapFilter`). The counts know the table, not the style, so the private parking of a public style still counts. `legendFilters.test.ts` checks that key and values are valid for the table, and, where a layer picks its color by value (parking), that the map draws each value in the entry's color.
+
 ## Modes
 
 The mode panels keep their own filters for their own layers; Summieren takes the map filter into its sums, see [calculator/README.md](../modes/calculator/README.md).

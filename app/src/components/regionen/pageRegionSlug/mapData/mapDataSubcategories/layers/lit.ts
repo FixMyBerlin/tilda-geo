@@ -1,4 +1,5 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
+import type { TableId } from '../../mapDataSources/tables.const'
 import type { FileMapDataSubcategoryStyleLegend } from '../../types'
 import type { StyleLayer } from './utils/types'
 
@@ -81,21 +82,24 @@ const areaOutlineWidth = [
   2.5,
 ] satisfies ExpressionSpecification
 
-export const litLineLegends: FileMapDataSubcategoryStyleLegend[] = [
+export const litLineLegends = (table: TableId): FileMapDataSubcategoryStyleLegend[] => [
   {
     id: 'lit',
     name: 'Beleuchtet',
+    filter: { table, key: 'lit', condition: ['yes'] },
     style: { type: 'line', color: litColors.yes },
   },
   {
     id: 'lit-special',
     name: 'Beleuchtet (Sonderfälle)',
+    filter: { table, key: 'lit', condition: ['special'] },
     desc: litSpecialLegendDesc,
     style: { type: 'line', color: litColors.special },
   },
   {
     id: 'unlit',
     name: 'Unbeleuchtet',
+    filter: { table, key: 'lit', condition: ['no'] },
     style: { type: 'line', color: litColors.no },
   },
 ]
@@ -104,17 +108,20 @@ export const litAreaLegends: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'lit',
     name: 'Beleuchtet',
+    filter: { table: 'highwayAreas', key: 'lit', condition: ['yes'] },
     style: { type: 'fill', color: litColors.yes },
   },
   {
     id: 'lit-special',
     name: 'Beleuchtet (Sonderfälle)',
+    filter: { table: 'highwayAreas', key: 'lit', condition: ['special'] },
     desc: litSpecialLegendDesc,
     style: { type: 'fill', color: litColors.special },
   },
   {
     id: 'unlit',
     name: 'Unbeleuchtet',
+    filter: { table: 'highwayAreas', key: 'lit', condition: ['no'] },
     style: { type: 'fill', color: litColors.no },
   },
 ]
@@ -134,6 +141,7 @@ export const litAbsentAreaDataLegend = {
 export const litMissingDataLegendRadinfra = {
   id: 'missing',
   name: 'Daten fehlen',
+  filter: { table: 'bikelanes', key: 'lit', condition: [''] },
   style: { type: 'line', color: litColors.missingRadinfra, dasharray: [3, 2], width: 2 },
 } satisfies FileMapDataSubcategoryStyleLegend
 

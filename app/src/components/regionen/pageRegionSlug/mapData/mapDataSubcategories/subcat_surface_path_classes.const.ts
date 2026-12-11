@@ -27,7 +27,7 @@ export const subcat_surface_path_classes: FileMapDataSubcategory = {
         sourceLayer,
         idPrefix: sourceLayer,
       }),
-      legends: legendSurfaceDefault,
+      legends: legendSurfaceDefault(sourceLayer),
     },
     {
       id: 'bad',
@@ -38,7 +38,7 @@ export const subcat_surface_path_classes: FileMapDataSubcategory = {
         sourceLayer,
         idPrefix: sourceLayer,
       }),
-      legends: legendSurfaceBad,
+      legends: legendSurfaceBad(sourceLayer),
     },
   ],
 }

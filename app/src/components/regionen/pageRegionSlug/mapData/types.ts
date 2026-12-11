@@ -8,6 +8,7 @@ import type {
   VectorSourceSpecification,
 } from 'maplibre-gl'
 import type { LegendIconTypes } from '../../../../components/regionen/pageRegionSlug/SidebarLayerControls/Legend/LegendIcons/types'
+import type { PropertyFilterRange } from '../modes/propertyFilter/propertyFilterCondition'
 import type { InspectorRow } from '../SidebarInspector/TagsTable/inspectorRows/inspectorRows.schema'
 import type { MapDataCategoryId } from './mapDataCategories/MapDataCategoryId'
 import type { SourcesId } from './mapDataSources/sources.const'
@@ -215,6 +216,11 @@ export type FileMapDataSubcategoryStyleLegend = {
   name: string
   /** @description Strings can be Markdown */
   desc?: string[]
+  /**
+   * The map filter condition this entry stands for: a click toggles it, and the entry is greyed
+   * out when the view holds none of its features. All entries of a legend share table and key.
+   */
+  filter?: { table: TableId; key: string; condition: string[] | PropertyFilterRange }
   style:
     | {
         type: Exclude<LegendIconTypes, 'line'>
