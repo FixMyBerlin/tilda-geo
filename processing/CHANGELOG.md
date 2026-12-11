@@ -4,6 +4,11 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### All tables written by Lua: no rows without geometry
+
+- A way or relation at the edge of the extract whose nodes or members are missing has no geometry. It is no longer written; before, it got a row with `geom` `NULL`. Germany: e.g. 26 `roads`, 6 `bikelanes`, 4 `todos_lines`, 154 `bikeroutes`, 977 `poiClassification`, 2153 `boundaryLabels`.
+- All `geom` columns of tables that Lua writes are `NOT NULL` (`not_null = true`); osm2pgsql skips such rows. The parking scaffold tables that SQL fills stay nullable.
+
 ### `todos_lines`: priorities are numbers
 
 - The values in `tags` are the numbers `1`, `2` or `3` (`1` is the most urgent) instead of the strings `prio1`, `prio2` or `prio3`: `{"missing_surface": 1}`, before `{"missing_surface": "prio1"}`.

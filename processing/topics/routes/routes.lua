@@ -16,7 +16,7 @@ for route, table_name in pairs(ROUTE_TYPES.TABLE_BY_ROUTE) do
       { column = 'id', type = 'text', not_null = true },
       { column = 'tags', type = 'jsonb' },
       { column = 'meta', type = 'jsonb' },
-      { column = 'geom', type = 'multilinestring' },
+      { column = 'geom', type = 'multilinestring', not_null = true },
       { column = 'minzoom', type = 'integer', not_null = true },
     },
     indexes = {

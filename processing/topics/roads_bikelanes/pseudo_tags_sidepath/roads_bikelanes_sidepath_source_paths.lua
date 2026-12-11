@@ -9,7 +9,7 @@ local db_table = osm2pgsql.define_table({
   columns = {
     { column = 'layer', type = 'text' },
     { column = 'is_crossing', type = 'bool' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
   },
 })
 

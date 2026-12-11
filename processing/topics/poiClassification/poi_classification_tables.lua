@@ -6,7 +6,7 @@ local table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'point' },
+    { column = 'geom', type = 'point', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
