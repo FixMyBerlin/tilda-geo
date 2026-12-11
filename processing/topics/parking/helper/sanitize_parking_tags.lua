@@ -25,6 +25,7 @@ local BUILDING_TO_PARKING = { parking = 'multi-storey', garage = 'garage', garag
 local SANITIZE_PARKING_TAGS = {
   -- shared
   access = SANITIZE_TAGS.access,
+  bridge = SANITIZE_TAGS.bridge,
   covered = SANITIZE_TAGS.covered,
   informal = SANITIZE_TAGS.informal,
   oneway_road = SANITIZE_TAGS.oneway_road,
@@ -32,6 +33,7 @@ local SANITIZE_PARKING_TAGS = {
   safe_string = SANITIZE_TAGS.safe_string,
   mapillary_ids = SANITIZE_TAGS.mapillary_ids,
   traffic_sign = SANITIZE_TAGS.traffic_sign,
+  tunnel = SANITIZE_TAGS.tunnel,
 
   -- parking
   --- A `parking:<side>` value, for decisions (no record of rejected values).

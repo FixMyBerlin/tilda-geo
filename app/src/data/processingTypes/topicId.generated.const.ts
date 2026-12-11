@@ -12,7 +12,9 @@ export const topicIds = [
   'publicTransport',
   'poiClassification',
   'barriers',
+  'entrances',
   'landcover',
+  'sealing',
   'parking',
   // (oxlint: one line per entry)
 ] as const
@@ -30,6 +32,8 @@ export const topicScheduleById = {
   publicTransport: 'nightly',
   poiClassification: 'nightly',
   barriers: 'nightly',
+  entrances: 'nightly',
   landcover: 'weekend',
+  sealing: 'weekend',
   parking: 'nightly',
 } as const satisfies Record<TopicId, TopicSchedule>

@@ -29,6 +29,7 @@ import {
 import { ModePanelEmpty } from '../ModePanelEmpty'
 import { ModeCommentsPill, ModePanelPill } from '../ModePanelPill'
 import { formatReviewEntryDataSummary } from './reviewEntryDataSummary'
+import { REVIEW_ENTRY_SOURCE_LABEL } from './reviewEntrySourceLabel'
 import { useReviewListEntries } from './useReviewListEntries'
 import { useReviewListsModeParam } from './useReviewListsModeParam'
 import { useReviewListStatusStyles } from './useReviewListStatusStyles'
@@ -195,7 +196,7 @@ export const ReviewListsModeList = ({ onOpenNewEntry, onOpenUpload }: Props) => 
                   </span>
                 </div>
                 <div className={twJoin('mt-0.5', modePanelListMetaClassName)}>
-                  {props.source === 'MANUAL' ? 'manuell' : 'Upload'}
+                  {REVIEW_ENTRY_SOURCE_LABEL[props.source]}
                 </div>
               </ModeListItem>
             )
@@ -222,7 +223,7 @@ export const ReviewListsModeList = ({ onOpenNewEntry, onOpenUpload }: Props) => 
               </span>,
               <ReviewStatusBadge key="status" style={statusStyles[props.status]} />,
               <span key="source" className={modePanelListMetaClassName}>
-                {props.source === 'MANUAL' ? 'manuell' : 'Upload'}
+                {REVIEW_ENTRY_SOURCE_LABEL[props.source]}
               </span>,
               <span key="author" className={twJoin('line-clamp-1', modePanelListMetaClassName)}>
                 {props.authorName ?? '—'}

@@ -2,9 +2,14 @@ import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeaders } from '@tanstack/react-start/server'
 import { z } from 'zod'
 import { ReviewEntryStatus } from '@/prisma/generated/enums'
+import {
+  ReviewChecklistAnswerValueSchema,
+  ReviewChecklistTemplateIdSchema,
+} from '@/shared/reviewLists/reviewChecklist'
 import { ReviewListStatusStylesSchema } from '@/shared/reviewLists/reviewListStatusStyles'
 import { reviewEntryGeometrySchema } from './geojson'
 import { createReviewEntriesFromGeojson } from './mutations/createReviewEntriesFromGeojson.server'
+import { createReviewEntriesFromSpaceFinder } from './mutations/createReviewEntriesFromSpaceFinder.server'
 import { createReviewEntry } from './mutations/createReviewEntry.server'
 import { createReviewEntryComment } from './mutations/createReviewEntryComment.server'
 import { createReviewList } from './mutations/createReviewList.server'
@@ -12,6 +17,7 @@ import { deleteReviewEntry } from './mutations/deleteReviewEntry.server'
 import { deleteReviewEntryComment } from './mutations/deleteReviewEntryComment.server'
 import { deleteReviewList } from './mutations/deleteReviewList.server'
 import { deleteReviewListForAdmin } from './mutations/deleteReviewListForAdmin.server'
+import { setReviewEntryChecklistAnswer } from './mutations/setReviewEntryChecklistAnswer.server'
 import { updateReviewEntry } from './mutations/updateReviewEntry.server'
 import { updateReviewEntryComment } from './mutations/updateReviewEntryComment.server'
 import { updateReviewList } from './mutations/updateReviewList.server'
@@ -90,6 +96,30 @@ export const createReviewEntriesFromGeojsonFn = createServerFn({ method: 'POST' 
   )
   .handler(async ({ data }) => createReviewEntriesFromGeojson(data, getRequestHeaders()))
 
+const CreateEntriesFromSpaceFinderInput = RegionSlug.extend({
+  runId: z.number(),
+  checklistTemplateId: ReviewChecklistTemplateIdSchema.nullable(),
+  target: z.union([
+    z.object({ listId: z.number() }),
+    z.object({ newListName: z.string().trim().min(1) }),
+  ]),
+  candidates: z.array(
+    z.object({
+      h3Id: z.string(),
+      geometry: z.object({
+        type: z.enum(['Polygon', 'MultiPolygon']),
+        coordinates: z.array(z.any()),
+      }),
+      properties: z.record(z.string(), z.unknown()),
+    }),
+  ),
+})
+export const createReviewEntriesFromSpaceFinderFn = createServerFn({ method: 'POST' })
+  .validator((data: z.infer<typeof CreateEntriesFromSpaceFinderInput>) =>
+    CreateEntriesFromSpaceFinderInput.parse(data),
+  )
+  .handler(async ({ data }) => createReviewEntriesFromSpaceFinder(data, getRequestHeaders()))
+
 const CreateEntryInput = ListInRegion.extend({
   geometry: GeometryInput,
   properties: z.record(z.string(), z.unknown()).optional(),
@@ -106,6 +136,14 @@ const UpdateEntryInput = EntryInRegion.extend({
 export const updateReviewEntryFn = createServerFn({ method: 'POST' })
   .validator((data: z.infer<typeof UpdateEntryInput>) => UpdateEntryInput.parse(data))
   .handler(async ({ data }) => updateReviewEntry(data, getRequestHeaders()))
+
+const SetChecklistAnswerInput = EntryInRegion.extend({
+  itemId: z.string(),
+  value: ReviewChecklistAnswerValueSchema.nullable(),
+})
+export const setReviewEntryChecklistAnswerFn = createServerFn({ method: 'POST' })
+  .validator((data: z.infer<typeof SetChecklistAnswerInput>) => SetChecklistAnswerInput.parse(data))
+  .handler(async ({ data }) => setReviewEntryChecklistAnswer(data, getRequestHeaders()))
 
 export const deleteReviewEntryFn = createServerFn({ method: 'POST' })
   .validator((data: z.infer<typeof EntryInRegion>) => EntryInRegion.parse(data))

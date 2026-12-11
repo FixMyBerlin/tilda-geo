@@ -26,6 +26,10 @@ export type TopicConfigEntry = {
 const bboxBerlin: TopicConfigBbox = [13.08283, 52.33446, 13.762245, 52.6783]
 const bboxBiBi: TopicConfigBbox = [9.0671, 48.9229, 9.1753, 48.9838]
 const bboxLoerrach: TopicConfigBbox = [7.63351, 47.5919, 7.72901, 47.67736]
+const bboxFriedberg: TopicConfigBbox = [8.611736, 50.267728, 8.897381, 50.417597]
+const bboxMuenchen: TopicConfigBbox = [11.25, 47.991071, 11.821289, 48.304436]
+// FrankfurtRheinMain: extent of the region mask (23 OSM relations + 5 km buffer)
+const bboxFrm: TopicConfigBbox = [7.317835, 49.425789, 9.819057, 50.544807]
 
 const config = [
   { id: 'roads_bikelanes', bboxes: null, schedule: 'nightly' },
@@ -37,11 +41,19 @@ const config = [
   { id: 'publicTransport', bboxes: null, schedule: 'nightly' },
   { id: 'poiClassification', bboxes: null, schedule: 'nightly' },
   { id: 'barriers', bboxes: null, schedule: 'nightly' },
+  { id: 'entrances', bboxes: null, schedule: 'nightly' },
   // Weekend (~weekly): produces the `landuse` display table, the settlement-area source
   // (dissolved into public._settlement_areas by landcover.sql) and `_buildings`. Also runnable on
   // demand with PROCESS_ONLY_TOPICS=landcover.
   { id: 'landcover', bboxes: null, schedule: 'weekend' },
-  { id: 'parking', bboxes: [bboxBerlin, bboxBiBi, bboxLoerrach], schedule: 'nightly' },
+  // Weekend: produces the processing-only `_sealing_surfaces` (OSM input of the Flächenfinder
+  // sealed-share score per H3 hexagon). Also runnable on demand with PROCESS_ONLY_TOPICS=sealing.
+  { id: 'sealing', bboxes: null, schedule: 'weekend' },
+  {
+    id: 'parking',
+    bboxes: [bboxBerlin, bboxBiBi, bboxLoerrach, bboxFriedberg, bboxMuenchen, bboxFrm],
+    schedule: 'nightly',
+  },
 ] as const satisfies readonly TopicConfigEntry[]
 
 export type Topic = (typeof config)[number]['id']

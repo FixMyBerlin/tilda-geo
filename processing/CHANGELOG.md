@@ -54,6 +54,19 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-11
 
+### `sealing` (new weekend topic)
+
+- New processing-only table `_sealing_surfaces` (SRID 5243, one row per OSM object, no map layer) for the Flächenfinder sealed-share score: `sealing_group` (`A` sealed, `A2` grass pavers, `B` sealed by type, `D` unsealed, `tree`), `surface_explicit`, `surface`, `highway`, `width_m` / `width_source` (lines), `crown_m` / `crown_source` (tree points). Weekend (Saturday run), also on demand with `PROCESS_ONLY_TOPICS=sealing`.
+- Sources: footways, cycleways, paths, pedestrian and living streets, pedestrian/footway/cycleway areas, squares, surface car parks, unsealed land cover types (`natural`, `landuse`, `leisure`) and trees (`natural=tree`, `natural=tree_row`). A known `surface` tag decides the group over the type default. Bridges, tunnels, covered, indoor and lifecycle objects are left out.
+- The weekend tag filter has new expressions for highway lines, trees, `area=yes`, `area:highway`, `place=square`, `amenity=parking` and `natural=*` areas. The weekend PBF is bigger, so `landcover` reads it too.
+
+### `entrances` (new nightly topic), `_buildings`
+
+- New table `entrances` (map layer „Eingänge"): building entrances (`entrance=*`) and subway entrances (`railway=subway_entrance`, not `disused=yes`) in one table, with `category` = `building` or `public_transport`. Nightly. It replaces `buildingEntrances` (weekend, `landcover`) and `_publicTransport_entrances` (nightly, `publicTransport`).
+- Parking entrances (`amenity=parking_entrance`, e.g. underground garage driveways) are left out, also with `entrance=*`. They are no building entrances and are on the parking map (`off_street_parking_points`).
+- The map layer „Eingänge" shows building entrances only. Subway entrances are in the table for the Flächenfinder ÖPNV score.
+- `_buildings` has a new column `category` (`train_station` for `building=train_station`, otherwise empty). Train station buildings below 100 m² are no longer dropped. This replaces `_buildings_train_station`.
+
 ### `bikelanes`, `routing`: maxspeed where cycling shares the space with other traffic
 
 - New `bikelanes.maxspeed`: the road's maxspeed applies to cycling itself where it shares the space with other traffic: bicycle roads, pedestrian zones with `bicycle=yes`, bus lanes with bikes, shared lanes with motor traffic. `routing.maxspeed` takes it. Berlin: 984 bicycle roads, 211 pedestrian zones and 4 shared foot and cycleways on service roads (before without any maxspeed; the matching of networks then had none on bicycle roads), 1245 bus and shared lanes (before `parent_maxspeed` and `routing.adjoining_maxspeed`).
@@ -217,6 +230,10 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 - `prefix`, `parent_road`, `adjoining_road`, `adjoining_maxspeed` no longer read an OSM tag of the same name. No change in the data: no way in Germany has these tags (2026-10).
 
 ## 2026-10
+
+### Flächenfinder: bike sharing from `bicycleParking_points`
+
+- The Flächenfinder reads bike sharing stations from `bicycleParking_points` with `kind=bicycle_rental` (before from `poiClassification`). Its existing bicycle parking leaves out `kind=bicycle_rental` and `kind=mobility_hub`.
 
 ### Summieren: `tilda_measure_sum`
 

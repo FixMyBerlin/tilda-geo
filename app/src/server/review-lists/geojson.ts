@@ -2,6 +2,10 @@ import { z } from 'zod'
 import type { Prisma } from '@/prisma/generated/client'
 import type { ReviewEntryGeometryType } from '@/prisma/generated/enums'
 import {
+  parseReviewChecklist,
+  reviewChecklistExportProperties,
+} from '@/shared/reviewLists/reviewChecklist'
+import {
   normalizeGeometry,
   normalizeProperties,
   resolveFeatureImportId,
@@ -82,23 +86,28 @@ type EntryForFeature = {
   status: string
   source: string
   importId?: string | null
+  checklist?: Prisma.JsonValue
   _count?: { comments: number }
 }
 
 /** Serialize ReviewEntry rows to a GeoJSON FeatureCollection (download). */
 export const entriesToFeatureCollection = (entries: EntryForFeature[]) => ({
   type: 'FeatureCollection' as const,
-  features: entries.map((entry) => ({
-    type: 'Feature' as const,
-    id: entry.id,
-    geometry: entry.geometry,
-    properties: {
-      ...(entry.properties && typeof entry.properties === 'object' ? entry.properties : {}),
-      ...(entry.importId ? { tilda_importId: entry.importId } : {}),
-      tilda_reviewEntryId: entry.id,
-      tilda_status: entry.status,
-      tilda_source: entry.source,
-      ...(entry._count ? { tilda_commentCount: entry._count.comments } : {}),
-    },
-  })),
+  features: entries.map((entry) => {
+    const checklist = parseReviewChecklist(entry.checklist)
+    return {
+      type: 'Feature' as const,
+      id: entry.id,
+      geometry: entry.geometry,
+      properties: {
+        ...(entry.properties && typeof entry.properties === 'object' ? entry.properties : {}),
+        ...(entry.importId ? { tilda_importId: entry.importId } : {}),
+        tilda_reviewEntryId: entry.id,
+        tilda_status: entry.status,
+        tilda_source: entry.source,
+        ...(entry._count ? { tilda_commentCount: entry._count.comments } : {}),
+        ...(checklist ? reviewChecklistExportProperties(checklist) : {}),
+      },
+    }
+  }),
 })

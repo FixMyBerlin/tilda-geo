@@ -1163,6 +1163,58 @@ const data = {
       type: 'sanitized_strings',
     },
   ],
+  entrances: [
+    {
+      key: 'category',
+      type: 'string',
+      values: ['building', 'public_transport'],
+    },
+    {
+      key: 'entrance',
+      type: 'string',
+      values: [
+        'yes',
+        'main',
+        'home',
+        'staircase',
+        'service',
+        'secondary',
+        'emergency',
+        'exit',
+        'garage',
+        'shop',
+      ],
+    },
+    {
+      key: 'ref',
+      type: 'sanitized_strings',
+    },
+    {
+      key: 'name',
+      type: 'sanitized_strings',
+    },
+    {
+      key: 'wheelchair',
+      type: 'string',
+      values: ['yes', 'limited', 'no', 'designated'],
+    },
+    {
+      key: 'access',
+      type: 'string',
+      values: [
+        'public',
+        'customers',
+        'delivery',
+        'destination',
+        'employees',
+        'permissive',
+        'permit',
+        'private',
+        'residents',
+        'no',
+      ],
+    },
+  ],
   footroutes: [
     {
       key: 'route',
@@ -3477,6 +3529,7 @@ const data = {
       key: 'category',
       type: 'string',
       values: [
+        'bus_stop',
         'ferry_station',
         'light_rail_station',
         'railway_station',

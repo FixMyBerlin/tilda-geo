@@ -28,6 +28,7 @@ export async function getReviewListGeojson(input: z.infer<typeof Schema>, header
       status: true,
       source: true,
       importId: true,
+      checklist: true,
       _count: { select: { comments: true } },
     },
     orderBy: { id: 'asc' },

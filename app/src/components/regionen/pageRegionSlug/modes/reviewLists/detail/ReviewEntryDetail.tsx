@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { twMerge } from 'tailwind-merge'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'
 import { TimeWithRelativeTooltip } from '@/components/shared/date/TimeWithRelativeTooltip'
-import { buttonStyles, buttonStylesOnYellow } from '@/components/shared/links/styles'
 import { ReviewEntryStatus } from '@/prisma/generated/enums'
 import {
   createReviewEntryCommentFn,
@@ -14,8 +12,11 @@ import { reviewCommentDraftId } from '../../composerDrafts/composerDraftIds'
 import { ModeCommentComposer } from '../../ModeCommentComposer'
 import { modePanelMutedClassName, modePanelTintHairlineTopClassName } from '../../modePanel.const'
 import { REVIEW_ENTRY_MOVE_COLOR, REVIEW_ENTRY_MOVE_COLOR_LABEL } from '../reviewEntryMapColors'
+import { REVIEW_ENTRY_SOURCE_DETAIL_LABEL } from '../reviewEntrySourceLabel'
 import { useReviewListsModeValue } from '../useReviewListsModeParam'
 import { useReviewListStatusStyles } from '../useReviewListStatusStyles'
+import { ReviewEntryButtonGroup } from './ReviewEntryButtonGroup'
+import { ReviewEntryChecklist } from './ReviewEntryChecklist'
 import { ReviewEntryComment } from './ReviewEntryComment'
 import { ReviewEntryProperties } from './ReviewEntryProperties'
 
@@ -23,6 +24,7 @@ type Props = { entryId: number }
 
 export const ReviewEntryDetail = ({ entryId }: Props) => {
   const regionSlug = useRegionSlug()
+
   const { move: isMoveArmed } = useReviewListsModeValue()
   const queryClient = useQueryClient()
   const statusStyles = useReviewListStatusStyles()
@@ -69,7 +71,7 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
       <div className="space-y-3 px-4 pt-4 pb-4">
         <div className="min-w-0 text-xs text-gray-500">
           <p className="truncate">
-            {entry.source === 'MANUAL' ? 'Manuell erstellt' : 'Importiert'}{' '}
+            {REVIEW_ENTRY_SOURCE_DETAIL_LABEL[entry.source]}{' '}
             <TimeWithRelativeTooltip date={entry.createdAt} timeClassName="text-inherit" />
             {createdByName ? ` von ${createdByName}` : null}
           </p>
@@ -99,32 +101,26 @@ export const ReviewEntryDetail = ({ entryId }: Props) => {
           </p>
         ) : null}
 
-        <div
-          className="isolate inline-flex max-w-full rounded-md shadow-sm"
-          role="group"
-          aria-label="Status"
-        >
-          {Object.values(ReviewEntryStatus).map((status) => (
-            <button
-              key={status}
-              type="button"
-              disabled={setStatus.isPending}
-              onClick={() => setStatus.mutate(status)}
-              className={twMerge(
-                entry.status === status ? buttonStylesOnYellow : buttonStyles,
-                '-ml-px min-w-0 rounded-none shadow-none first:ml-0 first:rounded-l-md last:rounded-r-md focus:z-10',
-              )}
-              aria-pressed={entry.status === status}
-              title={statusStyles[status].label}
-            >
-              <span className="min-w-0 truncate whitespace-nowrap">
-                {statusStyles[status].label}
-              </span>
-            </button>
-          ))}
-        </div>
+        <ReviewEntryButtonGroup
+          label="Status"
+          options={Object.values(ReviewEntryStatus).map(
+            (status) => [status, statusStyles[status].label] as const,
+          )}
+          value={entry.status}
+          onSelect={(status) => setStatus.mutate(status)}
+          disabled={setStatus.isPending}
+        />
 
         <ReviewEntryProperties properties={entry.properties} />
+
+        {entry.checklist ? (
+          <ReviewEntryChecklist
+            regionSlug={regionSlug}
+            entryId={entryId}
+            checklist={entry.checklist}
+            onSaved={invalidate}
+          />
+        ) : null}
       </div>
 
       <div className={modePanelTintHairlineTopClassName}>

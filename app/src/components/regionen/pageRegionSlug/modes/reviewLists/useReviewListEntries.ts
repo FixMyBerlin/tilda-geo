@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { bbox } from '@turf/turf'
 import type { Geometry } from 'geojson'
 import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useRegion'
+import type { ReviewEntrySource } from '@/prisma/generated/enums'
 import { reviewEntriesQueryOptions } from '@/server/regions/regionQueryOptions'
 import type { ReviewStatus } from '@/shared/reviewLists/reviewListStatusStyles'
 import { useMapExtentFilter } from '../useMapExtentFilter'
@@ -14,7 +15,7 @@ type ReviewListEntryFeature = {
   properties: {
     id: number
     status: ReviewStatus
-    source: string
+    source: ReviewEntrySource
     geometryType: string
     authorName?: string | null
     authorOsmName?: string | null
