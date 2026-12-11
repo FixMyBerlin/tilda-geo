@@ -10,7 +10,7 @@ for index, todo in ipairs(bikelane_todo_categories) do
 end
 
 ---@class MergedSideTodos
----@field todo_list table<string, string> todo id → priority (`prio1` is the most urgent)
+---@field todo_list table<string, integer> todo id → priority (`1` is the most urgent)
 ---@field todos string|nil Markdown list of the todos the Inspector shows
 ---@field category string category of the sides with todos, `;`-joined when they differ
 

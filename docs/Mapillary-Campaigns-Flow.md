@@ -72,9 +72,9 @@ The `mapillary_coverage` value (from `object_tags.mapillary_coverage`) is stored
 todos_lines (
   id TEXT,              -- id of the way, e.g., "way/123" (one row per way and table)
   table TEXT,           -- "bikelanes" or "roads"
-  tags JSONB,           -- Campaign names as keys, priority as values: {"needs_clarification__mapillary": "1"}
+  tags JSONB,           -- Campaign names as keys, priority as values: {"needs_clarification__mapillary": 1}
                         -- Key = campaign/todo ID (e.g., "needs_clarification__mapillary")
-                        -- Value = priority string ("1" = high, "2" = medium) used by MapRoulette to order tasks
+                        -- Value = priority number (1 = most urgent, 3 = least), the MapRoulette upload maps it to high/medium/low
   meta JSONB,           -- Contains: {mapillary_coverage: "regular", todos: "...", category: "..."}
   geom LINESTRING,
   length INTEGER,
@@ -95,7 +95,7 @@ All campaign/todo definitions originate in these LUA files. Each todo object def
 
 - `id`: The campaign identifier (e.g., `"needs_clarification__mapillary"`)
 - `conditions`: Function that determines when this todo applies
-- `priority`: Function that returns priority string (`"1"` or `"2"`)
+- `priority`: Function that returns the priority number (`1`, `2` or `3`)
 - `todoTableOnly`: Boolean indicating if it's only for campaigns (not Inspector)
 
 These LUA definitions are the source of truth for campaign IDs. The TypeScript campaign config files in `app/src/data/radinfra-de/campaigns/*.ts` must match these LUA todo IDs.
@@ -105,11 +105,11 @@ For each todo type, there are typically two variants:
 
 1. **Standard todo** (e.g., `needs_clarification`):
    - Checks conditions without Mapillary requirement
-   - Priority: `'1'` if `mapillary_coverage` exists, else `'2'`
+   - Priority: `1` if `mapillary_coverage` exists, else `2`
 
 2. **Mapillary-specific todo** (e.g., `needs_clarification__mapillary`):
    - Checks same conditions AND requires `objectTags.mapillary_coverage` to be truthy
-   - Priority: Always `'1'` (high priority) - Mapillary campaigns always have high priority since visual evidence is available
+   - Priority: Always `1` (high priority) - Mapillary campaigns always have high priority since visual evidence is available
    - `todoTableOnly: true` (hidden from Inspector, only in campaigns)
 
 **Example:**
@@ -119,7 +119,7 @@ local needs_clarification__mapillary = BikelaneTodo.new({
   id = "needs_clarification__mapillary",
   desc = "Tagging insufficient to categorize the bike infrastructure.",
   todoTableOnly = true,
-  priority = function(_, _) return "1" end,
+  priority = function(_, _) return 1 end,
   conditions = function(objectTags, resultTags)
     return objectTags.mapillary_coverage and needs_clarification(objectTags, resultTags)
   end
@@ -141,10 +141,10 @@ Todos are stored differently in different tables:
 2. **In `todos_lines` table:**
    - Stored in `tags` JSONB column with campaign IDs as keys
    - Format: `{campaign_id: priority}`
-   - Created via `ToTodoTags()` function: `{"needs_clarification__mapillary": "1"}`
+   - Created via `ToTodoTags()` function: `{"needs_clarification__mapillary": 1}`
    - **Key = Campaign/Todo ID:** The campaign name (e.g., `"needs_clarification__mapillary"`) that matches the campaign config file
-   - **Value = Priority:** String priority (`"1"` = high, `"2"` = medium) used by MapRoulette to determine task ordering
-   - Multiple campaigns can apply to the same feature: `{"needs_clarification__mapillary": "1", "missing_surface": "2"}`
+   - **Value = Priority:** number (`1` = most urgent, `3` = least), sent to MapRoulette as `mr:priority` `high`, `medium` or `low`
+   - Multiple campaigns can apply to the same feature: `{"needs_clarification__mapillary": 1, "missing_surface": 2}`
    - This is the format used by the MapRoulette API to query and filter tasks
 
 **Todo ID Type Generation:**
@@ -195,7 +195,7 @@ Each campaign has a TypeScript configuration file that defines:
 The `projectKey` parameter is the same identifier used throughout the system, but it has different names in different contexts:
 
 - **In LUA:** Called `id` (e.g., `"needs_clarification__mapillary"`)
-- **In `todos_lines.tags`:** Used as JSONB key (e.g., `{"needs_clarification__mapillary": "1"}`)
+- **In `todos_lines.tags`:** Used as JSONB key (e.g., `{"needs_clarification__mapillary": 1}`)
 - **In campaign configs:** Called `id` (e.g., `id: 'needs_clarification__mapillary'`)
 - **In `campaignTaskFeatures`:** Called `campaignId`
 - **In TypeScript types:** Called `TodoId` (in `todoId.generated.const.ts`)
@@ -219,7 +219,7 @@ This identifier is the main link between:
      todos_lines.osm_id,
      todos_lines.id,
      todos_lines.tags->>'needs_clarification__mapillary' as priority,
-     -- ↑ Extracts the priority value ("1" or "2") for this campaign from the tags JSONB
+     -- ↑ Extracts the priority (1, 2 or 3, as text) for this campaign from the tags JSONB
      todos_lines.meta->'category' AS kind,
      ST_AsGeoJSON(ST_SimplifyPreserveTopology(ST_Transform(todos_lines.geom, 4326), 0.75), 6)::jsonb AS geometry
    FROM public.todos_lines
@@ -231,8 +231,8 @@ This identifier is the main link between:
 
    **How the query works:**
    - `tags ? 'campaign_id'` checks if the JSONB object contains the campaign name as a key
-   - `tags->>'campaign_id'` extracts the priority value (e.g., `"1"` or `"2"`) for that campaign
-   - This priority is used by MapRoulette to order tasks: higher priority tasks appear first
+   - `tags->>'campaign_id'` extracts the priority (`1`, `2` or `3`) for that campaign
+   - The upload sends it as `mr:priority` (`1` → `high`, `2` → `medium`, `3` → `low`)
    - **Geometry Simplification:** Geometries are simplified using `ST_SimplifyPreserveTopology` with tolerance `0.75` to reduce file size
    - **Coordinate Precision:** GeoJSON coordinates are limited to 6 decimal places via `ST_AsGeoJSON(..., 6)`
    - **Task Limit:** At most 40k tasks per challenge, longest ways first
@@ -249,8 +249,7 @@ This identifier is the main link between:
 
 4. **Build GeoJSON Features** (feature `id` = `todos_lines.id`, e.g. `way/123`) with properties:
    - `priority`: Extracted from `todos_lines.tags->>campaignId` (the value stored for this campaign)
-     - This priority string (`"1"` or `"2"`) tells MapRoulette how to order tasks
-     - Higher priority (`"1"`) tasks appear before lower priority (`"2"`) tasks in MapRoulette
+     - Sent to MapRoulette as `mr:priority`: `1` → `high`, `2` → `medium`, `3` → `low`
    - `osmIdentifier`: OSM type/id string (e.g., "way/123")
    - `data_updated_at`: OSM data processing date
    - `task_markdown`: Rendered task instructions

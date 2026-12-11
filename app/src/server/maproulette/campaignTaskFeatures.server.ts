@@ -10,10 +10,14 @@ import { geoDataClient } from '@/server/prisma-client.server'
 const MAX_TASKS = 40_000
 
 // Our todo priorities as MapRoulette task priorities. Without them MapRoulette treats all tasks the same.
-const MAPROULETTE_PRIORITY = { prio1: 'high', prio2: 'medium', prio3: 'low' } as const
+const MAPROULETTE_PRIORITY: Partial<Record<string, 'high' | 'medium' | 'low'>> = {
+  '1': 'high',
+  '2': 'medium',
+  '3': 'low',
+}
 
 type TaskProperties = {
-  'mr:priority'?: (typeof MAPROULETTE_PRIORITY)[keyof typeof MAPROULETTE_PRIORITY]
+  'mr:priority'?: 'high' | 'medium' | 'low'
   priority: string
   osmIdentifier: string
   data_updated_at: string
@@ -83,8 +87,8 @@ export async function campaignTaskFeatures(campaignId: TodoId) {
       id,
       geometry,
       properties: {
-        ...(priority in MAPROULETTE_PRIORITY
-          ? { 'mr:priority': MAPROULETTE_PRIORITY[priority as keyof typeof MAPROULETTE_PRIORITY] }
+        ...(MAPROULETTE_PRIORITY[priority]
+          ? { 'mr:priority': MAPROULETTE_PRIORITY[priority] }
           : {}),
         priority,
         osmIdentifier,

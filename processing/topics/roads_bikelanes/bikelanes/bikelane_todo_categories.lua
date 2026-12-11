@@ -40,7 +40,7 @@ local missing_access_tag_bicycle_road = TODO.new({
   id = 'missing_access_tag_bicycle_road',
   desc = 'Expected access tag `bicycle=designated` that is required for routing.',
   todoTableOnly = false,
-  priority = function(_, _) return '1' end,
+  priority = function(_, _) return 1 end,
   conditions = function(object_tags, _)
     return object_tags.bicycle_road == 'yes'
       -- Only check `vehicle` because `motor_vehicle` does allow `bicycle` already.
@@ -75,9 +75,9 @@ local missing_traffic_sign = TODO.new({
   desc = 'Expected tag `traffic_sign=DE:*` or `traffic_sign=none`.',
   todoTableOnly = true,
   priority = function(object_tags, _)
-    if object_tags.bicycle == 'designated' then return '1' end
-    if object_tags.bicycle == 'yes' then return '2' end
-    return '3'
+    if object_tags.bicycle == 'designated' then return 1 end
+    if object_tags.bicycle == 'yes' then return 2 end
+    return 3
   end,
   conditions = function(object_tags, result_tags)
     local traffic_sign = object_tags['traffic_sign'] or object_tags['traffic_sign:forward'] or object_tags['traffic_sign:backward']
@@ -258,9 +258,9 @@ local currentness_too_old = TODO.new({
   desc = 'Infrastructure that has not been edited for about 10 years',
   todoTableOnly = true,
   priority = function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) and result_tags._age_in_days >= days_in_year * 15 then return '1' end
-    if has_mapillary_coverage(object_tags) and result_tags._age_in_days >= days_in_year * 12 then return '2' end
-    return '3'
+    if has_mapillary_coverage(object_tags) and result_tags._age_in_days >= days_in_year * 15 then return 1 end
+    if has_mapillary_coverage(object_tags) and result_tags._age_in_days >= days_in_year * 12 then return 2 end
+    return 3
   end,
   conditions = function(object_tags, result_tags)
     -- Sync date with `app/src/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/subcat_radinfra_currentness.const.ts`
@@ -268,9 +268,9 @@ local currentness_too_old = TODO.new({
   end
 })
 local currentness_too_old__mapillary = TODO.mapillary_variant(currentness_too_old, function(_, result_tags)
-  if result_tags._age_in_days >= days_in_year * 15 then return '1' end
-  if result_tags._age_in_days >= days_in_year * 12 then return '2' end
-  return '3'
+  if result_tags._age_in_days >= days_in_year * 15 then return 1 end
+  if result_tags._age_in_days >= days_in_year * 12 then return 2 end
+  return 3
 end)
 
 local missing_width = TODO.new({
@@ -278,9 +278,9 @@ local missing_width = TODO.new({
   desc = 'Ways without `width`',
   todoTableOnly = true,
   priority =  function(object_tags, result_tags)
-    if has_mapillary_coverage(object_tags) and result_tags.surface == 'sett' then return '1' end
-    if has_mapillary_coverage(object_tags) and result_tags.surface ~= nil then return '2' end
-    return '3'
+    if has_mapillary_coverage(object_tags) and result_tags.surface == 'sett' then return 1 end
+    if has_mapillary_coverage(object_tags) and result_tags.surface ~= nil then return 2 end
+    return 3
   end,
   conditions = function(object_tags, result_tags)
     return result_tags.width == nil
@@ -303,7 +303,7 @@ local missing_width_surface_sett__mapillary = TODO.new({
   id = 'missing_width_surface_sett__mapillary',
   desc = 'Ways without `width` but `surface=sett` to count stones',
   todoTableOnly = true,
-  priority = function(_, _) return '1' end,
+  priority = function(_, _) return 1 end,
   conditions = function(object_tags, result_tags)
     return has_mapillary_coverage(object_tags)
       and missing_width(object_tags, result_tags)
@@ -316,9 +316,9 @@ local missing_surface = TODO.new({
   desc = 'Ways without `surface`',
   todoTableOnly = true,
   priority = function(object_tags, result_tags)
-    if result_tags.category == 'crossing' then return '3' end
-    if has_mapillary_coverage(object_tags) then return '1' end
-    return '2'
+    if result_tags.category == 'crossing' then return 3 end
+    if has_mapillary_coverage(object_tags) then return 1 end
+    return 2
   end,
   conditions = function(object_tags, result_tags)
     -- Either the surface is missing. But also surface values that are not derived from the osm tag, should be added.
@@ -331,8 +331,8 @@ local missing_surface = TODO.new({
   end
 })
 local missing_surface__mapillary = TODO.mapillary_variant(missing_surface, function(_, result_tags)
-  if result_tags.category == 'crossing' then return '2' end
-  return '1'
+  if result_tags.category == 'crossing' then return 2 end
+  return 1
 end)
 
 local missing_oneway = TODO.new({
@@ -340,9 +340,9 @@ local missing_oneway = TODO.new({
   desc = 'Ways without explicit `oneway`',
   todoTableOnly = false,
   priority = function(object_tags, result_tags)
-    if result_tags.oneway == 'assumed_no' and has_mapillary_coverage(object_tags) then return '1' end
-    if result_tags.oneway == 'assumed_no' or has_mapillary_coverage(object_tags) then return '2' end
-    return '3'
+    if result_tags.oneway == 'assumed_no' and has_mapillary_coverage(object_tags) then return 1 end
+    if result_tags.oneway == 'assumed_no' or has_mapillary_coverage(object_tags) then return 2 end
+    return 3
   end,
   conditions = function(object_tags, result_tags)
     -- Skip if the 'track' campaign is present
@@ -360,8 +360,8 @@ local missing_oneway = TODO.new({
   end
 })
 local missing_oneway__mapillary = TODO.mapillary_variant(missing_oneway, function(_, result_tags)
-  if result_tags.oneway == 'assumed_no' then return '1' end
-  return '2'
+  if result_tags.oneway == 'assumed_no' then return 1 end
+  return 2
 end)
 
 -- === Adjoining road ===
@@ -369,7 +369,7 @@ local adjoining_of_vs_csv = TODO.new({
   id = 'adjoining_of_vs_csv',
   desc = 'OSM is_sidepath:of and the sidepath CSV name different road classes. Published adjoining_road follows is_sidepath:of.',
   todoTableOnly = true,
-  priority = function(_, _) return '2' end,
+  priority = function(_, _) return 2 end,
   conditions = is_adjoining_of_vs_csv,
 })
 
