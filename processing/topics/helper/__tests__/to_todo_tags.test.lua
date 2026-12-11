@@ -11,7 +11,7 @@ describe('to_todo_tags', function()
     local todos = collect_todos(road_todo_categories, tags_object, {})
     local result = to_todo_tags(todos)
 
-    assert.are.same(result, { ['deprecated_cycleway_shared'] = 'prio2' })
+    assert.are.same(result, { ['deprecated_cycleway_shared'] = 2 })
   end)
 
   it('Handle empty list', function()

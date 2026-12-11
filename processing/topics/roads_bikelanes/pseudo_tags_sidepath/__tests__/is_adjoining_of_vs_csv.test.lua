@@ -62,7 +62,7 @@ describe('is_adjoining_of_vs_csv', function()
       it('is table-only with priority 2 in ' .. name, function()
         -- Bikelane rows carry their category
         local collected = collect_todos(todos, disagreement, { _category = {} })
-        assert.are.equal(to_todo_tags(collected).adjoining_of_vs_csv, 'prio2')
+        assert.are.equal(to_todo_tags(collected).adjoining_of_vs_csv, 2)
         for _, todo in ipairs(collected) do
           if todo.id == 'adjoining_of_vs_csv' then
             assert.is_true(todo.todoTableOnly)

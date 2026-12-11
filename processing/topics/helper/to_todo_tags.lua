@@ -1,5 +1,5 @@
 
----@param array `Array<{id: string, priority: string, todoTableOnly: boolean}>`
+---@param array `Array<{id: string, priority: integer, todoTableOnly: boolean}>`
 ---@return table A table where each entry is a table with the structure `{id: priority}`
 local function to_todo_tags(array)
   if not array or next(array) == nil then

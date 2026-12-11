@@ -90,7 +90,7 @@
     "migration-data:04-verify-contracts": "bun ./scripts/migration-data/04-verify-contracts.ts",
     "migration-data-masks": "bun ./scripts/migration-data/05-generate-region-masks.ts",
     "translation-analysis-update": "bun ./scripts/TranslationAnalysis/analyze.ts",
-    "maproulette-create": "bun run scripts/MaprouletteCreate/process.ts",
+    "maproulette-create": "bun --env-file=../.env --env-file=../.env.local scripts/MaprouletteCreate/process.ts",
     "map-style-update": "bun scripts/map-style/updateBaseStyle.ts",
     "map-sprite-build": "bun scripts/map-style/buildSprite.ts",
     "update": "bun scripts/updatePackages/index.ts",

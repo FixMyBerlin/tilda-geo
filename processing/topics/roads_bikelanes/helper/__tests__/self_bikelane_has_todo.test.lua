@@ -2,17 +2,17 @@ local self_bikelane_has_todo = require('topics.roads_bikelanes.helper.self_bikel
 
 describe('self_bikelane_has_todo', function()
   it('is true when the self row has the todo', function()
-    local cycleways = { { _side = 'self', _todo_list = { unusual_width = 'prio2' } } }
+    local cycleways = { { _side = 'self', _todo_list = { unusual_width = 2 } } }
     assert.is_true(self_bikelane_has_todo(cycleways, 'unusual_width'))
   end)
 
   it('is false when the self row has other todos', function()
-    local cycleways = { { _side = 'self', _todo_list = { missing_width = 'prio3' } } }
+    local cycleways = { { _side = 'self', _todo_list = { missing_width = 3 } } }
     assert.is_false(self_bikelane_has_todo(cycleways, 'unusual_width'))
   end)
 
   it('is false when only a lane has the todo', function()
-    local cycleways = { { _side = 'right', _todo_list = { unusual_width = 'prio2' } } }
+    local cycleways = { { _side = 'right', _todo_list = { unusual_width = 2 } } }
     assert.is_false(self_bikelane_has_todo(cycleways, 'unusual_width'))
   end)
 

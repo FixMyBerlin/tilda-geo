@@ -37,7 +37,7 @@ local adjoining_of_vs_csv = TODO.new({
   id = 'adjoining_of_vs_csv',
   desc = 'OSM is_sidepath:of and the sidepath CSV name different road classes. Published adjoining_road follows is_sidepath:of.',
   todoTableOnly = true,
-  priority = function(_, _) return '2' end,
+  priority = function(_, _) return 2 end,
   conditions = is_adjoining_of_vs_csv,
 })
 

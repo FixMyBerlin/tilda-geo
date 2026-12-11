@@ -159,10 +159,10 @@ describe('merge_side_todos', function()
 
   it('keeps the most urgent priority per todo', function()
     local merged = merge_side_todos({
-      { _infrastructureExists = true, category = 'a', _todo_list = { missing_surface = 'prio2' } },
-      { _infrastructureExists = true, category = 'a', _todo_list = { missing_surface = 'prio1', missing_width = 'prio2' } },
+      { _infrastructureExists = true, category = 'a', _todo_list = { missing_surface = 2 } },
+      { _infrastructureExists = true, category = 'a', _todo_list = { missing_surface = 1, missing_width = 2 } },
     })
-    assert.are.same(merged.todo_list, { missing_surface = 'prio1', missing_width = 'prio2' })
+    assert.are.same(merged.todo_list, { missing_surface = 1, missing_width = 2 })
     assert.are.equal(merged.category, 'a')
   end)
 
