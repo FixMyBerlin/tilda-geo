@@ -9,7 +9,7 @@ import { geoDataClient } from '@/server/prisma-client.server'
 // MapRoulette gets slow with very large challenges; the longest ways come first.
 const MAX_TASKS = 40_000
 
-// Our todo priorities as MapRoulette task priorities. Without them MapRoulette treats all tasks the same.
+// Todo priority → MapRoulette task priority (`mr:priority`)
 const MAPROULETTE_PRIORITY: Partial<Record<string, 'high' | 'medium' | 'low'>> = {
   '1': 'high',
   '2': 'medium',
@@ -54,7 +54,7 @@ export async function campaignTaskFeatures(campaignId: TodoId) {
         todos_lines.length as length,
         ST_SnapToGrid(
           ST_Transform(
-            -- Simplify before the transform: the tolerance is in the units of geom (EPSG:3857, about meters); in EPSG:4326 0.75 degrees would reduce most ways to their two ends
+            -- Simplify before the transform, so the tolerance is in meters (EPSG:3857)
             ST_SimplifyPreserveTopology(todos_lines.geom, 0.75),
             4326
           ),

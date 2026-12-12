@@ -37,6 +37,7 @@ const fetchMapRouletteTask = async (
   mapRouletteId: number | null | undefined,
   osmTypeIdString: string | undefined,
 ) => {
+  // Public read API without a token; API v3 cannot read tasks yet. The task name is its feature id (`way/123`).
   const url = `https://maproulette.org/api/v2/challenge/${mapRouletteId || 'MISSING'}/task/${encodeURIComponent(osmTypeIdString || 'MISSING')}`
   const response = await fetch(url)
   if (!response.ok) {
