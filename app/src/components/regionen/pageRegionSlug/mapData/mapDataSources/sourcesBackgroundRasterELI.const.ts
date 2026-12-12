@@ -218,6 +218,7 @@ export type SourcesRasterIdsELI =
 export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterIdsELI>[] = [
   {
     id: 'ELI_aachen-alkis-wms',
+    eliId: 'aachen_alkis_wms',
     name: 'Aachen Liegenschaftskataster',
     tilesUrl:
       'https://geodienste.staedteregion-aachen.de/?MAP=ALKIS_LK_Inkas.qgs&LAYERS=alkis_lk_inkas&FORMAT=image/png&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -229,6 +230,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2014',
+    eliId: 'Aargau-AGIS-2014',
     name: 'Kanton Aargau 25cm (AGIS 2014)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2014/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2014',
@@ -241,6 +243,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2014-hillshade',
+    eliId: 'Aargau-AGIS-2014-Hillshade',
     name: 'Kanton Aargau 50cm DTM/Hillshade',
     tilesUrl:
       'https://mapproxy.osm.ch/tiles/AGIS2014HILLSHADE/EPSG900913/{z}/{x}/{y}.png?origin=nw',
@@ -253,6 +256,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2016',
+    eliId: 'Aargau-AGIS-2016',
     name: 'Kanton Aargau 25cm (AGIS 2016)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2016/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2016',
@@ -265,6 +269,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2017',
+    eliId: 'Aargau-AGIS-2017',
     name: 'Kanton Aargau 25cm (AGIS 2017)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2017/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2017',
@@ -277,6 +282,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2019',
+    eliId: 'Aargau-AGIS-2019',
     name: 'Kanton Aargau 25cm (AGIS 2019)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2019/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2019',
@@ -289,6 +295,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2020',
+    eliId: 'Aargau-AGIS-2020',
     name: 'Kanton Aargau 20cm (AGIS 2020)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2020/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2020',
@@ -301,6 +308,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2021',
+    eliId: 'Aargau-AGIS-2021',
     name: 'Kanton Aargau 20cm (AGIS 2021)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2021/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2021',
@@ -313,6 +321,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2022',
+    eliId: 'Aargau-AGIS-2022',
     name: 'Kanton Aargau 20cm (AGIS 2022)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2022/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2022',
@@ -325,6 +334,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2023',
+    eliId: 'Aargau-AGIS-2023',
     name: 'Kanton Aargau 20cm (AGIS 2023)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2023/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2023',
@@ -337,6 +347,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aargau-agis-2025',
+    eliId: 'Aargau-AGIS-2025',
     name: 'Kanton Aargau 20cm (AGIS 2025)',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/AGIS2025/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'AGIS OF2025',
@@ -350,6 +361,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_actueel-orthohr-wmts',
+    eliId: 'Actueel_orthoHR_WMTS',
     name: 'PDOK aerial imagery Beeldmateriaal.nl 8cm (WMTS) latest',
     tilesUrl:
       'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=Actueel_orthoHR&STYLE=&FORMAT=image/jpeg&tileMatrixSet=OGC:1.0:GoogleMapsCompatible&tileMatrix={z}&tileRow={y}&tileCol={x}',
@@ -362,6 +374,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_aktuelleluftbilderderlandeshauptstadtmuenchen20cm',
+    eliId: 'AktuelleLuftbilderDerLandeshauptstadtMuenchen20cm',
     name: 'Aktuelle Luftbilder der Landeshauptstadt München 20cm',
     tilesUrl:
       'https://geoportal.muenchen.de/geoserver/gsm/luftbild/ows?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=luftbild&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -376,6 +389,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_baden-w-rttemberg-dop20',
+    eliId: 'Baden_Wuerttemberg-DOP20',
     name: 'Baden-Württemberg DOP20',
     tilesUrl:
       'https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=IMAGES_DOP_20_RGB&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -388,6 +402,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_basemap-at',
+    eliId: 'basemap.at',
     name: 'basemap.at',
     tilesUrl: 'https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png',
     attributionHtml: 'basemap.at',
@@ -398,6 +413,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_basemap-at-orthofoto',
+    eliId: 'basemap.at-orthofoto',
     name: 'basemap.at Orthofoto',
     tilesUrl:
       'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg',
@@ -410,6 +426,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_basemap-at-overlay',
+    eliId: 'basemap.at-overlay',
     name: 'basemap.at Overlay',
     tilesUrl: 'https://mapsneu.wien.gv.at/basemap/bmapoverlay/normal/google3857/{z}/{y}/{x}.png',
     attributionHtml: 'basemap.at',
@@ -420,6 +437,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_basemap-at-surface',
+    eliId: 'basemap.at-surface',
     name: 'basemap.at Surface',
     tilesUrl: 'https://mapsneu.wien.gv.at/basemap/bmapoberflaeche/grau/google3857/{z}/{y}/{x}.jpeg',
     attributionHtml: 'basemap.at',
@@ -431,6 +449,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_basemap-at-terrain',
+    eliId: 'basemap.at-terrain',
     name: 'basemap.at Terrain',
     tilesUrl: 'https://mapsneu.wien.gv.at/basemap/bmapgelaende/grau/google3857/{z}/{y}/{x}.jpeg',
     attributionHtml: 'basemap.at',
@@ -442,6 +461,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2017',
+    eliId: 'Berlin-2017',
     name: 'Berlin/Geoportal DOP20RGB (2017)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2017-dop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -454,6 +474,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2018',
+    eliId: 'Berlin-2018',
     name: 'Berlin/Geoportal DOP20RGB (2018)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2018-dop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -466,6 +487,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2019',
+    eliId: 'Berlin-2019',
     name: 'Berlin/Geoportal DOP20RGB (2019)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2019-dop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -478,6 +500,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2020',
+    eliId: 'Berlin-2020',
     name: 'Berlin/Geoportal DOP20RGB (2020)',
     tilesUrl:
       'https://tiles.codefor.de/berlin/geoportal/luftbilder/2020-truedop20rgb/{z}/{x}/{y}.png',
@@ -491,6 +514,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2020-truedop',
+    eliId: 'Berlin-2020-TrueDOP',
     name: 'Berlin/Geoportal TrueDOP20RGB (2020)',
     tilesUrl: 'https://tiles.codefor.de/berlin-2020-truedop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -503,6 +527,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2021',
+    eliId: 'Berlin-2021',
     name: 'Berlin/Geoportal DOP20RGB (2021)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2021-dop20rgbi/{z}/{x}/{y}.png',
     attributionHtml:
@@ -515,6 +540,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2022',
+    eliId: 'Berlin-2022',
     name: 'Berlin/Geoportal DOP20RGB (2022)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2022-dop20rgbi/{z}/{x}/{y}.png',
     attributionHtml:
@@ -527,6 +553,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2023',
+    eliId: 'Berlin-2023',
     name: 'Berlin/Geoportal DOP20RGB (2023)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2023-dop20rgbi/{z}/{x}/{y}.png',
     attributionHtml:
@@ -539,6 +566,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2024',
+    eliId: 'Berlin-2024',
     name: 'Berlin/Geoportal DOP20RGB (2024)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2024-dop20rgbi/{z}/{x}/{y}.png',
     attributionHtml:
@@ -551,6 +579,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2025',
+    eliId: 'Berlin-2025',
     name: 'Berlin/Geoportal DOP20RGB (2025)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2025-dop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -563,6 +592,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2025-summer',
+    eliId: 'Berlin-2025-Summer',
     name: 'Berlin/Geoportal DOP20RGB (2025) Sommer',
     tilesUrl:
       'https://tiles.codefor.de/berlin/geoportal/luftbilder/2025-truedop20rgb/{z}/{x}/{y}.png',
@@ -576,6 +606,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-2026',
+    eliId: 'Berlin-2026',
     name: 'Berlin/Geoportal DOP20RGB (2026)',
     tilesUrl: 'https://tiles.codefor.de/berlin/geoportal/luftbilder/2026-dop20rgb/{z}/{x}/{y}.png',
     attributionHtml:
@@ -589,6 +620,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-alkis',
+    eliId: 'Berlin-Alkis',
     name: 'Berlin/Geoportal ALKIS',
     tilesUrl: 'https://mapproxy.codefor.de/tiles/1.0.0/alkis_30/mercator/{z}/{x}/{y}.png',
     attributionHtml:
@@ -601,6 +633,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-baumbestand-alkis',
+    eliId: 'Berlin-Baumbestand_Alkis',
     name: 'Berlin/Geoportal Baumbestand, Alkis s/w',
     tilesUrl:
       'https://mapproxy.codefor.de/tiles/1.0.0/baumbestand_0_1_3_4_alkis/mercator/{z}/{x}/{y}.png',
@@ -614,6 +647,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_berlin-strassenbefahrung-2014-alkis',
+    eliId: 'Berlin-Strassenbefahrung-2014-Alkis',
     name: 'Berlin/Geoportal Straßenbefahrung 2014, Alkis',
     tilesUrl:
       'https://mapproxy.codefor.de/tiles/1.0.0/strassenbefahrung_alkis/mercator/{z}/{x}/{y}.png',
@@ -626,6 +660,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_bev-inspire-orthofoto',
+    eliId: 'bev-inspire-orthofoto',
     name: 'BEV INSPIRE Orthofoto',
     tilesUrl:
       'https://kataster.bev.gv.at/ortho/ows?SERVICE=WMS&REQUEST=GetMap&VERSION=2.0.0&FORMAT=image/jpeg&LAYERS=bev:RGB&SRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -636,6 +671,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_bgt-standaardvisualisatie-wmts',
+    eliId: 'BGT_standaardvisualisatie_WMTS',
     name: 'PDOK BGT standaardvisualisatie',
     tilesUrl:
       'https://service.pdok.nl/lv/bgt/wmts/v1_0?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=standaardvisualisatie&STYLE=&FORMAT=image/png&tileMatrixSet=EPSG:3857&tileMatrix={z}&tileRow={y}&tileCol={x}',
@@ -647,6 +683,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_bkg-verwaltungsgebiete',
+    eliId: 'bkg-verwaltungsgebiete',
     name: 'Verwaltungsgebiete 1:250000',
     tilesUrl:
       'https://sgx.geodatenzentrum.de/wms_vg250?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=vg250_li,vg250_gem,vg250_pk&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -657,6 +694,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_brandenburg-alkis',
+    eliId: 'Brandenburg-Alkis',
     name: 'Brandenburg GeoBasis-DE/LGB / Alkis',
     tilesUrl:
       'https://isk.geobasis-bb.de/ows/alkis_wms?FORMAT=image/png&TRANSPARENT=FALSE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=adv_alkis_gewaesser,adv_alkis_vegetation,adv_alkis_flurstuecke,adv_alkis_gebaeude,adv_alkis_tatsaechliche_nutzung,adv_alkis_verkehr,adv_alkis_siedlung&STYLES=Farbe&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -668,6 +706,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_brandenburg-dgm',
+    eliId: 'Brandenburg-DGM',
     name: 'Brandenburg GeoBasis-DE/LGB (latest) / DGM 1m',
     tilesUrl:
       'https://isk.geobasis-bb.de/mapproxy/dgm/service/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fpng&TRANSPARENT=TRUE&LAYERS=dgm&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -680,6 +719,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_brandenburg-dop20c',
+    eliId: 'Brandenburg-DOP20c',
     name: 'Brandenburg GeoBasis-DE/LGB (latest) / DOP20c',
     tilesUrl:
       'https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=bebb_dop20c&STYLES=&crs=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -693,6 +733,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_db-inspire-2013-11',
+    eliId: 'db-inspire-2013-11',
     name: 'Deutsche Bahn VzG lines January 2017',
     tilesUrl:
       'https://wms.michreichert.de/vzg-strecken-2017?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&LAYERS=vzg_strecken,station_codes,level_crossings&STYLES=&SRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -704,6 +745,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_db-inspire-2015-11',
+    eliId: 'db-inspire-2015-11',
     name: 'Deutsche Bahn VzG lines Nov 2015',
     tilesUrl:
       'https://wms.michreichert.de/vzg-strecken-2015?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&LAYERS=vzg_strecken,station_codes,level_crossings&STYLES=&SRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -715,6 +757,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ems-orthophotographie-2022',
+    eliId: 'EMS-Orthophotographie-2022',
     name: 'Eurométropole de Strasbourg - Orthophotographie 2022',
     tilesUrl:
       'https://www.datagrandest.fr/geoserver/ems/ows?LAYERS=EMS_Ortho_2022&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/jpeg&WIDTH=512&HEIGHT=512&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -729,6 +772,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_erlangen-2016',
+    eliId: 'Erlangen-2016',
     name: 'Erlangen Luftbild (2016 5,0 cm)',
     tilesUrl: 'https://osm.rrze.fau.de/protected/YgktSWTTo6HS9nKi/lbe2016/{z}/{x}/{y}.jpg',
     attributionHtml: '© Stadt Erlangen | © GEOCART GmbH',
@@ -740,6 +784,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_erlangen-2018',
+    eliId: 'Erlangen-2018',
     name: 'Erlangen Luftbild (2018 5,0 cm)',
     tilesUrl: 'https://osm.rrze.fau.de/protected/YgktSWTTo6HS9nKi/lbe2018/{z}/{x}/{y}.jpg',
     attributionHtml: '© Stadt Erlangen | © Hansa Luftbild AG',
@@ -751,6 +796,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_erlangen-2020',
+    eliId: 'Erlangen-2020',
     name: 'Erlangen TrueDOP (2020 20cm)',
     tilesUrl: 'https://geodaten.erlangen.de/luftbilder/2020/{z}/{x}/{y}.png',
     attributionHtml: '© Stadt Erlangen',
@@ -763,6 +809,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_erlangen-2022',
+    eliId: 'Erlangen-2022',
     name: 'Erlangen TrueDOP (2022 20 cm)',
     tilesUrl: 'https://geodaten.erlangen.de/luftbilder/2022/{z}/{x}/{y}.png',
     attributionHtml: '© Stadt Erlangen',
@@ -776,6 +823,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_fr-ign-orthoexpress-2024',
+    eliId: 'fr.ign.orthoexpress.2024',
     name: 'Ortho Express 2024',
     tilesUrl:
       'https://data.geopf.fr/tms/1.0.0/ORTHOIMAGERY.ORTHOPHOTOS.ORTHO-EXPRESS.2024/{z}/{x}/{y}.jpeg',
@@ -789,6 +837,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_frankfurt-am-main-2016',
+    eliId: 'Frankfurt-am-Main-2016',
     name: 'Frankfurt am Main Luftbild 2016',
     tilesUrl:
       'https://geowebdienste.frankfurt.de/OD_Luftbilder_2016?REQUEST=GetMap&VERSION=1.3.0&SERVICE=WMS&CRS=EPSG:3857&FORMAT=image/jpeg&STYLES=&bbox={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&LAYERS=opendata_luftbilder_2016',
@@ -800,6 +849,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_frankfurt-am-main-2017',
+    eliId: 'Frankfurt-am-Main-2017',
     name: 'Frankfurt am Main Luftbild 2017',
     tilesUrl:
       'https://geowebdienste.frankfurt.de/OD_Luftbilder_2017?REQUEST=GetMap&VERSION=1.3.0&SERVICE=WMS&CRS=EPSG:3857&FORMAT=image/jpeg&STYLES=&bbox={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&LAYERS=opendata_luftbilder_2017',
@@ -811,6 +861,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_frankfurt-am-main-2018',
+    eliId: 'Frankfurt-am-Main-2018',
     name: 'Frankfurt am Main Luftbild 2018',
     tilesUrl:
       'https://geowebdienste.frankfurt.de/OD_Luftbilder_2018?REQUEST=GetMap&VERSION=1.3.0&SERVICE=WMS&CRS=EPSG:3857&FORMAT=image/jpeg&STYLES=&bbox={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&LAYERS=opendata_luftbilder_2018',
@@ -822,6 +873,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_frankfurt-am-main-2019',
+    eliId: 'Frankfurt-am-Main-2019',
     name: 'Frankfurt am Main Luftbild 2019',
     tilesUrl:
       'https://geowebdienste.frankfurt.de/OD_Luftbilder_2019?REQUEST=GetMap&VERSION=1.3.0&SERVICE=WMS&CRS=EPSG:3857&FORMAT=image/jpeg&STYLES=&bbox={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&LAYERS=opendata_luftbilder_2019',
@@ -833,6 +885,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geodanmark-orthophoto-spring-septima',
+    eliId: 'GeoDanmark_Orthophoto_Spring_Septima',
     name: 'GeoDK Aerial Imagery',
     tilesUrl:
       'https://osmtools.septima.dk/mapproxy/tiles/1.0.0/kortforsyningen_ortoforaar/EPSG3857/{z}/{x}/{y}.jpeg',
@@ -845,6 +898,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geodatastyrelsen-cadastral-parcels-inspire',
+    eliId: 'Geodatastyrelsen_Cadastral_Parcels_INSPIRE',
     name: 'GST Cadastral Parcels Map INSPIRE',
     tilesUrl:
       'https://api.dataforsyningen.dk/wms/cp_inspire?LAYERS=CP.CadastralParcel&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -856,6 +910,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoimage-at',
+    eliId: 'geoimage.at',
     name: 'Geoimage.at MaxRes',
     tilesUrl:
       'https://gis.lfrz.gv.at/wmsgw/?LAYERS=orthophoto&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&KEY=4d80de696cd562a63ce463a58a61488d',
@@ -866,6 +921,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-addres-points-wms',
+    eliId: 'Geoportal2-PL-addres_points_WMS',
     name: 'Geoportal 2: Punkty adresowe',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?LAYERS=prg-adresy&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -877,6 +933,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-aerial-archival-image-wms',
+    eliId: 'Geoportal2-PL-aerial_archival_image_WMS',
     name: 'Geoportal 2: Orthophotomap (archival imagery) (WMS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolutionTime?LAYERS=Raster&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -888,6 +945,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-aerial-image-wms',
+    eliId: 'Geoportal2-PL-aerial_image_WMS',
     name: 'Geoportal 2: Orthophotomap (latest aerial imagery) (WMS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?LAYERS=Raster&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -899,6 +957,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-aerial-image-wmts',
+    eliId: 'Geoportal2-PL-aerial_image_WMTS',
     name: 'Geoportal 2: Orthophotomap (latest aerial imagery) (WMTS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTOFOTOMAPA&STYLE=default&FORMAT=image/jpeg&tileMatrixSet=EPSG:3857&tileMatrix=EPSG:3857:{z}&tileRow={y}&tileCol={x}',
@@ -911,6 +970,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-boundaries-of-communes-wms',
+    eliId: 'Geoportal2-PL-boundaries-of-communes_WMS',
     name: 'Geoportal 2: Borders of communes WMS',
     tilesUrl:
       'http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WMS/AdministrativeBoundaries?LAYERS=A03_Granice_gmin&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -922,6 +982,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-boundaries-of-counties-wms',
+    eliId: 'Geoportal2-PL-boundaries-of-counties_WMS',
     name: 'Geoportal 2: Borders of counties WMS',
     tilesUrl:
       'http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WMS/AdministrativeBoundaries?LAYERS=A02_Granice_powiatow&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -933,6 +994,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-boundaries-of-provinces-wms',
+    eliId: 'Geoportal2-PL-boundaries-of-provinces_WMS',
     name: 'Geoportal 2: Borders of provinces WMS',
     tilesUrl:
       'http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WMS/AdministrativeBoundaries?LAYERS=A01_Granice_wojewodztw&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -944,6 +1006,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-buildings-wms',
+    eliId: 'Geoportal2-PL-buildings_WMS',
     name: 'Geoportal 2: Ewidencja budynków WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?LAYERS=budynki&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -955,6 +1018,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-city-boundaries-wms',
+    eliId: 'Geoportal2-PL-City-boundaries_WMS',
     name: 'Geoportal 2: City boundaries WMS',
     tilesUrl:
       'http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WMS/AdministrativeBoundaries?LAYERS=A04_Granice_miast&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -966,6 +1030,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-gas-pipe-wms',
+    eliId: 'Geoportal2-PL-gas-pipe_WMS',
     name: 'Geoportal 2: gas pipes WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_gazowy&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -977,6 +1042,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-heat-pipe-wms',
+    eliId: 'Geoportal2-PL-heat-pipe_WMS',
     name: 'Geoportal 2: heat pipes WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_cieplowniczy&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -988,6 +1054,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-highresolution-aerial-archival-image-wms',
+    eliId: 'Geoportal2-PL-HighResolution-aerial_archival_image_WMS',
     name: 'Geoportal 2: High Resolution Orthophotomap (archival imagery) (WMS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolutionTime?LAYERS=Image&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -999,6 +1066,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-highresolution-aerial-image-wms',
+    eliId: 'Geoportal2-PL-HighResolution-aerial_image_WMS',
     name: 'Geoportal 2: High Resolution Orthophotomap (aerial image) (WMS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/HighResolution?LAYERS=Raster&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1010,6 +1078,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-plot-boundaries-wms',
+    eliId: 'Geoportal2-PL-plot_boundaries_WMS',
     name: 'Geoportal 2: Granice działek',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow?LAYERS=dzialki&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1021,6 +1090,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-power-cord-wms',
+    eliId: 'Geoportal2-PL-power-cord_WMS',
     name: 'Geoportal 2: power cord WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_elektroenergetyczny&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1032,6 +1102,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-prng',
+    eliId: 'Geoportal2-PL-prng',
     name: 'Geoportal 2: PRNG (geo names)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/pub/guest/G2_PRNG_WMS/MapServer/WMSServer?LAYERS=PozostaleObiektyFizjograficzne,Hydrografia,PozostaleMiejscowosci,Wies,UksztaltowanieTerenu&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1042,6 +1113,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-sewer-pipe-wms',
+    eliId: 'Geoportal2-PL-sewer-pipe_WMS',
     name: 'Geoportal 2: sewer pipes WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_kanalizacyjny&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1053,6 +1125,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-shaded-relief-wms',
+    eliId: 'Geoportal2-PL-shaded_relief_WMS',
     name: 'Geoportal 2: Shaded relief (WMS)',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WMS/ShadedRelief?LAYERS=Raster&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1064,6 +1137,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-squares-and-housing-estates-wms',
+    eliId: 'Geoportal2-PL-squares-and-housing-estates_WMS',
     name: 'Geoportal 2: Squares and housing estates',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?LAYERS=prg-place&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1075,6 +1149,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-state-borders-wms',
+    eliId: 'Geoportal2-PL-state-borders_WMS',
     name: 'Geoportal 2: State borders WMS',
     tilesUrl:
       'http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WMS/AdministrativeBoundaries?LAYERS=A00_Granice_panstwa&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1086,6 +1161,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-streets-wms',
+    eliId: 'Geoportal2-PL-Streets_WMS',
     name: 'Geoportal 2 Nazwy ulic',
     tilesUrl:
       'https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaNumeracjiAdresowej?LAYERS=prg-ulice&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1097,6 +1173,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-telecommunications-cable-wms',
+    eliId: 'Geoportal2-PL-telecommunications-cable_WMS',
     name: 'Geoportal 2: telecommunications cables WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_telekomunikacyjny&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1108,6 +1185,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geoportal2-pl-water-pipe-wms',
+    eliId: 'Geoportal2-PL-water-pipe_WMS',
     name: 'Geoportal 2: water pipes WMS',
     tilesUrl:
       'https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?LAYERS=przewod_wodociagowy&STYLES=default&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1119,6 +1197,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dgm-cl',
+    eliId: 'GEOSN-DGM-CL',
     name: 'Saxony contour lines',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_hoehe/guest?LAYERS=hoehenlinien_50m,hoehenlinien_25m,hoehenlinien_20m,hoehenlinien_5m,hoehenlinien_2_5m&STYLES=&FORMAT=image/png&transparent=true&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1129,6 +1208,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dgm-sg',
+    eliId: 'GEOSN-DGM-SG',
     name: 'Saxony shaded ground',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_hoehe/guest?LAYERS=relief_standard&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1139,6 +1219,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2005',
+    eliId: 'GEOSN-DOP-2005',
     name: 'Saxony historical aerial imagery 2005',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop-2005/guest?LAYERS=dop_2005&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1150,6 +1231,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2006-2008',
+    eliId: 'GEOSN-DOP-2006_2008',
     name: 'Saxony historical aerial imagery 2006-2008',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2006_2008/guest?LAYERS=dop_2006_2008_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1161,6 +1243,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2009-2011',
+    eliId: 'GEOSN-DOP-2009_2011',
     name: 'Saxony historical aerial imagery 2009-2011',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2009_2011/guest?LAYERS=dop_2009_2011_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1172,6 +1255,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2012-2014',
+    eliId: 'GEOSN-DOP-2012_2014',
     name: 'Saxony historical aerial imagery 2012-2014',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2012_2014/guest?LAYERS=dop_2012_2014_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1183,6 +1267,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2015-2017',
+    eliId: 'GEOSN-DOP-2015_2017',
     name: 'Saxony historical aerial imagery 2015-2017',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2015_2017/guest?LAYERS=dop_2015_2017_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1194,6 +1279,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2018-2020',
+    eliId: 'GEOSN-DOP-2018_2020',
     name: 'Saxony historical aerial imagery 2018-2020',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2018_2020/guest?LAYERS=dop_2018_2020_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1205,6 +1291,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2021-2022',
+    eliId: 'GEOSN-DOP-2021_2022',
     name: 'Saxony historical aerial imagery 2021-2022',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2021_2022/guest?LAYERS=dop_2021_2022_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1216,6 +1303,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-2023-2024',
+    eliId: 'GEOSN-DOP-2023_2024',
     name: 'Saxony historical aerial imagery 2023-2024',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop_2023_2024/guest?LAYERS=dop_2023_2024_rgb&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1227,6 +1315,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-cir',
+    eliId: 'GEOSN-DOP-CIR',
     name: 'Saxony latest aerial imagery infrared',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop-cir/guest?LAYERS=sn_dop_020_cir&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1238,6 +1327,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-dop-rgb',
+    eliId: 'GEOSN-DOP-RGB',
     name: 'Saxony latest aerial imagery',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_dop-rgb/guest?LAYERS=sn_dop_020&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1250,6 +1340,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-flurstuecke',
+    eliId: 'GEOSN-Flurstuecke',
     name: 'Saxony borders and parcels',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_flurstuecke/guest?LAYERS=Flurstueck,Gemarkung,Gemarkungsname&STYLES=&FORMAT=image/png&transparent=true&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1260,6 +1351,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-rohdop-rgb',
+    eliId: 'GEOSN-ROHDOP-RGB',
     name: 'Saxony raw aerial imagery',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_rohdop-rgb/guest?LAYERS=sn_rohdop_020&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1272,6 +1364,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_geosn-webatlas',
+    eliId: 'GEOSN-WebAtlas',
     name: 'Saxony WebAtlasSN',
     tilesUrl:
       'https://geodienste.sachsen.de/wms_geosn_webatlas-sn/guest?LAYERS=Vegetation,Siedlung,Gewaesser,Verkehr,Administrative_Einheiten,Beschriftung&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1282,6 +1375,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hamburg-alkis-farbig',
+    eliId: 'Hamburg-Alkis-Farbig',
     name: 'Hamburg ALKIS Basiskarte (farbig) (HH LGV ALKIS 2025)',
     tilesUrl:
       'https://geodienste.hamburg.de/HH_WMS_ALKIS_Basiskarte?REQUEST=GetMap&SERVICE=WMS&VERSION=1.3.0&FORMAT=image/png&STYLES=&LAYERS=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,27,25,23,29,30&WIDTH=512&HEIGHT=512&CRS=EPSG:3857&BBOX={bbox-epsg-3857}',
@@ -1292,6 +1386,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hamburg-dk5',
+    eliId: 'Hamburg-DK5',
     name: 'Hamburg DK5 (HH LGV DK5 2024)',
     tilesUrl:
       'https://geodienste.hamburg.de/HH_WMS_DK5?LAYERS=DK5&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1302,6 +1397,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hamburg-dop20-belaubt',
+    eliId: 'Hamburg-DOP20-belaubt',
     name: 'Hamburg 20cm (HH LGV DOP20 belaubt 2024)',
     tilesUrl:
       'https://geodienste.hamburg.de/wms_dop_zeitreihe_belaubt?LAYERS=dop_zeitreihe_belaubt&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1312,6 +1408,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hamburg-dop20-unbelaubt',
+    eliId: 'Hamburg-DOP20-unbelaubt',
     name: 'Hamburg 20cm (HH LGV DOP20 unbelaubt 2025)',
     tilesUrl:
       'https://geodienste.hamburg.de/wms_dop_zeitreihe_unbelaubt?LAYERS=dop_zeitreihe_unbelaubt&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1323,6 +1420,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hessen-alkis',
+    eliId: 'Hessen-ALKIS',
     name: 'Hesse ALKIS',
     tilesUrl:
       'https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-maps.ows?LAYERS=he_alk&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1335,6 +1433,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hessen-dop20',
+    eliId: 'Hessen-DOP20',
     name: 'Hesse DOP20',
     tilesUrl:
       'https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows?LAYERS=he_dop20_rgb&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1350,6 +1449,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hessen-dtk',
+    eliId: 'Hessen-DTK',
     name: 'Hesse DTK',
     tilesUrl:
       'https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-maps.ows?LAYERS=he_dtk&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1362,6 +1462,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_hessen-webatlas',
+    eliId: 'Hessen-WebAtlas',
     name: 'Hesse WebAtlas',
     tilesUrl:
       'https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-maps.ows?LAYERS=he_pg&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1374,6 +1475,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kanton-schaffhausen-dsm-2013',
+    eliId: 'Kanton-Schaffhausen-DSM-2013',
     name: 'Kanton Schaffhausen, Relief 2013',
     tilesUrl:
       'https://wms.geo.sh.ch/raster?LAYERS=Relief_2013&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1386,6 +1488,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kanton-schaffhausen-luftbild-2013',
+    eliId: 'Kanton-Schaffhausen-Luftbild-2013',
     name: 'Kanton Schaffhausen, Luftbild 2013',
     tilesUrl:
       'https://wms.geo.sh.ch/raster?LAYERS=Luftbild_2013&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1398,6 +1501,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_klimadatastyrelsen-screen-map',
+    eliId: 'Klimadatastyrelsen_Screen_Map',
     name: 'KDS Screen Map',
     tilesUrl:
       'https://wms.datafordeler.dk/DKskaermkort/topo_skaermkort/1.0.0/wms?LAYERS=dtk_skaermkort&STYLES=&apikey=svfaooasa5I6m0aFhcM52cZJVdVIjHDJuZgTECwjmuKY2XYaxP2l9xaERfuJCQMeT9xxf88uyTmx8w5kEbdPa1b7GooiIaNB7&FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1409,6 +1513,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_klimadatastyrelsen-surface-shadow-40cm',
+    eliId: 'Klimadatastyrelsen_Surface_Shadow_40cm',
     name: 'KDS Surface Shadow Map (40 cm)',
     tilesUrl:
       'https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?LAYERS=dhm_overflade_skyggekort&STYLES=&apikey=svfaooasa5I6m0aFhcM52cZJVdVIjHDJuZgTECwjmuKY2XYaxP2l9xaERfuJCQMeT9xxf88uyTmx8w5kEbdPa1b7GooiIaNB7&FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1420,6 +1525,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_klimadatastyrelsen-terrain-shadow-40cm',
+    eliId: 'Klimadatastyrelsen_Terrain_Shadow_40cm',
     name: 'KDS Terrain Shadow Map (40 cm)',
     tilesUrl:
       'https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?LAYERS=dhm_terraen_skyggekort&STYLES=&apikey=svfaooasa5I6m0aFhcM52cZJVdVIjHDJuZgTECwjmuKY2XYaxP2l9xaERfuJCQMeT9xxf88uyTmx8w5kEbdPa1b7GooiIaNB7&FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1431,6 +1537,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_klimadatastyrelsen-topography-dtk25',
+    eliId: 'Klimadatastyrelsen_Topography_DTK25',
     name: 'KDS Topography Map (DTK25)',
     tilesUrl:
       'https://wms.datafordeler.dk/DKtopokort/dtk_25/1.0.0/WMS?LAYERS=dtk_25&STYLES=&apikey=svfaooasa5I6m0aFhcM52cZJVdVIjHDJuZgTECwjmuKY2XYaxP2l9xaERfuJCQMeT9xxf88uyTmx8w5kEbdPa1b7GooiIaNB7&FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1442,6 +1549,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_koeln-truedop-2024',
+    eliId: 'Koeln-TrueDOP-2024',
     name: 'Köln TrueDOP 2024',
     tilesUrl:
       'https://geoportal.stadt-koeln.de/wss/service/luftbilder_2024_wms/guest?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&BBOX={bbox-epsg-3857}&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&LAYERS=luftbilder_24&STYLES=&FORMAT=image/jpeg',
@@ -1454,6 +1562,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kt-tg-av',
+    eliId: 'kt_tg_av',
     name: 'Kanton Thurgau, Basisplan-AV',
     tilesUrl:
       'https://ows.geo.tg.ch/geofy_access_proxy/basisplanf?LAYERS=Selbstrechte,Liegenschaften,Bodenbedeckung_1,Bodenbedeckung_2,hoehenkurven,Einzelobjekte_Flaechen_1,Einzelobjekte_Linien_1,Gebaeude,BO_uebrige_befestigte,BO_Verkehr,Einzelobjekte_Flaechen_2,Einzelobjekte_Linien_2,Einzelobjekte_Punkte,Gemeindegrenzen,Kantonsgrenzen,Landesgrenzen,Hoehenkoten,BO_Objeknamen,Gelaendenamen,Strassennamen&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1465,6 +1574,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kt-tg-ortho-2017',
+    eliId: 'kt_tg_ortho_2017',
     name: 'Kanton Thurgau, Orthofoto2017 RGB',
     tilesUrl:
       'https://ows-raster.geo.tg.ch/geofy_access_proxy/orthofoto2017?LAYERS=Orthofoto2017_RGB&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1477,6 +1587,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kt-tg-radrouten',
+    eliId: 'kt_tg_radrouten',
     name: 'Kanton Thurgau, Rad-Routen',
     tilesUrl:
       'https://ows.geo.tg.ch/geofy_access_proxy/radwege?LAYERS=Radwege&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1488,6 +1599,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_kt-tg-ww',
+    eliId: 'kt_tg_ww',
     name: 'Kanton Thurgau, Wanderwege',
     tilesUrl:
       'https://ows.geo.tg.ch/geofy_access_proxy/wanderwege?LAYERS=Wanderwege&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1498,6 +1610,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ktbaselstadt2015',
+    eliId: 'KTBASELSTADT2015',
     name: 'Kanton Basel-Stadt 2015',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/KTBASELSTADT2015/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'Kanton Basel-Stadt OF 2015',
@@ -1510,6 +1623,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ktbaselstadt2017',
+    eliId: 'KTBASELSTADT2017',
     name: 'Kanton Basel-Stadt 2017',
     tilesUrl: 'https://mapproxy.osm.ch/tiles/KTBASELSTADT2017/EPSG900913/{z}/{x}/{y}.png?origin=nw',
     attributionHtml: 'Geodaten Kanton Basel-Stadt OF 2017',
@@ -1522,6 +1636,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ktbaselstadt2020',
+    eliId: 'KTBASELSTADT2020',
     name: 'Kanton Basel-Stadt 2020',
     tilesUrl:
       'https://wms.geo.bs.ch/?LAYERS=OF_TrueOrthofoto2020Maerz&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1535,6 +1650,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ktbaselstadt2023',
+    eliId: 'KTBASELSTADT2023',
     name: 'Kanton Basel-Stadt 2023',
     tilesUrl:
       'https://wms.geo.bs.ch/?LAYERS=OF_TrueOrthofoto2023Mai&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1549,6 +1665,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lsa-alkis-bu',
+    eliId: 'LSA-ALKIS_BU',
     name: '© GeoBasis-DE/LVermGeo LSA, ALKIS Building Outlines',
     tilesUrl:
       'https://geodatenportal.sachsen-anhalt.de/ows_INSPIRE_LVermGeo_ALKIS_BU_WMS?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=BU.Building&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1560,6 +1677,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lsa-alkis-cp',
+    eliId: 'LSA-ALKIS-CP',
     name: '© GeoBasis-DE/LVermGeo LSA, ALKIS Cadastre parcels',
     tilesUrl:
       'https://geodatenportal.sachsen-anhalt.de/ows_INSPIRE_LVermGeo_ALKIS_CP_WMS?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=CP.CadastralParcel&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1571,6 +1689,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lsa-atkis-hyn',
+    eliId: 'LSA-ATKIS-HYN',
     name: '© GeoBasis-DE/LVermGeo LSA, ATKIS Hydro Network',
     tilesUrl:
       'https://geodatenportal.sachsen-anhalt.de/ows_INSPIRE_LVermGeo_ATKIS_HY-N_WMS?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=HY.Network&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1581,6 +1700,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lsa-dop20',
+    eliId: 'LSA-DOP20',
     name: '© GeoBasis-DE/LVermGeo LSA, DOP20',
     tilesUrl:
       'https://www.geodatenportal.sachsen-anhalt.de/wss/service/ST_LVermGeo_DOP_WMS_OpenData/guest?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=lsa_lvermgeo_dop20_2&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1592,6 +1712,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lsa-dvg',
+    eliId: 'LSA-DVG',
     name: '© GeoBasis-DE/LVermGeo LSA, Digital administrative boundaries',
     tilesUrl:
       'https://www.geodatenportal.sachsen-anhalt.de/wss/service/ST_LVermGeo_DVG_ALKIS_WMS_OpenData/guest?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=flur,gema,gmdbez,gmd,land,lk&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1603,6 +1724,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-basemap',
+    eliId: 'lu.geoportail.opendata.basemap',
     name: 'Basemap geoportail.lu',
     tilesUrl:
       'https://wmts3.geoportail.lu/opendata/wmts/basemap/GLOBAL_WEBMERCATOR/{z}/{x}/{y}.png',
@@ -1615,6 +1737,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-cadastre',
+    eliId: 'lu.geoportail.opendata.cadastre',
     name: 'Cadastre geoportail.lu',
     tilesUrl:
       'https://wmts3.geoportail.lu/opendata/wmts/cadastre/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.png',
@@ -1626,6 +1749,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-ortho-2019-winter',
+    eliId: 'lu.geoportail.opendata.ortho_2019_winter',
     name: 'geoportail.lu ortho technique 2019 (10cm)',
     tilesUrl:
       'https://wmts1.geoportail.lu/opendata/wmts/ortho_2019_winter/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg',
@@ -1638,6 +1762,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-ortho2021',
+    eliId: 'lu.geoportail.opendata.ortho2021',
     name: 'Ortho 2021 geoportail.lu',
     tilesUrl:
       'https://wmts3.geoportail.lu/opendata/wmts/ortho_2021/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg',
@@ -1650,6 +1775,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-ortholatest',
+    eliId: 'lu.geoportail.opendata.ortholatest',
     name: 'Latest available ortho geoportail.lu',
     tilesUrl:
       'https://wmts1.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg',
@@ -1664,6 +1790,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-geoportail-opendata-topo',
+    eliId: 'lu.geoportail.opendata.topo',
     name: 'Topographical Map geoportail.lu',
     tilesUrl:
       'https://wmts3.geoportail.lu/opendata/wmts/topo/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.png',
@@ -1676,6 +1803,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_lu-openstreetmap-lidar-hillshade-2019-classy',
+    eliId: 'lu.openstreetmap.lidar.hillshade.2019.classy',
     name: 'openstreetmap.lu "mapper’s delight" hillshade lidar 2019 with unclassified points',
     tilesUrl:
       'https://lidar-hillshade-2019.openstreetmap.lu/layer/mappers_delight_lidar_hillshade_2019_withunclassified/{z}/{x}/{y}.png',
@@ -1688,6 +1816,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ludwigshafen-2019',
+    eliId: 'Ludwigshafen-2019',
     name: 'Ludwigshafen 2019',
     tilesUrl:
       'https://geodaten.ludwigshafen.de/wms/luftbild_historisch?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=C7F0E141BD264811A166B9D478C0E20F&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1699,6 +1828,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ludwigshafen-2022',
+    eliId: 'Ludwigshafen-2022',
     name: 'Ludwigshafen 2022',
     tilesUrl:
       'https://geodaten.ludwigshafen.de/wms/luftbild_2022?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=4B1281A1EBD54D74897B3DDA16F00006&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1711,6 +1841,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mainzlatestaerialimagery',
+    eliId: 'mainzlatestaerialimagery',
     name: 'Mainz latest aerial imagery',
     tilesUrl:
       'https://geodaten.mainz.de/map/service?LAYERS=Orthophoto&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1721,6 +1852,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_metropole-ruhr-rvr-dop10',
+    eliId: 'Metropole_Ruhr_RVR-DOP10',
     name: 'Metropole Ruhr: Luftbilder (10 cm)',
     tilesUrl:
       'https://geodaten.metropoleruhr.de/dop/dop?LAYERS=DOP&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1731,6 +1863,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mulhouse-2018',
+    eliId: 'Mulhouse_2018',
     name: 'Mulhouse - 2018',
     tilesUrl: 'https://wms.openstreetmap.fr/tms/1.0.0/mulhouse_2018/{z}/{x}/{y}',
     attributionHtml: 'Mulhouse Alsace Agglomération 2018',
@@ -1742,6 +1875,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dgm',
+    eliId: 'mv-DGM',
     name: 'Mecklenburg-Vorpommern DGM1 Schummerung',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/dgm_wms?LAYERS=schummerung_NW,hohenlinien&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1752,6 +1886,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20',
+    eliId: 'mv-DOP20',
     name: 'Mecklenburg-Vorpommern DOP20',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/adv_dop?LAYERS=mv_dop&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1763,6 +1898,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2019',
+    eliId: 'mv-DOP20-2019',
     name: 'Mecklenburg-Vorpommern DOP20, 2019',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2019&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1774,6 +1910,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2020',
+    eliId: 'mv-DOP20-2020',
     name: 'Mecklenburg-Vorpommern DOP20, 2020',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2020&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1785,6 +1922,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2021',
+    eliId: 'mv-DOP20-2021',
     name: 'Mecklenburg-Vorpommern DOP20, 2021',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2021&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1796,6 +1934,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2022',
+    eliId: 'mv-DOP20-2022',
     name: 'Mecklenburg-Vorpommern DOP20, 2022',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2022&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1807,6 +1946,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2023',
+    eliId: 'mv-DOP20-2023',
     name: 'Mecklenburg-Vorpommern DOP20, 2023',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2023&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1818,6 +1958,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dop20-2024',
+    eliId: 'mv-DOP20-2024',
     name: 'Mecklenburg-Vorpommern DOP20, 2024',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/doparchiv_wms/service?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=rgb2024&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1829,6 +1970,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-dtk',
+    eliId: 'mv-DTK',
     name: 'Mecklenburg-Vorpommern DTK',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/gdimv_dtk?LAYERS=mv_uek1000,mv_uek750,mv_uek250,mv_dtk100,mv_dtk50,mv_dtk25,mv_dtk10&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1839,6 +1981,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_mv-flurstuecke',
+    eliId: 'mv-flurstuecke',
     name: 'Mecklenburg-Vorpommern Flurstücke',
     tilesUrl:
       'https://www.geodaten-mv.de/dienste/dfg_wms?LAYERS=gema,flur&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1849,6 +1992,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_niedersachsen-alkis',
+    eliId: 'Niedersachsen-ALKIS',
     name: 'Niedersachsen ALKIS',
     tilesUrl:
       'https://opendata.lgln.niedersachsen.de/doorman/noauth/alkis_wms?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=ALKIS&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1859,6 +2003,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_niedersachsen-dop20',
+    eliId: 'Niedersachsen-DOP20',
     name: 'Niedersachsen DOP20',
     tilesUrl:
       'https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=ni_dop20&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -1870,6 +2015,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-alkis-buildings-gst-wms',
+    eliId: 'nrw_alkis_buildings_gst_wms',
     name: 'NRW Buildings GST',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_alkis_punktgenauigkeit?LAYERS=nw_gst_PunktortAG&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1880,6 +2026,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-alkis-buildings-wms',
+    eliId: 'nrw_alkis_buildings_wms',
     name: 'NRW Buildings',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_alkis?LAYERS=adv_alkis_gebaeude&FORMAT=image/png&STYLES=Gelb&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1890,6 +2037,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-alkis-wms',
+    eliId: 'nrw_alkis_wms',
     name: 'NRW Liegenschaftskataster',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_alkis?LAYERS=adv_alkis_tatsaechliche_nutzung,adv_alkis_gewaesser,adv_alkis_vegetation,adv_alkis_verkehr,adv_alkis_siedlung,adv_alkis_gesetzl_festlegungen,adv_alkis_bodensch,adv_alkis_oeff_rechtl_sonst_festl,adv_alkis_weiteres,adv_alkis_bauw_einricht,adv_alkis_gebaeude,adv_alkis_flurstuecke&FORMAT=image/png&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1900,6 +2048,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-dtm-wms',
+    eliId: 'nrw_dtm_wms',
     name: 'NRW DTM Hillshade',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_dgm-schummerung?LAYERS=nw_dgm-schummerung_pan&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1910,6 +2059,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-idop-wms',
+    eliId: 'nrw_idop_wms',
     name: 'NRW iDOP',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_idop?LAYERS=nw_idop_rgb&STYLES=default&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1920,6 +2070,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-ortho-wms',
+    eliId: 'nrw_ortho_wms',
     name: 'NRW Orthophoto (RGB)',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_dop?LAYERS=nw_dop_rgb&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1931,6 +2082,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_nrw-vdop-wms',
+    eliId: 'nrw_vdop_wms',
     name: 'NRW vDOP',
     tilesUrl:
       'https://www.wms.nrw.de/geobasis/wms_nw_vdop?LAYERS=nw_vdop_rgb&STYLES=default&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1941,6 +2093,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdlidarzh-dom',
+    eliId: 'OGDLidarZH-DOM',
     name: 'Kanton Zurich, Oberflächenschummerung 2014 50cm',
     tilesUrl:
       'https://wms.zh.ch/LidarZHWMS?LAYERS=dom2014_relief&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1954,6 +2107,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdlidarzh-dom-2017',
+    eliId: 'OGDLidarZH-DOM-2017',
     name: 'Kanton Zurich, Oberflächenschummerung 2017',
     tilesUrl:
       'https://wms.zh.ch/LidarZHWMS?LAYERS=dom2017_relief&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1967,6 +2121,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdlidarzh-dtm',
+    eliId: 'OGDLidarZH-DTM',
     name: 'Kanton Zurich, Terrainschummerung 2014 50cm',
     tilesUrl:
       'https://wms.zh.ch/LidarZHWMS?LAYERS=dtm2014_relief&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1980,6 +2135,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdlidarzh-dtm-2017',
+    eliId: 'OGDLidarZH-DTM-2017',
     name: 'Kanton Zurich, Terrainschummerung 2017',
     tilesUrl:
       'https://wms.zh.ch/LidarZHWMS?LAYERS=dtm2017_relief&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -1993,6 +2149,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2015',
+    eliId: 'OGDOrthoZH2015',
     name: 'Kanton Zurich, Orthofoto ZH Sommer 2014/15 RGB 10cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?SERVICE=WMS&VERSION=1.3.0&STYLES=&REQUEST=GetMap&LAYERS=ortho_s_2014&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2006,6 +2163,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2016',
+    eliId: 'OGDOrthoZH2016',
     name: 'Kanton Zurich, Orthofoto ZH Frühjahr 2015/16 RGB 10cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?SERVICE=WMS&VERSION=1.3.0&STYLES=&REQUEST=GetMap&LAYERS=ortho_w_2015&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2019,6 +2177,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2018',
+    eliId: 'OGDOrthoZH2018',
     name: 'Kanton Zurich, Orthofoto ZH Sommer 2018 RGB 10cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&STYLES=&LAYERS=ortho_s_2018&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2032,6 +2191,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2020',
+    eliId: 'OGDOrthoZH2020',
     name: 'Kanton Zurich, Orthofoto ZH Sommer 2020 RGB 5cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&STYLES=&LAYERS=ortho_s_2020&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2045,6 +2205,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2021',
+    eliId: 'OGDOrthoZH2021',
     name: 'Kanton Zurich, Orthofoto ZH Frühjahr 2021 RGB 5cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?LAYERS=ortho_w_2021&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2058,6 +2219,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_ogdorthozh2024',
+    eliId: 'OGDOrthoZH2024',
     name: 'Kanton Zurich, Orthofoto ZH Sommer 2024 RGB 5cm',
     tilesUrl:
       'https://wms.zh.ch/OrthoZHWMS?LAYERS=ortho_s_2024&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2071,6 +2233,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_orka-mv',
+    eliId: 'orka.mv',
     name: 'Offene Regionalkarte Mecklenburg-Vorpommern (ORKa.MV)',
     tilesUrl:
       'https://www.orka-mv.de/geodienste/orkamv/tiles/1.0.0/orkamv/GLOBAL_WEBMERCATOR/{z}/{x}/{y}.png',
@@ -2083,6 +2246,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-lc81960222015233lgn00ir',
+    eliId: 'osmim-imagicode-LC81960222015233LGN00ir',
     name: 'imagico.de: Northern German west coast tidalflats (infrared)',
     tilesUrl:
       'https://imagico.de/map/osmim_tiles.php?layer=LC81960222015233LGN00ir&z={z}&x={x}&y={y}',
@@ -2096,6 +2260,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-lc81960222015233lgn00vis',
+    eliId: 'osmim-imagicode-LC81960222015233LGN00vis',
     name: 'imagico.de: Northern German west coast tidalflats',
     tilesUrl:
       'https://imagico.de/map/osmim_tiles.php?layer=LC81960222015233LGN00vis&z={z}&x={x}&y={y}',
@@ -2109,6 +2274,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-northsea-s2-2016',
+    eliId: 'osmim-imagicode-northsea_s2_2016',
     name: 'imagico.de: North Sea Coast 2016',
     tilesUrl: 'https://imagico.de/map/osmim_tiles.php?layer=northsea_s2_2016&z={z}&x={x}&y={y}',
     attributionHtml: 'imagico.de OSM images for mapping',
@@ -2121,6 +2287,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-northsea-s2-2017',
+    eliId: 'osmim-imagicode-northsea_s2_2017',
     name: 'imagico.de: North Sea Coast 2017',
     tilesUrl: 'https://imagico.de/map/osmim_tiles.php?layer=northsea_s2_2017&z={z}&x={x}&y={y}',
     attributionHtml: 'imagico.de OSM images for mapping',
@@ -2133,6 +2300,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-northsea-s2-2018',
+    eliId: 'osmim-imagicode-northsea_s2_2018',
     name: 'imagico.de: North Sea Coast spring 2018',
     tilesUrl: 'https://imagico.de/map/osmim_tiles.php?layer=northsea_s2_2018&z={z}&x={x}&y={y}',
     attributionHtml: 'imagico.de OSM images for mapping',
@@ -2145,6 +2313,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-s2a-r065-n47-20160929t102022',
+    eliId: 'osmim-imagicode-S2A_R065_N47_20160929T102022',
     name: 'imagico.de: Central Alps in late September 2016',
     tilesUrl:
       'https://imagico.de/map/osmim_tiles.php?layer=S2A_R065_N47_20160929T102022&z={z}&x={x}&y={y}',
@@ -2158,6 +2327,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-s2b-r022-n47-20191026t101029',
+    eliId: 'osmim-imagicode-S2B_R022_N47_20191026T101029',
     name: 'imagico.de: Eastern Alps autumn colors 2019',
     tilesUrl:
       'https://imagico.de/map/osmim_tiles.php?layer=S2B_R022_N47_20191026T101029&z={z}&x={x}&y={y}',
@@ -2171,6 +2341,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_osmim-imagicode-walps-autumn-2017',
+    eliId: 'osmim-imagicode-walps_autumn_2017',
     name: 'imagico.de: Western Alps autumn colors 2017',
     tilesUrl: 'https://imagico.de/map/osmim_tiles.php?layer=walps_autumn_2017&z={z}&x={x}&y={y}',
     attributionHtml: 'imagico.de OSM images for mapping',
@@ -2183,6 +2354,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_rheinland-pfalz-dop20',
+    eliId: 'Rheinland-Pfalz-DOP20',
     name: 'Rheinland-Pfalz DOP20',
     tilesUrl:
       'https://geo4.service24.rlp.de/wms/rp_dop20.fcgi?LAYERS=rp_dop20&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2194,6 +2366,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_saarland-dop20',
+    eliId: 'Saarland-DOP20',
     name: 'Saarland DOP20',
     tilesUrl:
       'https://geoportal.saarland.de/freewms/truedop?LAYERS=sl_dop20_rgb&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2207,6 +2380,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_solothurn-sogis2018-dsm-wms',
+    eliId: 'Solothurn-sogis2018-dsm-wms',
     name: 'Kanton Solothurn, DSM Relief 2018',
     tilesUrl:
       'https://geo.so.ch/api/wms?LAYERS=ch.bl.agi.lidar_2018.dsm_relief&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2219,6 +2393,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_solothurn-sogis2018-dtm-wms',
+    eliId: 'Solothurn-sogis2018-dtm-wms',
     name: 'Kanton Solothurn, DTM Relief 2018',
     tilesUrl:
       'https://geo.so.ch/api/wms?LAYERS=ch.bl.agi.lidar_2018.dtm_relief&STYLES=default&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2231,6 +2406,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw-ortho-last',
+    eliId: 'SPW_ORTHO_LAST',
     name: 'SPW(allonie) most recent aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_LAST/MapServer/WmsServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2242,6 +2418,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw-picc',
+    eliId: 'SPW_PICC',
     name: 'SPW(allonie) PICC numerical imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/TOPOGRAPHIE/PICC_VDIFF/MapServer/WmsServer?LAYERS=1,3,4,5,7,9,10,11,12,13,14,16,17,19,21,22,23,24,26,27,28,29,31&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2252,6 +2429,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2009',
+    eliId: 'SPW2009',
     name: 'SPW(allonie) 2009-2010 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2009_2010/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2263,6 +2441,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2012',
+    eliId: 'SPW2012',
     name: 'SPW(allonie) 2012-2013 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2012_2013/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2274,6 +2453,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2015',
+    eliId: 'SPW2015',
     name: 'SPW(allonie) 2015 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2015/MapServer/WmsServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2285,6 +2465,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2016',
+    eliId: 'SPW2016',
     name: 'SPW(allonie) 2016 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2016/MapServer/WmsServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2296,6 +2477,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2018',
+    eliId: 'SPW2018',
     name: 'SPW(allonie) 2018 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2018/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2307,6 +2489,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2019',
+    eliId: 'SPW2019',
     name: 'SPW(allonie) 2019 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2019/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2318,6 +2501,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2020',
+    eliId: 'SPW2020',
     name: 'SPW(allonie) 2020 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2020/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2329,6 +2513,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spw2021',
+    eliId: 'SPW2021',
     name: 'SPW(allonie) 2021 aerial imagery',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_2021/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2340,6 +2525,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_spwrelief2014',
+    eliId: 'SPWrelief2014',
     name: 'SPW(allonie) shaded relief',
     tilesUrl:
       'https://geoservices.wallonie.be/arcgis/services/RELIEF/WALLONIE_MNT_2013_2014_HILLSHADE/MapServer/WMSServer?LAYERS=0&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2351,6 +2537,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_stuttgart-latest',
+    eliId: 'Stuttgart-latest',
     name: 'Stuttgart Luftbild Stadtmessungsamt',
     tilesUrl:
       'https://gis5.stuttgart.de/arcgis/services/1_Base/WMS_Luftbilder_aktuell/MapServer/WmsServer?LAYERS=0&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/jpeg&WIDTH=512&HEIGHT=512&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2363,6 +2550,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_teclines',
+    eliId: 'TEClines',
     name: 'TEC bus lines',
     tilesUrl:
       'https://geodata.tec-wl.be/arcgis/services/Lignes/MapServer/WMSServer?FORMAT=image/png&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&LAYERS=0&STYLES=&SRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2373,6 +2561,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tecstops',
+    eliId: 'TECstops',
     name: 'TEC bus stops',
     tilesUrl:
       'https://geodata.tec-wl.be/arcgis/services/Poteaux/MapServer/WMSServer?FORMAT=image/png&VERSION=1.1.1&SERVICE=WMS&REQUEST=GetMap&LAYERS=0&STYLES=&SRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',
@@ -2383,6 +2572,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_thuringia-dop20',
+    eliId: 'Thuringia-DOP20',
     name: 'Thüringen DOP20',
     tilesUrl:
       'https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP?LAYERS=th_dop&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&FORMAT=image/png&WIDTH=512&HEIGHT=512&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2396,6 +2586,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tirol-gv-at-contourlines',
+    eliId: 'tirol.gv.at-contourlines',
     name: 'Tiris: contour lines',
     tilesUrl:
       'https://gis.tirol.gv.at/arcgis/services/Service_Public/terrain/MapServer/WmsServer?LAYERS=Hoehenschichtlinien_20m&STYLES=&FORMAT=image/png&TRANSPARENT=TRUE&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2407,6 +2598,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tirol-gv-at-dgm',
+    eliId: 'tirol.gv.at-DGM',
     name: 'Tiris: DGM (Terrain model)',
     tilesUrl:
       'https://gis.tirol.gv.at/arcgis/services/Service_Public/terrain/MapServer/WmsServer?LAYERS=Image_Schummerung_Gelaendemodell&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2417,6 +2609,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tirol-gv-at-dom',
+    eliId: 'tirol.gv.at-DOM',
     name: 'Tiris: DOM (Surface model)',
     tilesUrl:
       'https://gis.tirol.gv.at/arcgis/services/Service_Public/terrain/MapServer/WmsServer?LAYERS=Image_Schummerung_Oberflaechenmodell&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2427,6 +2620,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tirol-gv-at-orthofoto',
+    eliId: 'tirol.gv.at-orthofoto',
     name: 'Tiris: orthophoto',
     tilesUrl:
       'https://gis.tirol.gv.at/arcgis/services/Service_Public/orthofoto/MapServer/WmsServer?LAYERS=Image_Aktuell_RGB&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2437,6 +2631,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_tirol-gv-at-orthofoto-cir',
+    eliId: 'tirol.gv.at-orthofoto-cir',
     name: 'Tiris: orthophoto infrared',
     tilesUrl:
       'https://gis.tirol.gv.at/arcgis/services/Service_Public/orthofoto/MapServer/WmsServer?LAYERS=Image_Aktuell_CIR&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2447,6 +2642,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_viersen-alkis-wms',
+    eliId: 'viersen_alkis_wms',
     name: 'ALKIS Kreis Viersen',
     tilesUrl:
       'https://gdi-niederrhein-geodienste.de/flurkarte_verb_sammeldienst/service?VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=FlurkarteNW_Viersen&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=512&HEIGHT=512&FORMAT=image/png',
@@ -2459,6 +2655,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-dgm',
+    eliId: 'vogis.cnv.at-DGM',
     name: 'VoGIS: DGM (Terrain model)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_hoehen_und_gelaende_r_wms.map&LAYERS=schummerung_50cm_terrain&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2469,6 +2666,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-dom',
+    eliId: 'vogis.cnv.at-DOM',
     name: 'VoGIS: DOM (Surface model)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_hoehen_und_gelaende_r_wms.map&LAYERS=schummerung_50cm_surface&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2479,6 +2677,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-ef2012-12cm',
+    eliId: 'vogis.cnv.at-ef2012_12cm',
     name: 'VoGIS: Echtfarbenbild 2012 (12cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=ef2012_12cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2490,6 +2689,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-ef2015-10cm',
+    eliId: 'vogis.cnv.at-ef2015_10cm',
     name: 'VoGIS: Echtfarbenbild 2015 (10cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=ef2015_10cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2501,6 +2701,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-ef2018-10cm',
+    eliId: 'vogis.cnv.at-ef2018_10cm',
     name: 'VoGIS: Echtfarbenbild 2018 (10cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=ef2018_10cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2512,6 +2713,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-ef2020-10cm',
+    eliId: 'vogis.cnv.at-ef2020_10cm',
     name: 'VoGIS: Echtfarbenbild 2020 (10cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=ef2020_10cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2523,6 +2725,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-ef2022-10cm',
+    eliId: 'vogis.cnv.at-ef2022_10cm',
     name: 'VoGIS: Echtfarbenbild 2022 (10cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=ef2022_10cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2534,6 +2737,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_vogis-cnv-at-wi2015-20cm',
+    eliId: 'vogis.cnv.at-wi2015_20cm',
     name: 'VoGIS: Echtfarbenbild Winter 2015 (20cm)',
     tilesUrl:
       'https://vogis.cnv.at/mapserver/mapserv?MAP=i_luftbilder_r_wms.map&LAYERS=wi2015_20cm&STYLES=&FORMAT=image/jpeg&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2545,6 +2749,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2003',
+    eliId: 'Worms-2003',
     name: 'Worms 2003',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild-2003?LAYERS=D763F3C28EC14D8BAB4C307D33306FAF&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2556,6 +2761,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2008',
+    eliId: 'Worms-2008',
     name: 'Worms 2008',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild-2008?LAYERS=9B60078F347C447FAF4D224FEA0028D9&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2567,6 +2773,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2012',
+    eliId: 'Worms-2012',
     name: 'Worms 2012',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild-2012?LAYERS=A14D534CD14849F9972FB3BF26185152&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2578,6 +2785,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2016',
+    eliId: 'Worms-2016',
     name: 'Worms 2016',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild2016?LAYERS=FFF9DFB4F6814391AB0B4BC96B3B70B2&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2589,6 +2797,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2020',
+    eliId: 'Worms-2020',
     name: 'Worms 2020',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild2020?LAYERS=E1C1EF1295564C3E8B3504D516F081E9&STYLES=&FORMAT=image/png&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap',
@@ -2600,6 +2809,7 @@ export const sourcesBackgroundsRasterELI: MapDataBackgroundSource<SourcesRasterI
   },
   {
     id: 'ELI_worms-2025',
+    eliId: 'Worms-2025',
     name: 'Worms 2025',
     tilesUrl:
       'https://geoportal-worms.de/ogc/wms/luftbild2025?FORMAT=image/png&TRANSPARENT=TRUE&VERSION=1.3.0&SERVICE=WMS&REQUEST=GetMap&LAYERS=271B0BB08C50468699E13C34059F4A38&STYLES=&CRS=EPSG:3857&WIDTH=512&HEIGHT=512&BBOX={bbox-epsg-3857}',

@@ -1,16 +1,28 @@
 import { Fragment } from 'react'
+import { useMapInspectorClickLngLat } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapState'
+import { useBackgroundParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useBackgroundParam'
+import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useMapParam'
+import { sourcesBackgroundsRaster } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sourcesBackgroundsRaster.const'
 import type {
   MapDataOsmIdConfig,
   MapDataSourceInspectorEditor,
 } from '@/components/regionen/pageRegionSlug/mapData/types'
+import { useStreetImageryParam } from '@/components/regionen/pageRegionSlug/streetImagery/useStreetImageryParam'
 import { Link } from '@/components/shared/links/Link'
 import type { InspectorFeature } from '../Inspector'
+import {
+  editorBackground,
+  editorPhotoParams,
+  maidUrl,
+  osmEditIdUrl,
+} from './osmUrls/editorLinkParams'
 import { editorUrl } from './osmUrls/editorUrl'
 import { extractOsmTypeIdByConfig } from './osmUrls/extractOsmTypeIdByConfig'
-import { historyUrl, osmEditIdUrl, osmEditJosmUrl, osmOrgUrl } from './osmUrls/osmUrls'
-import { ToolsLinkNewInternalNote } from './ToolsLinkNewInternalNote'
-import { ToolsLinkNewOsmNote } from './ToolsLinkNewOsmNote'
-import { ToolsLinksImagery } from './ToolsLinksImagery'
+import { historyUrl, osmEditJosmUrl, osmOrgUrl } from './osmUrls/osmUrls'
+import { pointNearClick } from './osmUrls/pointNearClick'
+import { type ToolsOption, ToolsSplitButton } from './ToolsSplitButton'
+import { useImageryOptions } from './useImageryOptions'
+import { useNewNoteOptions } from './useNewNoteOptions'
 
 type ToolsLinksProps = {
   feature: InspectorFeature['feature']
@@ -18,101 +30,99 @@ type ToolsLinksProps = {
   osmIdConfig?: MapDataOsmIdConfig
 }
 
+/** The options that have a link; a feature without an OSM id has none for OSM and editing. */
+const withHref = (options: (Omit<ToolsOption, 'href'> & { href: string | false | undefined })[]) =>
+  options.flatMap(({ href, ...option }) => (href ? [{ ...option, href }] : []))
+
 export const ToolsLinks = ({ feature, editors, osmIdConfig }: ToolsLinksProps) => {
   const osmTypeId = extractOsmTypeIdByConfig(feature.properties, osmIdConfig)
+  const { mapParam } = useMapParam()
+  const clickLngLat = useMapInspectorClickLngLat()
+  const { backgroundParam } = useBackgroundParam()
+  const streetImagery = useStreetImageryParam()
+  const imageryOptions = useImageryOptions(feature.geometry)
+  const noteOptions = useNewNoteOptions({
+    properties: feature.properties,
+    geometry: feature.geometry,
+    osmIdConfig,
+  })
 
-  const osmUrlHref = osmOrgUrl(osmTypeId)
-  const osmEditIdUrlHref = osmEditIdUrl(osmTypeId)
-  const osmEditJosmUrlHref = osmEditJosmUrl(osmTypeId)
-  // const osmEditKyleKiwiIdUrlHref = osmEditKyleKiwiIdUrl(osmTypeId)
-  // const osmEditRapidUrlHref = osmEditRapidUrl(osmTypeId)
+  // The editors open with what the TILDA map shows: its background (private ones stay in TILDA,
+  // their tiles need the TILDA login) and its street imagery.
+  const backgroundSource = sourcesBackgroundsRaster.find((source) => source.id === backgroundParam)
+  const photoParams = editorPhotoParams({
+    providers: streetImagery.providers,
+    date: streetImagery.date,
+    photoType: streetImagery.photoType,
+    photo: streetImagery.photo,
+  })
 
-  const changesetLinks = [
+  const osmOptions = withHref([
+    { id: 'osm', label: 'OpenStreetMap', href: osmOrgUrl(osmTypeId) },
+    { id: 'history', label: 'Änderungshistorie', href: historyUrl(osmTypeId) },
     {
-      title: 'Änderungshistorie',
-      url: historyUrl(osmTypeId),
-    },
-    {
-      title: 'Changeset',
-      url:
+      id: 'changeset',
+      label: 'Changeset',
+      href:
         Boolean(feature.properties.changeset_id) &&
         `https://www.openstreetmap.org/changeset/${feature.properties.changeset_id}`,
     },
     {
-      title: 'OSMCha',
-      url:
+      id: 'osmcha',
+      label: 'OSMCha',
+      href:
         Boolean(feature.properties.changeset_id) &&
         `https://osmcha.org/changesets/${feature.properties.changeset_id}`,
     },
-  ]
+  ])
+
+  const editOptions = withHref([
+    {
+      id: 'maid',
+      label: 'MAID',
+      title: 'MAID für Radinfrastruktur',
+      href: maidUrl({
+        ...osmTypeId,
+        lngLat: pointNearClick(feature.geometry, clickLngLat),
+        zoom: Math.max(mapParam.zoom, 17),
+        background: editorBackground(backgroundSource, 'maid'),
+        photoParams,
+      }),
+    },
+    {
+      id: 'id',
+      label: 'iD',
+      href: osmEditIdUrl({
+        ...osmTypeId,
+        background: editorBackground(backgroundSource, 'id'),
+        photoParams,
+      }),
+    },
+    { id: 'josm', label: 'JOSM', href: osmEditJosmUrl(osmTypeId) },
+    ...(editors ?? []).map(({ urlTemplate, name, idKey }) => ({
+      id: `editor:${name}`,
+      label: name,
+      href: editorUrl({
+        urlTemplate,
+        geometry: feature.geometry,
+        osmTypeId,
+        editorId: idKey && feature.properties[idKey],
+      }),
+    })),
+  ])
 
   return (
     <section className="pb-1 text-xs">
-      <div className="flex flex-wrap gap-3">
-        {editors?.map(({ urlTemplate, name, idKey }) => {
-          const url = editorUrl({
-            urlTemplate,
-            geometry: feature.geometry,
-            osmTypeId,
-            editorId: idKey && feature.properties[idKey],
-          })
-          if (!url) return null
-          return (
-            <Link key={name} blank button href={url}>
-              {name}
-            </Link>
-          )
-        })}
-        {osmUrlHref && (
-          <Link blank button href={osmUrlHref}>
-            OpenStreetMap
-          </Link>
-        )}
-        {osmEditIdUrlHref && (
-          <Link blank button href={osmEditIdUrlHref}>
-            Bearbeiten (iD)
-          </Link>
-        )}
-        {osmEditJosmUrlHref && (
-          <Link blank button href={osmEditJosmUrlHref}>
-            JOSM
-          </Link>
-        )}
-        {/* {osmEditKyleKiwiIdUrlHref && (
-          <Link blank button href={osmEditKyleKiwiIdUrlHref}>
-            kiwiD
-          </Link>
-        )} */}
-        {/* {!isProd && osmEditRapidUrlHref && (
-          <Link blank button href={osmEditRapidUrlHref}>
-            Bearbeiten (Rapid) (Staging only)
-          </Link>
-        )} */}
-        <ToolsLinksImagery geometry={feature.geometry} />
-        <ToolsLinkNewOsmNote
-          properties={feature.properties}
-          geometry={feature.geometry}
-          osmIdConfig={osmIdConfig}
+      <div className="flex flex-wrap gap-2">
+        <ToolsSplitButton group="osm" label="Ansehen" options={osmOptions} />
+        <ToolsSplitButton group="edit" label="Bearbeiten" options={editOptions} />
+        <ToolsSplitButton group="imagery" label="Straßenfotos" options={imageryOptions} />
+        <ToolsSplitButton
+          group="note"
+          label={osmTypeId.osmType === 'way' ? 'Hinweis zum Weg' : 'Hinweis zum Objekt'}
+          optionFirst
+          options={noteOptions}
         />
-        <ToolsLinkNewInternalNote
-          properties={feature.properties}
-          geometry={feature.geometry}
-          osmIdConfig={osmIdConfig}
-        />
-      </div>
-
-      <div className="mt-3">
-        {changesetLinks.map(({ title, url }) => {
-          if (!url) return null
-          return (
-            <Fragment key={url}>
-              <Link blank href={url}>
-                {title}
-              </Link>
-              <span className="last:hidden"> &bull; </span>
-            </Fragment>
-          )
-        })}
       </div>
 
       {feature.properties.geom_sources === feature.properties.tag_sources ? (

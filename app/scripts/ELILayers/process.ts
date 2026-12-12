@@ -50,6 +50,7 @@ function toBackgroundSource(layer: EliLayer) {
 
   const result: MapDataBackgroundSource<string> = {
     id: tildaId(layer.id),
+    eliId: layer.id,
     name: layer.name,
     tilesUrl,
     // The plain text, as before; the HTML variant of the package wraps it in a link.

@@ -22,24 +22,6 @@ export const osmOrgUrl = ({ osmType, osmId }: OsmTypeId) => {
   return getOsmUrl(`/${osmType}/${osmId}`)
 }
 
-type OsmEditIdUrlProps = OsmTypeId & {
-  comment?: string
-  hashtags?: string
-  source?: string
-}
-export const osmEditIdUrl = ({ osmType, osmId, comment, hashtags, source }: OsmEditIdUrlProps) => {
-  if (!osmType || !osmId) return undefined
-  const url = new URL('https://www.openstreetmap.org/edit')
-  url.searchParams.append(osmType, String(osmId))
-
-  const hashParams = new URLSearchParams()
-  if (comment) hashParams.append('comment', comment)
-  if (source) hashParams.append('source', source)
-  hashParams.append('hashtags', hashtags || '#TILDA')
-
-  return `${url.toString()}#${hashParams.toString()}`
-}
-
 // Unused while the Rapid links in `ToolsLinks` and `NoticeMaprouletteTask` are commented out.
 // export const osmEditRapidUrl = ({ osmType, osmId }: OsmTypeId) => {
 //   if (!osmType || !osmId) return undefined
