@@ -95,7 +95,10 @@ describe('osmEditIdUrl', () => {
         osmType: 'way',
         osmId: 1,
         background: 'Berlin-2025',
-        photoParams: [['photo_overlay', 'mapillary']],
+        photoParams: [
+          ['photo_overlay', 'mapillary'],
+          ['photo_type', 'panoramic'],
+        ],
       }),
     ).toBe(
       'https://www.openstreetmap.org/edit?way=1#hashtags=%23TILDA&background=Berlin-2025&photo_overlay=mapillary',

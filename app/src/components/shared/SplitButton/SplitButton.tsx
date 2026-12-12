@@ -113,8 +113,11 @@ export const SplitButton = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => onChoose?.(option.id)}
-                    // A middle click opens the link too, so it counts as a pick.
-                    onAuxClick={() => onChoose?.(option.id)}
+                    // A middle click opens the link too, so it counts as a pick. Not a right
+                    // click: that opens the context menu, e.g. to copy the link.
+                    onAuxClick={(event) => {
+                      if (event.button === 1) onChoose?.(option.id)
+                    }}
                     title={option.title}
                     className={itemClassName}
                   >

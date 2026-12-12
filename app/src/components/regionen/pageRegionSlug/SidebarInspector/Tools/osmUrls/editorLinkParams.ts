@@ -123,7 +123,9 @@ export const osmEditIdUrl = ({
   if (source) hashParams.push(['source', source])
   hashParams.push(['hashtags', hashtags || '#TILDA'])
   if (background) hashParams.push(['background', background])
-  hashParams.push(...photoParams)
+  // openstreetmap.org hands only some hash params on to iD; `photo_type` is not one of them
+  // (`passThroughKeys` in its app/assets/javascripts/edit/id.js.erb).
+  hashParams.push(...photoParams.filter(([key]) => key !== 'photo_type'))
 
   return `${url.toString()}#${readableParams(hashParams)}`
 }
