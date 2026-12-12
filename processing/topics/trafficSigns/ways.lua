@@ -7,7 +7,7 @@ local direction_table = osm2pgsql.define_table({
   columns = {
     { column = 'node_id', type = 'bigint' },
     { column = 'idx', type = 'int' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
   },
 })
 

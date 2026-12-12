@@ -7,7 +7,8 @@ import type { TodoId } from '@/data/processingTypes/todoId.generated.const'
 import { campaigns } from '@/data/radinfra-de/campaigns'
 import { buildHashtags } from '@/data/radinfra-de/utils/buildHashtags'
 import { buildTaskInstructions } from '@/data/radinfra-de/utils/buildTaskInstructions'
-import { osmEditIdUrl, osmEditJosmUrl } from '../Tools/osmUrls/osmUrls'
+import { osmEditIdUrl } from '../Tools/osmUrls/editorLinkParams'
+import { osmEditJosmUrl } from '../Tools/osmUrls/osmUrls'
 // import { pointFromGeometry } from '../Tools/osmUrls/pointFromGeometry'
 import type { NoticeMaproulette } from './NoticeMaproulette'
 
@@ -37,6 +38,7 @@ const fetchMapRouletteTask = async (
   mapRouletteId: number | null | undefined,
   osmTypeIdString: string | undefined,
 ) => {
+  // Public read API without a token; API v3 cannot read tasks yet. The task name is its feature id (`way/123`).
   const url = `https://maproulette.org/api/v2/challenge/${mapRouletteId || 'MISSING'}/task/${encodeURIComponent(osmTypeIdString || 'MISSING')}`
   const response = await fetch(url)
   if (!response.ok) {

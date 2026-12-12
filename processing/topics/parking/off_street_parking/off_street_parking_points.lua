@@ -12,7 +12,7 @@ local db_table = osm2pgsql.define_table({
     { column = 'id',   type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'point' }, -- default projection for vector tiles
+    { column = 'geom', type = 'point', not_null = true }, -- default projection for vector tiles
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {

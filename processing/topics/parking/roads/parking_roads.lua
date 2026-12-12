@@ -13,7 +13,7 @@ local db_table = osm2pgsql.define_table({
     { column = 'id',      type = 'text',      not_null = true },
     { column = 'tags',    type = 'jsonb' },
     { column = 'meta',    type = 'jsonb' },
-    { column = 'geom',    type = 'linestring', projection = 5243 },
+    { column = 'geom',    type = 'linestring', projection = 5243, not_null = true },
     { column = 'is_driveway', type = 'boolean'},
     { column = 'has_parking', type = 'boolean'},
     { column = 'is_parking_road', type = 'boolean'},

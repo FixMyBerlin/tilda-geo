@@ -6,7 +6,7 @@ local roads_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -22,7 +22,7 @@ local roads_path_classes_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -38,7 +38,7 @@ local bikelanes_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -54,7 +54,7 @@ local bikelanes_presence_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -70,7 +70,7 @@ local bike_suitability_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -86,7 +86,7 @@ local routing_infra_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {
@@ -108,7 +108,7 @@ osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
     { column = 'discard_reason', type = 'text' },
   },
@@ -126,7 +126,7 @@ local todo_lines_table = osm2pgsql.define_table({
     { column = 'source_table', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'linestring' },
+    { column = 'geom', type = 'linestring', not_null = true },
     { column = 'length', type = 'integer' },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
@@ -147,7 +147,7 @@ local highway_areas_table = osm2pgsql.define_table({
     { column = 'id', type = 'text', not_null = true },
     { column = 'tags', type = 'jsonb' },
     { column = 'meta', type = 'jsonb' },
-    { column = 'geom', type = 'multipolygon' },
+    { column = 'geom', type = 'multipolygon', not_null = true },
     { column = 'minzoom', type = 'integer', not_null = true },
   },
   indexes = {

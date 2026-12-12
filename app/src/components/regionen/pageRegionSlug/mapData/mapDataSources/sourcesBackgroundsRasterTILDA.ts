@@ -67,6 +67,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
   },
   {
     id: 'mapnik',
+    eliId: 'MAPNIK',
     name: 'OpenStreetMap Carto',
     tilesUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     tileSize: 256,
@@ -76,6 +77,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
   },
   {
     id: 'esri',
+    eliId: 'EsriWorldImagery',
     category: 'photo',
     name: 'Luftbild Esri',
     tilesUrl:
@@ -92,6 +94,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     category: 'photo',
     name: 'Luftbild Maptiler v1',
     tilesUrl: `https://api.maptiler.eu/tiles/satellite/{z}/{x}/{y}.jpg?key=${tokenMaptilerTilesets}`,
+    tilesUrlHasKey: true,
     tileSize: 512,
     maxzoom: 20,
     minzoom: 10, // Visible from 10.5 on. Even though https://cloud.maptiler.com/tiles/satellite/ says "0"
@@ -104,6 +107,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     category: 'photo',
     name: 'Luftbild Maptiler v2',
     tilesUrl: `https://api.maptiler.eu/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=${tokenMaptilerTilesets}`,
+    tilesUrlHasKey: true,
     tileSize: 512,
     maxzoom: 22,
     minzoom: 0,
@@ -115,9 +119,11 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
   // Tileset https://studio.mapbox.com/tilesets/mapbox.satellite/
   {
     id: 'mapbox-satellite',
+    eliId: 'Mapbox',
     category: 'photo',
     name: 'Luftbild Mapbox',
     tilesUrl: `https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.webp?access_token=${tokenMapboxTilesets}`,
+    tilesUrlHasKey: true,
     tileSize: 512,
     maxzoom: 22,
     minzoom: 0,
@@ -270,6 +276,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     name: 'OpenCycleMap',
     tilesUrl:
       'https://tile.thunderforest.com/cycle/{z}/{x}/{y}{ratio}.png?apikey=27051673860149148c0c2818a0e10dfb',
+    tilesUrlHasKey: true,
     tileSize: 512,
     maxzoom: 22,
     minzoom: 10,
@@ -295,6 +302,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     name: 'ÖPNV Karte 2',
     tilesUrl:
       'https://tile.thunderforest.com/transport/{z}/{x}/{y}{ratio}.png?apikey=27051673860149148c0c2818a0e10dfb',
+    tilesUrlHasKey: true,
     // tileSize: 512,
     maxzoom: 22,
     minzoom: 10,
@@ -307,6 +315,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     name: 'Höhenlinien',
     tilesUrl:
       'https://tile.thunderforest.com/landscape/{z}/{x}/{y}{ratio}.png?apikey=27051673860149148c0c2818a0e10dfb',
+    tilesUrlHasKey: true,
     // tileSize: 512,
     maxzoom: 22,
     minzoom: 10,
@@ -319,6 +328,7 @@ export const sourcesBackgroundsRasterTilda: MapDataBackgroundSource<SourcesRaste
     name: 'Wandern',
     tilesUrl:
       'https://tile.thunderforest.com/outdoors/{z}/{x}/{y}{ratio}.png?apikey=27051673860149148c0c2818a0e10dfb',
+    tilesUrlHasKey: true,
     // tileSize: 512,
     maxzoom: 22,
     minzoom: 10,

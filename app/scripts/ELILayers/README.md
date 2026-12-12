@@ -21,6 +21,7 @@ To get newer data, update the package first. It is rebuilt from the index every 
 3. Keeps the metadata the app uses to pick an aerial image by itself (Messen mode):
    `category` (`photo` is an aerial image), `best` (recommended for its area), `endDate` and the
    coverage `bbox`.
+   Also the layer's own `eliId`, which links to iD and MAID name as their background.
 4. Writes `src/components/regionen/pageRegionSlug/mapData/mapDataSources/sourcesBackgroundRasterELI.const.ts`.
 
 ## Stable ids

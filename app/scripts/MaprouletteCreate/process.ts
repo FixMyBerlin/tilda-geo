@@ -45,7 +45,7 @@ function dataChallengePatch(campaign: CampaignMaprouletteType) {
     ...dataNewChallenge(campaign),
     // New challenges start unlisted; `--publish` lists them once their tasks are uploaded
     ...(publish ? { visibility: 'public' as const } : {}),
-    // Left over from API v2: MapRoulette used to pull the tasks from this URL, which no longer exists
+    // Older challenges point to a remote GeoJSON URL that we do not serve; our tasks come from the upload
     metadata: { 'maproulette.org/remote_geojson_url': null },
   }
   return ChallengePatchSchema.parse(challengeData)

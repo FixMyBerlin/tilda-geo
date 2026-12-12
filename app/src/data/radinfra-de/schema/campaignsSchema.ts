@@ -10,15 +10,11 @@ const InputDateTimeSchema = z
 
 const MaprouletteEnabled = z.object({
   enabled: z.literal(true),
-  // ID of the MapRoulette Challenge (once created).
-  // Added automatically by the script. To add manually, use https://maproulette.org/admin/projects to list all challenges, take the ID from the URL.
+  // ID of the MapRoulette challenge; `bun run maproulette-create` prints it for a new challenge, add it here by hand
   id: z.number().nullable().optional(),
   checkinComment: z.string(),
   checkinSource: z.string(),
-  // Results of this campaign are likey cut off
-  // There is a limit of 50k tasks for a campaign. Some campaigns have more results and are cut of.
-  // The results are ordered by length, shorter ways are cut of first.
-  // This field is used to show a notice to users so they know this is likely to happen.
+  // The upload takes at most 40 000 tasks, longest ways first. `true` shows users a notice that shorter ways are missing.
   resultsLimited: z.boolean(),
 })
 const MaprouletteDisabled = z.object({ enabled: z.literal(false) })

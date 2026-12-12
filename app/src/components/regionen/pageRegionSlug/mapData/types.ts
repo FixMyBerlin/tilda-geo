@@ -42,6 +42,10 @@ export type MapDataBackgroundSource<TIds> = {
   endDate?: string
   /** @desc Coverage as `[west, south, east, north]`; missing for worldwide layers. */
   bbox?: [number, number, number, number]
+  /** @desc The layer's id in the Editor Layer Index, as iD and MAID take it in their `background` / `bg` param. */
+  eliId?: string
+  /** @desc `tilesUrl` holds one of our API keys: links to other editors must not take it along. */
+  tilesUrlHasKey?: true
 }
 
 export type MapDataSourceInspectorEditor = {

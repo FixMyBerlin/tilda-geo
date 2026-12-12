@@ -10,7 +10,7 @@ local db_table = osm2pgsql.define_table({
   ids = { type = 'any', id_column = 'osm_id', type_column = 'osm_type' },
   columns = {
     -- 5243 (meters) like the rest of landcover, so the < 100 m² filter is a true area.
-    { column = 'geom', type = 'multipolygon', projection = 5243 },
+    { column = 'geom', type = 'multipolygon', projection = 5243, not_null = true },
   },
   indexes = {
     { column = 'geom', method = 'gist' },
