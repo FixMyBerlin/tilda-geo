@@ -70,4 +70,31 @@ describe('parkingConditionWeek', () => {
     expect(rowsOf('paid')).toEqual([])
     expect(rowsOf('')).toEqual([])
   })
+
+  test('fills the times between the classes with the outside class', () => {
+    const rows = parkingConditionWeek('no_stopping (Mo-Fr 07:00-09:00)', { outside: 'free' })
+    expect(
+      rows.map(({ days, runs }) => [
+        days,
+        runs.map(({ from, to, value }) => [from, to, value.classes.join('; ')]),
+      ]),
+    ).toEqual([
+      [
+        'Mo–Fr',
+        [
+          [0, slot(7), 'free'],
+          [slot(7), slot(9), 'no_stopping'],
+          [slot(9), SLOTS_PER_DAY, 'free'],
+        ],
+      ],
+      ['Sa, So', [[0, SLOTS_PER_DAY, 'free']]],
+    ])
+  })
+
+  test('fills nothing when a class has no times', () => {
+    const rows = parkingConditionWeek('charging;no_stopping (Mo-Fr 07:00-09:00)', {
+      outside: 'free',
+    })
+    expect(rows[0]!.runs.map(({ value }) => value.classes.join('; '))).toEqual(['no_stopping'])
+  })
 })

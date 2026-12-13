@@ -47,7 +47,8 @@ export const TagsTableRowCompositConditionCategory = ({
     line: format(segment),
   }))
   const sole = items.length === 1 ? items[0] : undefined
-  const rows = parkingConditionWeek(raw)
+  // Without a tag, parking on the street is free (OSM): the chart shows the times between the classes as `free`
+  const rows = parkingConditionWeek(raw, { outside: 'free' })
 
   return (
     <TagsTableRow key={tagKey} sourceId={sourceId} tagKey="condition_category">
