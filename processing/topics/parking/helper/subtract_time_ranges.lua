@@ -20,11 +20,28 @@ local function is_prohibition(entry)
       or entry:match('^no_stopping')
 end
 
+-- The first bracket group of an entry that reads as times, next to groups like `(3 hours)`, `(only delivery)`
+-- or `(except emergency)`, as day map with the position of the group.
+---@param entry string
+---@return table|nil day_map, integer|nil start, integer|nil finish
+local function time_group(entry)
+  local position = 1
+  while true do
+    local start, finish, cond = entry:find('%(([^()]*)%)', position)
+    if not start then return nil end
+    local map = build_day_map(cond)
+    if map then return map, start, finish end
+    position = finish + 1
+  end
+end
+
 ------------------------------------------------------------
 -- Main Function: Subtract prohibition rules from other rules
 ------------------------------------------------------------
 
 -- This function subtracts parking prohibition times from other parking condition times in the provided list. Prohibition rules or conditions without times remain unchanged.
+-- Only the time group of an entry changes, other groups stay: `time_limited (3 hours) (Mo-Sa 08:00-20:00)` with `no_parking (Mo-Fr 08:00-12:00)`
+-- => `time_limited (3 hours) (Mo-Fr 12:00-20:00; Sa 08:00-20:00)`.
 -- Example:
 -- { 'loading (09:00-20:00)', 'no_parking (14:00-18:00)' } => { 'loading (09:00-14:00,18:00-20:00)', 'no_parking (14:00-18:00)' }
 ---@param list string[]|nil The list containing parking conditions
@@ -42,14 +59,11 @@ function subtract_prohibitions(list)
   -- Collect all prohibition intervals
   for _, entry in ipairs(list) do
     if is_prohibition(entry) then
-      local cond = entry:match('%((.*)%)')
-      if cond then
-        local map = build_day_map(cond)
-        if map then
-          for _,day in ipairs(WEEKDAYS) do
-            for _,r in ipairs(map[day]) do
-              table.insert(prohibitions[day], r)
-            end
+      local map = time_group(entry)
+      if map then
+        for _,day in ipairs(WEEKDAYS) do
+          for _,r in ipairs(map[day]) do
+            table.insert(prohibitions[day], r)
           end
         end
       end
@@ -64,26 +78,24 @@ function subtract_prohibitions(list)
   local result = {}
   for _, entry in ipairs(list) do
     if not is_prohibition(entry) then
-      local cond = entry:match('%((.*)%)')
-      if cond then
-        local base_map = build_day_map(cond)
-        if base_map then
-          local day_time_map = {}
-          for _, day in ipairs(WEEKDAYS) do
-            local remaining =
-              subtract_ranges(base_map[day], prohibitions[day])
-            local str = ranges_to_string(remaining)
-            if str then
-              day_time_map[day] = str
-            end
+      local base_map, start, finish = time_group(entry)
+      if base_map then
+        local day_time_map = {}
+        local cut = false
+        for _, day in ipairs(WEEKDAYS) do
+          local str = ranges_to_string(subtract_ranges(base_map[day], prohibitions[day]))
+          if str ~= ranges_to_string(base_map[day]) then cut = true end
+          if str then
+            day_time_map[day] = str
           end
+        end
 
-          -- A class that the prohibition covers completely is an exception to it (`taxi (08:00-20:00)` next to
-          -- `no_stopping (08:00-20:00)`: no stopping, taxis excepted) and keeps its times.
-          local new_cond = compact_day_map(day_time_map)
-          if new_cond ~= '' then
-            entry = entry:gsub('%(.*%)', '(' .. new_cond .. ')')
-          end
+        -- Times without overlap keep their OSM text.
+        -- A class that the prohibition covers completely is an exception to it (`taxi (08:00-20:00)` next to
+        -- `no_stopping (08:00-20:00)`: no stopping, taxis excepted) and keeps its times.
+        local new_cond = compact_day_map(day_time_map)
+        if cut and new_cond ~= '' then
+          entry = entry:sub(1, start - 1) .. '(' .. new_cond .. ')' .. entry:sub(finish + 1)
         end
       end
     end
