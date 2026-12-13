@@ -134,6 +134,12 @@ describe('time_helper', function()
       assert.are.equal(result.Sa[1].from, 9 * 60)
     end)
 
+    it('lets a block after a semicolon replace the times of its days', function()
+      local result = time_helper.build_day_map('Mo-Fr 12:00-14:00; Tu 09:00-12:00')
+      assert.are.same(result.Tu, { { from = 9 * 60, to = 12 * 60 } })
+      assert.are.same(result.Mo, { { from = 12 * 60, to = 14 * 60 } })
+    end)
+
     it('returns nil for unsupported expression', function()
       assert.are.equal(time_helper.build_day_map('Mar-Oct 08:00-18:00'), nil)
     end)
