@@ -9,17 +9,18 @@ const shareBarChartSchema = z.object({
   translationKey: z.string().optional(),
 })
 
-/** The key of the chart is no property, so it has to be listed in `documentedKeys`. */
+/** The key of the chart is no property, so it needs its own row, e.g. `composit_nps`. */
 const pieChartSchema = z.object({
   type: z.literal('pie'),
   slices: z.array(z.object({ key: z.string(), label: z.string(), color: z.string() })),
   unit: z.string().optional(),
 })
 
-const inspectorChartSchema = z.discriminatedUnion('type', [shareBarChartSchema, pieChartSchema])
-export const inspectorChartsSchema = z.record(z.string(), inspectorChartSchema)
+export const inspectorChartSchema = z.discriminatedUnion('type', [
+  shareBarChartSchema,
+  pieChartSchema,
+])
 
 export type InspectorChart = z.infer<typeof inspectorChartSchema>
 export type InspectorShareBarChart = z.infer<typeof shareBarChartSchema>
 export type InspectorPieChart = z.infer<typeof pieChartSchema>
-export type InspectorCharts = z.infer<typeof inspectorChartsSchema>

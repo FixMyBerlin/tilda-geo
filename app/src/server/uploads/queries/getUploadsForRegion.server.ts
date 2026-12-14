@@ -58,8 +58,9 @@ type RegionDatasetStyleGroup = {
 
 type StyleGroupFields = { styleGroup: RegionDatasetStyleGroup | null }
 
-/** A config as stored: the upload script adds the `mapFilter` of the dataset, resolved against the data file (`deriveMapFilter.ts`). */
-type StoredUserConfig = MetaDataUser['configs'][number] & {
+/** A stored config after parsing: with the `mapFilter` the upload script adds (`deriveMapFilter.ts`), and the inspector always as `rows`. */
+type StoredUserConfig = Omit<MetaDataUser['configs'][number], 'inspector'> & {
+  inspector: Exclude<MetaDataUser['configs'][number]['inspector'], { documentedKeys: unknown }>
   mapFilter?: StaticDatasetMapFilter
 }
 

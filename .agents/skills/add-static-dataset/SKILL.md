@@ -181,7 +181,7 @@ export const transform = (data: FeatureCollection) => {
 **Config required fields**:
 
 - `title`: string — main title of the sidebar row (the sidebar is narrow, keep it short; no date, that is `dataUpdatedNote`)
-- `inspector`: { enabled: boolean, ... } or { enabled: false }
+- `inspector`: `{ enabled: true, rows, translations }` or `{ enabled: false }`. `rows` is a list like `[{ key: 'name' }, { key: 'ref', hideIfEmpty: true }]` or `'all'`; charts and collapsible groups are in `app/scripts/StaticDatasets/README.md`, "Inspector rows". The upload rejects the deprecated `documentedKeys` and prints how to migrate
 - `layers`: Layer[] (required)
 
 **Config optional fields**:

@@ -8,6 +8,7 @@ import type {
   VectorSourceSpecification,
 } from 'maplibre-gl'
 import type { LegendIconTypes } from '../../../../components/regionen/pageRegionSlug/SidebarLayerControls/Legend/LegendIcons/types'
+import type { InspectorRow } from '../SidebarInspector/TagsTable/inspectorRows/inspectorRows.schema'
 import type { MapDataCategoryId } from './mapDataCategories/MapDataCategoryId'
 import type { SourcesId } from './mapDataSources/sources.const'
 import type { TableId } from './mapDataSources/tables.const'
@@ -61,11 +62,8 @@ type MapDataSourceInspector =
       enabled: true
       /** @desc The key used by the highlighting LayerHighlight component to change the appearance of the selected element */
       highlightingKey: string
-      /** @desc A sorted list of keys that we officially document.
-       * Keys of type `composit_*` require their own TableRowCell-Component.
-       * Keys of type `*__if_present` are only presented if a value is present.
-       * (Keys that are not mentioned here are for debugging only.) */
-      documentedKeys?: (string | `composit_${string}` | `${string}__if_present`)[]
+      /** @desc See `inspectorRows.schema.ts`. Properties that are not listed here are for debugging only. */
+      rows: InspectorRow[]
       editors?: MapDataSourceInspectorEditor[]
     }
   | {

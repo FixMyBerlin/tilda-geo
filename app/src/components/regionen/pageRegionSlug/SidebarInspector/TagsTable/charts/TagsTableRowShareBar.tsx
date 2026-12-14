@@ -6,7 +6,6 @@ import { getInspectorValueTranslationKey } from '@/data/topicDocs/inspector'
 import type { CompositTableRow } from '../compositTableRows/types'
 import { TagsTableRow } from '../TagsTableRow'
 import { ConditionalFormattedValue } from '../translations/ConditionalFormattedValue'
-import { cleanKey, KEY_IF_PRESENCE } from '../utils/cleanKey'
 import { ValueDisclosure, ValueDisclosureButton, ValueDisclosurePanel } from '../ValueDisclosure'
 import { ChartSwatch } from './ChartSwatch'
 import type { InspectorShareBarChart } from './inspectorChart.schema'
@@ -21,13 +20,7 @@ const CONTEXT_SEPARATOR = ' / '
 
 type Props = CompositTableRow & { chart: InspectorShareBarChart }
 
-export const TagsTableRowShareBar = ({
-  sourceId,
-  tagKey: uncleanKey,
-  properties,
-  chart,
-}: Props) => {
-  const tagKey = cleanKey(uncleanKey)
+export const TagsTableRowShareBar = ({ sourceId, tagKey, properties, chart }: Props) => {
   const value = properties[tagKey]
   const shares = parseShares(value)
   // The text lists the value of the feature first, so that entry is shown until another one is hovered.
@@ -35,7 +28,6 @@ export const TagsTableRowShareBar = ({
   const intl = useIntl()
 
   if (!shares) {
-    if (!value && uncleanKey.includes(KEY_IF_PRESENCE)) return null
     return <TagsTableRow sourceId={sourceId} tagKey={tagKey} tagValue={value ?? null} />
   }
 

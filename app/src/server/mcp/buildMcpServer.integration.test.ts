@@ -226,6 +226,17 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
       configs: [config],
       regionSlugs: [REGION_SLUG, SECOND_REGION_SLUG],
     })
+    expect(got.json()).not.toHaveProperty('migrationHint')
+
+    await db.mapDatasetUpload.update({
+      where: { slug: SECOND_UPLOAD_SLUG },
+      data: { configs: [{ ...config, inspector: { enabled: true, documentedKeys: false } }] },
+    })
+    const deprecated = await callTool(client, 'map_dataset_uploads_get', {
+      slug: SECOND_UPLOAD_SLUG,
+    })
+    expect(deprecated.json()).toHaveProperty('migrationHint')
+
     const missing = await callTool(client, 'map_dataset_uploads_get', { slug: 'vitest-mcp-nope' })
     expect(missing.text).toBe('Error: Map dataset upload not found: vitest-mcp-nope')
 

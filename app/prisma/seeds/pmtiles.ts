@@ -18,7 +18,7 @@ const vectorConfigBase = {
   type: 'vector',
   inspector: {
     enabled: true,
-    documentedKeys: false,
+    rows: 'all',
     disableTranslations: true,
   },
   layers: [lineLayer],

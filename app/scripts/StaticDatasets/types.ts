@@ -10,7 +10,7 @@ import type {
   MapDataOsmIdConfig,
   MapDataSourceInspectorEditor,
 } from '@/components/regionen/pageRegionSlug/mapData/types'
-import type { InspectorCharts } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
+import type { InspectorRows } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/inspectorRows.schema'
 import type { translations } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/translations/translations.const'
 import type { StaticDatasetMapFilterInput } from './updateStaticDatasets/deriveMapFilter'
 
@@ -76,17 +76,25 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
   inspector:
     | ({
         enabled: true
-        /** @desc Array of key strings OR `false` to list all available keys */
-        documentedKeys: string[] | false
         editors?: MapDataSourceInspectorEditor[]
-        /** @desc See `SidebarInspector/TagsTable/charts/README.md` */
-        charts?: InspectorCharts
         /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
         relatedTildaFeatures?: { keys: string[] }
       } & (
-        | { disableTranslations?: false; translations: typeof translations }
-        | { disableTranslations: true; translations?: never }
-      ))
+        | {
+            /** @desc Rows of the inspector in their order, or `'all'`. See `README.md`, "Inspector rows" */
+            rows: InspectorRows
+            documentedKeys?: never
+          }
+        | {
+            rows?: never
+            /** @deprecated Use `rows`. The upload rejects this form and prints how to migrate */
+            documentedKeys: string[] | false
+          }
+      ) &
+        (
+          | { disableTranslations?: false; translations: typeof translations }
+          | { disableTranslations: true; translations?: never }
+        ))
     | {
         enabled: false
       }

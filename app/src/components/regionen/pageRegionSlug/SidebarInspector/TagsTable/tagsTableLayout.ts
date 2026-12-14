@@ -6,8 +6,9 @@ export const tagsTableLeadingClass = 'leading-4'
 /** `table-auto` (not fixed): label shrinks to content, value takes remaining width. */
 export const tagsTableClass = `block w-full @[350px]:table ${tagsTableLeadingClass}`
 
+/** `empty:hidden`: without rows, the border would stay as a stray line. */
 export const tagsTableBodyClass =
-  'block divide-y divide-gray-200 border-b border-gray-200 @[350px]:table-row-group'
+  'block empty:hidden divide-y divide-gray-200 border-b border-gray-200 @[350px]:table-row-group'
 
 /**
  * Vertical padding of label/value lives on the cell classes below, not here: descendant
