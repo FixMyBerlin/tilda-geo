@@ -23,6 +23,6 @@ inspector: {
 }
 ```
 
-- `shareBar` replaces the row of its property. Text it cannot read is shown as text. The first entry is shown below the bar until another part is hovered; a click opens the list of all entries.
+- `shareBar` replaces the row of its property. Text it cannot read is shown as text. The first entry is shown below the bar until another part is hovered; a click opens the other entries below it.
 - `pie` needs its own key in `documentedKeys`, so it does not work with `documentedKeys: false`.
 - Use the same color constant for the chart and the layer paint of the dataset, so both match.
