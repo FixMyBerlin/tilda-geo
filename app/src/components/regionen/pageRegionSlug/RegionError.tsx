@@ -2,6 +2,7 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { logError } from '@/components/shared/error/logError'
+import { useReloadOnStaleChunk } from '@/components/shared/error/useReloadOnStaleChunk'
 import { Link } from '@/components/shared/links/Link'
 import { buttonStylesSecondary } from '@/components/shared/links/styles'
 import { isDev } from '@/components/shared/utils/isEnv'
@@ -12,6 +13,7 @@ type RegionErrorProps = ErrorComponentProps & {
 }
 
 export default function RegionError({ error, reset, previewRegionSlug }: RegionErrorProps) {
+  useReloadOnStaleChunk(error)
   useEffect(
     function logRegionErrorOnChange() {
       if (error) logError(error, 'region')

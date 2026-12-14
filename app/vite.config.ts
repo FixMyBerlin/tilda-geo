@@ -45,6 +45,8 @@ const customLogger = {
 
 export default defineConfig({
   customLogger,
+  // Tells builds apart in the browser, see `useReloadOnStaleChunk`.
+  define: { __BUILD_ID__: JSON.stringify(Date.now().toString(36)) },
   // MapLibre v6 is ESM-only; keep it in the SSR bundle so Vite does not resolve a stale CJS path.
   // @see https://maplibre.org/maplibre-gl-js/docs/#installation
   ssr: {

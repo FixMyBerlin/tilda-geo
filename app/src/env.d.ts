@@ -3,6 +3,9 @@
 import type { EnvFullSchema, EnvVite } from './server/envSchema'
 
 declare global {
+  /** Differs for every build. Set through `define` in `vite.config.ts`. */
+  const __BUILD_ID__: string
+
   /** Augment Bun's ImportMetaEnv (index signature) with our required VITE_* keys from schema */
   interface ImportMetaEnv extends EnvVite {}
 

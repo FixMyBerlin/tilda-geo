@@ -1,6 +1,7 @@
 import type { ErrorInfo, ReactNode } from 'react'
 import { Component } from 'react'
 import { logError } from '@/components/shared/error/logError'
+import { useReloadOnStaleChunk } from '@/components/shared/error/useReloadOnStaleChunk'
 import { Link } from '@/components/shared/links/Link'
 import { buttonStylesSecondary } from '@/components/shared/links/styles'
 import { isDev } from '@/components/shared/utils/isEnv'
@@ -34,6 +35,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 }
 
 export function RootErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
+  useReloadOnStaleChunk(error)
   return (
     <div className="not-prose flex min-h-full grow flex-col bg-transparent">
       <main className="mx-auto flex w-full max-w-7xl grow flex-col justify-center px-4 sm:px-6 lg:px-8">
