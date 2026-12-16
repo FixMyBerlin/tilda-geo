@@ -1,6 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import {
+  documentedKeysMigrationGuide,
+  usesDocumentedKeys,
+} from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/legacyDocumentedKeys'
+import {
   adminApiAuditContext,
   adminApiMemberCaller,
   type AdminApiAuth,
@@ -111,6 +115,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         `private_backgrounds_* manage background maps whose tile URL holds a secret token (members of the linked regions only); the tile URL can be set but is never returned. ` +
         `map_dataset_categories_* manage the categories that map dataset uploads (static datasets) are grouped under. ` +
         `map_dataset_uploads_* list, read and remove those uploads; the static datasets script only creates and replaces them, so a retired dataset stays until it is deleted here or in the admin UI. Deleting removes the database row only, the files on S3 stay. ` +
+        `A migrationHint in map_dataset_uploads_get means the meta.ts of the dataset still needs a change of its config format: follow it when you edit and upload that dataset anyway. ` +
         `For a link to one feature of a static dataset (map, layer and inspector open), call map_dataset_feature_link; do not build the URL by hand. ` +
         `processing_runs_list / processing_runs_get read nightly processing timings from public.meta (same data as /admin/processing). ` +
         `note_folders_* / notes_* / note_comments_* manage internal notes (Hinweise) and review_lists_* / review_entries_* / review_entry_comments_* manage review lists (Prüflisten) of one region (regionSlug). ` +
@@ -378,14 +383,16 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
     {
       description:
         'Get one map dataset upload by slug: the full row with its configs (layers, inspector, ' +
-        'legends, …) and regionSlugs.',
+        'legends, …) and regionSlugs. A dataset with a deprecated config format also has a migrationHint.',
       inputSchema: { slug: z.string().min(1) },
     },
     ({ slug }) =>
       run(async () => {
         const upload = await getMapDatasetUpload(slug)
         if (!upload) throw new Error(`Map dataset upload not found: ${slug}`)
-        return upload
+        return usesDocumentedKeys(upload.configs)
+          ? { migrationHint: documentedKeysMigrationGuide, ...upload }
+          : upload
       }),
   )
 

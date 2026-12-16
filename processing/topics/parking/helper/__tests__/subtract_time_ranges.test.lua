@@ -39,4 +39,22 @@ describe('subtract_time_ranges (subtract_prohibitions)', function()
     assert.are.equal(result[1], 'loading (06:00-10:00)')
     assert.are.equal(result[2], 'no_parking (14:00-18:00)')
   end)
+
+  it('reads a semicolon in a prohibition as a new rule for its days', function()
+    local list = {
+      'loading (Mo-Fr 08:00-16:00)',
+      'no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)',
+    }
+    local result = subtract_prohibitions(list)
+    assert.are.equal(result[1], 'loading (Mo,We-Fr 08:00-12:00,14:00-16:00; Tu 08:00-09:00,12:00-16:00)')
+  end)
+
+  it('keeps a class whose times the prohibition covers completely, as an exception to it', function()
+    local list = {
+      'taxi (08:00-20:00)',
+      'no_stopping (08:00-20:00)',
+    }
+    local result = subtract_prohibitions(list)
+    assert.are.same(result, list)
+  end)
 end)

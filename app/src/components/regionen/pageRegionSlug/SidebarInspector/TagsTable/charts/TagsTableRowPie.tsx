@@ -1,25 +1,17 @@
 import { FormattedNumber } from 'react-intl'
 import type { CompositTableRow } from '../compositTableRows/types'
 import { TagsTableRow } from '../TagsTableRow'
-import { cleanKey, KEY_IF_PRESENCE } from '../utils/cleanKey'
 import { ChartSwatch } from './ChartSwatch'
 import type { InspectorPieChart } from './inspectorChart.schema'
+import { pieSlices } from './pieSlices'
 
 type Props = CompositTableRow & { chart: InspectorPieChart }
 
-// Survey values are often text like `62%`
-const readNumber = (value: unknown) =>
-  typeof value === 'number' ? value : Number.parseFloat(String(value ?? '').replace(',', '.'))
-
-export const TagsTableRowPie = ({ sourceId, tagKey: uncleanKey, properties, chart }: Props) => {
-  const tagKey = cleanKey(uncleanKey)
-  const slices = chart.slices
-    .map((slice) => ({ ...slice, value: readNumber(properties[slice.key]) }))
-    .filter((slice) => Number.isFinite(slice.value) && slice.value > 0)
+export const TagsTableRowPie = ({ sourceId, tagKey, properties, chart }: Props) => {
+  const slices = pieSlices(chart, properties)
   const total = slices.reduce((sum, slice) => sum + slice.value, 0)
 
   if (!slices.length) {
-    if (uncleanKey.includes(KEY_IF_PRESENCE)) return null
     return <TagsTableRow sourceId={sourceId} tagKey={tagKey} tagValue={null} />
   }
 

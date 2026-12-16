@@ -42,11 +42,7 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
           />
         </div>
 
-        <TagsTable
-          properties={properties}
-          sourceDocumentedKeys={sourceData.inspector.documentedKeys}
-          sourceId={sourceId}
-        />
+        <TagsTable properties={properties} rows={sourceData.inspector.rows} sourceId={sourceId} />
 
         {/* <Verification properties={properties} sourceId={sourceId} /> */}
 

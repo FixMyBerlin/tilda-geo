@@ -15,7 +15,7 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
   const { data: regionDatasets } = useRegionDatasetsQuery()
   if (!sourceKey || !feature.properties) return null
 
-  // The documentedKeys info is placed on the source object
+  // The inspector config is placed on the source object
   const { sourceId, subId } = parseSourceKeyStaticDatasets(sourceKey)
   const sourceData = regionDatasets.find(
     (dataset) => dataset.id === sourceId && dataset.subId === subId,
@@ -40,9 +40,8 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
         />
         <TagsTable
           properties={feature.properties}
-          sourceDocumentedKeys={sourceData.inspector.documentedKeys}
+          rows={sourceData.inspector.rows}
           sourceId={sourceId}
-          charts={sourceData.inspector.charts}
           relatedTildaFeaturesKeys={sourceData.inspector.relatedTildaFeatures?.keys}
         />
 

@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import { inspectorChartSchema } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import {
-  type InspectorCharts,
-  inspectorChartsSchema,
-} from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
+  type InspectorRows,
+  inspectorRowsSchema,
+} from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/inspectorRows.schema'
+import { rowsFromDocumentedKeys } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/legacyDocumentedKeys'
 import type { Prisma } from '@/prisma/generated/client'
 import type { StaticDatasetLayer } from '@/scripts/StaticDatasets/types'
 
@@ -50,12 +52,25 @@ const inspectorEditorSchema = z.object({
 /** `enabled: true` may carry a large `translations` map — keep via looseObject. */
 const inspectorEnabledSchema = z.looseObject({
   enabled: z.literal(true),
-  documentedKeys: z.union([z.array(z.string()), z.literal(false)]),
+  rows: inspectorRowsSchema,
+  documentedKeys: z.never().optional(),
+  charts: z.never().optional(),
   editors: z.array(inspectorEditorSchema).optional(),
   disableTranslations: z.boolean().optional(),
-  charts: inspectorChartsSchema.optional(),
   relatedTildaFeatures: inspectorRelatedTildaFeaturesSchema.optional(),
 })
+
+/** Deprecated form of stored static datasets. It reads as `rows` until the dataset is uploaded again. */
+const inspectorLegacySchema = inspectorEnabledSchema
+  .extend({
+    rows: z.never().optional(),
+    documentedKeys: z.union([z.array(z.string()), z.literal(false)]),
+    charts: z.record(z.string(), inspectorChartSchema).optional(),
+  })
+  .transform(({ documentedKeys, charts, ...inspector }) => ({
+    ...inspector,
+    rows: rowsFromDocumentedKeys(documentedKeys, charts),
+  }))
 
 /**
  * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
@@ -90,7 +105,11 @@ const staticDatasetMapFilterSchema = z.object({
 
 export type StaticDatasetMapFilter = z.infer<typeof staticDatasetMapFilterSchema>
 
-const inspectorSchema = z.union([inspectorEnabledSchema, z.object({ enabled: z.literal(false) })])
+const inspectorSchema = z.union([
+  inspectorEnabledSchema,
+  inspectorLegacySchema,
+  z.object({ enabled: z.literal(false) }),
+])
 
 /**
  * MapLibre layer specs are `StaticDatasetLayer` in TS (full paint/layout unions). Zod cannot
@@ -143,10 +162,9 @@ export type MapDatasetUploadConfigEntry = {
     | { enabled: false }
     | {
         enabled: true
-        documentedKeys: string[] | false
+        rows: InspectorRows
         editors?: z.infer<typeof inspectorEditorSchema>[]
         disableTranslations?: boolean
-        charts?: InspectorCharts
         relatedTildaFeatures?: z.output<typeof inspectorRelatedTildaFeaturesSchema>
       }
   legends?: z.infer<typeof legendSchema>[] | null

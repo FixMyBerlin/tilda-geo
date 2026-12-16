@@ -1,19 +1,12 @@
 import dompurify from 'dompurify'
 import { TagsTableRow } from '../TagsTableRow'
 import { ConditionalFormattedValue } from '../translations/ConditionalFormattedValue'
-import { cleanKey, KEY_IF_PRESENCE } from '../utils/cleanKey'
 import type { CompositTableRow } from './types'
 
 export const tableKeysColor = ['color', 'colours', 'surface_color']
-export const TagsTableRowColor = ({
-  sourceId,
-  tagKey: uncleanKey,
-  properties,
-}: CompositTableRow) => {
-  const tagKey = cleanKey(uncleanKey)
+export const TagsTableRowColor = ({ sourceId, tagKey, properties }: CompositTableRow) => {
   const values = dompurify.sanitize(properties[tagKey]).split(';').filter(Boolean)
   if (values.length === 0) {
-    if (uncleanKey.includes(KEY_IF_PRESENCE)) return null
     return <TagsTableRow sourceId={sourceId} tagKey={tagKey} tagValue={null} />
   }
 

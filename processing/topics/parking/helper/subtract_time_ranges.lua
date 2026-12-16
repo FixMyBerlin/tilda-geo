@@ -78,8 +78,10 @@ function subtract_prohibitions(list)
             end
           end
 
+          -- A class that the prohibition covers completely is an exception to it (`taxi (08:00-20:00)` next to
+          -- `no_stopping (08:00-20:00)`: no stopping, taxis excepted) and keeps its times.
           local new_cond = compact_day_map(day_time_map)
-          if new_cond and new_cond ~= '' then
+          if new_cond ~= '' then
             entry = entry:gsub('%(.*%)', '(' .. new_cond .. ')')
           end
         end

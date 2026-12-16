@@ -69,6 +69,29 @@ The upload script reads the values from the uploaded file and stores the result 
 
 A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 
+### Inspector rows
+
+`inspector.rows` lists the rows of the inspector in their order:
+
+```ts
+inspector: {
+  enabled: true,
+  rows: [
+    { key: 'strassenname', hideIfEmpty: true },
+    { key: 'punkte', chart: punkteBalken },
+    { group: 'Punkte im Detail', rows: [{ key: 'p_gesamt' }, { key: 'p_zustand' }] },
+  ],
+  translations,
+}
+```
+
+- `rows: 'all'` shows every property in file order. With a list, the other properties are only under „Weitere Daten an diesem Element“.
+- `hideIfEmpty: true` leaves the row out when the feature has no value. `0` and `false` count as empty. Use it for properties that only some features have, like edges and nodes in one file.
+- `chart` draws the row as a chart, see the [charts README](../../src/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/README.md).
+- `{ group, defaultOpen?, rows }` is a collapsible group, e.g. for the details below a chart. It starts closed unless `defaultOpen: true`. When the user toggles it, it stays that way for the next features until the page reloads. A group without any value is left out. Groups cannot hold groups.
+
+`documentedKeys` and `charts` in older datasets are the deprecated form. Their uploads keep working, but the next upload is rejected and prints how to migrate to `rows`. The inspector shows the same before and after.
+
 ### Inspector hints
 
 A field or value gets an info hint (the „i“ in the inspector) from `inspector.translations`: `<dataset id>--<key>--description` explains the field, `<dataset id>--<key>=<value>--description` one value and wins over the field hint. The text is plain text with inline markdown (`` `code` ``), no HTML. The field hint also shows on an empty value. Rows with their own rendering (charts, `relatedTildaFeatures` keys, composite rows like `maxspeed`) show no hint. These keys are no labels: the map filter and the missing translations list ignore them.

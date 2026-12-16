@@ -23,19 +23,19 @@ export const sourcesParkingLars: MapDataSource<SourcesParkingLarsId>[] = [
     inspector: {
       enabled: true,
       highlightingKey: 'id',
-      documentedKeys: [
-        'highway_name',
-        'highway',
-        'parking',
-        'capacity_status',
-        'orientation',
-        'position',
-        'capacity',
-        'source_capacity__if_present', // unfortunatelly it is always present so we "hide" it for some cases with a "-" translation
-        'length',
-        'highway_width_proc_effective',
-        'surface',
-        'operator_type',
+      rows: [
+        { key: 'highway_name' },
+        { key: 'highway' },
+        { key: 'parking' },
+        { key: 'capacity_status' },
+        { key: 'orientation' },
+        { key: 'position' },
+        { key: 'capacity' },
+        { key: 'source_capacity', hideIfEmpty: true }, // unfortunatelly it is always present so we "hide" it for some cases with a "-" translation
+        { key: 'length' },
+        { key: 'highway_width_proc_effective' },
+        { key: 'surface' },
+        { key: 'operator_type' },
       ],
       editors: [
         {
@@ -86,17 +86,17 @@ export const sourcesParkingLars: MapDataSource<SourcesParkingLarsId>[] = [
     inspector: {
       enabled: true,
       highlightingKey: 'id',
-      documentedKeys: [
-        'parking',
-        'access',
-        'operator_type',
-        'capacity__if_present',
-        'building__if_present',
-        'fee__if_present',
-        'markings__if_present',
-        'orientation__if_present',
-        'surface__if_present',
-        'description__if_present',
+      rows: [
+        { key: 'parking' },
+        { key: 'access' },
+        { key: 'operator_type' },
+        { key: 'capacity', hideIfEmpty: true },
+        { key: 'building', hideIfEmpty: true },
+        { key: 'fee', hideIfEmpty: true },
+        { key: 'markings', hideIfEmpty: true },
+        { key: 'orientation', hideIfEmpty: true },
+        { key: 'surface', hideIfEmpty: true },
+        { key: 'description', hideIfEmpty: true },
       ],
       editors: [
         {
@@ -122,18 +122,18 @@ export const sourcesParkingLars: MapDataSource<SourcesParkingLarsId>[] = [
     inspector: {
       enabled: true,
       highlightingKey: 'id',
-      documentedKeys: [
-        'name',
-        'admin_level',
-        'done_percent',
-        'sum_km',
-        'length_wo_dual_carriageway',
-        'lane_km',
-        'street_side_km',
-        'on_kerb_km',
-        'half_on_kerb_km',
-        'd_other_km',
-        'aera_sqkm',
+      rows: [
+        { key: 'name' },
+        { key: 'admin_level' },
+        { key: 'done_percent' },
+        { key: 'sum_km' },
+        { key: 'length_wo_dual_carriageway' },
+        { key: 'lane_km' },
+        { key: 'street_side_km' },
+        { key: 'on_kerb_km' },
+        { key: 'half_on_kerb_km' },
+        { key: 'd_other_km' },
+        { key: 'aera_sqkm' },
       ],
     },
   },

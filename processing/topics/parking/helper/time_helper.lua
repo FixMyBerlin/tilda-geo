@@ -293,7 +293,7 @@ function M.subtract_ranges(base, forbidden)
   return result
 end
 
----@param condition string OSM-style condition (e.g. 'Mo-Fr 08:00-18:00; Sa 09:00-14:00')
+---@param condition string OSM-style condition (e.g. 'Mo-Fr 08:00-18:00; Sa 09:00-14:00'); a block after `;` replaces the days it names
 ---@return table<string, {from: number, to: number}[]>|nil
 function M.build_day_map(condition)
   local day_map = {}
@@ -339,7 +339,10 @@ function M.build_day_map(condition)
       if not ranges then return nil end
     end
 
+    -- A block after `;` replaces the times of the days it names, as in opening_hours:
+    -- `Mo-Fr 12:00-14:00; Tu 09:00-12:00` is Tuesday 09:00-12:00 only.
     for _,d in ipairs(days) do
+      day_map[d] = {}
       for _,r in ipairs(ranges) do
         table.insert(day_map[d], { from=r.from, to=r.to })
       end

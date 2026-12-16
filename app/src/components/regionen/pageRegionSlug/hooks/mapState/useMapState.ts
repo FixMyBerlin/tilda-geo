@@ -52,6 +52,8 @@ export type StoreFeaturesInspector = {
 
 type StoreInspectorUI = {
   inspectorOtherPropertiesOpen: boolean
+  /** Row groups of the inspector table the user toggled, by `<sourceId>--<group>`. Others use `defaultOpen`. */
+  inspectorRowGroupsOpen: Record<string, boolean>
 }
 
 type Actions = {
@@ -70,6 +72,7 @@ type Actions = {
     }) => void
     clearInspectorFeatures: () => void
     setInspectorOtherPropertiesVisibility: (open: Store['inspectorOtherPropertiesOpen']) => void
+    setInspectorRowGroupOpen: (groupId: string, open: boolean) => void
   }
 }
 
@@ -88,6 +91,7 @@ const useMapStore = create<Store>()((set) => {
     inspectorSize: { width: 0, height: 0 },
     sidebarSize: { width: 0, height: 0 },
     inspectorOtherPropertiesOpen: false,
+    inspectorRowGroupsOpen: {},
     actions: {
       markMapLoaded: () => set((state) => (state.mapLoaded ? state : { mapLoaded: true })),
       startMapDataLoading: () =>
@@ -122,6 +126,12 @@ const useMapStore = create<Store>()((set) => {
             ? state
             : { inspectorOtherPropertiesOpen: open },
         ),
+      setInspectorRowGroupOpen: (groupId, open) =>
+        set((state) =>
+          state.inspectorRowGroupsOpen[groupId] === open
+            ? state
+            : { inspectorRowGroupsOpen: { ...state.inspectorRowGroupsOpen, [groupId]: open } },
+        ),
     },
   }
 })
@@ -146,6 +156,8 @@ export const useMapSidebarSize = () => {
 export const useMapInspectorClickLngLat = () => useMapStore((state) => state.inspectorClickLngLat)
 export const useMapInspectorOtherPropertiesOpen = () =>
   useMapStore((state) => state.inspectorOtherPropertiesOpen)
+export const useMapInspectorRowGroupOpen = (groupId: string, defaultOpen: boolean) =>
+  useMapStore((state) => state.inspectorRowGroupsOpen[groupId] ?? defaultOpen)
 
 export const useMapDebugSnapshot = () =>
   useMapStore(

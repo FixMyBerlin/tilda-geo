@@ -5,6 +5,10 @@ import { parseArgs } from 'node:util'
 import { select } from '@clack/prompts'
 import { parse } from 'parse-gitignore'
 import slugify from 'slugify'
+import {
+  documentedKeysMigrationGuide,
+  usesDocumentedKeys,
+} from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/legacyDocumentedKeys'
 import { type AppInstance, appInstanceNames } from '@/components/shared/utils/appInstances.const'
 import { S3_UPLOAD_FOLDER_BY_APP_ENV } from '@/server/s3UploadEnvFolder.const'
 import { styleGroupProblems } from '@/server/uploads/mapDatasetUploadStyleGroups'
@@ -130,6 +134,7 @@ const datasetFileFolderData = regionGroupFolderPaths
 // Track folders that failed so we can summarize at the end without scrolling
 const failedFolders: { folder: string; error: string }[] = []
 const foldersWithoutTileEncoding: string[] = []
+let rejectedDocumentedKeys = false
 
 for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFolderData) {
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
@@ -157,6 +162,13 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
     if (metaData === null) {
       yellow(`  File 'meta.ts' is missing in folder ${datasetFolderPath}`)
       continue
+    }
+
+    if (usesDocumentedKeys(metaData.configs)) {
+      rejectedDocumentedKeys = true
+      throw new Error(
+        'Not uploaded: `inspector.documentedKeys` is deprecated, use `inspector.rows`',
+      )
     }
 
     // Create database entries dataset per region (from meta.ts)
@@ -285,6 +297,8 @@ if (failedFolders.length > 0) {
   for (const { folder, error } of failedFolders) {
     red(`  - ${folder}: ${error}`)
   }
+  // The script runs from agents. This tells the agent to migrate the dataset on its own.
+  if (rejectedDocumentedKeys) yellow(documentedKeysMigrationGuide)
   inverse('DONE (with errors)')
   process.exit(1)
 }

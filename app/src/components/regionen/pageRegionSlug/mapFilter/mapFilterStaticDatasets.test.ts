@@ -93,7 +93,7 @@ describe('mapFilterStaticDatasets', () => {
       'infravelo-abstellanlagen--Bezirk--key': 'Berliner Bezirk',
       'infravelo-abstellanlagen--Bezirk=Mitte': 'Bezirk Mitte',
     }
-    const translated = one({ inspector: { enabled: true, documentedKeys: false, translations } })
+    const translated = one({ inspector: { enabled: true, rows: 'all', translations } })
     expect(translated?.keys[0]?.label).toBe('Berliner Bezirk')
     expect(translated?.keys[0]?.values).toEqual([
       { value: 'Mitte', label: 'Bezirk Mitte' },
@@ -101,7 +101,7 @@ describe('mapFilterStaticDatasets', () => {
     ])
 
     const raw = one({
-      inspector: { enabled: true, documentedKeys: false, disableTranslations: true },
+      inspector: { enabled: true, rows: 'all', disableTranslations: true },
     })
     expect(raw?.keys[0]?.label).toBe('Bezirk')
   })

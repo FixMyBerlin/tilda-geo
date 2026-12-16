@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { Fragment, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { twJoin } from 'tailwind-merge'
@@ -5,7 +6,6 @@ import { getInspectorValueTranslationKey } from '@/data/topicDocs/inspector'
 import type { CompositTableRow } from '../compositTableRows/types'
 import { TagsTableRow } from '../TagsTableRow'
 import { ConditionalFormattedValue } from '../translations/ConditionalFormattedValue'
-import { cleanKey, KEY_IF_PRESENCE } from '../utils/cleanKey'
 import { ValueDisclosure, ValueDisclosureButton, ValueDisclosurePanel } from '../ValueDisclosure'
 import { ChartSwatch } from './ChartSwatch'
 import type { InspectorShareBarChart } from './inspectorChart.schema'
@@ -20,13 +20,7 @@ const CONTEXT_SEPARATOR = ' / '
 
 type Props = CompositTableRow & { chart: InspectorShareBarChart }
 
-export const TagsTableRowShareBar = ({
-  sourceId,
-  tagKey: uncleanKey,
-  properties,
-  chart,
-}: Props) => {
-  const tagKey = cleanKey(uncleanKey)
+export const TagsTableRowShareBar = ({ sourceId, tagKey, properties, chart }: Props) => {
   const value = properties[tagKey]
   const shares = parseShares(value)
   // The text lists the value of the feature first, so that entry is shown until another one is hovered.
@@ -34,7 +28,6 @@ export const TagsTableRowShareBar = ({
   const intl = useIntl()
 
   if (!shares) {
-    if (!value && uncleanKey.includes(KEY_IF_PRESENCE)) return null
     return <TagsTableRow sourceId={sourceId} tagKey={tagKey} tagValue={value ?? null} />
   }
 
@@ -79,7 +72,8 @@ export const TagsTableRowShareBar = ({
       </>
     )
   }
-  const activeShare = shares[activeIndex] ?? shares[0]!
+  const firstShare = shares[0]!
+  const activeShare = shares[activeIndex] ?? firstShare
   // The preview under the bar keeps to one line; the open panel lists every share in full. Without
   // `contain: inline-size` the unwrapped line would widen the table cell instead of ending in "…".
   const legendOf = (share: Share, oneLine = false) => (
@@ -94,36 +88,47 @@ export const TagsTableRowShareBar = ({
   return (
     <TagsTableRow sourceId={sourceId} tagKey={tagKey}>
       <ValueDisclosure>
-        <ValueDisclosureButton>
-          <div
-            className="flex h-3 w-full gap-px overflow-hidden rounded-sm"
-            onPointerLeave={() => setActiveIndex(0)}
-          >
-            {shares.map((share, index) => (
-              <div
-                key={`${share.label}-${index}`}
-                style={{ width: `${share.width}%`, backgroundColor: colorOf(share) }}
-                // Closed, the bar dims all but the entry the line below describes; open, the list
-                // names every entry, so the bar shows the same colors as the list
-                className={twJoin(
-                  'h-full min-w-0.5 transition-opacity',
-                  activeIndex !== index && 'opacity-60 group-data-open/button:opacity-100',
-                )}
-                onPointerEnter={() => setActiveIndex(index)}
-              />
-            ))}
-          </div>
-          {/* Collapses while open, the panel then repeats this entry in full. Same timing as
-              MotionCollapse, so the row does not jump when the line goes and the panel comes. */}
-          <div className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] group-data-open/button:grid-rows-[0fr] group-data-open/button:opacity-0">
-            <div className="overflow-hidden">
-              <div className="pt-1">{legendOf(activeShare, true)}</div>
+        <ValueDisclosureButton hasBody={shares.length > 1}>
+          {/* One label line high; `pt-0.5` centers the bar on the lowercase letters */}
+          <div className="flex h-4 items-center pt-0.5">
+            <div
+              className="flex h-3 w-full gap-px overflow-hidden rounded-sm"
+              onPointerLeave={() => setActiveIndex(0)}
+            >
+              {shares.map((share, index) => (
+                <div
+                  key={`${share.label}-${index}`}
+                  style={{ width: `${share.width}%`, backgroundColor: colorOf(share) }}
+                  // Closed, the bar dims all but the entry the line below describes; open, the list
+                  // names every entry, so the bar shows the same colors as the list
+                  className={twJoin(
+                    'h-full min-w-0.5 transition-opacity',
+                    activeIndex !== index && 'opacity-35 group-data-open/button:opacity-100',
+                  )}
+                  onPointerEnter={() => setActiveIndex(index)}
+                />
+              ))}
             </div>
+          </div>
+          {/* Stays in place when open, showing the first entry in full above the panel's list, so only
+              the panel's height animates */}
+          <div className="pt-0.5 text-xs leading-tight">
+            <motion.div
+              key={activeIndex}
+              initial={{ opacity: 0.2 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.15 }}
+              className="group-data-open/button:hidden"
+            >
+              {legendOf(activeShare, true)}
+            </motion.div>
+            <div className="hidden group-data-open/button:block">{legendOf(firstShare)}</div>
           </div>
         </ValueDisclosureButton>
         <ValueDisclosurePanel>
-          <ul className="space-y-0.5">
-            {shares.map((share, index) => (
+          {/* Same gap to the first line as between the entries */}
+          <ul className="-mt-0.5 space-y-0.5">
+            {shares.slice(1).map((share, index) => (
               <li key={`${share.label}-${index}`}>{legendOf(share)}</li>
             ))}
           </ul>
