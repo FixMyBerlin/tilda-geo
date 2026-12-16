@@ -28,6 +28,21 @@ local function has_cycleway_on_highway_between_lanes_conditions(tags)
   return false
 end
 
+local LANE_TYPES = SET.set({ 'advisory', 'exclusive' })
+
+---A lane mapped as a line of its own that has the type of the lane but no `cycleway=lane`.
+---Both keys are known, `lane=*` and `cycleway:lane=*` (which the transformation unnests to `lane`).
+---Any `cycleway=*` value (crossing, link, track, …) says what the way is and wins.
+---Not for the sides of a road: `cycleway:both:lane=*` next to `cycleway:right=lane` would add a lane on the left.
+---@param tags OsmTags The tags to check
+---@return boolean
+local function is_own_line_with_lane_type_only(tags)
+  return tags.highway == 'cycleway'
+    and tags.cycleway == nil
+    and tags._parent == nil
+    and LANE_TYPES[tags.lane] ~= nil
+end
+
 ---@class BikelaneCategory
 local BikelaneCategory = {}
 BikelaneCategory.__index = BikelaneCategory
@@ -423,7 +438,7 @@ local cyclewaySeparated = BikelaneCategory.new({
   condition = function(tags)
     -- CASE: GUARD Centerline 'lane'
     -- Needed for places like https://www.openstreetmap.org/way/964589554 which have the traffic sign but are not separated.
-    if tags.cycleway == 'lane' then return false end
+    if tags.cycleway == 'lane' or is_own_line_with_lane_type_only(tags) then return false end
 
     -- CASE: GUARD Crossing
     -- Exclude crossings (they should be handled by crossing category or needsClarification)
@@ -575,6 +590,8 @@ local cyclewayOnHighway_advisoryOrExclusive = BikelaneCategory.new({
       if tags.cycleway == 'lane' or tags.cycleway == 'opposite_lane' then
         return true
       end
+
+      if is_own_line_with_lane_type_only(tags) then return true end
     end
   end
 })

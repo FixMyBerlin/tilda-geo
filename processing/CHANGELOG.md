@@ -4,6 +4,12 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `bikelanes`: lanes mapped as a line of their own are recognized by their type
+
+- `highway=cycleway` with `cycleway:lane=advisory|exclusive` or `lane=advisory|exclusive` and no `cycleway=*` is now `cyclewayOnHighway_advisory` or `cyclewayOnHighway_exclusive`. Before, it needed `cycleway=lane` as well and was `cycleway_*` or `needsClarification` without it.
+- Any other `cycleway=*` value wins (crossing, link, track). On the sides of a road `cycleway:<side>=lane` is still needed.
+- The common tagging stays `cycleway=lane` + `cycleway:lane=*`. Changed ways: Berlin 3 (2026-12-16), Germany 4 (2026-10-25).
+
 ### All tables written by Lua: no rows without geometry
 
 - A way or relation at the edge of the extract whose nodes or members are missing has no geometry. It is no longer written; before, it got a row with `geom` `NULL`. Germany: e.g. 26 `roads`, 6 `bikelanes`, 4 `todos_lines`, 154 `bikeroutes`, 977 `poiClassification`, 2153 `boundaryLabels`.
