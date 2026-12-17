@@ -2031,6 +2031,10 @@ const data = {
             label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
           },
           {
+            value: 'TILDA_sett_grinding',
+            label: 'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
+          },
+          {
             value: 'TILDA_access_road',
             label: 'Radinfrastruktur auf einem Zufahrtsweg.',
           },
@@ -3373,6 +3377,10 @@ const data = {
             label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
           },
           {
+            value: 'TILDA_sett_grinding',
+            label: 'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
+          },
+          {
             value: 'TILDA_access_road',
             label: 'Radinfrastruktur auf einem Zufahrtsweg.',
           },
@@ -4253,6 +4261,10 @@ const data = {
           {
             value: 'TILDA_smoothness_strip',
             label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_sett_grinding',
+            label: 'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           },
           {
             value: 'TILDA_access_road',
@@ -11988,6 +12000,10 @@ const data = {
             label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
           },
           {
+            value: 'TILDA_sett_grinding',
+            label: 'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
+          },
+          {
             value: 'TILDA_access_road',
             label: 'Radinfrastruktur auf einem Zufahrtsweg.',
           },
@@ -13278,6 +13294,10 @@ const data = {
           {
             value: 'TILDA_smoothness_strip',
             label: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          },
+          {
+            value: 'TILDA_sett_grinding',
+            label: 'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           },
           {
             value: 'TILDA_access_road',

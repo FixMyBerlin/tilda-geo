@@ -281,6 +281,8 @@ const data = {
   'atlas_bikelanes--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
   'atlas_bikelanes--description=TILDA_closed_construction':
     'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_bikelanes--description=TILDA_sett_grinding':
+    'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
   'atlas_bikelanes--description=TILDA_shared_agricultural':
     'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
   'atlas_bikelanes--description=TILDA_smoothness_strip':
@@ -775,6 +777,8 @@ const data = {
   'atlas_bikeSuitability--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
   'atlas_bikeSuitability--description=TILDA_closed_construction':
     'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_bikeSuitability--description=TILDA_sett_grinding':
+    'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
   'atlas_bikeSuitability--description=TILDA_shared_agricultural':
     'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
   'atlas_bikeSuitability--description=TILDA_smoothness_strip':
@@ -1430,6 +1434,8 @@ const data = {
   'atlas_roads--description=TILDA_access_road': 'Radinfrastruktur auf einem Zufahrtsweg.',
   'atlas_roads--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
   'atlas_roads--description=TILDA_closed_construction': 'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_roads--description=TILDA_sett_grinding':
+    'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
   'atlas_roads--description=TILDA_shared_agricultural':
     'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
   'atlas_roads--description=TILDA_smoothness_strip':
@@ -1877,6 +1883,8 @@ const data = {
   'atlas_roadsPathClasses--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
   'atlas_roadsPathClasses--description=TILDA_closed_construction':
     'Weg gesperrt aufgrund einer Baustelle.',
+  'atlas_roadsPathClasses--description=TILDA_sett_grinding':
+    'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
   'atlas_roadsPathClasses--description=TILDA_shared_agricultural':
     'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
   'atlas_roadsPathClasses--description=TILDA_smoothness_strip':
@@ -2076,6 +2084,8 @@ const data = {
   'tilda_highwayAreas--description=TILDA_closed_blocked': 'Weg gesperrt (Sperrung).',
   'tilda_highwayAreas--description=TILDA_closed_construction':
     'Weg gesperrt aufgrund einer Baustelle.',
+  'tilda_highwayAreas--description=TILDA_sett_grinding':
+    'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
   'tilda_highwayAreas--description=TILDA_shared_agricultural':
     'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
   'tilda_highwayAreas--description=TILDA_smoothness_strip':

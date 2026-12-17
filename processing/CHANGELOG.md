@@ -4,6 +4,10 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `roads`, `roadsPathClasses`, `bikelanes`: hint for ground sett
+
+- `description` gets the hint `TILDA_sett_grinding` when the way has `surface=sett` and its OSM `description` contains `Kopfsteinpflaster geschliffen`, e.g. `Kopfsteinpflaster geschliffen (2025)`. OSM has no tag for it. The OSM text stays, `surface` and `smoothness` do not change.
+
 ### `bikelanes`: lanes mapped as a line of their own are recognized by their type
 
 - `highway=cycleway` with `cycleway:lane=advisory|exclusive` or `lane=advisory|exclusive` and no `cycleway=*` is now `cyclewayOnHighway_advisory` or `cyclewayOnHighway_exclusive`. Before, it needed `cycleway=lane` as well and was `cycleway_*` or `needsClarification` without it.
