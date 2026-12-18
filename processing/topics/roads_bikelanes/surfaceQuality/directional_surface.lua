@@ -17,6 +17,7 @@ local SANITIZE_TAGS = require('topics.helper.sanitize_tags')
 local derive_smoothness = require('topics.helper.derive_smoothness')
 local DESC = require('topics.helper.tilda_description')
 local merge_table = require('topics.helper.merge_table')
+local contains_substring = require('topics.helper.contains_substring')
 
 -- Order matters: per token the first tagged key counts, and on equal badness the first value wins.
 local SURFACE_KEYS = {
@@ -40,15 +41,26 @@ local function badness(raw_surface)
   return SMOOTHNESS_RANK[smoothness] or 0
 end
 
+--- Sett that was ground flat afterwards has no OSM tag; mappers write a fixed sentence into `description`.
+--- Example: `surface=sett` + `description=Kopfsteinpflaster geschliffen (2025)`
+---@param tags OsmTags
+---@return string[]
+local function ground_sett_hints(tags)
+  if tags.surface ~= 'sett' or not tags.description then return {} end
+  if not contains_substring(string.lower(tags.description), 'kopfsteinpflaster geschliffen') then return {} end
+  return { DESC.token('sett_grinding') }
+end
+
 ---@class DirectionalSurfaceResult
 ---@field surface_tags OsmTags|nil Copy of the tags with the chosen `surface`; nil when `surface` stays as tagged
----@field hints string[] hint tokens for values that differ from the chosen surface
+---@field hints string[] hint tokens for ground sett and for values that differ from the chosen surface
 
 --- Pick the road surface: `surface` when tagged with a valid value, otherwise the worst of the directional values.
 ---@param tags OsmTags
 ---@param skip_keys table<string, boolean>|nil keys the caller handles itself
 ---@return DirectionalSurfaceResult
 local function directional_surface(tags, skip_keys)
+  local hints = ground_sett_hints(tags)
   local values = {}
   local seen_tokens = {}
   for _, entry in ipairs(SURFACE_KEYS) do
@@ -59,7 +71,7 @@ local function directional_surface(tags, skip_keys)
       table.insert(values, { token = entry.token, raw = raw, surface = surface })
     end
   end
-  if #values == 0 then return { surface_tags = nil, hints = {} } end
+  if #values == 0 then return { surface_tags = nil, hints = hints } end
 
   local surface_tags = nil
   local chosen_surface = SANITIZE_TAGS.allowed_surface(tags.surface, tags)
@@ -73,7 +85,6 @@ local function directional_surface(tags, skip_keys)
     chosen_surface = worst.surface
   end
 
-  local hints = {}
   for _, value in ipairs(values) do
     if value.surface ~= chosen_surface then
       table.insert(hints, DESC.token(value.token, value.surface))

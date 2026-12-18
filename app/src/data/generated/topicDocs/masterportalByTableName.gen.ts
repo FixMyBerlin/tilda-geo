@@ -802,6 +802,8 @@ const data = {
           TILDA_surface_strip:
             'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
           TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_sett_grinding:
+            'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
           TILDA_shared_agricultural:
             'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
@@ -1324,6 +1326,8 @@ const data = {
           TILDA_surface_strip:
             'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
           TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_sett_grinding:
+            'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
           TILDA_shared_agricultural:
             'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
@@ -1654,6 +1658,8 @@ const data = {
           TILDA_surface_strip:
             'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
           TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_sett_grinding:
+            'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
           TILDA_shared_agricultural:
             'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
@@ -4339,6 +4345,8 @@ const data = {
           TILDA_surface_strip:
             'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
           TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_sett_grinding:
+            'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
           TILDA_shared_agricultural:
             'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',
@@ -4845,6 +4853,8 @@ const data = {
           TILDA_surface_strip:
             'Die Oberfläche gilt nur für einen Streifen am Rand der Straße. Die übrige Straße hat die Oberfläche `{value}`.',
           TILDA_smoothness_strip: 'Die übrige Straße hat die Fahrqualität `{value}`.',
+          TILDA_sett_grinding:
+            'Das Kopfsteinpflaster wurde nachträglich geschliffen und ist dadurch ebener.',
           TILDA_access_road: 'Radinfrastruktur auf einem Zufahrtsweg.',
           TILDA_shared_agricultural:
             'Radinfrastruktur geteilt mit land- und/oder forstwirtschaftlichem Verkehr.',

@@ -99,6 +99,28 @@ describe('roads_bikelanes_roads', function()
         'TILDA_surface_right=asphalt')
     end)
 
+    it('adds the hint for ground sett to the road and the Fahrradstraße', function()
+      local cycleways = run({
+        highway = 'residential', bicycle_road = 'yes', traffic_sign = 'DE:244.1',
+        surface = 'sett', ['sett:length'] = '0.15', smoothness = 'intermediate',
+        description = 'Kopfsteinpflaster geschliffen (2026)',
+      })
+      local expected = 'TILDA_sett_grinding;OSM-`description`: Kopfsteinpflaster geschliffen (2026)'
+      assert.are.equal(rows.roads[1].tags.surface, 'large_sett')
+      assert.are.equal(rows.roads[1].tags.description, expected)
+      assert.are.equal(self_row(cycleways).description, expected)
+    end)
+
+    it('adds the hint for ground sett next to a side value, and only for `surface=sett` with the fixed sentence', function()
+      local text = 'Kopfsteinpflaster geschliffen (2026)'
+      run({ highway = 'residential', surface = 'sett', ['surface:right'] = 'asphalt', description = text })
+      assert.are.equal(rows.roads[1].tags.description, 'TILDA_sett_grinding;TILDA_surface_right=asphalt;OSM-`description`: ' .. text)
+      run({ highway = 'residential', surface = 'asphalt', description = text })
+      assert.are.equal(rows.roads[1].tags.description, 'OSM-`description`: ' .. text)
+      run({ highway = 'residential', surface = 'sett', description = 'Kopfsteinpflaster' })
+      assert.are.equal(rows.roads[1].tags.description, 'OSM-`description`: Kopfsteinpflaster')
+    end)
+
     -- https://www.openstreetmap.org/way/840977557
     it('reads `surface:bicycle` on the bikelane of a Fahrradstraße and keeps `surface` on the road', function()
       local cycleways = run({

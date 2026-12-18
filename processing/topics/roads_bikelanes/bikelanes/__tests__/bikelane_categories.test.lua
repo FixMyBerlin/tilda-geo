@@ -68,6 +68,62 @@ describe('bikelane_categories', function()
     end)
   end)
 
+  describe('Lane mapped as a line of its own (`highway=cycleway`):', function()
+    ---@param extra table
+    ---@return string
+    local function category(extra)
+      local tags = { highway = 'cycleway', is_sidepath = 'yes', oneway = 'yes', traffic_sign = 'none' }
+      for key, value in pairs(extra) do tags[key] = value end
+      return extract_categories_by_side({ tags = tags, id = 1, type = 'way' }).self.category.id
+    end
+
+    for lane, expected in pairs({ advisory = 'cyclewayOnHighway_advisory', exclusive = 'cyclewayOnHighway_exclusive' }) do
+      -- `cycleway:lane=exclusive`: https://www.openstreetmap.org/way/1526224857/history/3
+      it('`' .. lane .. '` with `cycleway=lane`, either key for the type', function()
+        assert.are.equal(expected, category({ cycleway = 'lane', ['cycleway:lane'] = lane }))
+        assert.are.equal(expected, category({ cycleway = 'lane', lane = lane }))
+      end)
+
+      -- `lane=advisory`: https://www.openstreetmap.org/way/1526224857/history/2
+      it('`' .. lane .. '` without `cycleway=lane`, either key for the type', function()
+        assert.are.equal(expected, category({ ['cycleway:lane'] = lane }))
+        assert.are.equal(expected, category({ lane = lane }))
+      end)
+    end
+
+    it('`cycleway:lane` wins over `lane`', function()
+      assert.are.equal('cyclewayOnHighway_advisory', category({ ['cycleway:lane'] = 'advisory', lane = 'exclusive' }))
+    end)
+
+    it('the type of the lane wins over the sign DE:237', function()
+      assert.are.equal('cyclewayOnHighway_exclusive', category({ ['cycleway:lane'] = 'exclusive', traffic_sign = 'DE:237' }))
+    end)
+
+    it('`cycleway=lane` without a type stays unclear', function()
+      assert.are.equal('cyclewayOnHighway_advisoryOrExclusive', category({ cycleway = 'lane' }))
+    end)
+
+    it('another `cycleway=*` value wins over the type of the lane', function()
+      assert.are.equal('crossing', category({ cycleway = 'crossing', ['cycleway:lane'] = 'exclusive' }))
+      assert.are.equal('cyclewayLink', category({ cycleway = 'link', lane = 'advisory' }))
+      assert.are.equal('cycleway_adjoining', category({ cycleway = 'track', lane = 'exclusive' }))
+    end)
+
+    it('other `lane` values are no lane', function()
+      assert.are.equal('cycleway_adjoining', category({ lane = 'yes' }))
+    end)
+
+    it('a side of a road needs `cycleway:<side>=lane`', function()
+      local result = extract_categories_by_side({
+        tags = { highway = 'secondary', ['cycleway:right'] = 'lane', ['cycleway:both:lane'] = 'advisory' },
+        id = 1,
+        type = 'way',
+      })
+      assert.are.equal('cyclewayOnHighway_advisory', result.right.category.id)
+      assert.are.equal('needsClarification', result.left.category.id)
+    end)
+  end)
+
   describe('`cyclewaySeparated`:', function()
     it('cycleway with sign', function()
       local tags = {
