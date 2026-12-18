@@ -104,7 +104,8 @@ export const SubcategoryCheckbox = ({ categoryId, subcategory, disabled }: Props
         <AnimatePresence initial={false}>
           {styleConfig.active && !disabled && (
             <motion.div
-              className="overflow-hidden"
+              // Room for the ring of a legend entry, which is wider than its icon.
+              className="-ml-1.5 overflow-hidden pl-1.5"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}

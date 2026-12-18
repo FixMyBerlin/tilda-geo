@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { parseTildaFeatureIds, tildaFeaturesFilter } from './tildaFeatures'
+import { parseTildaFeatureIds } from './parseTildaFeatureIds'
 
 describe('parseTildaFeatureIds', () => {
   test('groups feature ids by OSM element', () => {
@@ -28,21 +28,5 @@ describe('parseTildaFeatureIds', () => {
     expect(parseTildaFeatureIds(null)).toEqual([])
     expect(parseTildaFeatureIds(12)).toEqual([])
     expect(parseTildaFeatureIds('')).toEqual([])
-  })
-})
-
-describe('tildaFeaturesFilter', () => {
-  test('matches the unique ids on the `id` property', () => {
-    expect(tildaFeaturesFilter(['way/1', 'way/2', 'way/1'])).toEqual([
-      'match',
-      ['get', 'id'],
-      ['way/1', 'way/2'],
-      true,
-      false,
-    ])
-  })
-
-  test('matches nothing without ids', () => {
-    expect(tildaFeaturesFilter([])).toBe(false)
   })
 })

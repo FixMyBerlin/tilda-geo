@@ -8,14 +8,10 @@ import {
   pseudoRouteRelationTypes,
   routeRelationTypes,
 } from '@/data/processingTypes/routeRelationTypes.const'
-import { useInspectorHighlightHover } from '../../../inspectorHighlight/useInspectorHighlight'
-import {
-  type RouteRelationHighlight,
-  routeRelationsKey,
-  routeRelationTitle,
-} from '../../../routeRelations/routeRelations'
+import { useMapFilterPatchOnMap } from '../../../mapFilter/useMapFilterPatch'
+import { routeRelationsKey, routeRelationTitle } from '../../../routeRelations/routeRelations'
 import { useRouteRelations } from '../../../routeRelations/useRouteRelations'
-import { TagsTableHighlightEntry } from '../TagsTableHighlightEntry'
+import { TagsTableFilterEntry } from '../TagsTableFilterEntry'
 import {
   tagsTableLabelCellClass,
   tagsTableLabelContentClass,
@@ -62,19 +58,20 @@ const RouteGroup = ({
 
 /**
  * Route relations (`route_relations`) the way belongs to, grouped by route type, followed by
- * pseudo relations (network classes from external data). The groups start closed. Hovering an
- * entry highlights all lines of that route or class on the visible way layers.
+ * pseudo relations (network classes from external data). The groups start closed. An entry filters
+ * the map by its route or class on every table on the map with `route_relations`: hovering
+ * previews it, a click keeps it.
  */
 export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: CompositTableRow) => {
   const { routes, pseudo } = useRouteRelations(properties[routeRelationsKey])
-  const highlightHover = useInspectorHighlightHover()
+  const patchOnMap = useMapFilterPatchOnMap()
 
   if (routes.length === 0 && pseudo.length === 0) return null
 
   const entryCount =
     routes.reduce((sum, { relations }) => sum + relations.length, 0) + pseudo.length
-  const hoverProps = (highlight: RouteRelationHighlight) =>
-    highlightHover({ type: 'routeRelations', entry: highlight })
+  // An entry of `route_relations`: a relation id, or a pseudo class as `<group>:<class>`.
+  const patch = (entry: string) => patchOnMap(routeRelationsKey, [entry])
 
   return (
     <tr className={tagsTableRowClass}>
@@ -97,9 +94,9 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
               nachzuvollziehen.
             </p>
             <p>
-              Wenn Sie mit der Maus über einen Eintrag fahren, hebt die Karte alle Wege dieser Route
-              hervor, soweit sie in den Kartendaten gerade sichtbar sind. Der Link zu OpenStreetMap
-              zeigt die Rohdaten der Relation.
+              Wenn Sie mit der Maus über einen Eintrag fahren, zeigt die Karte nur die Wege dieser
+              Route und die übrigen grau. Ein Klick behält das als Filter, bis Sie ihn wieder lösen.
+              Der Link zu OpenStreetMap zeigt die Rohdaten der Relation.
             </p>
           </ValueDisclosurePanel>
         </ValueDisclosure>
@@ -107,12 +104,12 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
           <RouteGroup key={route} label={routeRelationTypes[route].label} count={relations.length}>
             {relations.map(({ relationId, detail }) => (
               <li key={relationId}>
-                <TagsTableHighlightEntry
-                  hoverProps={hoverProps({ relationId })}
+                <TagsTableFilterEntry
+                  patch={patch(String(relationId))}
                   osmHref={getOsmUrl(`/relation/${relationId}`)}
                 >
                   {routeRelationTitle(relationId, detail)}
-                </TagsTableHighlightEntry>
+                </TagsTableFilterEntry>
               </li>
             ))}
           </RouteGroup>
@@ -120,9 +117,9 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
         {pseudo.map(({ group, value }) => (
           <RouteGroup key={group} label={pseudoRouteRelationTypes[group].label} count={1}>
             <li>
-              <TagsTableHighlightEntry hoverProps={hoverProps({ group, value })}>
+              <TagsTableFilterEntry patch={patch(`${group}:${value}`)}>
                 {value}
-              </TagsTableHighlightEntry>
+              </TagsTableFilterEntry>
             </li>
           </RouteGroup>
         ))}

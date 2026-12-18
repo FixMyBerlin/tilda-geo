@@ -159,3 +159,64 @@ describe('mapFilterExpression', () => {
     expect(selected('listMissingOrItem')).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
   })
 })
+
+describe('id lists', () => {
+  const idsKeyIndex = new Map(
+    [key({ key: 'route_relations', kind: 'ids' }), key({ key: 'id', kind: 'ids' })].map((entry) => [
+      entry.key,
+      entry,
+    ]),
+  )
+  const idFeatures: Record<string, unknown>[] = [
+    {},
+    { route_relations: 'bicycle:11,22,33;bus:44' },
+    { route_relations: 'bicycle:2788485;bus:1234567' },
+    { route_relations: 'bicycle:2788485;radnetz_berlin:Vorrangnetz' },
+    { route_relations: 'radnetz_berlin:Ergänzungsnetz' },
+    { id: 'way/1' },
+    { id: 'way/1/cycleway/left' },
+  ]
+  const idFilters: Record<string, Parameters<typeof mapFilterConditions>[1]> = {
+    firstId: { route_relations: ['11'] },
+    middleId: { route_relations: ['22'] },
+    lastId: { route_relations: ['33', '44'] },
+    partOfAnId: { route_relations: ['278848', '788485', '123456'] },
+    pseudoClass: { route_relations: ['radnetz_berlin:Vorrangnetz'] },
+    featureId: { id: ['way/1'] },
+    featureIds: { id: ['way/1', 'way/1/cycleway/left'] },
+  }
+  const selected = (param: Parameters<typeof mapFilterConditions>[1]) => {
+    const conditions = mapFilterConditions(idsKeyIndex, param)
+    const expression = mapFilterExpression(conditions)
+    const byMap = idFeatures.map((properties) =>
+      typeof expression === 'boolean'
+        ? expression
+        : featureFilter(expression, 'filter').filter(
+            { zoom: 12 },
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a feature for the test, only its properties are read
+            { type: 2, properties } as unknown as Parameters<
+              ReturnType<typeof featureFilter>['filter']
+            >[1],
+          ),
+    )
+    const byMatches = idFeatures.map((tags) => mapFilterMatches(conditions, tags))
+    expect(byMap).toEqual(byMatches)
+    return byMatches.flatMap((match, index) => (match ? [index] : []))
+  }
+
+  test('match whole entries only, the map as mapFilterMatches', () => {
+    expect(selected(idFilters.firstId)).toEqual([1])
+    expect(selected(idFilters.middleId)).toEqual([1])
+    expect(selected(idFilters.lastId)).toEqual([1])
+    expect(selected(idFilters.partOfAnId)).toEqual([])
+    expect(selected(idFilters.pseudoClass)).toEqual([3])
+    expect(selected(idFilters.featureId)).toEqual([5])
+    expect(selected(idFilters.featureIds)).toEqual([5, 6])
+  })
+
+  test('take any value but the empty one', () => {
+    expect(mapFilterConditions(idsKeyIndex, { id: ['way/1', '', 'way/1'] })).toEqual([
+      { kind: 'ids', key: 'id', values: ['way/1'] },
+    ])
+  })
+})

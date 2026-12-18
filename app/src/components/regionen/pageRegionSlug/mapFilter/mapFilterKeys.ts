@@ -4,6 +4,7 @@ import { translations } from '@/components/regionen/pageRegionSlug/SidebarInspec
 import { getTopicDocTableAttributes, isNumericTopicDocFormat } from '@/data/topicDocs/inspector'
 import type { TopicDocAttributeFormat, TopicDocNumericFormat } from '@/data/topicDocs/schema'
 import type { mapFilterKeyKindSchema } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import { routeRelationsKey } from '../routeRelations/routeRelations'
 import {
   type MapFilterRange,
   type MapFilterTable,
@@ -12,7 +13,8 @@ import {
 
 export type MapFilterKey = {
   key: string
-  kind: z.infer<typeof mapFilterKeyKindSchema>
+  /** `ids`: an id list (`route_relations`, `id`); set from the inspector, not offered to add. */
+  kind: z.infer<typeof mapFilterKeyKindSchema> | 'ids'
   label: string
   /** The documented values (`enum`, `mixed`), the items (`list`). */
   values: { value: string; label: string }[]
@@ -95,6 +97,7 @@ const kindOfAttribute = (
     if (hiddenKeyPattern.test(attribute.key)) return undefined
   }
   if (override?.kind) return override.kind
+  if (attribute.key === routeRelationsKey) return 'ids'
   if (textKeyPattern.test(attribute.key)) return 'text'
   if (attribute.type === 'sanitized_strings') return hasValues ? 'mixed' : 'text'
   if (isNumericTopicDocFormat(attribute.type)) return hasValues ? 'enum' : 'number'
@@ -129,6 +132,17 @@ const keysOfTable = (table: MapFilterTable) => {
       subKeys: [],
     })
   }
+
+  // The feature id is a column of every table, not a tag, so no topic doc lists it. The inspector
+  // filters by it.
+  byKey.set('id', {
+    key: 'id',
+    kind: 'ids',
+    label: 'Element',
+    values: [],
+    format: 'string',
+    subKeys: [],
+  })
 
   const keys: MapFilterKey[] = []
   for (const entry of byKey.values()) {

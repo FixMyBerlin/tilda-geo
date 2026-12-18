@@ -1,6 +1,5 @@
-import type { ExpressionSpecification } from 'maplibre-gl'
-import { splitSemicolonRespectingBrackets } from '../SidebarInspector/TagsTable/utils/splitSemicolonRespectingBrackets'
-import { parseOsmTypeId } from '../SidebarInspector/Tools/osmUrls/extractOsmTypeIdByConfig'
+import { parseOsmTypeId } from '../../Tools/osmUrls/extractOsmTypeIdByConfig'
+import { splitSemicolonRespectingBrackets } from './splitSemicolonRespectingBrackets'
 
 /** One OSM element with the TILDA feature ids made from it, e.g. `way/1` and `way/1/cycleway/left`. */
 export type TildaFeaturesOfOsmElement = {
@@ -12,7 +11,7 @@ export type TildaFeaturesOfOsmElement = {
 /**
  * Splits a list of TILDA feature ids as the network matching writes it, e.g.
  * `way/1;way/2/cycleway/left;way/2/cycleway/left`, into the OSM elements in their first order.
- * Entries that are no OSM id are dropped; duplicate ids stay (see `tildaFeaturesFilter`).
+ * Entries that are no OSM id are dropped.
  */
 export const parseTildaFeatureIds = (value: unknown) => {
   if (typeof value !== 'string') return []
@@ -27,14 +26,4 @@ export const parseTildaFeatureIds = (value: unknown) => {
     elements.set(key, element)
   }
   return Array.from(elements.values())
-}
-
-/**
- * Matches TILDA features by their `id` (the `promoteId` of the TILDA sources). `match` needs
- * unique, non-empty labels, so the ids are deduplicated and an empty list matches nothing.
- */
-export const tildaFeaturesFilter = (featureIds: string[]): ExpressionSpecification | boolean => {
-  const labels = Array.from(new Set(featureIds))
-  if (labels.length === 0) return false
-  return ['match', ['get', 'id'], labels, true, false]
 }

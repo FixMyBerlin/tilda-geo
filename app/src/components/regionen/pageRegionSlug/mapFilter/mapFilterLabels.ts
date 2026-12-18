@@ -32,6 +32,7 @@ export const mapFilterSelectedValues = (condition: MapFilterCondition | undefine
     case 'values':
       return [...condition.values, ...(condition.other ? [mapFilterOtherValue] : [])]
     case 'list':
+    case 'ids':
       return condition.values
     case 'range':
     case 'text':
@@ -44,15 +45,17 @@ export const mapFilterSelectedValues = (condition: MapFilterCondition | undefine
 export const mapFilterConditionSummary = (
   filterKey: MapFilterKey,
   condition: MapFilterCondition | undefined,
+  /** Texts by value that win over the ones of the key (`useRouteRelationLabels`). */
+  labels?: Map<string, string>,
 ) =>
   propertyFilterConditionSummary(
-    condition?.kind === 'values' || condition?.kind === 'list'
+    condition?.kind === 'values' || condition?.kind === 'list' || condition?.kind === 'ids'
       ? mapFilterSelectedValues(condition)
       : condition?.kind === 'text'
         ? { q: condition.q }
         : condition && { min: condition.min, max: condition.max },
     {
-      valueLabel: (value) => mapFilterValueLabel(filterKey, value),
+      valueLabel: (value) => labels?.get(value) ?? mapFilterValueLabel(filterKey, value),
       formatNumber: (value) => formatMapFilterNumber(filterKey, value),
     },
   )

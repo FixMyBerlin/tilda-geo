@@ -3,6 +3,7 @@
 // tests compare those two; this SQL has no test against them). See `mapFilter/README.md`.
 import {
   type MapFilterCondition,
+  mapFilterIdNeedles,
   mapFilterNeedle,
 } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterConditions'
 import { PROPERTY_FILTER_NUMBER_PATTERN } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
@@ -11,8 +12,14 @@ import { Prisma } from '@/prisma/generated/client'
 /** Tables have no `list` tag (`mapFilterKeys.ts`): it is a kind of the static datasets only. */
 export type MapFilterTableCondition = Exclude<MapFilterCondition, { kind: 'list' }>
 
+/** The value of a tag as text, `''` when missing. The feature id is a column of its own. */
+export const mapFilterSqlValue = (key: string) =>
+  key === 'id'
+    ? Prisma.sql`COALESCE(id::text, '')`
+    : Prisma.sql`COALESCE(btrim(tags ->> ${key}), '')`
+
 const conditionSql = (condition: MapFilterTableCondition) => {
-  const text = Prisma.sql`COALESCE(btrim(tags ->> ${condition.key}), '')`
+  const text = mapFilterSqlValue(condition.key)
   switch (condition.kind) {
     case 'values': {
       const listed = Prisma.sql`${text} = ANY(${condition.values}::text[])`
@@ -21,6 +28,10 @@ const conditionSql = (condition: MapFilterTableCondition) => {
     }
     case 'text':
       return Prisma.sql`position(${mapFilterNeedle(condition.q)} in lower(${text})) > 0`
+    case 'ids': {
+      const needles = condition.values.flatMap(mapFilterIdNeedles)
+      return Prisma.sql`EXISTS (SELECT 1 FROM unnest(${needles}::text[]) AS needle WHERE position(needle in ';' || ${text} || ';') > 0)`
+    }
     case 'range': {
       // NULL for a value that is no number, so the comparison is not true.
       const number = Prisma.sql`(CASE WHEN ${text} ~ ${PROPERTY_FILTER_NUMBER_PATTERN.source} THEN ${text}::numeric END)`

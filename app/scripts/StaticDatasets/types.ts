@@ -77,7 +77,7 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
     | ({
         enabled: true
         editors?: MapDataSourceInspectorEditor[]
-        /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, map highlight on hover */
+        /** @desc `keys` = properties with TILDA feature ids separated by `;` (e.g. `tilda_ids` of the network matching): OSM links, and entries that filter the map by the feature */
         relatedTildaFeatures?: { keys: string[] }
       } & (
         | {

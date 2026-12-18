@@ -20,6 +20,7 @@ const kindHint = {
   list: 'Werte',
   number: 'Zahl',
   text: 'Text',
+  ids: 'Liste',
 } satisfies Record<MapFilterKey['kind'], string>
 
 const rowClassName =
