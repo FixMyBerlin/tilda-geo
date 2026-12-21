@@ -1,3 +1,7 @@
+# Bun binary for the stages below
+# The Bun tag must match `.bun-version`; `.github/scripts/verify-bun-version.ts` checks it in CI.
+FROM oven/bun:1.5.0-debian AS bun
+
 # osm2pgsql built with LuaJIT instead of Lua 5.3: the topic Lua (most of the nightly run) is about
 # twice as fast. Debian only ships a Lua 5.3 build. Bump the tag together with the backports
 # package below. Benchmark and data check: processing/profiling/README.md
@@ -14,7 +18,7 @@ FROM debian:trixie AS testing
 WORKDIR /processing
 
 # Install Lua and "luarocks" (Lua package manager) – https://luarocks.org/
-# curl: LuaLS download in typecheck-lua-in-container.ts; bun installer below.
+# curl: LuaLS download in typecheck-lua-in-container.ts.
 RUN apt update && apt install -y lua5.3 liblua5.3-dev luarocks curl
 
 # `busted` is our testing framework https://lunarmodules.github.io/busted/
@@ -29,8 +33,8 @@ RUN luarocks install busted && \
     luarocks install ftcsv
 
 # bun: Lua typecheck runner (`typecheck-lua-in-container.ts`); inherited by `processing`.
-RUN curl -fsSL https://bun.sh/install | bash
-ENV PATH=/root/.bun/bin:$PATH
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
 ENTRYPOINT [ "busted" ]
 CMD ["--pattern=%.test%.lua$", "/processing/topics/"]

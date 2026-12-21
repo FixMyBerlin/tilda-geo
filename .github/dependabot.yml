@@ -150,6 +150,8 @@ updates:
         patterns:
           - '*'
 
+  # Bumps the `oven/bun` tags in `app.Dockerfile` and `processing.Dockerfile`. CI (`verify-bun-version.ts`) stays red
+  # until `.bun-version` and `engines.bun` name the same version, so local dev and CI move along deliberately.
   - package-ecosystem: docker
     directories:
       - /

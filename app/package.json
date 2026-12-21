@@ -19,6 +19,7 @@
     "predev:6topic-docs": "bun run topic-docs-build",
     "predev:7package-updates": "bun scripts/predev/checkPackageUpdates.ts",
     "predev:8base-style": "bun scripts/predev/checkBaseStyle.ts",
+    "predev:9bun-version": "bun scripts/predev/checkBunVersion.ts",
     "setup-worktree": "bun scripts/setup-worktree.ts",
     "db-pull": "bun --env-file=../.env --env-file=../.env.local scripts/db-pull/run.ts",
     "db-pull:pull": "bun --env-file=../.env --env-file=../.env.local scripts/db-pull/pull.ts",
@@ -240,7 +241,7 @@
     "not kaios > 0"
   ],
   "engines": {
-    "bun": ">=1.3.9",
+    "bun": ">=1.5.0",
     "node": ">=26.0.0"
   },
   "patchedDependencies": {
