@@ -16,6 +16,7 @@ import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCu
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'
 import { useHasPermissions } from '@/components/shared/hooks/useHasPermissions'
 import { getTilesUrl } from '@/components/shared/utils/getTilesUrl'
+import { mltTileUrl } from '@/components/shared/utils/mltTileUrl'
 import { regionQaConfigsQueryOptions } from '@/server/regions/regionQueryOptions'
 import { getLayerHighlightId } from '../utils/layerHighlight'
 import { LayerHighlight } from './LayerHighlight'
@@ -96,7 +97,7 @@ export const SourcesQa = () => {
   if (!active) return null
   const { activeQaConfig, vectorSourceName } = active
 
-  const dataUrl = getTilesUrl(vectorSourceName)
+  const dataUrl = mltTileUrl(getTilesUrl(vectorSourceName))
 
   // Key by vector tileset so Source + layers remount together when switching QA configs.
   // Otherwise MapLibre can apply new source-layer ids while the vector source URL is still
@@ -109,6 +110,7 @@ export const SourcesQa = () => {
       key={`${qaVectorSetKey}--source`}
       type="vector"
       url={dataUrl}
+      encoding="mlt"
       // NOTE: We will likely have to make the promoteId part of the config
       promoteId={'id'}
       attribution={activeQaConfig.mapAttribution || ''}

@@ -7,12 +7,11 @@ import {
 } from '@/components/regionen/pageRegionSlug/hooks/mapState/useMapDebugState'
 import { useBackgroundParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useBackgroundParam'
 import { useCategoriesConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/useCategoriesConfig'
-import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
+import { getMapDataSourceTileProps } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTileProps'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
 import { useMapFilterLayerFilters } from '@/components/regionen/pageRegionSlug/mapFilter/useMapFilterLayerFilters'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { createSourceKeyTilda } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsTilda'
-import { getCachelessTilesUrl } from '@/components/shared/utils/getCachelessTilesUrl'
 import { mapLayerOrderQueryOptions } from '@/server/map-layer-order/mapLayerOrderQueryOptions'
 import { LayersInspectorHighlight } from '../../inspectorHighlight/LayersInspectorHighlight'
 import { LayersWithHighlights } from './LayersWithHighlights'
@@ -50,17 +49,12 @@ export const SourcesTilda = () => {
                 subcategoryConfig.id,
               )
 
-              const tileUrl = getCachelessTilesUrl({
-                url: getMapDataSourceTilesUrl(sourceData),
-                cacheless: useDebugCachelessTiles,
-              })
-
               return (
                 <Source
                   id={sourceKey}
                   key={sourceKey}
                   type="vector"
-                  tiles={[tileUrl]}
+                  {...getMapDataSourceTileProps(sourceData, { cacheless: useDebugCachelessTiles })}
                   promoteId={sourceData.promoteId}
                   maxzoom={sourceData.maxzoom}
                   minzoom={sourceData.minzoom}

@@ -6,6 +6,7 @@ import type {
   UnionTiles,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import { getTilesUrl } from '@/components/shared/utils/getTilesUrl'
+import { mltAcceptHeader } from '@/components/shared/utils/mltTileUrl'
 
 function lng2X(lng: number, z: number) {
   return Math.floor(((lng + 180) / 360) * 2 ** z)
@@ -56,7 +57,11 @@ export async function warmCache(
             const tileUrl = new URL(
               `${getTilesUrl()}/${generalizationFunctionIdentifier(tableId)}/${z}/${x}/${y}`,
             )
-            return fetch(tileUrl.toString(), { method: 'HEAD' })
+            return fetch(tileUrl.toString(), {
+              method: 'HEAD',
+              // The format the app asks for; nginx caches MLT and MVT separately.
+              headers: { Accept: mltAcceptHeader },
+            })
           }),
         )
       }

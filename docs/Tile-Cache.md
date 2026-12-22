@@ -19,11 +19,21 @@ Martin's `Vary` header lists `Accept-Encoding` and `Origin`. If Nginx followed i
 
 To check it, request a tile twice with a different `Origin`. The second response must have `X-Cache-Status: HIT`.
 
+## Tile format: MLT and MVT
+
+Martin converts our tiles to [MapLibre Tiles (MLT)](https://maplibre.org/martin/postprocessing/mlt/) for clients that send `Accept: application/vnd.maplibre-tile`. Everyone else (QGIS, tile URLs from the download dialog, older maps) gets MVT.
+
+- **App:** a `<Source>` with `encoding="mlt"` makes MapLibre send the header. Take the props from `getMapDataSourceTileProps`. External tiles (Mapbox, Mapillary, …) stay MVT.
+- **`?encoding=mlt`** in the app's tile URLs does not select the format. It keeps MLT and MVT apart in the browser cache.
+- **Gzip:** Martin's guide advises against gzip on top of MLT. Our tiles are mostly tag text, so for us it pays off. Measured on 22 `bikelanes` and `roads` tiles (zoom 8–12, December 2026), compared to MVT with gzip: MLT without gzip −15 %, with gzip −45 % (`profile: min-size`) or −37 % (default profile).
+- **CPU:** Martin sends MLT uncompressed, so Nginx compresses it on every request (about 17 ms for a 315 KB tile), also on a cache hit. MVT is cached as gzip.
+- **Decoding** MLT takes the browser several times as long as MVT, although the format itself is fast: MapLibre GL JS turns the columns of a tile back into one object per feature. Measured in Chrome on 12 of our tiles (December 2026): MVT 170 ms, MLT 890 ms, of which only 40 ms are the format. A map view of `roads` at zoom 10 loads 780 KB less, but appears about 300 ms later, so MLT is faster below roughly 20 Mbit/s and slower above. Upstream work: [maplibre-gl-js#8985](https://github.com/maplibre/maplibre-gl-js/issues/8985), [maplibre-tile-spec#2010](https://github.com/maplibre/maplibre-tile-spec/issues/2010).
+
 ## Cache Warming
 
 In [`processing/steps/cache.ts`](/processing/steps/cache.ts), we remove the tile cache once fresh data has been processed. Since the tile server produces tiles on-the-fly from a PostgreSQL database, this could lead to high load on first access.
 
-To avoid this, the script executes [`warmCache.ts`](/app/src/server/api/private/warmCache.ts), which pre-generates the most frequently used tiles — particularly those at low zoom levels that are more computationally expensive.
+To avoid this, the script executes [`warmCache.ts`](/app/src/server/api/private/warmCache.ts), which pre-generates the most frequently used tiles — particularly those at low zoom levels that are more computationally expensive. It warms MLT, the format of the app.
 
 The `cacheWarming` config on `prisma."Region"` (editable via `/admin/regions`) defines which layers and geographic bounds to pre-warm.
 
@@ -34,7 +44,7 @@ Before a processing run clears the cache, [`tileCacheStats.ts`](/processing/step
 - a line `Tile cache before clearing` in the processing log
 - `public.meta.tile_cache`, shown at `/admin/processing/<run>` and returned by the MCP tool `processing_runs_get`
 
-It counts tiles that were requested at least once, by a user or by the cache warming. It does not know how often. The bytes are the size on disk. Warmed zooms are always complete, so look at the zooms above them to see what users open.
+It counts tiles that were requested at least once, by a user or by the cache warming. It does not know how often. The bytes are the size on disk, where MVT is compressed and MLT is not. Warmed zooms are always complete, so look at the zooms above them to see what users open.
 
 ## Changes between processing runs
 

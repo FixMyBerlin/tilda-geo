@@ -8,7 +8,7 @@ import {
   isTildaStyleLayer,
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/buildTildaLayerProps'
 import { layerVisibility } from '@/components/regionen/pageRegionSlug/Map/utils/layerVisibility'
-import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
+import { getMapDataSourceTileProps } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTileProps'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
 import { tagTextExpression } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterConditions'
 import {
@@ -86,7 +86,7 @@ export const SourcesLayersCalculator = ({
             key={sourceKey}
             id={sourceKey}
             type="vector"
-            tiles={[getMapDataSourceTilesUrl(sourceData)]}
+            {...getMapDataSourceTileProps(sourceData, { cacheless: false })}
             promoteId={sourceData.promoteId}
             maxzoom={sourceData.maxzoom}
             minzoom={sourceData.minzoom}

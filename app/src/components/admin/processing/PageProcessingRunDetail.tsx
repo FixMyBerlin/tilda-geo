@@ -191,7 +191,7 @@ export function PageProcessingRunDetail() {
         <AdminFormSection
           id="tileCache"
           title={sectionLabels.tileCache}
-          description="Kacheln, die seit dem vorigen Lauf mindestens einmal abgerufen wurden – von Nutzer:innen oder beim Vorwärmen. Erfasst, bevor dieser Lauf den Cache geleert hat."
+          description="Kacheln, die seit dem vorigen Lauf mindestens einmal abgerufen wurden – von Nutzer:innen oder beim Vorwärmen. Erfasst, bevor dieser Lauf den Cache geleert hat. Die Größe gilt für den Cache: MVT liegt dort komprimiert, MLT nicht."
         >
           <ProcessingTileCacheStats stats={run.tile_cache ?? null} />
         </AdminFormSection>
