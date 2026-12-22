@@ -88,6 +88,11 @@ describe('mapFilterStaticDatasets', () => {
     })
   })
 
+  test('an id list has no values to offer', () => {
+    const filterable = one({ mapFilter: { keys: [{ key: 'objectids', kind: 'ids' }] } })
+    expect(filterable?.keys[0]).toMatchObject({ kind: 'ids', values: [] })
+  })
+
   test('the translations of the dataset label keys and values; disableTranslations turns them off', () => {
     const translations = {
       'infravelo-abstellanlagen--Bezirk--key': 'Berliner Bezirk',

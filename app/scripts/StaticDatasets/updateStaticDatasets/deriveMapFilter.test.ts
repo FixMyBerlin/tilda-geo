@@ -128,6 +128,12 @@ describe('deriveMapFilter()', () => {
     ])
   })
 
+  test('an id list stores no values', () => {
+    const ids = { key: 'objectids', kind: 'ids' } as const
+    const data = features('objectids', ['1;557'])
+    expect(deriveMapFilter(data, { keys: [ids] })).toEqual({ keys: [ids] })
+  })
+
   test('a property no feature has, a number without numbers and a key twice throw', () => {
     expect(() => deriveMapFilter(features('a', ['x']), { keys: ['typo'] })).toThrow('"typo"')
     expect(() =>

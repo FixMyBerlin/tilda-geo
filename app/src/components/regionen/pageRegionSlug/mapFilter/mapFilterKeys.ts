@@ -13,8 +13,7 @@ import {
 
 export type MapFilterKey = {
   key: string
-  /** `ids`: an id list (`route_relations`, `id`); set from the inspector, not offered to add. */
-  kind: z.infer<typeof mapFilterKeyKindSchema> | 'ids'
+  kind: z.infer<typeof mapFilterKeyKindSchema>
   label: string
   /** The documented values (`enum`, `mixed`), the items (`list`). */
   values: { value: string; label: string }[]

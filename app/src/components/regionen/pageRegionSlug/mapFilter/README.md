@@ -55,7 +55,7 @@ It filters the data set of its feature only. A route or a linked OSM element fil
 
 ## Id lists
 
-Some tags hold ids, often several in one value (kind `ids`): `route_relations` and the feature `id`. Only the inspector sets them: the menu does not offer them, and their chip only takes ids out.
+Some tags hold ids, often several in one value (kind `ids`): `route_relations`, the feature `id` and properties a static dataset declares as such. Only the inspector sets them: the menu does not offer them, and their chip only takes ids out.
 
 An id matches between two of `;`, `,` and `:`, so `278848` does not match `2788485`, and `radnetz_berlin:Vorrangnetz` matches as a whole (`mapFilterIdNeedles`). The chip shows the name of a route (`useRouteRelationLabels`), any other id as it is.
 

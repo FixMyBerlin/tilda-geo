@@ -29,6 +29,7 @@ const partsOfKind = (entry: StoredKey, valueLabel: (value: string) => string) =>
         format: 'string' as const,
       }
     case 'text':
+    case 'ids':
       return { values: [], format: 'string' as const }
     case 'number':
       return { values: [], range: entry.range, format: 'number' as const }

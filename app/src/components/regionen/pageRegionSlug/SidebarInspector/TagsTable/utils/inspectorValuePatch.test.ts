@@ -19,6 +19,7 @@ const dataset = {
     key('routes', 'list', ['Spree', 'Havel']),
     key('width', 'number'),
     key('name', 'text'),
+    key('objectids', 'ids'),
   ],
 }
 
@@ -32,6 +33,12 @@ describe('inspectorValuePatch', () => {
   test('each item of a list filters on its own', () => {
     expect(inspectorValuePatch(dataset, { routes: 'Spree; Havel' }, 'routes', 'Havel')).toEqual({
       bikelanes: { routes: ['Havel'] },
+    })
+  })
+
+  test('each entry of an id list filters on its own', () => {
+    expect(inspectorValuePatch(dataset, { objectids: '1;557' }, 'objectids', '557')).toEqual({
+      bikelanes: { objectids: ['557'] },
     })
   })
 

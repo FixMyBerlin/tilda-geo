@@ -162,10 +162,7 @@ describe('mapFilterExpression', () => {
 
 describe('id lists', () => {
   const idsKeyIndex = new Map(
-    [key({ key: 'route_relations', kind: 'ids' }), key({ key: 'id', kind: 'ids' })].map((entry) => [
-      entry.key,
-      entry,
-    ]),
+    ['route_relations', 'id', 'objectids'].map((name) => [name, key({ key: name, kind: 'ids' })]),
   )
   const idFeatures: Record<string, unknown>[] = [
     {},
@@ -175,6 +172,8 @@ describe('id lists', () => {
     { route_relations: 'radnetz_berlin:Ergänzungsnetz' },
     { id: 'way/1' },
     { id: 'way/1/cycleway/left' },
+    { objectids: '1,557' },
+    { objectids: '557' },
   ]
   const idFilters: Record<string, Parameters<typeof mapFilterConditions>[1]> = {
     firstId: { route_relations: ['11'] },
@@ -184,6 +183,8 @@ describe('id lists', () => {
     pseudoClass: { route_relations: ['radnetz_berlin:Vorrangnetz'] },
     featureId: { id: ['way/1'] },
     featureIds: { id: ['way/1', 'way/1/cycleway/left'] },
+    commaId: { objectids: ['557'] },
+    partOfACommaId: { objectids: ['55', '5571', '1557'] },
   }
   const selected = (param: Parameters<typeof mapFilterConditions>[1]) => {
     const conditions = mapFilterConditions(idsKeyIndex, param)
@@ -212,6 +213,8 @@ describe('id lists', () => {
     expect(selected(idFilters.pseudoClass)).toEqual([3])
     expect(selected(idFilters.featureId)).toEqual([5])
     expect(selected(idFilters.featureIds)).toEqual([5, 6])
+    expect(selected(idFilters.commaId)).toEqual([7, 8])
+    expect(selected(idFilters.partOfACommaId)).toEqual([])
   })
 
   test('take any value but the empty one', () => {
