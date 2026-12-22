@@ -8,8 +8,11 @@ import {
   type PhotoTypeFilter,
   yearsAgoMs,
 } from '@osm-editor-kit/street-imagery'
+import {
+  DEFAULT_MAX_AGE_YEARS,
+  type StreetImageryStyleId,
+} from '@osm-editor-kit/street-imagery/url-param'
 import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl'
-import { streetImageryDefaultMaxAgeYears, type StreetImageryStyleId } from './streetImageryParam'
 
 type StreetImageryStyle = {
   name: string
@@ -55,7 +58,7 @@ export const getStreetImageryStyle = (
   // The colours run from the start of the date filter to today, so they fit any filter.
   const cutoff = date.from
     ? parseIsoDateStartMs(date.from)
-    : yearsAgoMs(streetImageryDefaultMaxAgeYears, LOADED_AT)
+    : yearsAgoMs(DEFAULT_MAX_AGE_YEARS, LOADED_AT)
   return {
     name: streetImageryStyleNames.age,
     legend: [

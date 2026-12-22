@@ -16,8 +16,8 @@
         "@json2csv/plainjs": "7.0.7",
         "@modelcontextprotocol/sdk": "1.32.2",
         "@osm-editor-kit/react-map-gl-draw": "1.0.0",
-        "@osm-editor-kit/street-imagery": "1.0.0",
-        "@osm-editor-kit/street-imagery-react": "1.5.0",
+        "@osm-editor-kit/street-imagery": "1.1.0",
+        "@osm-editor-kit/street-imagery-react": "1.6.0",
         "@osm-traffic-signs/converter": "0.6.0",
         "@prisma/adapter-pg": "7.8.0",
         "@prisma/client": "7.8.0",
@@ -485,9 +485,9 @@
 
     "@osm-editor-kit/react-map-gl-draw": ["@osm-editor-kit/react-map-gl-draw@1.0.0", "", { "dependencies": { "@tanstack/react-hotkeys": "^0.12.1", "@types/geojson": "^7946.0.16", "zustand": "^5.0.0" }, "peerDependencies": { "maplibre-gl": ">=4", "react": ">=19.2", "react-map-gl": ">=8" } }, "sha512-ho7N1M4jlY43JIJxWzCIEleL4ohlRftk4hFZu+NFgTQRQ/MHVzpXmxgKp2IwmjR57qOHr4CN7a4jttG8cEG8Nw=="],
 
-    "@osm-editor-kit/street-imagery": ["@osm-editor-kit/street-imagery@1.0.0", "", { "dependencies": { "@mapbox/vector-tile": "^3.0.0", "@types/geojson": "^7946.0.16", "date-fns": "^4.4.0", "pbf": "^5.1.0" }, "peerDependencies": { "maplibre-gl": "^6" }, "optionalPeers": ["maplibre-gl"] }, "sha512-809xPDBFvU/kOH4xc5gSjaxzF/pTNCehjYltrBP1/C5PIR0IcE/rXXMXQEhS2038lZFeMwMGK30cDxFrMoGAAw=="],
+    "@osm-editor-kit/street-imagery": ["@osm-editor-kit/street-imagery@1.1.0", "", { "dependencies": { "@mapbox/vector-tile": "^3.0.0", "@types/geojson": "^7946.0.16", "date-fns": "^4.4.0", "pbf": "^5.1.0" }, "peerDependencies": { "maplibre-gl": "^6", "zod": "^3 || ^4" }, "optionalPeers": ["maplibre-gl", "zod"] }, "sha512-c7h8yDOcAb/QzpMehEnxWY4vmu9osB01DARi4uhMt87WqyOuB6Y+sBmgdZ/kFhxPWO4QghaH22mgLsRqGFj1gw=="],
 
-    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.5.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.0.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-GWmxHBL4jL6AH23jzWlcjDI12P0qb0bXqufThDzeC7LHjzTz+XF/vZooq1LR3ubgCeporBp1MK2BbRDfYZC6zw=="],
+    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.6.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.1.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-ScaNPNYO46xQgNWgYlyGtONQVjmVyD/epknot8Fbh1Sz+3mlglUd0mIP5pM/lur7BpyBUnRpRLbARjdLWJuz/A=="],
 
     "@osm-traffic-signs/converter": ["@osm-traffic-signs/converter@0.6.0", "", { "dependencies": { "opening_hours": "^3.12.0" } }, "sha512-KjMOEv3qsnC5lzMK1CS9sdA3xTjEnabVshWxgAan0envgyvpVYeZIIvhv6aUNUT9mlg/LLdZs7aEKcnXG5Lgmw=="],
 

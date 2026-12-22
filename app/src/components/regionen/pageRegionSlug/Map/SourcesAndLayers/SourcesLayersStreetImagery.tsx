@@ -3,13 +3,13 @@ import {
   LocationPickOnMap,
   StreetLevelImagerySourcesAndLayers,
   useMapViewportBbox,
+  useShownStreetImageryPhoto,
   useViewerBearing,
   useViewerHfov,
   useViewerLngLat,
 } from '@osm-editor-kit/street-imagery-react'
 import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useMapParam'
 import { getStreetImageryStyle } from '../../streetImagery/streetImageryStyles'
-import { useShownStreetImageryPhoto } from '../../streetImagery/useShownStreetImageryPhoto'
 import { useStreetImageryParam } from '../../streetImagery/useStreetImageryParam'
 
 /**
@@ -20,7 +20,12 @@ export const SourcesLayersStreetImagery = () => {
   const { providers, style, date, photoType, photo: selected } = useStreetImageryParam()
   const { mapParam } = useMapParam()
   const bbox = useMapViewportBbox('mainMap')
-  const { photo } = useShownStreetImageryPhoto()
+  const { photo } = useShownStreetImageryPhoto({
+    mapId: 'mainMap',
+    zoom: mapParam.zoom,
+    providers,
+    photo: selected,
+  })
   const bearing = useViewerBearing()
   const hfov = useViewerHfov()
   const lngLat = useViewerLngLat()
