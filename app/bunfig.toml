@@ -23,6 +23,13 @@ minimumReleaseAgeExcludes = [
 linker = "isolated"
 globalStore = true
 
+# `bun = true` makes every `bun run <script>` use Bun wherever a tool asks for `node`. Prisma, Playwright, Vite and
+# Knip ask for it in their first line (`#!/usr/bin/env node`), so without this setting they need a local Node.
+# `bunx` ignores the setting and needs the flag instead, as in `bunx --bun prisma`.
+# @see https://bun.com/docs/runtime/bunfig
+[run]
+bun = true
+
 # Unit tests (`bun run test`, `bun run test-run`). The module `vitest` that tests import is built into Bun, its types
 # come from `bun-types/vitest` (`tsconfig.json`). DOM tests start with `/** @vitest-environment jsdom */`.
 # Always run with `--isolate`, as the scripts do. Without it, all test files share their module mocks and DOM globals,

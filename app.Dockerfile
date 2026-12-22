@@ -49,4 +49,4 @@ ENV TZ=Europe/Berlin
 EXPOSE 4000
 
 # Production: run migrations then Nitro server (Bun). Runtime DATABASE_* from compose.
-CMD ["/bin/sh", "-c", "bunx prisma migrate deploy && exec bun run .output/server/index.mjs"]
+CMD ["/bin/sh", "-c", "bunx --bun prisma migrate deploy && exec bun run .output/server/index.mjs"]

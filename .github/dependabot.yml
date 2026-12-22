@@ -64,7 +64,6 @@ updates:
           - '@types/*'
           - 'typescript'
           - '@typescript/typescript-*'
-          - 'dotenv'
           - 'favicons'
         update-types:
           - minor

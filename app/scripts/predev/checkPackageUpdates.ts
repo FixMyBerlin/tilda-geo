@@ -13,11 +13,14 @@ export async function checkPackageUpdates() {
       return
     }
 
-    const proc = Bun.spawn(['bunx', 'taze', 'major', '--includeLocked', '--maturity-period', '5'], {
-      cwd: process.cwd(),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
+    const proc = Bun.spawn(
+      ['bunx', '--bun', 'taze', 'major', '--includeLocked', '--maturity-period', '5'],
+      {
+        cwd: process.cwd(),
+        stdout: 'pipe',
+        stderr: 'pipe',
+      },
+    )
     const [stdout, stderr] = await Promise.all([
       new Response(proc.stdout).text(),
       new Response(proc.stderr).text(),
