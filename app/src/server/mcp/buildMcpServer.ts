@@ -518,7 +518,8 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
     {
       description:
         `Get one processing run on ${envLabel} with parsed topic timings (lua/sql/diff ms), skip reasons, ` +
-        'orphaned topic ids, and afterthoughts. Omit id for the latest run. Optional topic filters to one topic id.',
+        'orphaned topic ids, afterthoughts, and tileCache (what the tile cache held before the run cleared it: ' +
+        'tiles and bytes by format, zoom, source and district). Omit id for the latest run. Optional topic filters to one topic id.',
       inputSchema: {
         id: z.coerce.number().int().positive().optional(),
         topic: z.string().min(1).optional(),

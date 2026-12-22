@@ -15,7 +15,9 @@ export async function getProcessingRun(id?: number) {
             qa_update_started_at,
             qa_update_completed_at,
             COALESCE(topics, '{}'::jsonb) AS topics,
-            COALESCE(afterthoughts, '{}'::jsonb) AS afterthoughts
+            COALESCE(afterthoughts, '{}'::jsonb) AS afterthoughts,
+            -- Via to_jsonb: the column is missing until the first processing run adds it
+            to_jsonb(meta) -> 'tile_cache' AS tile_cache
           FROM public.meta
           ORDER BY id DESC
           LIMIT 1
@@ -31,7 +33,9 @@ export async function getProcessingRun(id?: number) {
             qa_update_started_at,
             qa_update_completed_at,
             COALESCE(topics, '{}'::jsonb) AS topics,
-            COALESCE(afterthoughts, '{}'::jsonb) AS afterthoughts
+            COALESCE(afterthoughts, '{}'::jsonb) AS afterthoughts,
+            -- Via to_jsonb: the column is missing until the first processing run adds it
+            to_jsonb(meta) -> 'tile_cache' AS tile_cache
           FROM public.meta
           WHERE id = ${id}
           LIMIT 1

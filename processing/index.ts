@@ -61,8 +61,8 @@ async function main() {
     triggerPrivateApi('post-processing-hook')
     triggerPrivateApi('post-processing-qa-update')
 
-    // Delete cache and (frontend) trigger cache warming
-    await updateCache()
+    // Record cache stats, delete cache and (frontend) trigger cache warming
+    await updateCache(processingId)
 
     logTileInfo()
     await runAfterthoughts(processingId, fileChanged, ranTopics)

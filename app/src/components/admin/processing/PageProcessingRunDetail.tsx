@@ -26,6 +26,7 @@ import {
 import { isAfterthoughtSkipped } from '@/server/processing/schemas'
 import { ProcessingOrphanedTopicsTable } from './ProcessingOrphanedTopicsTable'
 import { ProcessingStatusPill } from './ProcessingStatusPill'
+import { ProcessingTileCacheStats } from './ProcessingTileCacheStats'
 import {
   formatParsedTopicDurations,
   TopicTimingMicroBar,
@@ -40,6 +41,7 @@ const sectionLabels = {
   topics: 'Topics',
   orphaned: 'Veraltete Topics',
   afterthoughts: 'Nachgelagerte Schritte',
+  tileCache: 'Kachel-Cache',
   technical: 'Technische Details',
 } satisfies Record<string, string>
 
@@ -184,6 +186,14 @@ export function PageProcessingRunDetail() {
               )
             })}
           </AdminTable>
+        </AdminFormSection>
+
+        <AdminFormSection
+          id="tileCache"
+          title={sectionLabels.tileCache}
+          description="Kacheln, die seit dem vorigen Lauf mindestens einmal abgerufen wurden – von Nutzer:innen oder beim Vorwärmen. Erfasst, bevor dieser Lauf den Cache geleert hat."
+        >
+          <ProcessingTileCacheStats stats={run.tile_cache ?? null} />
         </AdminFormSection>
 
         <AdminTechnicalDetails

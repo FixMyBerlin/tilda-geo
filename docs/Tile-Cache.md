@@ -27,6 +27,15 @@ To avoid this, the script executes [`warmCache.ts`](/app/src/server/api/private/
 
 The `cacheWarming` config on `prisma."Region"` (editable via `/admin/regions`) defines which layers and geographic bounds to pre-warm.
 
+## What is in the cache
+
+Before a processing run clears the cache, [`tileCacheStats.ts`](/processing/steps/tileCacheStats.ts) summarizes it: tiles and bytes by format, zoom, source and district. The summary is
+
+- a line `Tile cache before clearing` in the processing log
+- `public.meta.tile_cache`, shown at `/admin/processing/<run>` and returned by the MCP tool `processing_runs_get`
+
+It counts tiles that were requested at least once, by a user or by the cache warming. It does not know how often. The bytes are the size on disk. Warmed zooms are always complete, so look at the zooms above them to see what users open.
+
 ## Changes between processing runs
 
 Nothing clears the cache when an app deploy changes the generalization functions or when a public table is changed by hand. Until the next run, users may see old tiles. If that matters, run the processing or empty `cache_proxy/` on the server.
