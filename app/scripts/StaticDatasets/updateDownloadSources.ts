@@ -8,13 +8,12 @@ import { fetchAndStoreGeopackage } from './downloadSources/fetchAndStoreGeopacka
 import {
   getDataFilename,
   getDatasetFolders,
-  getIgnorePatterns,
   logStartMessage,
   parseSharedArgs,
-  shouldProcessFolder,
 } from './downloadSources/shared'
 import { transformGeopackageToGeojson } from './downloadSources/transformGeopackageToGeojson'
 import type { DownloadConfig } from './downloadSources/types'
+import { ignoreFolder } from './updateStaticDatasets/ignoreFolder'
 import { checkFilesizeAndGzip } from './updateWfsSources/checkFilesizeAndGzip'
 import { import_ } from './utils/import_'
 import { green, inverse, red } from './utils/log'
@@ -32,7 +31,6 @@ logStartMessage('WFS download update', {
   keepTemporaryFiles,
 })
 
-const ignorePatterns = getIgnorePatterns()
 const datasetFileFolderData = getDatasetFolders(folderFilterTerm)
 const downloadedGeojsonPaths: string[] = []
 
@@ -49,7 +47,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
   const dataFilename = getDataFilename(downloadConfig.layer)
 
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
-  if (!shouldProcessFolder(regionAndDatasetFolder, ignorePatterns)) {
+  if (ignoreFolder(regionAndDatasetFolder)) {
     // console.log(`Ignoring folder "${regionAndDatasetFolder}"`)
     continue
   } else {

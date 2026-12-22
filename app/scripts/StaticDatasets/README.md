@@ -103,8 +103,7 @@ Use `--keep-tmp` to keep the files for debugging.
 
 ### Skipping files
 
-- All folders prefixed with `_` are skipped
-- All files or folders specified in `app/scripts/StaticDatasets/geojson/.updateignore` are skipped
+- Region and dataset folders whose name starts with `_` are skipped
 
 ### Using compressed `.geojson.gz` Files
 

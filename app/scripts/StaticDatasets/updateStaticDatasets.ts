@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { select } from '@clack/prompts'
-import { parse } from 'parse-gitignore'
 import slugify from 'slugify'
 import {
   documentedKeysMigrationGuide,
@@ -101,11 +100,6 @@ inverse('Starting update with settings', [
   },
 ])
 
-const updateIgnorePath = path.join(geoJsonFolder, '.updateignore')
-const ignorePatterns = fs.existsSync(updateIgnorePath)
-  ? parse(fs.readFileSync(updateIgnorePath)).patterns
-  : []
-
 if (!fs.existsSync(geoJsonFolder)) {
   red(`folder "${geoJsonFolder}" does not exists. Please run "bun run static-datasets-link"?`)
   process.exit(1)
@@ -139,7 +133,7 @@ let rejectedDocumentedKeys = false
 for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFolderData) {
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
 
-  if (ignoreFolder(regionAndDatasetFolder, ignorePatterns)) {
+  if (ignoreFolder(regionAndDatasetFolder)) {
     yellow(`Ignoring folder "${regionAndDatasetFolder}"`)
     continue
   } else {
