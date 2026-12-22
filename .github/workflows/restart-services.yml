@@ -52,6 +52,7 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           password: ${{ secrets.SSH_PASSWORD }}
           envs: ECR_PASSWORD,ECR_REGISTRY
+          command_timeout: 20m
           script: |
             set -e
             echo "$ECR_PASSWORD" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
@@ -59,4 +60,14 @@ jobs:
             echo "Restarting containers: tiles, db, traefik and proxy"
             docker compose pull tiles db
             docker compose -f docker-compose.network.yml pull
-            docker compose -f docker-compose.yml -f docker-compose.network.yml up tiles db traefik proxy -d
+            compose="docker compose -f docker-compose.yml -f docker-compose.network.yml"
+            # `up` keeps a container when only the content of its config file changed, so recreate it then.
+            config_hash=$(cat configs/martin.yaml configs/nginx.conf | sha256sum)
+            recreate=""
+            if [ "$config_hash" != "$(cat .tiles_config_hash 2>/dev/null)" ]; then recreate="--force-recreate"; fi
+            $compose up db traefik -d --wait --wait-timeout 300
+            # Martin takes minutes to find its tables. Until then `proxy` keeps serving the cached tiles.
+            $compose up tiles -d --no-deps $recreate --wait --wait-timeout 480
+            # Always recreate `proxy`: nginx looks up the address of `tiles` only at its start. The cache is on disk.
+            $compose up proxy -d --no-deps --force-recreate
+            echo "$config_hash" > .tiles_config_hash
