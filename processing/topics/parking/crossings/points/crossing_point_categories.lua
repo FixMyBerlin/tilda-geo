@@ -30,7 +30,10 @@ local crossing_point_categories = {
     side_key = nil,
     buffer_radius = function(tags) return 2 end,
     conditions = function(tags)
-      return tags['crossing'] == 'marked'
+      -- `crossing=*` is deprecated (Proposal:Highway_crossing_cleanup, 2026), `crossing:markings=*` replaces `crossing=marked`
+      local deprecated_marked = tags['crossing'] == 'marked'
+      local has_markings = tags['crossing:markings'] and tags['crossing:markings'] ~= 'no'
+      return deprecated_marked or has_markings
     end,
     tags = function(tags) return {} end,
     tags_cc = {},

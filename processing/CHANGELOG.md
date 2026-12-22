@@ -4,6 +4,12 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `parkings_cutouts`, `parkings`: marked crossings are read from `crossing:markings`
+
+- A crossing with `crossing:markings=*` (any value except `no`) is now `crossing_marked` and cuts 2 m out of the parking on both sides. Before, it needed `crossing=marked`. OSM replaces `crossing=*` with `crossing:markings`, `crossing:signals` and `crossing_ref` ([proposal](https://wiki.openstreetmap.org/wiki/Proposal:Highway_crossing_cleanup)); `crossing=marked` still counts.
+- A crossing that is also a zebra crossing or has a kerb extension or a buffer marking keeps that category, the largest cutout wins.
+- Berlin (2026-12-21): 1,596 `crossing_marked` cutouts, before 230 (2026-12-01). The parking next to the new ones loses about 100 of 1.2 million spaces.
+
 ### `roads`, `roadsPathClasses`, `bikelanes`: hint for ground sett
 
 - `description` gets the hint `TILDA_sett_grinding` when the way has `surface=sett` and its OSM `description` contains `Kopfsteinpflaster geschliffen`, e.g. `Kopfsteinpflaster geschliffen (2025)`. OSM has no tag for it. The OSM text stays, `surface` and `smoothness` do not change.

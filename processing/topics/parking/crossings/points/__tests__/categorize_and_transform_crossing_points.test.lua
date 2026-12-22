@@ -144,6 +144,32 @@ describe('`categorize_and_transform_crossing_points`', function()
     assert.are.equal(result.right.object.tags.side, 'right')
   end)
 
+  it('crossing:markings without crossing=* is a marked crossing', function()
+    local tags = { ['crossing:markings'] = 'yes', ['crossing:signals'] = 'no' }
+    local result = categorize_and_transform_crossing_points({ tags = tags })
+    assert.are.equal(result.left.category.id, 'crossing_marked')
+    assert.are.equal(result.right.category.id, 'crossing_marked')
+  end)
+
+  it('crossing:markings=no is no marked crossing', function()
+    local tags = { ['crossing:markings'] = 'no' }
+    local result = categorize_and_transform_crossing_points({ tags = tags })
+    assert.are.equal(result.left.category, nil)
+    assert.are.equal(result.right.category, nil)
+  end)
+
+  it('crossing:signals=yes without crossing=* is a traffic signal crossing', function()
+    local tags = { ['crossing:signals'] = 'yes' }
+    local result = categorize_and_transform_crossing_points({ tags = tags })
+    assert.are.equal(result.left.category.id, 'crossing_traffic_signals')
+  end)
+
+  it('crossing_ref=zebra without crossing=* is a zebra crossing', function()
+    local tags = { ['crossing_ref'] = 'zebra', ['crossing:markings'] = 'zebra' }
+    local result = categorize_and_transform_crossing_points({ tags = tags })
+    assert.are.equal(result.left.category.id, 'crossing_zebra')
+  end)
+
   it('traffic_calming=choker works with direction', function()
     local tags = {
       ['traffic_calming'] = 'choker',
