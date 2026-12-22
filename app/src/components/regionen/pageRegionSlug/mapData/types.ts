@@ -132,6 +132,7 @@ type StaticMapDataSubcategory = FileMapDataSubcategory & {
 // We have some layer without content in our Maptiler basemap style that can be used as an anchor.
 // Listed from the bottom of the map to the top.
 // Modify at https://cloud.maptiler.com/maps/editor?map=08357855-50d4-44e1-ac9f-ea099d9de4a5
+// eslint-disable-next-line no-unused-vars -- only used as a type
 const APP_ANCHOR_IDS = [
   'atlas-app-beforeid-above-landuse',
   'atlas-app-beforeid-below-road',

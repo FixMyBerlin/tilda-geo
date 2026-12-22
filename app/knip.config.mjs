@@ -12,7 +12,6 @@ export default {
     'tests/**/*.ts',
     'prisma/seeds/**/*.ts',
   ],
-  ignore: ['.agents/**'],
   ignoreFiles: ['scripts/StaticDatasets/geojson/**'],
   ignoreIssues: {
     'scripts/StaticDatasets/types.ts': ['exports', 'types'],
@@ -23,11 +22,15 @@ export default {
   },
   ignoreBinaries: ['gdal', 'gdalinfo', 'ogr2ogr', 'ogrinfo'],
   ignoreDependencies: [
+    // Tests import `vitest` from Bun itself, so it is not in `package.json`
+    'vitest',
     '@tanstack/router-plugin',
+    // `bun lint` loads them, see `plugins` in `bunfig.toml`
+    'eslint-plugin-compat',
+    '@tanstack/eslint-plugin-router',
     // Used in symlinked tilda-static-data geojson scripts (gitignored; see static-datasets-link)
     'papaparse',
     '@types/papaparse',
-    '@maplibre/maplibre-gl-style-spec',
     // Direct deps for `update-browserslist-db` (not imported in app code)
     'baseline-browser-mapping',
     'caniuse-lite',

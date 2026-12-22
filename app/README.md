@@ -67,7 +67,7 @@ Note: `pg_dump` and `psql` are not on this list. `data-schema-publish` and `db-p
 
 ### Supported browsers
 
-Market-share queries in [`package.json`](./package.json) `browserslist`; wired to [`vite.config.ts`](./vite.config.ts) (client build) and [`oxlint.config.mjs`](./oxlint.config.mjs) (client API lint).
+Market-share queries in [`package.json`](./package.json) `browserslist`; wired to [`vite.config.ts`](./vite.config.ts) (client build) and [`bunfig.toml`](./bunfig.toml) (client API lint).
 
 **How it works:** [browser-target skill](https://github.com/FixMyBerlin/fixmyskills/blob/main/skills/browser-target/SKILL.md)
 

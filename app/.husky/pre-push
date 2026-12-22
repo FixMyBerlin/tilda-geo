@@ -17,7 +17,7 @@ git -C "$ROOT" diff --exit-code -- .github/README.md || exit 1
 # Linting, formatting, type-checks, deploy typecheck, and explicit deps for `App`
 bun --bun run check-pre-push
 
-# Type checks (Lua + tsc), lint/format, and tests for `Processing`
+# Type checks (Lua + TypeScript), lint/format, and tests for `Processing`
 cd "$ROOT/processing"
 bun --bun run check-pre-push
 

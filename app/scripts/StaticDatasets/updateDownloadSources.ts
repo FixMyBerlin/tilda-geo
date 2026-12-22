@@ -82,10 +82,9 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
   }
 }
 
-const appDir = path.resolve(import.meta.dir, '../..')
 if (downloadedGeojsonPaths.length > 0) {
-  console.log('bun run format-static-datasets-geojson', downloadedGeojsonPaths.join(' '))
-  await $`bun run format-static-datasets-geojson -- ${downloadedGeojsonPaths}`.cwd(appDir)
+  // `bun fmt` skips paths that lead through the symlink `geojson/`
+  await $`bun fmt ${downloadedGeojsonPaths.map((file) => fs.realpathSync(file))}`
 }
 
 inverse('DONE')

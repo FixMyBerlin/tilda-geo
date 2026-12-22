@@ -141,8 +141,8 @@ test.describe('Smoke – region mode pages (unauthenticated)', () => {
     // The map must not remount when switching modes (it mounts in the shared layout route)
     await verifyMapRendered(page)
     const canvasIsSameDomNode = await page.evaluate(() => {
-      // oxlint-disable-next-line typescript/no-explicit-any -- Just for tests…
       return (
+        // oxlint-disable-next-line typescript/no-explicit-any -- Just for tests…
         (window as any).__mapCanvasBeforeModeSwitch === document.querySelector('.maplibregl-canvas')
       )
     })

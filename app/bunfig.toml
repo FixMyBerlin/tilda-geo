@@ -3,14 +3,14 @@
 [install]
 minimumReleaseAge = 432000
 minimumReleaseAgeExcludes = [
+  "@types/bun",
+  "bun-types",
   "typescript",
   "@typescript/typescript-*",
   "@osm-traffic-signs/converter",
   "@osm-editor-kit/street-imagery",
   "@osm-editor-kit/street-imagery-react",
   "@osm-editor-kit/react-map-gl-draw",
-  # Temporary: 1.163.0 (2026-12-05) adds no-unselected-router-state. Remove after 2026-12-10.
-  "@tanstack/eslint-plugin-router",
 ]
 
 # Global virtual store — requires isolated linker. Reinstall after changing: rm -rf node_modules && bun install
@@ -22,3 +22,104 @@ minimumReleaseAgeExcludes = [
 # @see https://bun.com/docs/pm/global-store
 linker = "isolated"
 globalStore = true
+
+# Unit tests (`bun run test`, `bun run test-run`). The module `vitest` that tests import is built into Bun, its types
+# come from `bun-types/vitest` (`tsconfig.json`). DOM tests start with `/** @vitest-environment jsdom */`.
+# Always run with `--isolate`, as the scripts do. Without it, all test files share their module mocks and DOM globals,
+# and tests fail because of what another file has set up.
+# @see https://bun.com/docs/test/configuration
+[test]
+preload = ["./test/setup.ts"]
+# `*.spec.ts` are Playwright tests
+pathIgnorePatterns = ["tests/**", "**/*.spec.ts"]
+
+# `bun lint --doctor` shows which rules run.
+# @see https://bun.com/docs/lint
+[lint]
+plugins = ["eslint-plugin-compat", "@tanstack/eslint-plugin-router"]
+# TanStack Router codegen
+ignorePatterns = ["**/routeTree.gen.ts"]
+
+# Bun's defaults leave out the React Compiler rules (`react-hooks/purity`, …), which are in this category
+[lint.categories]
+correctness = "warn"
+
+[lint.rules]
+"typescript/switch-exhaustiveness-check" = "error"
+"react/unsupported-syntax" = "error"
+"typescript/no-floating-promises" = "off"
+"typescript/no-duplicate-type-constituents" = "off"
+"typescript/no-redundant-type-constituents" = "off"
+"typescript/restrict-template-expressions" = "off"
+"typescript/no-base-to-string" = "off" # `bun lint` 1.5.0 never finishes on `src/` with this rule
+"typescript/await-thenable" = "off"
+"typescript/unbound-method" = "off"
+"typescript/no-meaningless-void-operator" = "off"
+"typescript/no-useless-default-assignment" = "off"
+"typescript/no-misused-spread" = "off"
+"typescript/require-array-sort-compare" = "off"
+"typescript/no-array-delete" = "off"
+"jsx-a11y/*" = "off"
+"no-empty" = "off"
+"no-undef" = "off" # `bun check` finds these
+"no-useless-assignment" = "off"
+"prefer-const" = "off"
+"preserve-caught-error" = "off"
+# Allow bare `_` (the default ignores `_foo` but not `_`)
+"no-unused-vars" = [
+  "warn",
+  { argsIgnorePattern = "^_", varsIgnorePattern = "^_", destructuredArrayIgnorePattern = "^_", caughtErrorsIgnorePattern = "^_" },
+]
+
+[[lint.overrides]]
+files = ["tests/**"]
+rules = { "react/rules-of-hooks" = "off" }
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { "typescript/no-non-null-assertion" = "off" }
+
+# Prisma's `browser` and `client` entries pull its runtime (decimal.js etc.) into the browser
+# bundle; client code reads enums from `@/prisma/generated/enums`.
+# `src/server` holds schemas the admin forms import; server-only code there is excluded by name.
+[[lint.overrides]]
+files = [
+  "src/components/**",
+  "src/routes/**",
+  "src/shared/**",
+  "src/data/**",
+  "src/lib/**",
+  "src/server/**",
+]
+excludeFiles = [
+  "**/*.server.ts",
+  "**/*.functions.ts",
+  "**/*.test.ts",
+  "src/routes/api/**",
+  "src/server/mcp/**",
+]
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { paths = [
+    { name = "@/prisma/generated/browser", allowTypeImports = true, message = "Import Prisma enums from @/prisma/generated/enums in client code." },
+    { name = "@/prisma/generated/client", allowTypeImports = true, message = "Import Prisma enums from @/prisma/generated/enums in client code." },
+  ] },
+]
+
+# Browser API guard — only for code that ships to the client (components + route UI).
+# Server code (*.server.ts, *.functions.ts, src/routes/api/**, src/server/**) is excluded:
+# it runs on Bun/Nitro and may use whatever the server runtime supports (Node/Bun APIs).
+[[lint.overrides]]
+files = ["src/components/**", "src/routes/**"]
+excludeFiles = ["**/*.server.ts", "**/*.functions.ts", "src/routes/api/**"]
+rules = { "compat/compat" = "error" }
+
+# TanStack Router rules of the plugin's React config (flat/react-recommended), as errors
+# because lint runs with --deny-warnings. prefer-structural-sharing needs type info JS plugins lack.
+[[lint.overrides]]
+files = ["src/**"]
+[lint.overrides.rules]
+"@tanstack/router/create-route-property-order" = "error"
+"@tanstack/router/route-param-names" = "error"
+"@tanstack/router/no-unselected-router-state" = "error"

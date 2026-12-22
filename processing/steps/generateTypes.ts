@@ -1,6 +1,4 @@
-import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { $ } from 'bun'
 import { TYPES_DIR } from '../constants/directories.const'
 import { topicsConfig } from '../constants/topics.const'
@@ -24,8 +22,8 @@ export async function generateTypes() {
 async function writeTopicIdTypes() {
   const topicIds = Array.from(topicsConfig.keys())
   const formatStringArray = (values: string[]) => {
-    if (values.length === 0) return '\n  // (oxlint: one line per entry)\n'
-    return `\n  ${values.map((name) => `'${name}'`).join(',\n  ')}\n  // (oxlint: one line per entry)\n`
+    if (values.length === 0) return '\n  // (formatter: one line per entry)\n'
+    return `\n  ${values.map((name) => `'${name}'`).join(',\n  ')}\n  // (formatter: one line per entry)\n`
   }
 
   const scheduleEntries = topicIds
@@ -87,8 +85,8 @@ async function writeTodoIdTypes() {
   )
 
   const formatStringArray = (values: string[]) => {
-    if (values.length === 0) return '\n  // (oxlint: one line per entry)\n'
-    return `\n  ${values.map((name) => `'${name}'`).join(',\n  ')}\n  // (oxlint: one line per entry)\n`
+    if (values.length === 0) return '\n  // (formatter: one line per entry)\n'
+    return `\n  ${values.map((name) => `'${name}'`).join(',\n  ')}\n  // (formatter: one line per entry)\n`
   }
 
   const fileContent = `
@@ -109,22 +107,11 @@ ${content}
 `
 }
 
-function resolveOxfmtConfigPath() {
-  if (existsSync('/mnt/oxfmt.config.mjs')) return '/mnt/oxfmt.config.mjs'
-  const besideProcessing = fileURLToPath(new URL('../oxfmt.config.mjs', import.meta.url))
-  if (existsSync(besideProcessing)) return besideProcessing
-  const repoApp = fileURLToPath(new URL('../../app/oxfmt.config.mjs', import.meta.url))
-  if (existsSync(repoApp)) return repoApp
-  throw new Error(
-    'oxfmt.config.mjs not found (expected /mnt/oxfmt.config.mjs, processing/oxfmt.config.mjs, or app/oxfmt.config.mjs)',
-  )
-}
-
 async function autoformatTypeFiles() {
   try {
-    const oxfmtConfig = resolveOxfmtConfigPath()
-    await $`bunx oxfmt --write -c ${oxfmtConfig} ${TYPES_DIR}`
+    // Finds the config `bunfig.toml` in the repo root, or in `/` in the container (`processing.Dockerfile`).
+    await $`bun fmt ${TYPES_DIR}`
   } catch (error) {
-    throw new Error(`Failed to run oxfmt on auto generated types: ${error}`)
+    throw new Error(`Failed to format the auto generated types: ${error}`)
   }
 }

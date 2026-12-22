@@ -2,4 +2,15 @@
 # @see https://chrispennington.dev/blog/stop-installing-packages-the-second-theyre-published
 [install]
 minimumReleaseAge = 432000
-minimumReleaseAgeExcludes = ["@types/bun", "typescript", "@typescript/typescript-*"]
+minimumReleaseAgeExcludes = ["@types/bun", "bun-types"]
+
+# @see https://bun.com/docs/lint
+[lint]
+typeAware = false
+
+[lint.categories]
+correctness = "warn"
+
+[lint.rules]
+"no-useless-assignment" = "off"
+"preserve-caught-error" = "off"

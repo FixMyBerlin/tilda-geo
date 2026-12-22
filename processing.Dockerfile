@@ -71,8 +71,8 @@ RUN mkdir /data
 # copy the source code
 COPY processing /processing/
 
-# Used by dev `generateTypes` (oxfmt); path must match processing/steps/generateTypes.ts
-COPY app/oxfmt.config.mjs /processing/oxfmt.config.mjs
+# `bun fmt` config for dev `generateTypes`. Not in `/processing`, which is a bind mount in dev.
+COPY bunfig.toml /bunfig.toml
 
 # Download and setup Geofabrik OAuth client to /usr/local/bin (outside the mounted volume).
 # Note: This is where (the only place) `python3-requests` is used.
