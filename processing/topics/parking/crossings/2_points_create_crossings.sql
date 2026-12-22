@@ -17,7 +17,25 @@ SELECT
 FROM
   _parking_crossing_points_located cpl
   JOIN _parking_kerbs k ON way_id = k.osm_id
-  AND cpl.side = k.side;
+  AND cpl.side = k.side
+  -- `idx` counts the nodes of the way. When the extract misses a node, the geometry has fewer points and `idx` points to
+  -- another place or past the end. Skip those crossings; one of them would otherwise stop the whole run.
+  JOIN _parking_roads r ON r.osm_id = cpl.way_id
+  AND ST_DWithin (ST_PointN (r.geom, cpl.idx), cpl.geom, 0.01);
+
+DO $$
+DECLARE
+  skipped integer;
+BEGIN
+  SELECT COUNT(*) INTO skipped
+  FROM _parking_crossing_points_located cpl
+  JOIN _parking_roads r ON r.osm_id = cpl.way_id
+  WHERE ST_DWithin (ST_PointN (r.geom, cpl.idx), cpl.geom, 0.01) IS NOT TRUE;
+
+  IF skipped > 0 THEN
+    RAISE NOTICE '[WARNING] Skipped % crossing points: node index does not match the road geometry (node missing in the extract).', skipped;
+  END IF;
+END $$;
 
 -- MISC
 ALTER TABLE _parking_crossings
