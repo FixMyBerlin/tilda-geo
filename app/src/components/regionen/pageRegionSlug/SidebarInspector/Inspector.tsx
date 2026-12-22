@@ -42,7 +42,7 @@ export const Inspector = ({ features }: Props) => {
 
       <SelectedFeatureTerrainProfilePanel features={features} />
 
-      <InspectorHints />
+      <InspectorHints features={features} />
 
       <ToolsMissingTranslations />
     </div>

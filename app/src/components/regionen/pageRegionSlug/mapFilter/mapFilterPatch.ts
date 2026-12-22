@@ -6,7 +6,7 @@ import type { MapFilterParam } from './mapFilterParam'
 
 /**
  * Conditions on some tags of some datasets, in the shape of `MapFilterParam['by']`: what a legend
- * entry or an inspector value stands for. Hovering it previews the patch, a click toggles it.
+ * entry or an inspector value stands for. `useMapFilterPatch` previews and toggles it.
  */
 export type MapFilterPatch = Record<string, Record<string, PatchCondition>>
 

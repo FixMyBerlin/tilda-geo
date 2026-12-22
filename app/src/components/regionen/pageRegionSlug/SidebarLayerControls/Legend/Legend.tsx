@@ -108,14 +108,15 @@ const FilterSwatch = ({
   outOfView: boolean
   className: string
 }) => {
-  const { isSet, toggle, previewProps } = useMapFilterPatch({
-    [filter.table]: { [filter.key]: filter.condition },
-  })
+  const { isSet, toggle, hoverProps } = useMapFilterPatch(
+    { [filter.table]: { [filter.key]: filter.condition } },
+    { previewOn: 'hover' },
+  )
   const label = legendLabelPlain(legend.name)
   return (
     <button
       type="button"
-      {...previewProps}
+      {...hoverProps}
       onClick={toggle}
       aria-pressed={isSet}
       aria-label={outOfView ? `${label}, nicht im Ausschnitt` : label}

@@ -24,14 +24,40 @@ A `list` tag ([what it is](../../../../../scripts/StaticDatasets/README.md#make-
 
 A static dataset is filterable when its `meta.ts` has a `mapFilter` ([how](../../../../../scripts/StaticDatasets/README.md#make-a-dataset-filterable)); the upload script stores the resolved keys, values and ranges with every config, the app derives nothing from the data.
 
-## Hover and click: legend and inspector
+## Filter from the legend and the inspector
 
-A legend entry or an inspector value stands for a patch (`mapFilterPatch.ts`): conditions in the shape of `by`. Hovering or focusing it previews the patch on the map only (`useMapFilterPatch`, `map-filter-preview-store.ts`); the chips and counts stay with the link. A click toggles the patch in the `filter` param: values join the values of their tag (OR), a range replaces the condition of its tag.
+Legend entries and inspector values are shortcuts into this filter: the mouse over one previews it on the map, a click sets or removes it.
 
-- Legend: an entry with a `filter` (`{ table, key, condition }` in the style config). It is greyed out when the counts find none of its features in the view that match the conditions on the other tags (`useLegendMapFilter`). The counts know the table, not the style, so the private parking of a public style still counts. `legendFilters.test.ts` checks that key and values are valid for the table, and, where a layer picks its color by value (parking), that the map draws each value in the entry's color.
-- Inspector: a route of a way (`route_relations`) and an OSM element of a static dataset (the TILDA feature `id`) patch every table on the map that has the tag (`useMapFilterPatchOnMap`).
+| Entry                                        | Preview   | Set or remove                  |
+| -------------------------------------------- | --------- | ------------------------------ |
+| Legend entry                                 | hover     | click                          |
+| Route or linked OSM element in the inspector | hover     | click                          |
+| Any other inspector value                    | ⇧ + hover | ⇧ + click, or click its funnel |
 
-`route_relations` and `id` are id lists (kind `ids`): a value matches when it stands between two of `;`, `,` and `:`, so `278848` does not match `2788485`, and `radnetz_berlin:Vorrangnetz` matches as a whole group (`mapFilterIdNeedles`). They are set from the inspector, not offered to add, and their chip only takes entries out. The chip shows a route with its name (`useRouteRelationLabels`), any other entry as it is. Every TILDA table has the `id` key, though no topic doc lists it, and SQL reads it from its own column.
+A plain click on an inspector value can already do something else, e.g. open its hint, so those need ⇧, which also shows their funnels. Once any filter is set, hover alone previews them and shows the funnel. With the keyboard, Tab reaches an entry or funnel and Enter sets it, without a preview.
+
+In the code every entry stands for a _patch_: the conditions it adds, in the shape of `by`, e.g. `{ bikelanes: { surface: ['asphalt'] } }` (`mapFilterPatch.ts`). `useMapFilterPatch` previews and toggles it.
+
+- The preview changes only the map. Chips, counts and the link change when the patch is set.
+- Set values join the values of their tag (OR). A range replaces the one of its tag.
+
+### Legend entries
+
+An entry filters when it has a `filter` in the style config: `{ table, key, condition }`. `legendFilters.test.ts` checks that the table knows the key and values and, where a layer picks its color by value (parking), that the entry has that color.
+
+It is greyed out when nothing in the view matches it together with the conditions on the other tags (`useLegendMapFilter`). This uses the counts, which know the table but not the style: in the style for public parking, private parking counts too.
+
+### Inspector values
+
+A value filters when the filter of its data set can take it: documented values, list items and ids, but no numbers, free text or missing values (`inspectorValuePatch`). Rows with a renderer of their own (max speed, signs, colours, …) do not filter.
+
+It filters the data set of its feature only. A route or a linked OSM element filters every table on the map that has the tag (`useMapFilterPatchOnMap`).
+
+## Id lists
+
+Some tags hold ids, often several in one value (kind `ids`): `route_relations` and the feature `id`. Only the inspector sets them: the menu does not offer them, and their chip only takes ids out.
+
+An id matches between two of `;`, `,` and `:`, so `278848` does not match `2788485`, and `radnetz_berlin:Vorrangnetz` matches as a whole (`mapFilterIdNeedles`). The chip shows the name of a route (`useRouteRelationLabels`), any other id as it is.
 
 ## Modes
 

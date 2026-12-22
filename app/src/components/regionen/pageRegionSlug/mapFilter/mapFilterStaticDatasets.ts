@@ -7,6 +7,8 @@ import { type MapFilterKey, mapFilterLabel } from './mapFilterKeys'
 /** A table name (`mapFilterDatasets.const.ts`) never starts with it. */
 const staticIdPrefix = 'static-'
 
+export const mapFilterStaticId = (uploadId: string) => `${staticIdPrefix}${uploadId}`
+
 export const isMapFilterStaticId = (datasetId: string) => datasetId.startsWith(staticIdPrefix)
 
 type StoredKey = NonNullable<RegionDatasetUser['mapFilter']>['keys'][number]
@@ -71,7 +73,7 @@ export const mapFilterStaticDatasets = (datasets: RegionDatasetUser[]) => {
     if (!first?.mapFilter) return []
     return [
       {
-        id: `${staticIdPrefix}${uploadId}`,
+        id: mapFilterStaticId(uploadId),
         name: staticDatasetFullName(first.styleGroup ?? first),
         configs: configs.map(configOf),
         keys: keysOfDataset(first, first.mapFilter.keys),

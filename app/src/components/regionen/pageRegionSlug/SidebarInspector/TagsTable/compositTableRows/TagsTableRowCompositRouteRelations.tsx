@@ -11,7 +11,7 @@ import {
 import { useMapFilterPatchOnMap } from '../../../mapFilter/useMapFilterPatch'
 import { routeRelationsKey, routeRelationTitle } from '../../../routeRelations/routeRelations'
 import { useRouteRelations } from '../../../routeRelations/useRouteRelations'
-import { TagsTableFilterEntry } from '../TagsTableFilterEntry'
+import { TagsTableFilterRow } from '../TagsTableFilterRow'
 import {
   tagsTableLabelCellClass,
   tagsTableLabelContentClass,
@@ -48,8 +48,7 @@ const RouteGroup = ({
     <DisclosurePanel static>
       {({ open }) => (
         <MotionCollapse open={open}>
-          {/* Entries without gaps, so the pointer never leaves one for the space between */}
-          <ul className="pt-0.5 pl-4.5">{children}</ul>
+          <ul className="pt-0.5">{children}</ul>
         </MotionCollapse>
       )}
     </DisclosurePanel>
@@ -59,8 +58,7 @@ const RouteGroup = ({
 /**
  * Route relations (`route_relations`) the way belongs to, grouped by route type, followed by
  * pseudo relations (network classes from external data). The groups start closed. An entry filters
- * the map by its route or class on every table on the map with `route_relations`: hovering
- * previews it, a click keeps it.
+ * the map by its route or class on every table on the map with `route_relations`.
  */
 export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: CompositTableRow) => {
   const { routes, pseudo } = useRouteRelations(properties[routeRelationsKey])
@@ -94,8 +92,8 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
               nachzuvollziehen.
             </p>
             <p>
-              Wenn Sie mit der Maus über einen Eintrag fahren, zeigt die Karte nur die Wege dieser
-              Route und die übrigen grau. Ein Klick behält das als Filter, bis Sie ihn wieder lösen.
+              Fahren Sie mit der Maus über einen Eintrag, zeigt die Karte nur die Wege dieser Route
+              und die übrigen grau. Ein Klick behält das als Filter, ein weiterer löst ihn wieder.
               Der Link zu OpenStreetMap zeigt die Rohdaten der Relation.
             </p>
           </ValueDisclosurePanel>
@@ -103,24 +101,19 @@ export const TagsTableRowCompositRouteRelations = ({ sourceId, properties }: Com
         {routes.map(({ route, relations }) => (
           <RouteGroup key={route} label={routeRelationTypes[route].label} count={relations.length}>
             {relations.map(({ relationId, detail }) => (
-              <li key={relationId}>
-                <TagsTableFilterEntry
-                  patch={patch(String(relationId))}
-                  osmHref={getOsmUrl(`/relation/${relationId}`)}
-                >
-                  {routeRelationTitle(relationId, detail)}
-                </TagsTableFilterEntry>
-              </li>
+              <TagsTableFilterRow
+                key={relationId}
+                patch={patch(String(relationId))}
+                osmHref={getOsmUrl(`/relation/${relationId}`)}
+              >
+                {routeRelationTitle(relationId, detail)}
+              </TagsTableFilterRow>
             ))}
           </RouteGroup>
         ))}
         {pseudo.map(({ group, value }) => (
           <RouteGroup key={group} label={pseudoRouteRelationTypes[group].label} count={1}>
-            <li>
-              <TagsTableFilterEntry patch={patch(`${group}:${value}`)}>
-                {value}
-              </TagsTableFilterEntry>
-            </li>
+            <TagsTableFilterRow patch={patch(`${group}:${value}`)}>{value}</TagsTableFilterRow>
           </RouteGroup>
         ))}
       </td>

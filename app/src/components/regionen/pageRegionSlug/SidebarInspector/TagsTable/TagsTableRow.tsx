@@ -118,7 +118,7 @@ const TagsTableRowMaybeList = ({
   }
 
   return (
-    <ul className="list-disc pl-3">
+    <ul className="list-disc space-y-1 pl-3">
       {listValues.map((value) => {
         return (
           <li key={value}>
