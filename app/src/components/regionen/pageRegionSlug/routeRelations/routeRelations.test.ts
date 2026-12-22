@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
   parseRouteRelations,
-  type RouteRelationHighlight,
   routeRelationFilter,
+  type RouteRelationHighlight,
 } from './routeRelations'
 
 describe('parseRouteRelations', () => {

@@ -2,7 +2,7 @@ import type { RegionDatasetUser } from '@/server/uploads/queries/getUploadsForRe
 import { translations } from '../SidebarInspector/TagsTable/translations/translations.const'
 import { createSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { staticDatasetFullName } from '../utils/staticDatasetFullName'
-import { mapFilterLabel, type MapFilterKey } from './mapFilterKeys'
+import { type MapFilterKey, mapFilterLabel } from './mapFilterKeys'
 
 /** A table name (`mapFilterDatasets.const.ts`) never starts with it. */
 const staticIdPrefix = 'static-'

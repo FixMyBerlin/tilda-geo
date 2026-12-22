@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
-import { DATA_SCHEMA_SPEC_FILENAME, assertDataSchemaTableName } from './dataSchemaS3Keys'
-import { isDataSchemaSourceFile, type DataSchemaSpec } from './dataSchemaSpec.schema'
+import { assertDataSchemaTableName, DATA_SCHEMA_SPEC_FILENAME } from './dataSchemaS3Keys'
+import { type DataSchemaSpec, isDataSchemaSourceFile } from './dataSchemaSpec.schema'
 import { parseDataSchemaSpecText, stringifyDataSchemaSpec } from './dataSchemaSpec.yaml'
 
 /** Repo-root `data-schema/` resolved from this module (`app/src/server/dataSchema`). */

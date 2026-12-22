@@ -5,8 +5,8 @@ import { useState } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import { twJoin, twMerge } from 'tailwind-merge'
 import {
-  defaultBackgroundParam,
   type BackgroundParam,
+  defaultBackgroundParam,
 } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/backgroundParam.const'
 import { useBackgroundParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useBackgroundParam'
 import { useBg3dParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useBg3dParam'

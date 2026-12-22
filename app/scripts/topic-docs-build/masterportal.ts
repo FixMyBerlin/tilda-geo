@@ -1,7 +1,7 @@
 import {
   getTopicDocNumericFormatSuffix,
-  topicDocNumericFormatSet,
   type TopicDocNumericFormat,
+  topicDocNumericFormatSet,
 } from '../../src/data/topicDocs/schema'
 import { mapillaryPKeyUrlGfiHrefTemplate } from '../../src/lib/mapillaryPKeyUrl'
 import type { CompiledAttribute, CompiledValue } from './types'

@@ -8,51 +8,51 @@ import { DisclosureChevron } from '@/components/shared/DisclosureChevron/Disclos
 import { parseMarkdownKey } from '@/components/shared/text/markdownKey'
 import type { InspectorFeatureProperty } from '../Inspector'
 import { TagsTableRowChart } from './charts/TagsTableRowChart'
-import { TagsTableRowColor, tableKeysColor } from './compositTableRows/TagsTableRowColor'
+import { tableKeysColor, TagsTableRowColor } from './compositTableRows/TagsTableRowColor'
 import {
-  TagsTableRowCompositConditionCategory,
   tableKeyConditionCategory,
+  TagsTableRowCompositConditionCategory,
 } from './compositTableRows/TagsTableRowCompositConditionCategory'
 import {
-  TagsTableRowCompositMapillary,
   tableKeyMapillary,
+  TagsTableRowCompositMapillary,
 } from './compositTableRows/TagsTableRowCompositMapillary'
 import {
-  TagsTableRowCompositMaxspeed,
   tableKeyMaxspeed,
+  TagsTableRowCompositMaxspeed,
 } from './compositTableRows/TagsTableRowCompositMaxspeed'
 import {
-  TagsTableRowCompositParentHighway,
   tableKeyHighway,
+  TagsTableRowCompositParentHighway,
 } from './compositTableRows/TagsTableRowCompositParentHighway'
 import {
-  TagsTableRowCompositRoadBikelanes,
   tableKeyRoadBikelanes,
+  TagsTableRowCompositRoadBikelanes,
 } from './compositTableRows/TagsTableRowCompositRoadBikelanes'
 import {
-  TagsTableRowCompositRouteRelations,
   tableKeyRouteRelations,
+  TagsTableRowCompositRouteRelations,
 } from './compositTableRows/TagsTableRowCompositRouteRelations'
 import {
-  TagsTableRowCompositSurfaceSmoothness,
   tableKeySurfaceSmoothness,
+  TagsTableRowCompositSurfaceSmoothness,
 } from './compositTableRows/TagsTableRowCompositSurfaceSmoothness'
 import {
-  TagsTableRowCompositTrafficSign,
   tableKeyTrafficSign,
+  TagsTableRowCompositTrafficSign,
 } from './compositTableRows/TagsTableRowCompositTrafficSign'
 import {
-  TagsTableRowCompositTrassencoutSurveyResponse,
   tableKeyTrassencoutSurveyResponse,
+  TagsTableRowCompositTrassencoutSurveyResponse,
 } from './compositTableRows/TagsTableRowCompositTrassencoutSurveyResponse'
 import {
-  TagsTableRowDescription,
   tableKeyDescription,
+  TagsTableRowDescription,
 } from './compositTableRows/TagsTableRowDescription'
 import { TagsTableRowlifecycle } from './compositTableRows/TagsTableRowLifecycle'
 import { TagsTableRowValueSourceConfidence } from './compositTableRows/TagsTableRowValueSourceConfidence'
-import { TagsTableRowWebsite, tableKeyWebsite } from './compositTableRows/TagsTableRowWebsite'
-import { TagsTableRowWikipedia, tableKeyWikipedia } from './compositTableRows/TagsTableRowWikipedia'
+import { tableKeyWebsite, TagsTableRowWebsite } from './compositTableRows/TagsTableRowWebsite'
+import { tableKeyWikipedia, TagsTableRowWikipedia } from './compositTableRows/TagsTableRowWikipedia'
 import {
   type InspectorKeyRow,
   type InspectorRow,

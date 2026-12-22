@@ -12,7 +12,7 @@ import { getAppSession } from '@/server/auth/session.server'
 import { checkRegionAuthorization } from '@/server/authorization/checkRegionAuthorization.server'
 import { getRegion } from '@/server/regions/queries/getRegion.server'
 import { withStatementTimeout } from '@/server/withStatementTimeout.server'
-import { type MapFilterTableCondition, mapFilterSqlWhere } from './mapFilterSql.server'
+import { mapFilterSqlWhere, type MapFilterTableCondition } from './mapFilterSql.server'
 
 const STATEMENT_TIMEOUT_MS = 5_000
 

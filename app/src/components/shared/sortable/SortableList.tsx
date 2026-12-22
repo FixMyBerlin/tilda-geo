@@ -1,5 +1,5 @@
 import { Bars3Icon } from '@heroicons/react/24/outline'
-import { Reorder, useDragControls, type DragControls } from 'motion/react'
+import { type DragControls, Reorder, useDragControls } from 'motion/react'
 import type { ReactNode } from 'react'
 import { twJoin } from 'tailwind-merge'
 

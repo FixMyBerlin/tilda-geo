@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
 import { AuthorizationError } from '@/server/auth/errors'
 import {
-  type MemberCaller,
   memberAuditContext,
+  type MemberCaller,
   requireMemberSession,
 } from '@/server/auth/memberCaller.server'
 import { authorizeRegionMemberByRegionSlug } from '@/server/authorization/authorizeRegionMember.server'

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import db from '../../src/server/db.server'
 import { cleanupStubbedSessionData, createStubbedAdminSession } from '../fixtures/auth'
 import { TEST_REGION_URL } from '../fixtures/routes'
-import { getMapLayerIds, waitForTildaLayers, waitForMapLoad } from '../utils/maps'
+import { getMapLayerIds, waitForMapLoad, waitForTildaLayers } from '../utils/maps'
 
 // Every test that writes the MapLayerOrder table lives in this one serial file: Playwright runs
 // spec files in parallel and the table is a global singleton, so two files snapshotting and

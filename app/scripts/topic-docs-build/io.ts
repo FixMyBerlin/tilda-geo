@@ -3,8 +3,8 @@ import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { styleText } from 'node:util'
 import {
-  type TopicDocsYaml,
   topicDocsGroupsYamlSchema,
+  type TopicDocsYaml,
   topicDocsYamlSchema,
 } from '../../src/data/topicDocs/schema'
 import { inputRoot } from './paths'

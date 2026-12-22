@@ -7,8 +7,8 @@ import {
   qaSourceId,
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/SourcesLayersQa'
 import {
-  resolvedQaStatusKeys,
   resolvedQaIndicatorKeys,
+  resolvedQaStatusKeys,
 } from '@/components/regionen/pageRegionSlug/modes/qa/qaConfigStyles'
 import { isProd } from '@/components/shared/utils/isEnv'
 import {

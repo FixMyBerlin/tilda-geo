@@ -1,5 +1,5 @@
 import type { CalculatorMetric } from '../calculatorDatasets.const'
-import { type CalculatorFilter, calculatorCombinedAreaId } from '../calculatorModeParam'
+import { calculatorCombinedAreaId, type CalculatorFilter } from '../calculatorModeParam'
 
 /**
  * The sums of the features of one area that share these tag values, as the server returns them

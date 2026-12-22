@@ -1,6 +1,6 @@
 import { TableCellsIcon } from '@heroicons/react/24/outline'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useState, type FormEvent, type MouseEvent } from 'react'
+import { type FormEvent, type MouseEvent, useId, useState } from 'react'
 import { twJoin } from 'tailwind-merge'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'
 import {
@@ -20,9 +20,9 @@ import {
   buildInitialRows,
   collectUnionKeys,
   ensureTrailingEmpty,
+  type PropertyRow,
   serializePropertyRows,
   validatePropertyRows,
-  type PropertyRow,
 } from './reviewEntryPropertiesRows'
 
 type Props = { entryId: number; listId: number }

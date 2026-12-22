@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import {
-  PROPERTY_FILTER_NUMBER_PATTERN,
   PROPERTY_FILTER_LIST_SEPARATOR,
+  PROPERTY_FILTER_NUMBER_PATTERN,
   propertyFilterListItems,
   roundToStep,
   withoutFloatNoise,

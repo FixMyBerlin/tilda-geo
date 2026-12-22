@@ -1,7 +1,7 @@
 import {
+  type NormalizedPhoto,
   providerById,
   providerExternalLink,
-  type NormalizedPhoto,
 } from '@osm-editor-kit/street-imagery'
 import {
   FloatingPhotoViewer,

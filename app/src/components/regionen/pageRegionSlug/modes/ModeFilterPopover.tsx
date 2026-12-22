@@ -1,6 +1,6 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import { useEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react'
+import { type ComponentType, type ReactNode, type SVGProps, useEffect, useRef } from 'react'
 import { twJoin, twMerge } from 'tailwind-merge'
 import { SmallSpinner } from '@/components/shared/Spinner/SmallSpinner'
 import { mapOverlayMenuClassName } from '../mapOverlayChrome.const'

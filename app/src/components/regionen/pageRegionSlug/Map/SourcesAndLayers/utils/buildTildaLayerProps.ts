@@ -2,8 +2,8 @@ import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import { getDebugStyleForLayerType } from '@/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/layers/debugLayerStyles'
 import type {
-  RenderableLayerType,
   FileMapDataSubcategoryStyleLayer,
+  RenderableLayerType,
 } from '@/components/regionen/pageRegionSlug/mapData/types'
 import { beforeIdOnBackground, type LayerPosition } from './beforeId'
 

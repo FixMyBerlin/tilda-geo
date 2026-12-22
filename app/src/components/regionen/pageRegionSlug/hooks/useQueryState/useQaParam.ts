@@ -1,9 +1,9 @@
 import {
   compactQaParam,
   QA_STATUS_SELECT_ALL,
-  resolvedQaStatusKeys,
   type QaParamData,
   type QaStatusKey,
+  resolvedQaStatusKeys,
 } from '@/components/regionen/pageRegionSlug/modes/qa/qaConfigStyles'
 import { getQaParamFromSearch } from '@/shared/regionen/regionSearchSchemas'
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'

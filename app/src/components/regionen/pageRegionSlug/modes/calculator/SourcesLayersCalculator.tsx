@@ -20,8 +20,8 @@ import {
 import type { CalculatorFilter } from './calculatorModeParam'
 import {
   calculatorStyleColorExpression,
-  calculatorStyleOtherColor,
   type CalculatorStyleColors,
+  calculatorStyleOtherColor,
 } from './utils/calculatorStyleColors'
 
 type Props = {

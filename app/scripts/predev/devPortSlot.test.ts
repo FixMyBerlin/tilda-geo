@@ -1,12 +1,12 @@
 import { describe, expect, test, vi } from 'vitest'
 import {
   applyDevPortSlotToProcessEnv,
+  type DevPortSlotConfig,
   devPortSlotErrorMessage,
   exitOnInvalidDevPortSlot,
   findFirstFreeDevPortSlot,
   parseDevPortSlot,
   portsFromSlot,
-  type DevPortSlotConfig,
 } from './devPortSlot'
 
 describe('parseDevPortSlot', () => {

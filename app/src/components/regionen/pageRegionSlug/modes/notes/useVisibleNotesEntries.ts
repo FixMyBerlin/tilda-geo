@@ -1,4 +1,4 @@
-import { pointBbox, useMapExtentFilter, type ModeListExtent } from '../useMapExtentFilter'
+import { type ModeListExtent, pointBbox, useMapExtentFilter } from '../useMapExtentFilter'
 import type { NotesModeListEntry } from './notesModeListEntry'
 
 /**

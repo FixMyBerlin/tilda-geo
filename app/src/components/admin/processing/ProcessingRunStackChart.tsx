@@ -9,11 +9,11 @@ import {
   buildChartColumns,
   buildStackedAreaPath,
   chartHasTimingData,
+  type ChartRunColumn,
   formatDurationMs,
   getChartColumnTotalMs,
   getMaxChartDurationMs,
   partitionChartColumnsByTiming,
-  type ChartRunColumn,
 } from '@/server/processing/parseTopicTimings'
 import type { ChartPhaseFilter } from '@/server/processing/parseTopicTimings'
 import type { ProcessingRunRow } from '@/server/processing/schemas'

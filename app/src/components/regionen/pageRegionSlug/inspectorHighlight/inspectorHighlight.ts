@@ -1,7 +1,7 @@
 import type { ExpressionSpecification } from 'maplibre-gl'
 import type { SourcesId } from '../mapData/mapDataSources/sources.const'
 import { getSourceData } from '../mapData/utils/getMapDataUtils'
-import { type RouteRelationHighlight, routeRelationFilter } from '../routeRelations/routeRelations'
+import { routeRelationFilter, type RouteRelationHighlight } from '../routeRelations/routeRelations'
 import { tildaFeaturesFilter } from './tildaFeatures'
 
 /** What the inspector highlights on the map while the user hovers a value. */

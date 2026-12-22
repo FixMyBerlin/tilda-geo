@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { GuardEndpointSchema, guardEndpoint } from '@/server/api/private/guardEndpoint'
+import { guardEndpoint, GuardEndpointSchema } from '@/server/api/private/guardEndpoint'
 import { runPostProcessingHookCombined } from '@/server/api/private/postProcessingHookTasks.server'
 
 export const Route = createFileRoute('/api/private/post-processing-hook')({

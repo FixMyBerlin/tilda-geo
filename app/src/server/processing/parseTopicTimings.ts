@@ -1,5 +1,5 @@
 import { differenceInMilliseconds, subDays } from 'date-fns'
-import { topicIds, type TopicId } from '@/data/processingTypes/topicId.generated.const'
+import { type TopicId, topicIds } from '@/data/processingTypes/topicId.generated.const'
 import type {
   ProcessingRunRow,
   ProcessingTopicsMeta,

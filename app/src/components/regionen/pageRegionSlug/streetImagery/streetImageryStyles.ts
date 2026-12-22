@@ -1,12 +1,12 @@
 import {
   AGE_BAND_COLORS,
   ageBandColorExpression,
-  PHOTO_TYPE_COLORS,
-  parseIsoDateStartMs,
-  photoTypeColorExpression,
-  yearsAgoMs,
   type DateRange,
+  parseIsoDateStartMs,
+  PHOTO_TYPE_COLORS,
+  photoTypeColorExpression,
   type PhotoTypeFilter,
+  yearsAgoMs,
 } from '@osm-editor-kit/street-imagery'
 import type { DataDrivenPropertyValueSpecification } from 'maplibre-gl'
 import { streetImageryDefaultMaxAgeYears, type StreetImageryStyleId } from './streetImageryParam'

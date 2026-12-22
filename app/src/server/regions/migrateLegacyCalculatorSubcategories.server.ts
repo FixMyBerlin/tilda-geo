@@ -8,8 +8,8 @@ import {
   calculatorPartKey,
 } from '@/components/regionen/pageRegionSlug/modes/calculator/calculatorDatasets.const'
 import {
-  compactCalculatorModeParam,
   type CalculatorModeParam,
+  compactCalculatorModeParam,
 } from '@/components/regionen/pageRegionSlug/modes/calculator/calculatorModeParam'
 
 /**
