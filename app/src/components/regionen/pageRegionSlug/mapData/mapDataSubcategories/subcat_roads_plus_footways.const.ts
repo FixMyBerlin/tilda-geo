@@ -29,7 +29,7 @@ export const subcat_roads_plus_footways: FileMapDataSubcategory = {
         {
           id: 'foot-bike',
           name: 'Fuß- oder Radweg',
-          style: { type: 'line', color: '#c6aed0', width: 2 },
+          style: { type: 'line', color: '#c8aad5', width: 2 },
         },
         {
           id: 'track',
