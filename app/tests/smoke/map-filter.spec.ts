@@ -9,6 +9,8 @@ const FILTER = encodeURIComponent(
 )
 
 const addButton = (page: Page) => page.getByRole('button', { name: 'Filter hinzufügen' })
+const pausedButton = (page: Page) => page.getByRole('button', { name: 'Filter ausgeschaltet' })
+const activeSwitch = (page: Page) => page.getByRole('switch', { name: 'Filter aktiv' })
 // The chips of the filter float on the map, next to the search.
 const filterChips = (page: Page) => page.getByTestId('map-filter-chips')
 const privateChip = (page: Page) =>
@@ -16,11 +18,15 @@ const privateChip = (page: Page) =>
 
 const restLine = expect.stringMatching(/^mapfilter--.*--parkings--line-0$/)
 
+// The layers mount once the map style has loaded, which `waitForMapLoad` does not wait for.
+const mapStyleTimeout = { timeout: 15_000 }
+
 const mapFilterLayers = (page: Page) =>
   page.evaluate(() => {
     const layers = window.__mainMap?.getStyle().layers ?? []
     return {
       rest: layers.filter((layer) => layer.id.startsWith('mapfilter--')).map((layer) => layer.id),
+      styled: layers.filter((layer) => layer.id.startsWith('source:')).length,
       styledWithFilter: layers.filter(
         (layer) =>
           'source-layer' in layer &&
@@ -50,7 +56,9 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await waitForMapLoad(page)
 
     await expect(privateChip(page)).toBeVisible()
-    await expect.poll(async () => (await mapFilterLayers(page)).rest).toContainEqual(restLine)
+    await expect
+      .poll(async () => (await mapFilterLayers(page)).rest, mapStyleTimeout)
+      .toContainEqual(restLine)
     expect((await mapFilterLayers(page)).styledWithFilter).toBeGreaterThan(0)
 
     await privateChip(page).click()
@@ -127,6 +135,49 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await expect(notice).toBeVisible({ timeout: 15_000 })
   })
 
+  test('the switch in the menu of the filter button pauses the filter, also in the link', async ({
+    page,
+  }) => {
+    await page.goto(`${REGION_URL}?${MAP}&filter=${FILTER}`)
+    await waitForMapLoad(page)
+    const restLayers = async () => (await mapFilterLayers(page)).rest
+    await expect.poll(restLayers, mapStyleTimeout).toContainEqual(restLine)
+
+    await addButton(page).click()
+    await activeSwitch(page).click()
+    await expect.poll(() => filterParam(page)).toMatchObject({ off: true })
+    await expect.poll(restLayers).toEqual([])
+    await expect(pausedButton(page)).toBeVisible()
+
+    await page.reload()
+    await waitForMapLoad(page)
+    await expect(pausedButton(page)).toBeVisible()
+    await expect(privateChip(page)).toBeVisible()
+    await expect
+      .poll(async () => (await mapFilterLayers(page)).styled, mapStyleTimeout)
+      .toBeGreaterThan(0)
+    expect(await restLayers()).toEqual([])
+
+    // Who changes a filter wants to see it.
+    await privateChip(page).click()
+    await page.getByRole('checkbox', { name: /^Öffentlich/ }).check()
+    await expect.poll(() => filterParam(page)).not.toHaveProperty('off')
+    await expect.poll(restLayers).toContainEqual(restLine)
+    await expect(addButton(page)).toBeVisible()
+  })
+
+  test('Summieren ignores a paused filter', async ({ page }) => {
+    await page.goto(`${REGION_URL}/summieren?${MAP}&filter=${FILTER}`)
+    await waitForMapLoad(page)
+    const toggle = page.getByRole('checkbox', { name: /Kartenfilter berücksichtigen/ })
+    await expect(toggle).toBeChecked()
+    await addButton(page).click()
+    await activeSwitch(page).click()
+    await expect(toggle).toHaveCount(0)
+    await activeSwitch(page).click()
+    await expect(toggle).toBeChecked()
+  })
+
   test('the filter button adds a chip that opens; a checkbox sets the filter in the link', async ({
     page,
   }) => {
@@ -194,8 +245,15 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await waitForMapLoad(page)
 
     await expect(privateChip(page)).toBeVisible()
-    await expect.poll(async () => (await mapFilterLayers(page)).rest).toContainEqual(restLine)
+    await expect
+      .poll(async () => (await mapFilterLayers(page)).rest, mapStyleTimeout)
+      .toContainEqual(restLine)
     await privateChip(page).click()
     await expect(page.getByRole('button', { name: 'Filter löschen' })).toBeVisible()
+    await page.keyboard.press('Escape')
+
+    await addButton(page).click()
+    await activeSwitch(page).click()
+    await expect.poll(async () => (await mapFilterLayers(page)).rest).toEqual([])
   })
 })

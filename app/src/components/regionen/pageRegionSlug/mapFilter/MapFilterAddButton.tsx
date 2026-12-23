@@ -1,9 +1,9 @@
-import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
+import { Field, Label, Popover, PopoverButton, PopoverPanel, Switch } from '@headlessui/react'
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/16/solid'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/20/solid'
 import { FunnelIcon } from '@heroicons/react/24/outline'
 import { useState } from 'react'
-import { twJoin } from 'tailwind-merge'
+import { twJoin, twMerge } from 'tailwind-merge'
 import { mapOverlayMenuClassName } from '../mapOverlayChrome.const'
 import {
   mapControlIconClassName,
@@ -11,8 +11,10 @@ import {
 } from '../mobile/mobileControlButton.const'
 import { modeFilterMenuHeadingClassName } from '../modes/modePanel.const'
 import { useCurrentMode } from '../modes/useCurrentMode'
+import { FunnelOffIcon } from './FunnelOffIcon'
 import { useMapFilterAddedKeysActions } from './map-filter-added-keys-store'
 import type { MapFilterKey } from './mapFilterKeys'
+import { compactMapFilterParam } from './mapFilterParam'
 import { useMapFilter } from './useMapFilter'
 import { useMapFilterChips } from './useMapFilterChips'
 import { useMapFilterParam } from './useMapFilterParam'
@@ -37,6 +39,28 @@ const KeyRow = ({ filterKey, onPick }: KeyRowProps) => (
     <span className="shrink-0 text-[11px] text-gray-400">{kindHint[filterKey.kind]}</span>
   </button>
 )
+
+/** Pauses the whole filter. Only with a filter that is set. */
+const MapFilterActiveSwitch = () => {
+  const { mapFilter, setMapFilterPaused } = useMapFilterParam()
+  if (!compactMapFilterParam(mapFilter)) return null
+
+  return (
+    <Field className="-my-1.5 flex shrink-0 items-center">
+      <Label className="cursor-pointer py-1.5 pr-1.5 pl-2 font-normal">Filter aktiv</Label>
+      <Switch
+        checked={!mapFilter.off}
+        onChange={(active) => setMapFilterPaused(!active)}
+        className="group relative inline-flex h-4 w-7 cursor-pointer items-center rounded-full bg-gray-700 transition-colors focus:outline-none data-checked:bg-yellow-500 data-focus:ring-2 data-focus:ring-yellow-500 data-focus:ring-offset-1 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
+      >
+        <span
+          aria-hidden="true"
+          className="size-3 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform group-data-checked:translate-x-3.5"
+        />
+      </Switch>
+    </Field>
+  )
+}
 
 const groupHeadingClassName = 'px-3 pt-2 pb-0.5 text-[11px] font-semibold text-gray-500'
 
@@ -86,6 +110,7 @@ const MapFilterAddPanel = ({ addable, onPick, query, onQueryChange: setQuery }: 
           <FunnelIcon className="mt-px ml-1 size-3.5 shrink-0" aria-hidden="true" />
         )}
         <span className="min-w-0 flex-1">{open ? open.dataset.name : 'Filter hinzufügen'}</span>
+        {open && !single ? null : <MapFilterActiveSwitch />}
       </div>
       <div className="grid grid-cols-1 px-2 pb-1">
         <input
@@ -156,7 +181,7 @@ const MapFilterAddPanel = ({ addable, onPick, query, onQueryChange: setQuery }: 
               <span className="text-[11px] text-gray-500">
                 {keys.length} Merkmale
                 {chipCount > 0 ? (
-                  <span className="font-medium text-gray-900"> · {chipCount} aktiv</span>
+                  <span className="font-medium text-gray-900"> · {chipCount} gesetzt</span>
                 ) : null}
               </span>
             </span>
@@ -174,8 +199,8 @@ const restStyles = [
 ]
 
 /**
- * How the map shows what does not match. Only where the map draws it: in Summieren only that of
- * static datasets.
+ * How the map shows what does not match. Only where the map draws it: not while the filter is
+ * paused, and in Summieren only that of static datasets.
  */
 const MapFilterRestStyle = () => {
   const { mapFilter, setMapFilterUnmatchedHidden } = useMapFilterParam()
@@ -185,7 +210,7 @@ const MapFilterRestStyle = () => {
     ({ active, kind, conditions }) =>
       active && conditions.length > 0 && (kind === 'static' || !isCalculator),
   )
-  if (!hasRest) return null
+  if (!hasRest || mapFilter.off) return null
   const unmatchedHidden = mapFilter.unmatched === 'hidden'
 
   return (
@@ -219,20 +244,26 @@ const MapFilterRestStyle = () => {
   )
 }
 
+/** Dark, so a filter that is off stands out. Yellow is taken: an open menu, a switch that is on. */
+const pausedButtonClassName =
+  'group bg-gray-700 text-white outline-gray-700 hover:bg-gray-600 hover:text-white'
+
 export const MapFilterAddButton = () => {
-  const { addable, hasDatasets } = useMapFilterChips()
+  const { addable, hasDatasets, paused } = useMapFilterChips()
   const { add } = useMapFilterAddedKeysActions()
   const [query, setQuery] = useState('')
   if (!hasDatasets) return null
+  const label = paused ? 'Filter ausgeschaltet' : 'Filter hinzufügen'
+  const Icon = paused ? FunnelOffIcon : FunnelIcon
 
   return (
     <Popover className="relative shrink-0">
       <PopoverButton
-        aria-label="Filter hinzufügen"
-        title="Filter hinzufügen"
-        className={mobileMapIconButtonClassName}
+        aria-label={label}
+        title={label}
+        className={twMerge(mobileMapIconButtonClassName, paused && pausedButtonClassName)}
       >
-        <FunnelIcon className={mapControlIconClassName} aria-hidden="true" />
+        <Icon className={mapControlIconClassName} aria-hidden />
       </PopoverButton>
       <PopoverPanel
         anchor="bottom start"

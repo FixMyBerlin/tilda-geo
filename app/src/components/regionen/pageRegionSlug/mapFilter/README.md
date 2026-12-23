@@ -16,11 +16,15 @@ The URL param `filter` is one JSON object:
 {
   by: { bikelanes: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'haupt' } } },
   unmatched: 'hidden',
+  off: true,
 }
 ```
 
 - `by`: the conditions per data set, in the shape of the review list filters (`../modes/propertyFilter/`) plus `'*'` for "any value the topic doc does not list".
 - `unmatched`: `'hidden'` when the map leaves out what does not match. Without it, that is drawn in grey and can be clicked. Summieren ignores it for its own layers.
+- `off`: `true` when the whole filter is switched off ("Filter aktiv" in the menu of the filter button, which is dark then). The map shows everything and the conditions stay. Setting or changing one switches the filter on again, taking one out does not (`mapFilterParamAfterChange`).
+
+While the filter is off, a legend entry that is not set previews what its click does: all conditions plus its own.
 
 ## Which tables and tags
 
@@ -59,7 +63,7 @@ Legend entries and inspector values are shortcuts into this filter: the mouse ov
 | Route or linked OSM element in the inspector | hover     | click                          |
 | Any other inspector value                    | ⇧ + hover | ⇧ + click, or click its funnel |
 
-A plain click on an inspector value can already do something else, e.g. open its hint, so those need ⇧, which also shows their funnels. Once any filter is set, hover alone previews them and shows the funnel. With the keyboard, Tab reaches an entry or funnel and Enter sets it, without a preview.
+A plain click on an inspector value can already do something else, e.g. open its hint, so those need ⇧, which also shows their funnels. Once any filter is set and not paused, hover alone previews them and shows the funnel. With the keyboard, Tab reaches an entry or funnel and Enter sets it, without a preview.
 
 In the code every entry stands for a _patch_: the conditions it adds, in the shape of `by`, e.g. `{ bikelanes: { surface: ['asphalt'] } }` (`mapFilterPatch.ts`). `useMapFilterPatch` previews and toggles it.
 

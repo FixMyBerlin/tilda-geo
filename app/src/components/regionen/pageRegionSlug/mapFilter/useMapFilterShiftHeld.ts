@@ -37,6 +37,7 @@ export const useMapFilterShiftHeld = () =>
 /** Whether hovering an inspector value previews it: with ⇧, or once the map is filtered anyway. */
 export const useInspectorPreviewsOnHover = () => {
   const isShiftHeld = useMapFilterShiftHeld()
-  const isFiltered = compactMapFilterParam(useMapFilterParamValue()) !== undefined
+  const param = useMapFilterParamValue()
+  const isFiltered = compactMapFilterParam(param) !== undefined && !param.off
   return isShiftHeld || isFiltered
 }

@@ -10,6 +10,7 @@ import { mapFilterConditions, mapFilterKeyIndex } from './mapFilterConditions'
 import { mapFilterTablesForCategories } from './mapFilterDatasets.const'
 import { type MapFilterKey, mapFilterKeysOfTable } from './mapFilterKeys'
 import { mapFilterMinZoom } from './mapFilterLayerFilters'
+import { compactMapFilterParam } from './mapFilterParam'
 import { mapFilterStaticDatasets } from './mapFilterStaticDatasets'
 import { useMapFilterParam } from './useMapFilterParam'
 
@@ -49,7 +50,10 @@ const useTablesOnMap = (categoryIds: Parameters<typeof calculatorDatasetsForCate
   return minzoomByTable
 }
 
-/** The datasets of the region the map filter can narrow: tables first, then static datasets. */
+/**
+ * The datasets of the region the map filter can narrow: tables first, then static datasets. Their
+ * conditions are the ones that are set, also while the filter is paused.
+ */
 export const useMapFilter = () => {
   const region = useRegion()
   const { mapFilter, updateMapFilterParam } = useMapFilterParam()
@@ -110,7 +114,12 @@ export const useMapFilter = () => {
 
   const clearAllConditions = () => updateMapFilterParam(() => ({}))
 
-  return { datasets, setCondition, clearAllConditions }
+  return {
+    datasets,
+    setCondition,
+    clearAllConditions,
+    paused: compactMapFilterParam(mapFilter)?.off === true,
+  }
 }
 
 export type MapFilterDataset = ReturnType<typeof useMapFilter>['datasets'][number]

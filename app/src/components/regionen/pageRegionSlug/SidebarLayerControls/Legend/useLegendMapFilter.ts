@@ -26,14 +26,15 @@ const isOutOfView = (counts: Counts, { condition }: LegendFilter) => {
 
 /**
  * Whether a legend entry is out of view: the map filter counts none of its features in the view
- * (from zoom 11 on, see `useMapFilterValueCounts`).
+ * (from zoom 11 on, see `useMapFilterValueCounts`). Unknown while the filter is paused: the counts
+ * take its conditions, the map does not.
  */
 export const useLegendMapFilter = (legends: LegendEntry[]) => {
   const first = legends.find((legend) => legend.filter)?.filter
-  const { datasets } = useMapFilter()
+  const { datasets, paused } = useMapFilter()
   const counts = useMapFilterValueCounts(
     datasets.find((dataset) => dataset.id === first?.table),
     first?.key ?? '',
   )
-  return { isOutOfView: (filter: LegendFilter) => isOutOfView(counts, filter) }
+  return { isOutOfView: (filter: LegendFilter) => !paused && isOutOfView(counts, filter) }
 }

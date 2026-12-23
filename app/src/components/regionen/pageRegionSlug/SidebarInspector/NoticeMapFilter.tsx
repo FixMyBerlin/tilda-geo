@@ -11,11 +11,11 @@ type Props = {
 
 /** Why a feature is grey on the map: the tags whose condition in the map filter it does not match. */
 export const NoticeMapFilter = ({ datasetId, properties }: Props) => {
-  const { datasets } = useMapFilter()
+  const { datasets, paused } = useMapFilter()
   const { mapParam } = useMapParam()
   const dataset = datasets.find(({ id }) => id === datasetId)
   // Further out the map shows all data, and its tiles do not hold every tag.
-  if (!dataset || mapParam.zoom < dataset.minzoom) return null
+  if (!dataset || paused || mapParam.zoom < dataset.minzoom) return null
   const failedKeys = new Set(
     mapFilterFailedConditions(dataset.conditions, properties).map(({ key }) => key),
   )

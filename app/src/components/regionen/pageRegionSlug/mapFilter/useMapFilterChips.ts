@@ -4,7 +4,7 @@ import { useMapFilter } from './useMapFilter'
 
 /** The chips (see README) and the tags that can still be added, per data set on the map. */
 export const useMapFilterChips = () => {
-  const { datasets, setCondition, clearAllConditions } = useMapFilter()
+  const { datasets, setCondition, clearAllConditions, paused } = useMapFilter()
   const { isAdded, isLast } = useMapFilterAddedKeys()
 
   const chips = datasets.flatMap((dataset) => {
@@ -51,5 +51,6 @@ export const useMapFilterChips = () => {
     hasDatasets: datasets.length > 0,
     setCondition,
     clearAllConditions,
+    paused,
   }
 }

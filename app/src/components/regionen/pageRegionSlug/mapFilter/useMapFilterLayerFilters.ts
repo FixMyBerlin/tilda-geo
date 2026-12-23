@@ -7,13 +7,17 @@ import { useInspectorPreviewsOnHover } from './useMapFilterShiftHeld'
 
 /**
  * The conditions the map shows for a dataset: the ones of the link, and in place of those on the
- * same tags the ones of the previewed legend entry or inspector value (`useMapFilterPatch`). Only
- * the map layers read them; the chips and counts stay with the link.
+ * same tags the ones of the previewed legend entry or inspector value (`useMapFilterPatch`). None
+ * while the filter is paused, but an entry previews the filter without the pause, because a click
+ * that sets it ends the pause. Only the map layers read them; the chips and counts stay with the
+ * link.
  */
 const useConditionsOnMap = () => {
   const patch = useMapFilterPreviewPatch(useInspectorPreviewsOnHover())
   const param = useMapFilterParamValue()
+  const showsAll = !patch && param.off === true
   return (dataset: MapFilterDataset) => {
+    if (showsAll) return []
     const previewed = patch?.[dataset.id]
     if (!previewed) return dataset.conditions
     return mapFilterConditions(mapFilterKeyIndex(dataset.keys), {

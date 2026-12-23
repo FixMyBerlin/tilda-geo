@@ -14,7 +14,7 @@ type Props = {
 }
 
 export const MapFilterChips = ({ className }: Props) => {
-  const { chips, setCondition, clearAllConditions } = useMapFilterChips()
+  const { chips, setCondition, clearAllConditions, paused } = useMapFilterChips()
   const { keep, opened, remove, clear } = useMapFilterAddedKeysActions()
   const { report, unregister } = useMapFilterChipsBottomActions()
   if (chips.length === 0) return null
@@ -38,6 +38,8 @@ export const MapFilterChips = ({ className }: Props) => {
       data-testid={playwrightTestId('map-filter-chips')}
       className={twJoin(
         'group/chips pointer-events-none flex flex-wrap gap-2 *:pointer-events-auto',
+        // The chips can still be opened, so only their text is pale, not the buttons.
+        paused && '[&_[aria-expanded]>*]:opacity-45',
         className,
       )}
     >
