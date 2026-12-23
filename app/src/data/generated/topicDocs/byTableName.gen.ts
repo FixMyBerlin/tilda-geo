@@ -5,7 +5,7 @@ const data = {
     topic: 'barriers',
     tableName: 'barrierAreas',
     sourceIds: ['atlas_barriers'],
-    title: 'Daten zu Flächen-Barrieren',
+    title: 'Barrieren (Flächen)',
     summary: 'Große Gewässerflächen und Flugplätze als Barrieren für die Netzplanung.',
     groups: [
       {
@@ -71,7 +71,7 @@ const data = {
     topic: 'barriers',
     tableName: 'barrierLines',
     sourceIds: ['atlas_barriers'],
-    title: 'Daten zu Linien-Barrieren',
+    title: 'Barrieren (Linien)',
     summary: 'Große lineare Barrieren wie Hauptverkehrsstraßen, Schienen und Gewässer.',
     groups: [
       {
@@ -263,11 +263,622 @@ const data = {
     ],
     chapters: [],
   },
+  bicycleParking_areas: {
+    topic: 'bicycleParking',
+    tableName: 'bicycleParking_areas',
+    sourceIds: [],
+    title: 'Fahrrad- & Mikromobilitätsparken (Flächen)',
+    summary:
+      'Die Objekte der Tabelle `bicycleParking_points`, die in OpenStreetMap als Fläche erfasst sind, mit denselben Attributen.',
+    groups: [
+      {
+        id: 'atlas',
+        label: 'TILDA Daten',
+      },
+    ],
+    attributes: [
+      {
+        key: 'kind',
+        type: 'string',
+        label: 'Art',
+        values: [
+          {
+            value: 'bicycle_parking',
+            label: 'Fahrradstellplätze',
+            description: '`amenity=bicycle_parking`',
+          },
+          {
+            value: 'cargo_bike_parking',
+            label: 'Lastenrad-Stellplätze',
+            description:
+              '`amenity=bicycle_parking` mit `cargo_bike=designated` oder `capacity:cargo_bike`',
+            chapterRefs: ['aufgeteilte-objekte'],
+          },
+          {
+            value: 'small_electric_vehicle_parking',
+            label: 'E-Scooter- / Kleinstfahrzeug-Parkplätze',
+            description: '`amenity=small_electric_vehicle_parking`, `amenity=kick-scooter_parking`',
+          },
+          {
+            value: 'bicycle_rental',
+            label: 'Bikesharing-Stationen',
+            description: '`amenity=bicycle_rental`, ohne Fahrradverleih-Läden',
+          },
+          {
+            value: 'mobility_hub',
+            label: 'Mobilitätsstationen',
+            description:
+              '`amenity=mobility_hub`. Eine Fläche, in der Stellplätze und Verleihstationen liegen; beim Summieren zählt sie nicht mit.',
+          },
+        ],
+      },
+      {
+        key: 'capacity',
+        type: 'number',
+        label: 'Anzahl Stellplätze',
+        chapterRefs: ['aufgeteilte-objekte'],
+        values: [],
+      },
+      {
+        key: 'access',
+        type: 'string',
+        label: 'Zugang',
+        values: [
+          {
+            value: 'yes',
+            label: 'Öffentlich',
+          },
+          {
+            value: 'customers',
+            label: 'Kund:innen',
+          },
+          {
+            value: 'members',
+            label: 'Mitglieder',
+          },
+          {
+            value: 'permissive',
+            label: 'Öffentliche Nutzung geduldet',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'no',
+            label: 'Kein Zugang',
+          },
+        ],
+      },
+      {
+        key: 'covered',
+        type: 'string',
+        label: 'Überdacht',
+        values: [
+          {
+            value: 'partial',
+            label: 'Teilweise überdacht',
+          },
+          {
+            value: 'yes',
+            label: 'Überdacht',
+          },
+          {
+            value: 'no',
+            label: 'Nicht überdacht',
+          },
+          {
+            value: 'implicit_no',
+            label: 'Nicht überdacht (implizit)',
+          },
+        ],
+      },
+      {
+        key: 'fee',
+        type: 'string',
+        label: 'Gebühren',
+        values: [
+          {
+            value: 'yes',
+            label: 'Gebührenpflichtig',
+          },
+          {
+            value: 'no',
+            label: 'Kostenfrei',
+          },
+          {
+            value: 'implicit_no',
+            label: 'Kostenfrei (implizit)',
+          },
+        ],
+      },
+      {
+        key: 'access_cargo_bike',
+        type: 'string',
+        label: 'Zugang Lastenrad',
+        values: [
+          {
+            value: 'yes',
+            label: 'Zugelassen',
+          },
+          {
+            value: 'designated',
+            label: 'Nur Lastenräder',
+          },
+        ],
+      },
+      {
+        key: 'lit',
+        type: 'string',
+        label: 'Beleuchtung',
+        values: [
+          {
+            value: 'yes',
+            label: 'Beleuchtet',
+          },
+          {
+            value: 'no',
+            label: 'Nicht beleuchtet',
+          },
+        ],
+      },
+      {
+        key: 'stand_type',
+        type: 'string',
+        label: 'Art der Abstellanlage',
+        description: 'Aus `bicycle_parking=*`.',
+        values: [
+          {
+            value: 'stands',
+            label: 'Anlehnbügel',
+          },
+          {
+            value: 'wide_stands',
+            label: 'Breite Anlehnbügel',
+          },
+          {
+            value: 'bollard',
+            label: 'Poller',
+          },
+          {
+            value: 'wall_loops',
+            label: 'Wandhalter',
+          },
+          {
+            value: 'rack',
+            label: 'Fahrradständer',
+          },
+          {
+            value: 'safe_loops',
+            label: 'Sicherheitsbügel',
+          },
+          {
+            value: 'ground_slots',
+            label: 'Bodenschlitze',
+          },
+          {
+            value: 'anchors',
+            label: 'Bodenanker',
+          },
+          {
+            value: 'lean_and_stick',
+            label: 'Anlehnhilfe',
+          },
+          {
+            value: 'handlebar_holder',
+            label: 'Lenkerhalter',
+          },
+          {
+            value: 'upright_stands',
+            label: 'Vertikalparker',
+          },
+          {
+            value: 'two-tier',
+            label: 'Doppelstockparker',
+          },
+          {
+            value: 'shed',
+            label: 'Unterstand',
+          },
+          {
+            value: 'building',
+            label: 'Fahrradparkhaus',
+          },
+          {
+            value: 'lockers',
+            label: 'Fahrradboxen',
+          },
+          {
+            value: 'streetpod',
+            label: 'Streetpod',
+          },
+          {
+            value: 'smart_dock',
+            label: 'Smart-Dock',
+          },
+          {
+            value: 'floor',
+            label: 'Abstellfläche ohne Halter',
+          },
+        ],
+      },
+      {
+        key: 'rental_type',
+        type: 'string',
+        label: 'Art der Verleihstation',
+        description: 'Aus `bicycle_rental=*`.',
+        values: [
+          {
+            value: 'docking_station',
+            label: 'Station mit Andockpunkten',
+          },
+          {
+            value: 'dropoff_point',
+            label: 'Abstellfläche (Free-Floating-Zone)',
+          },
+          {
+            value: 'key_dispensing_machine',
+            label: 'Schlüsselautomat',
+          },
+        ],
+      },
+      {
+        key: 'network',
+        type: 'sanitized_strings',
+        label: 'Netz / Verbund',
+        values: [],
+      },
+      {
+        key: 'in_mobility_hub',
+        type: 'string',
+        label: 'In Mobilitätsstation',
+        values: [
+          {
+            value: 'yes',
+            label: 'Innerhalb einer Mobilitätsstation',
+          },
+        ],
+      },
+      {
+        key: 'geometry_transform',
+        type: 'string',
+        label: 'Geometrie geschätzt',
+        description:
+          'Gesetzt, wenn ein OSM-Objekt nach Art aufgeteilt und die Lage der Teile geschätzt wurde.',
+        chapterRefs: ['aufgeteilte-objekte'],
+        values: [
+          {
+            value: 'area_split',
+            label: 'Fläche nach Stellplätzen geteilt',
+          },
+          {
+            value: 'line_halves',
+            label: 'Linie in der Mitte geteilt',
+          },
+          {
+            value: 'point_offset',
+            label: 'Nebeneinander gesetzt',
+          },
+        ],
+      },
+      {
+        key: 'operator_type',
+        type: 'string',
+        label: 'Betreibertyp',
+        values: [
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich',
+          },
+        ],
+      },
+      {
+        key: 'position',
+        type: 'string',
+        label: 'Lage',
+        values: [
+          {
+            value: 'sidewalk',
+            label: 'Gehweg',
+          },
+          {
+            value: 'grass_verge',
+            label: 'Grünstreifen',
+          },
+          {
+            value: 'kerb_extension',
+            label: 'Gehwegvorstreckung',
+          },
+          {
+            value: 'pedestrian_area',
+            label: 'Fußgängerbereich',
+          },
+          {
+            value: 'lane',
+            label: 'Fahrbahn',
+          },
+          {
+            value: 'street_side',
+            label: 'Straßenrand',
+          },
+          {
+            value: 'shoulder',
+            label: 'Seitenstreifen',
+          },
+          {
+            value: 'traffic_island',
+            label: 'Verkehrsinsel',
+          },
+          {
+            value: 'parklet',
+            label: 'Parklet',
+          },
+          {
+            value: 'park',
+            label: 'Park',
+          },
+          {
+            value: 'school_ground',
+            label: 'Schulgelände',
+          },
+          {
+            value: 'playground',
+            label: 'Spielplatz',
+          },
+          {
+            value: 'parking_lot',
+            label: 'Parkplatz',
+          },
+          {
+            value: 'parking',
+            label: 'Parkfläche',
+          },
+          {
+            value: 'driveway',
+            label: 'Zufahrt',
+          },
+          {
+            value: 'private_property',
+            label: 'Privatgrund',
+          },
+          {
+            value: 'public_property',
+            label: 'Öffentliches Gelände',
+          },
+        ],
+      },
+      {
+        key: 'indoor',
+        type: 'string',
+        label: 'Innenraum',
+        values: [
+          {
+            value: 'yes',
+            label: 'Innen',
+          },
+        ],
+      },
+      {
+        key: 'surface',
+        type: 'string',
+        label: 'Oberfläche',
+        values: [
+          {
+            value: 'asphalt',
+            label: 'Asphalt',
+          },
+          {
+            value: 'paved',
+            label: 'Befestigt (unspezifisch)',
+          },
+          {
+            value: 'unpaved',
+            label: 'Unbefestigt',
+          },
+          {
+            value: 'concrete',
+            label: 'Beton',
+          },
+          {
+            value: 'concrete:plates',
+            label: 'Betonplatten',
+          },
+          {
+            value: 'concrete:lanes',
+            label: 'Betonstreifen / -bahnen',
+          },
+          {
+            value: 'paving_stones',
+            label: 'Verbund&shy;pflastersteine',
+          },
+          {
+            value: 'paving_stones:lanes',
+            label: 'Pflasterstein&shy;bahnen',
+          },
+          {
+            value: 'sett',
+            label: 'Behauenes Pflaster / Natursteinpflaster',
+          },
+          {
+            value: 'mosaic_sett',
+            label: 'Mosaikpflaster',
+          },
+          {
+            value: 'small_sett',
+            label: 'Kleinpflaster',
+          },
+          {
+            value: 'large_sett',
+            label: 'Großpflaster',
+          },
+          {
+            value: 'bricks',
+            label: 'Ziegel',
+          },
+          {
+            value: 'stone',
+            label: 'Stein',
+          },
+          {
+            value: 'ground',
+            label: 'Erde/Boden',
+          },
+          {
+            value: 'grass',
+            label: 'Gras',
+          },
+          {
+            value: 'sand',
+            label: 'Sand',
+          },
+          {
+            value: 'compacted',
+            label: 'Verdichteter Untergrund',
+          },
+          {
+            value: 'fine_gravel',
+            label: 'Splitt',
+          },
+          {
+            value: 'gravel',
+            label: 'Schotter',
+          },
+          {
+            value: 'pebblestone',
+            label: 'Kieselsteine',
+          },
+          {
+            value: 'wood',
+            label: 'Holz',
+          },
+          {
+            value: 'woodchips',
+            label: 'Hackschnitzel',
+          },
+          {
+            value: 'metal',
+            label: 'Metall',
+          },
+          {
+            value: 'metal_grid',
+            label: 'Metallgitter',
+          },
+          {
+            value: 'plastic',
+            label: 'Kunststoff',
+          },
+          {
+            value: 'rubber',
+            label: 'Gummi',
+          },
+          {
+            value: 'grass_paver',
+            label: 'Rasengitter / Grasgitter',
+          },
+        ],
+      },
+      {
+        key: 'surveillance',
+        type: 'string',
+        label: 'Überwachung',
+        values: [
+          {
+            value: 'outdoor',
+            label: 'Außenüberwachung',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich überwacht',
+          },
+          {
+            value: 'indoor',
+            label: 'Innen überwacht',
+          },
+          {
+            value: 'yes',
+            label: 'Überwacht',
+          },
+          {
+            value: 'webcam',
+            label: 'Webcam',
+          },
+          {
+            value: 'traffic',
+            label: 'Verkehrsüberwachung',
+          },
+          {
+            value: 'camera',
+            label: 'Kamera',
+          },
+          {
+            value: 'private',
+            label: 'Privat überwacht',
+          },
+        ],
+      },
+      {
+        key: 'count',
+        type: 'number',
+        label: 'Anzahl Anlagen',
+        values: [],
+      },
+      {
+        key: 'name',
+        type: 'sanitized_strings',
+        label: 'Name',
+        values: [],
+      },
+      {
+        key: 'operator',
+        type: 'sanitized_strings',
+        label: 'Betreiber',
+        values: [],
+      },
+      {
+        key: 'mapillary',
+        type: 'sanitized_strings',
+        label: 'Mapillary',
+        description: 'Mapillary-Foto-ID für dieses Feature.',
+        values: [],
+      },
+      {
+        key: 'description',
+        type: 'sanitized_strings',
+        label: 'Beschreibung',
+        values: [],
+      },
+      {
+        key: 'traffic_sign',
+        type: 'sanitized_strings',
+        label: 'Verkehrszeichen',
+        description: 'Verkehrszeichennummer, mit der dieses Feature ausgeschildert ist.',
+        values: [],
+      },
+      {
+        key: 'maxstay',
+        type: 'sanitized_strings',
+        label: 'Maximaldauer',
+        values: [],
+      },
+    ],
+    chapters: [
+      {
+        id: 'aufgeteilte-objekte',
+        title: 'Aufgeteilte Objekte und geschätzte Geometrie',
+        markdown:
+          'In OpenStreetMap ist eine Abstellanlage manchmal als ein Objekt erfasst, obwohl sie Stellplätze verschiedener Art hat, zum Beispiel 10 Stellplätze, davon 2 für Lastenräder (`capacity=10`, `capacity:cargo_bike=2`). TILDA zeigt jede Art als eigenes Objekt mit eigener Anzahl: 8 Fahrradstellplätze und 2 Lastenrad-Stellplätze. Das zweite Objekt hat dieselbe OSM-ID mit der Art als Zusatz (`way/123/cargo_bike_parking`).\n\nWo die Lastenrad-Stellplätze genau stehen, steht nicht in OpenStreetMap. TILDA schätzt deshalb die Lage beider Teile:\n\n- **Fläche:** Die Fläche wird quer zu ihrer Längsachse geteilt. Dabei stehen die Bügel in einer Reihe, ein Fahrradbügel alle 1,2 m und ein Lastenradbügel alle 2 m, je 2 Räder pro Bügel; jeder Teil bekommt so viel von der Länge, wie seine Stellplätze brauchen.\n- **Linie:** Die Linie wird in der Mitte geteilt; jeder Teil liegt in der Mitte seiner Hälfte.\n- **Punkt:** Die beiden Teile werden in Ost–West-Richtung nebeneinander gesetzt.\n\nDas Merkmal `geometry_transform` nennt, welcher Fall angewendet wurde; im Inspektor erscheint dazu ein Hinweis. Genauer wird es, wenn die Lastenrad-Stellplätze in OpenStreetMap als eigenes Objekt erfasst werden.\n',
+      },
+    ],
+  },
   bicycleParking_points: {
     topic: 'bicycleParking',
     tableName: 'bicycleParking_points',
     sourceIds: ['atlas_bicycleParking'],
-    title: 'Fahrrad- & Mikromobilitätsparken',
+    title: 'Fahrrad- & Mikromobilitätsparken (Punkte)',
     summary:
       'Abstellanlagen für Fahrräder, Lastenräder, E-Scooter und andere Kleinstfahrzeuge sowie Bikesharing- und Mobilitätsstationen aus OpenStreetMap. Jedes Objekt ist eine Art (`kind`) mit der Anzahl ihrer Stellplätze.',
     groups: [
@@ -878,7 +1489,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'bikelanes',
     sourceIds: ['atlas_bikelanes'],
-    title: 'Daten zur Radinfrastruktur',
+    title: 'Radinfrastruktur',
     groups: [
       {
         id: 'atlas',
@@ -2487,7 +3098,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'bikelanesPresence',
     sourceIds: ['atlas_bikelanesPresence'],
-    title: 'Daten zu Radinfrastruktur an Straßen',
+    title: 'Vollständigkeit Radinfrastruktur',
     groups: [
       {
         id: 'atlas',
@@ -2929,7 +3540,7 @@ const data = {
     topic: 'routes',
     tableName: 'bikeroutes',
     sourceIds: ['atlas_bikeroutes'],
-    title: 'Fahrradrouten',
+    title: 'Radrouten',
     groups: [
       {
         id: 'atlas',
@@ -3946,7 +4557,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'highwayAreas',
     sourceIds: ['tilda_highwayAreas'],
-    title: 'Daten zu Straßenflächen',
+    title: 'Verkehrsflächen',
     summary:
       '**Experimentell, noch nicht stabil.** Attribute und Datenfilter können sich noch ändern.',
     groups: [],
@@ -4748,7 +5359,7 @@ const data = {
     topic: 'landuse',
     tableName: 'landuse',
     sourceIds: ['atlas_landuse'],
-    title: 'Daten zur Landnutzung',
+    title: 'Flächennutzung',
     summary: 'Eine vereinfachte Darstellung der Landnutzung zur Unterstützung der Radnetzplanung.',
     groups: [
       {
@@ -5288,9 +5899,8 @@ const data = {
         key: 'condition_category_primary',
         type: 'string',
         label: 'Primäre Parkbeschränkung',
-        purpose: 'rendering',
         description:
-          'Der für die Darstellung wichtigste Wert aus `condition_category`. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Nur zur Darstellung; fachlich gilt `condition_category`.',
+          'Der wichtigste Wert aus `condition_category`, immer genau einer. Nach ihm richten sich die Farben der Karte, der Filter und die Auswertungen. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Die vollständige Regelung mit allen Werten, Zeiten und Grenzen steht in `condition_category`.',
         values: [
           {
             value: 'access_restriction',
@@ -6145,9 +6755,8 @@ const data = {
         key: 'condition_category_primary',
         type: 'string',
         label: 'Primäre Parkbeschränkung',
-        purpose: 'rendering',
         description:
-          'Der für die Darstellung wichtigste Wert aus `condition_category`. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Nur zur Darstellung; fachlich gilt `condition_category`.',
+          'Der wichtigste Wert aus `condition_category`, immer genau einer. Nach ihm richten sich die Farben der Karte, der Filter und die Auswertungen. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Die vollständige Regelung mit allen Werten, Zeiten und Grenzen steht in `condition_category`.',
         values: [
           {
             value: 'access_restriction',
@@ -8935,7 +9544,7 @@ const data = {
     topic: 'parking',
     tableName: 'parkings_no',
     sourceIds: ['tilda_parkings_no'],
-    title: 'Kein Parken',
+    title: 'Parkverbote',
     summary:
       'Abschnitte ohne reguläres Parken, inklusive Verboten und Bereichen mit fehlenden Parkraumdaten.',
     groups: [
@@ -9163,9 +9772,8 @@ const data = {
         key: 'condition_category_primary',
         type: 'string',
         label: 'Primäre Parkbeschränkung',
-        purpose: 'rendering',
         description:
-          'Der für die Darstellung wichtigste Wert aus `condition_category`. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Nur zur Darstellung; fachlich gilt `condition_category`.',
+          'Der wichtigste Wert aus `condition_category`, immer genau einer. Nach ihm richten sich die Farben der Karte, der Filter und die Auswertungen. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Die vollständige Regelung mit allen Werten, Zeiten und Grenzen steht in `condition_category`.',
         values: [
           {
             value: 'access_restriction',
@@ -10145,7 +10753,7 @@ const data = {
     topic: 'places',
     tableName: 'places',
     sourceIds: ['atlas_places'],
-    title: 'Daten zu Orten',
+    title: 'Orte',
     groups: [
       {
         id: 'atlas',
@@ -10239,7 +10847,7 @@ const data = {
     topic: 'poiClassification',
     tableName: 'poiClassification',
     sourceIds: ['atlas_poiClassification'],
-    title: 'Daten zu Start-Ziel-Punkten',
+    title: 'Quellen & Ziele',
     groups: [
       {
         id: 'atlas',
@@ -11498,7 +12106,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'roads',
     sourceIds: ['atlas_roads'],
-    title: 'Daten zur Straße',
+    title: 'Straßen',
     groups: [
       {
         id: 'atlas',
@@ -12967,7 +13575,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'roadsPathClasses',
     sourceIds: ['atlas_roadsPathClasses'],
-    title: 'Daten zu Wegen',
+    title: 'Wege',
     groups: [
       {
         id: 'atlas',
@@ -15280,7 +15888,7 @@ const data = {
     topic: 'roads_bikelanes',
     tableName: 'todos_lines',
     sourceIds: ['atlas_todos_lines'],
-    title: 'Kampagnen',
+    title: 'Aufgaben zur Datenverbesserung',
     summary:
       'Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap. Pro OSM-Weg und Quelle gibt es eine Linie; bei Radinfrastruktur stehen die Todos aller Straßenseiten zusammen darin.',
     groups: [
@@ -15350,7 +15958,7 @@ const data = {
     topic: 'trafficSigns',
     tableName: 'trafficSigns',
     sourceIds: ['atlas_trafficSigns'],
-    title: 'Beschilderung',
+    title: 'Verkehrszeichen',
     groups: [
       {
         id: 'atlas',

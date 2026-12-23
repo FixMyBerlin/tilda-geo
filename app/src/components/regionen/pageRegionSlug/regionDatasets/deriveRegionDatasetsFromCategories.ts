@@ -48,7 +48,8 @@ const getTableNamesForSourceId = (
   return Array.from(tableNames)
 }
 
-const getDatasetLabel = (tableName: SourceExportApiIdentifier) => {
+/** The name of a table, wherever it is offered as a download: the title of its topic doc. */
+export const getDatasetLabel = (tableName: SourceExportApiIdentifier) => {
   return getTopicDocTitle(tableName) || exportTitleByTableName.get(tableName) || tableName
 }
 

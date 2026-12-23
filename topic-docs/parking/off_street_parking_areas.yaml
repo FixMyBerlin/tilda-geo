@@ -1,5 +1,7 @@
 title: Parken abseits des Straßenraums
 summary: Parkraum abseits des Straßenraums wie Flächenparkplätze, (Tief-)Garagen und Parkhäuser mit Kapazitätsangaben.
+geometry: area
+mapFilter: true
 sourceIds:
   - tilda_parkings_off_street
 
@@ -65,6 +67,7 @@ attributes:
   - key: area
     format: square_meter
     label: Fläche
+    mapFilter: { min: 0, max: 2000, step: 10 }
     description: Fläche in Quadratmetern.
 
   - key: area_source

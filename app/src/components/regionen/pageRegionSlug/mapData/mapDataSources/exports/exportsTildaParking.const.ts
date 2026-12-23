@@ -3,7 +3,6 @@ import type { MapDataExportConfig } from './exports.const'
 export const exportConfigssTildaParking: MapDataExportConfig[] = [
   {
     id: 'parkings',
-    title: 'Straßenparken',
     desc: 'Prozessierte Parkraumdaten aus OpenStreetMap.',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
@@ -11,7 +10,6 @@ export const exportConfigssTildaParking: MapDataExportConfig[] = [
   },
   {
     id: 'parkings_edges',
-    title: 'Straßenparken Kanten',
     desc: 'Zusammengefasste Straßenkanten mit Stellplatzsumme je Straßenseite (`capacity_*` öffentlich, `capacity_private_*` privat).',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
@@ -19,7 +17,6 @@ export const exportConfigssTildaParking: MapDataExportConfig[] = [
   },
   {
     id: 'parkings_no',
-    title: 'Park- und Halteverbote',
     desc: 'Bereiche mit Park- und Halteverboten sowie Angaben zur Vollständigkeit und Qualitätssicherung.',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
@@ -35,7 +32,6 @@ export const exportConfigssTildaParking: MapDataExportConfig[] = [
   },
   {
     id: 'off_street_parking_areas',
-    title: 'Parken abseits des Straßenraums',
     desc: 'Parkraumflächen abseits der Straße.',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',

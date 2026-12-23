@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
-import type { TopicDocTableAttributes } from '../../src/data/topicDocs/inspector'
+import type { MapFilterTopicDocs } from '../../src/components/regionen/pageRegionSlug/mapFilter/mapFilterDatasets.const'
 import { compileAttributesForDoc } from './attributeResolution'
 import { compileChapters } from './chapters'
 import { addInspectorTranslationsForSource } from './inspector'
@@ -12,6 +12,7 @@ import {
   readTopicYamlFiles,
   tableNameFromYamlPath,
 } from './io'
+import { compileMapFilterKeys } from './mapFilter'
 import type { MasterportalTableOutput } from './masterportal'
 import { buildMasterportalMap } from './masterportal'
 import { inputRoot, outputRoot } from './paths'
@@ -65,6 +66,7 @@ export const main = async () => {
   const inspectorTranslations: Record<string, string> = {}
   const inspectorDescriptions: InspectorDescriptions = {}
   const masterportalByTableName: Record<string, MasterportalTableOutput> = {}
+  const mapFilterTables: Record<string, MapFilterTopicDocs[keyof MapFilterTopicDocs]> = {}
 
   for (const parsedDoc of parsedDocs) {
     const { data: doc, filePath } = parsedDoc
@@ -95,6 +97,14 @@ export const main = async () => {
     byTableName[tableName] = compiledDoc
     masterportalByTableName[tableName] = masterportal
 
+    if (doc.mapFilter) {
+      mapFilterTables[tableName] = {
+        title: doc.shortTitle ?? doc.title,
+        geometry: doc.geometry,
+        keys: compileMapFilterKeys(compiledAttributes, tableName),
+      }
+    }
+
     for (const sourceId of doc.sourceIds) {
       addInspectorTranslationsForSource({
         sourceId,
@@ -110,18 +120,8 @@ export const main = async () => {
   // so "first table wins" for a source's attribute matches a lookup over `byTableName.gen.ts`.
   const titlesByTableName: Record<string, string> = {}
   const inspectorAttributes: InspectorAttributes = {}
-  const attributesByTableName: TopicDocTableAttributes = {}
   for (const doc of Object.values(sortRecordByKey(byTableName))) {
     titlesByTableName[doc.tableName] = doc.title
-    // The attributes of the table without texts: the labels are in `inspectorTranslations`.
-    attributesByTableName[doc.tableName] = doc.attributes
-      .filter((attribute) => attribute.type !== 'ignore')
-      .map(({ key, type, purpose, values }) => ({
-        key,
-        type,
-        ...(purpose ? { purpose } : {}),
-        ...(values?.length ? { values: values.map((value) => value.value) } : {}),
-      }))
     for (const sourceId of doc.sourceIds) {
       const bySourceKey = (inspectorAttributes[sourceId] ??= {})
       // Type and purpose each come from the first table that sets them.
@@ -132,12 +132,23 @@ export const main = async () => {
     }
   }
 
+  // `mapFilter` is config of the map filter, see `mapFilterTables`.
+  const docsForReaders = Object.fromEntries(
+    Object.entries(byTableName).map(([tableName, doc]) => [
+      tableName,
+      {
+        ...doc,
+        attributes: doc.attributes.map((attribute) => ({ ...attribute, mapFilter: undefined })),
+      },
+    ]),
+  )
+
   await rm(outputRoot, { recursive: true, force: true })
   await mkdir(outputRoot, { recursive: true })
 
   await writeTsModule({
     filePath: path.resolve(outputRoot, 'byTableName.gen.ts'),
-    data: sortRecordByKey(byTableName),
+    data: sortRecordByKey(docsForReaders),
     typeImport: "import type { TopicDocCompiled } from '../../topicDocs/runtime'",
     satisfiesType: 'Partial<Record<string, TopicDocCompiled>>',
   })
@@ -154,10 +165,11 @@ export const main = async () => {
     satisfiesType: 'Record<string, string>',
   })
   await writeTsModule({
-    filePath: path.resolve(outputRoot, 'attributesByTableName.gen.ts'),
-    data: attributesByTableName,
-    typeImport: "import type { TopicDocTableAttributes } from '../../topicDocs/inspector'",
-    satisfiesType: 'TopicDocTableAttributes',
+    filePath: path.resolve(outputRoot, 'mapFilterTables.gen.ts'),
+    data: sortRecordByKey(mapFilterTables),
+    typeImport:
+      "import type { MapFilterTopicDocs } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterDatasets.const'",
+    satisfiesType: 'MapFilterTopicDocs',
   })
   await writeTsModule({
     filePath: path.resolve(outputRoot, 'inspectorAttributes.gen.ts'),

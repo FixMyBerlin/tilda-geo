@@ -24,6 +24,17 @@ const topicDocAttributeFormatSchema = z.enum([
 
 const topicDocAttributePurposeSchema = z.enum(['experimentation', 'processing', 'qa', 'rendering'])
 
+/**
+ * Where the map filter differs from what the format and the values suggest: `false` does not offer
+ * the tag, `text` searches it although it has values, `ids` is a list of ids that only the
+ * inspector filters by, and a range sets the slider of a number.
+ */
+const topicDocMapFilterSchema = z.union([
+  z.literal(false),
+  z.enum(['text', 'ids']),
+  z.strictObject({ min: z.number(), max: z.number(), step: z.number().positive() }),
+])
+
 const chapterLinkSchema = z.strictObject({
   chapterId: z.string().min(1),
 })
@@ -49,6 +60,7 @@ const keyDocEntrySchema = z
     valuesAdd: z.array(valueDocNodeSchema).optional(),
     values: z.array(valueDocNodeSchema).optional(),
     purpose: topicDocAttributePurposeSchema.optional(),
+    mapFilter: topicDocMapFilterSchema.optional(),
   })
   .refine(
     (attribute) => Boolean(attribute.ref || attribute.label || attribute.format === 'ignore'),
@@ -98,9 +110,16 @@ export const topicDocsChapterFrontMatterSchema = z.strictObject({
   title: textSchema,
 })
 
+const topicDocGeometrySchema = z.enum(['line', 'area', 'point'])
+
 export const topicDocsYamlSchema = z.strictObject({
   title: textSchema,
+  /** The name in the map filter, where `title` is too long for a chip. */
+  shortTitle: textSchema.optional(),
   summary: textSchema.optional(),
+  geometry: topicDocGeometrySchema,
+  /** The map filter offers this table. */
+  mapFilter: z.literal(true).optional(),
   sourceIds: z.array(z.string().min(1)).default([]),
   attributes: z.array(keyDocEntrySchema).min(1),
 })
@@ -112,6 +131,8 @@ export type KeyDocEntry = z.infer<typeof keyDocEntrySchema>
 export type TopicDocsYaml = z.infer<typeof topicDocsYamlSchema>
 export type TopicDocAttributeFormat = z.infer<typeof topicDocAttributeFormatSchema>
 export type TopicDocAttributePurpose = z.infer<typeof topicDocAttributePurposeSchema>
+export type TopicDocGeometry = z.infer<typeof topicDocGeometrySchema>
+export type TopicDocMapFilter = z.infer<typeof topicDocMapFilterSchema>
 export type TopicDocNumericFormat = (typeof topicDocNumericFormats)[number]
 export type TopicDocDateFormat = (typeof topicDocDateFormats)[number]
 type TopicDocNumericUnitFormat = Exclude<TopicDocNumericFormat, 'number'>

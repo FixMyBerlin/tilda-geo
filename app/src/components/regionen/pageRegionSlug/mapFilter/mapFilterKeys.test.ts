@@ -11,7 +11,7 @@ describe('mapFilterKeysOfTable', () => {
   test.each(mapFilterTables.map((table) => [table.table, table] as const))(
     'the labels of %s are the ones of its topic doc',
     (_id, table) => {
-      const attributes = getTopicDocByTableName(table.docTable ?? table.table)?.attributes
+      const attributes = getTopicDocByTableName(table.table)?.attributes
       const keys = mapFilterKeysOfTable(table).flatMap((key) => [key, ...key.subKeys])
       // The feature id is no attribute of a topic doc.
       for (const filterKey of keys.filter((key) => key.key !== 'id')) {

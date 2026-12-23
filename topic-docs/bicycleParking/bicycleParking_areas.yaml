@@ -1,0 +1,55 @@
+title: Fahrrad- & Mikromobilitätsparken (Flächen)
+shortTitle: Fahrradparken (Flächen)
+summary: Die Objekte der Tabelle `bicycleParking_points`, die in OpenStreetMap als Fläche erfasst sind, mit denselben Attributen.
+geometry: area
+mapFilter: true
+# No `sourceIds`: `bicycleParking_points` has the same source and already provides its labels.
+attributes:
+  - key: kind
+    ref: bicycleParking_points.kind
+  - key: capacity
+    ref: bicycleParking_points.capacity
+  - key: access
+    ref: bicycleParking_points.access
+  - key: covered
+    ref: bicycleParking_points.covered
+  - key: fee
+    ref: bicycleParking_points.fee
+  - key: access_cargo_bike
+    ref: bicycleParking_points.access_cargo_bike
+  - key: lit
+    ref: bicycleParking_points.lit
+  - key: stand_type
+    ref: bicycleParking_points.stand_type
+  - key: rental_type
+    ref: bicycleParking_points.rental_type
+  - key: network
+    ref: bicycleParking_points.network
+  - key: in_mobility_hub
+    ref: bicycleParking_points.in_mobility_hub
+  - key: geometry_transform
+    ref: bicycleParking_points.geometry_transform
+  - key: operator_type
+    ref: bicycleParking_points.operator_type
+  - key: position
+    ref: bicycleParking_points.position
+  - key: indoor
+    ref: bicycleParking_points.indoor
+  - key: surface
+    ref: bicycleParking_points.surface
+  - key: surveillance
+    ref: bicycleParking_points.surveillance
+  - key: count
+    ref: bicycleParking_points.count
+  - key: name
+    ref: bicycleParking_points.name
+  - key: operator
+    ref: bicycleParking_points.operator
+  - key: mapillary
+    ref: bicycleParking_points.mapillary
+  - key: description
+    ref: bicycleParking_points.description
+  - key: traffic_sign
+    ref: bicycleParking_points.traffic_sign
+  - key: maxstay
+    ref: bicycleParking_points.maxstay

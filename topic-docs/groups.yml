@@ -25,5 +25,6 @@ groups:
       - poiClassification
       - publicTransport
       - bicycleParking_points
+      - bicycleParking_areas
       - trafficSigns
       - todos_lines

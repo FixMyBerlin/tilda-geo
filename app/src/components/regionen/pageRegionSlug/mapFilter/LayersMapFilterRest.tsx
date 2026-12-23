@@ -5,7 +5,7 @@ import {
   beforeIdOnBackground,
   type LayerPosition,
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/beforeId'
-import type { MapFilterGeometry } from './mapFilterDatasets.const'
+import type { MapFilterTable } from './mapFilterDatasets.const'
 import {
   useMapFilterLayerFilters,
   useMapFilterStaticLayerFilters,
@@ -25,7 +25,7 @@ type RestLayersParams = {
   rest: ExpressionSpecification
   minzoom: number
   /** `any`: the dataset can hold every geometry, so each layer only draws its own. */
-  geometry: MapFilterGeometry | 'any'
+  geometry: MapFilterTable['geometry'] | 'any'
 }
 
 const restLayers = (

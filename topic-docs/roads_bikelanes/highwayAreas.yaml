@@ -1,7 +1,9 @@
-title: Daten zu Straßenflächen
+title: Verkehrsflächen
 summary: >-
   **Experimentell, noch nicht stabil.** Attribute und Datenfilter
   können sich noch ändern.
+geometry: area
+mapFilter: true
 sourceIds:
   - tilda_highwayAreas
 attributes:
@@ -12,6 +14,7 @@ attributes:
   - key: area
     format: square_meter
     label: Fläche
+    mapFilter: { min: 0, max: 25000, step: 250 }
     description: Fläche in Quadratmetern, aus der Geometrie.
   - key: lifecycle
     ref: roads.lifecycle
@@ -43,6 +46,7 @@ attributes:
     ref: roads.lit
   - key: width
     ref: roads.width
+    mapFilter: { min: 0, max: 10, step: 0.1 }
   - key: width_source
     ref: roads.width_source
   - key: bridge

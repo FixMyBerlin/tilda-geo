@@ -928,7 +928,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     staggered: {
       type: 'string',
@@ -1319,7 +1318,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     capacity: {
       type: 'number',
@@ -1463,7 +1461,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     access: {
       type: 'string',

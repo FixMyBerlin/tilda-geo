@@ -10,6 +10,7 @@ import type {
   TableId,
   UnionTiles,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
+import { getDatasetLabel } from '@/components/regionen/pageRegionSlug/regionDatasets/deriveRegionDatasetsFromCategories'
 import { EN_DECIMAL_HELP, isValidEnDecimalInput } from '@/components/shared/form/enDecimalInput'
 import { bboxSchema } from '@/lib/bboxSchema'
 import { slugSchema } from '@/lib/slugSchema'
@@ -634,7 +635,7 @@ export function regionConfigToFormValues(config: RegionWriteInput) {
 
 export const catalogOptions = {
   categories: categories.map((c) => ({ id: c.id, label: c.id })),
-  exports: exportConfigs.map((e) => ({ id: e.id, label: e.title })),
+  exports: exportConfigs.map((e) => ({ id: e.id, label: getDatasetLabel(e.id) })),
   backgrounds: sourcesBackgroundsRaster.map((s) => ({ id: s.id, label: s.id })),
   cacheWarmingSources: cacheWarmingSourceOptions,
 } as const

@@ -4,7 +4,8 @@ import { exportConfigssTildaParking } from './exportsTildaParking.const'
 
 export type MapDataExportConfig = {
   id: SourceExportApiIdentifier
-  title: string
+  /** Only for a table without a topic doc, see `getDatasetLabel`. */
+  title?: string
   desc: string
   attributionHtml: string
   licence: 'ODbL' | undefined

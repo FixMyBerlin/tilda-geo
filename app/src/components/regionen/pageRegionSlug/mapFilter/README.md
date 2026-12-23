@@ -8,6 +8,10 @@ A filter belongs to a **data set**, a table of the processing (`bikelanes`, `par
 
 `filter` URL param: the conditions per data set, the shape of the review list filters (`../modes/propertyFilter/`) plus `'*'` for "any value the topic doc does not list": `{ by: { bikelanes: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'haupt' } } } }`.
 
+## Which tables and tags
+
+The tables with `mapFilter: true` in their topic doc, named by its `shortTitle` or `title`. Of these every tag, in the way its format and values suggest: documented values are checkboxes, a number is a slider, anything else a text search. Where that does not fit, the attribute in `topic-docs/**/*.yaml` says so with `mapFilter` ([README](../../../../../../topic-docs/README.md#attribute-property-reference)). The build of the topic docs resolves this (`scripts/topic-docs-build/mapFilter.ts`); the app only adds the labels and the feature `id`.
+
 ## One rule, three places
 
 The map expression, the SQL of the counts (`server/mapFilter/`) and `mapFilterMatches` are built from the same checked conditions (`mapFilterConditions.ts`) and must select the same features. The tests only compare the map with `mapFilterMatches`. The SQL and `mapFilterMatches` trim a value, the map does not, and the map's `to-number` reads more as a number than the SQL number pattern (`"1e3"`); processing writes neither, so they agree on the data.

@@ -1,4 +1,6 @@
 title: ÖPNV-Haltepunkte und Fähranleger
+geometry: point
+mapFilter: true
 sourceIds:
   - atlas_publicTransport
 attributes:
@@ -26,9 +28,11 @@ attributes:
   - key: wikidata
     label: Wikidata
     format: sanitized_strings
+    mapFilter: false
   - key: wikipedia
     label: Wikipedia
     format: sanitized_strings
+    mapFilter: false
   - key: description
     label: Beschreibung
     format: sanitized_strings

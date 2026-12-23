@@ -1,8 +1,11 @@
-title: Fahrrad- & Mikromobilitätsparken
+title: Fahrrad- & Mikromobilitätsparken (Punkte)
+shortTitle: Fahrradparken (Punkte)
 summary: >-
   Abstellanlagen für Fahrräder, Lastenräder, E-Scooter und andere Kleinstfahrzeuge sowie
   Bikesharing- und Mobilitätsstationen aus OpenStreetMap. Jedes Objekt ist eine Art (`kind`) mit
   der Anzahl ihrer Stellplätze.
+geometry: point
+mapFilter: true
 sourceIds:
   - atlas_bicycleParking
 attributes:
@@ -29,6 +32,7 @@ attributes:
   - key: capacity
     label: Anzahl Stellplätze
     format: number
+    mapFilter: { min: 0, max: 100, step: 1 }
     chapterRefs:
       - chapterId: aufgeteilte-objekte
   - key: access
@@ -217,6 +221,7 @@ attributes:
   - key: count
     label: Anzahl Anlagen
     format: number
+    mapFilter: { min: 0, max: 20, step: 1 }
   - key: name
     label: Name
     format: sanitized_strings

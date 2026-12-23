@@ -1,4 +1,6 @@
-title: Daten zur Radinfrastruktur
+title: Radinfrastruktur
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_bikelanes
 attributes:
@@ -101,6 +103,7 @@ attributes:
   - key: prefix
     label: Quellpräfix
     purpose: processing
+    mapFilter: false
     chapterRefs:
       - chapterId: versetzte-geometrien
     description: Kennzeichnet, aus welcher OSM-Tagfamilie die Radverkehrsinformationen für dieses Objekt extrahiert wurden. Der Wert wird im Processing gesetzt und beschreibt die verwendete Tag-Präfixlogik, nicht die Quelle im Sinne eines externen Datensatzes.
@@ -113,6 +116,7 @@ attributes:
     ref: roads.lifecycle
   - key: width
     ref: roads.width
+    mapFilter: { min: 0, max: 10, step: 0.1 }
   - key: width_effective
     ref: roads.width_effective
   - key: width_source
@@ -210,10 +214,12 @@ attributes:
   - key: buffer_left
     format: meter
     label: Schutzraum (Links)
+    mapFilter: { min: 0, max: 5, step: 0.1 }
     description: Links des Radwegs in Fahrtrichtung, also links der Linie in ihrer Richtung.
   - key: buffer_right
     format: meter
     label: Schutzraum (Rechts)
+    mapFilter: { min: 0, max: 5, step: 0.1 }
     description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: traffic_mode_left
     label: Verkehrsform (Links)
@@ -246,21 +252,26 @@ attributes:
   - key: mapillary
     label: Straßenfotos (Mapillary)
     format: sanitized_strings
+    mapFilter: false
     description: Mapillary-Bild-IDs (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_forward
     label: Mapillary in Linienrichtung
     format: sanitized_strings
+    mapFilter: false
     description: Mapillary-Bild-IDs in Linienrichtung (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_backward
     label: Mapillary gegen Linienrichtung
     format: sanitized_strings
+    mapFilter: false
     description: Mapillary-Bild-IDs in Gegenrichtung (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_traffic_sign
     label: Mapillary für Verkehrszeichen
     format: sanitized_strings
+    mapFilter: false
     description: Mapillary-Bild-IDs für Verkehrszeichen (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: route_relations
     label: Routen
+    mapFilter: ids
     description: Routen und Netze, zu denen der Weg gehört.
     chapterRefs:
       - chapterId: routen
@@ -278,6 +289,7 @@ attributes:
     format: meter
     purpose: rendering
     label: Linien-Offset
+    mapFilter: false
     chapterRefs:
       - chapterId: versetzte-geometrien
     description: >-
@@ -309,6 +321,8 @@ attributes:
   - key: traffic_sign
     label: Beschilderung
     format: sanitized_strings
+    # Hundreds of sign codes, several joined by `;`.
+    mapFilter: text
     values:
       - value: never
         label: Kein Verkehrszeichen erwartet
@@ -318,10 +332,12 @@ attributes:
   - key: 'traffic_sign:forward'
     label: Beschilderung in Verkehrsrichtung
     format: sanitized_strings
+    mapFilter: text
     valuesRef: bikelanes.traffic_sign
   - key: 'traffic_sign:backward'
     label: Beschilderung in Gegenrichtung
     format: sanitized_strings
+    mapFilter: text
     valuesRef: bikelanes.traffic_sign
   - key: todos
     ref: todos_lines.todos

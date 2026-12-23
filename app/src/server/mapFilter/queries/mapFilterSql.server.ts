@@ -9,7 +9,7 @@ import {
 import { PROPERTY_FILTER_NUMBER_PATTERN } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
 import { Prisma } from '@/prisma/generated/client'
 
-/** Tables have no `list` tag (`mapFilterKeys.ts`): it is a kind of the static datasets only. */
+/** Tables have no `list` tag (`scripts/topic-docs-build/mapFilter.ts`): it is a kind of the static datasets only. */
 export type MapFilterTableCondition = Exclude<MapFilterCondition, { kind: 'list' }>
 
 /** The value of a tag as text, `''` when missing. The feature id is a column of its own. */
