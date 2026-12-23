@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { MapFilterKey } from './mapFilterKeys'
-import { mapFilterConditionSummary } from './mapFilterLabels'
+import { mapFilterConditionSummary, mapFilterCountSummary } from './mapFilterLabels'
 
 const ids = {
   key: 'objectids',
@@ -17,4 +17,10 @@ describe('mapFilterConditionSummary of an id list', () => {
     expect(mapFilterConditionSummary(ids, condition)).toBe('557')
     expect(mapFilterConditionSummary(ids, condition, new Map([['557', 'R1']]))).toBe('R1')
   })
+})
+
+test('mapFilterCountSummary counts several values and leaves one to its text', () => {
+  expect(mapFilterCountSummary({ ...condition, values: ['1', '557'] })).toBe('2 ausgewählt')
+  expect(mapFilterCountSummary(condition)).toBeUndefined()
+  expect(mapFilterCountSummary({ kind: 'range', key: 'width', min: 2 })).toBeUndefined()
 })

@@ -59,3 +59,9 @@ export const mapFilterConditionSummary = (
       formatNumber: (value) => formatMapFilterNumber(filterKey, value),
     },
   )
+
+/** `3 ausgewählt` instead of the texts of several values, for a chip too narrow to list them. */
+export const mapFilterCountSummary = (condition: MapFilterCondition | undefined) => {
+  const count = mapFilterSelectedValues(condition).length
+  return count > 1 ? `${count} ausgewählt` : undefined
+}
