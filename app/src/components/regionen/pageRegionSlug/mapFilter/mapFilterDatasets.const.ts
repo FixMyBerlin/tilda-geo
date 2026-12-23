@@ -4,7 +4,7 @@ import type { MapDataCategoryId } from '@/components/regionen/pageRegionSlug/map
 import { sources } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import type { TableId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import generatedTopicDocs from '@/data/generated/topicDocs/mapFilterTables.gen'
-import type { TopicDocAttributeFormat, TopicDocGeometry } from '@/data/topicDocs/schema'
+import type { TopicDocAttributeFormat } from '@/data/topicDocs/schema'
 import type {
   mapFilterKeyKindSchema,
   mapFilterRangeSchema,
@@ -38,7 +38,6 @@ export type MapFilterTopicDocs = Partial<
     TableId,
     {
       readonly title: string
-      readonly geometry: TopicDocGeometry
       /** The table with `shadowOf` this one: drawn below it and filtered with it. */
       readonly shadowTable?: TableId
       readonly keys: ReadonlyArray<MapFilterTopicDocKey>
@@ -59,7 +58,6 @@ export const mapFilterTables = sources.flatMap((source) =>
             table,
             shadowTable: topicDoc.shadowTable,
             name: topicDoc.title,
-            geometry: topicDoc.geometry,
             keys: topicDoc.keys,
             sourceId: source.id,
           },

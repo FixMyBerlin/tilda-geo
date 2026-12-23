@@ -23,19 +23,14 @@ const useConditionsOnMap = () => {
   }
 }
 
-/**
- * Per table on the map that the filter narrows, with a source the categories mount for it. None in
- * Summieren: it hides the categories and dims its own layers (`useCalculatorMapFilter`).
- */
+/** Per table on the map that the filter narrows. */
 export const useMapFilterLayerFilters = () => {
   const conditionsOnMap = useConditionsOnMap()
   return useMapFilter().datasets.flatMap((dataset) => {
-    if (dataset.kind !== 'tilda' || !dataset.active || !dataset.sourceKey) return []
+    if (dataset.kind !== 'tilda' || !dataset.active) return []
     const minzoom = mapFilterMinZoom(dataset.table)
     const layerFilter = mapFilterLayerFilter(conditionsOnMap(dataset), minzoom)
-    return layerFilter
-      ? [{ ...layerFilter, table: dataset.table, sourceKey: dataset.sourceKey, minzoom }]
-      : []
+    return layerFilter ? [{ ...layerFilter, table: dataset.table, minzoom }] : []
   })
 }
 

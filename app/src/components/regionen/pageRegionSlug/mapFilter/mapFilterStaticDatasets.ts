@@ -66,7 +66,6 @@ const keysOfDataset = (dataset: Pick<RegionDatasetUser, 'id' | 'inspector'>, key
 const configOf = (dataset: RegionDatasetUser) => ({
   sourceKey: createSourceKeyStaticDatasets(dataset.id, dataset.subId),
   sourceLayer: dataset.mapRenderFormat === 'pmtiles' ? ('default' as const) : undefined,
-  minzoom: dataset.layers.length > 0 ? Math.min(...dataset.layers.map((l) => l.minzoom ?? 0)) : 0,
 })
 
 /**

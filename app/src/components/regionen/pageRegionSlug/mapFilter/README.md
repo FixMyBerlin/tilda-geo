@@ -6,6 +6,8 @@ Narrows the data on the map: what matches keeps its style, the rest is drawn in 
 
 A filter belongs to a **data set**, a table of the processing (`bikelanes`, `parkings`, …) or a static upload, not to a mode or a category: a filter on `bikelanes` applies in every mode and every category that shows bikelanes. A feature matches when every condition of its data set matches (AND); a condition on a tag matches when one of its values does (OR). A missing tag is `''` and only matches "Ohne Angabe". A style can draw only part of a table (public and private parking are both `parkings`), so the filter offers the values of the whole table.
 
+What does not match is drawn in grey (`mapFilterRestLayers.ts`). The grey layers are made from the layers of the active style: same place, same zoom range, but thinner and smaller than the matches at every zoom. So what the style does not draw (private parking in the style for public parking) is not grey either.
+
 The URL param `filter` is one JSON object:
 
 ```ts
@@ -38,6 +40,7 @@ A `list` tag ([what it is](../../../../../scripts/StaticDatasets/README.md#make-
 - Below the zoom `interactivityConfiguration` sets for a table its tiles only hold the styling keys: the map shows the table unfiltered and the chip says from which zoom the filter applies.
 - The PMTiles of a static dataset leave out objects at low zooms, so hits can be missing on the map. The chip shows `ZoomInfoIcon` and says from which zoom all are there (`../zoomHint/`, read from the `strategies` in the metadata of the file). Very short lines also go missing at low zooms, which the file does not record.
 - Counts only from zoom 11 on and only for tables; the server knows nothing of the static datasets.
+- A heatmap and texts along a line have no grey version.
 - Labels of a table that come from another table (`parkings_labels`, `boundaryLabels`) are not filtered.
 
 ## Static datasets

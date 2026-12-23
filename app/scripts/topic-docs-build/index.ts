@@ -102,7 +102,6 @@ export const main = async () => {
     if (doc.mapFilter === true) {
       mapFilterTables[tableName] = {
         title: doc.shortTitle ?? doc.title,
-        geometry: doc.geometry,
         shadowTable: shadowTables.get(tableName),
         keys: compileMapFilterKeys(compiledAttributes, tableName),
       }

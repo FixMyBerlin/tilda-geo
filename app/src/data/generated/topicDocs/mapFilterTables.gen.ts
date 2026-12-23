@@ -3,7 +3,6 @@ import type { MapFilterTopicDocs } from '@/components/regionen/pageRegionSlug/ma
 const data = {
   barrierAreas: {
     title: 'Barrieren (Flächen)',
-    geometry: 'area',
     keys: [
       {
         key: 'natural',
@@ -36,7 +35,6 @@ const data = {
   },
   barrierLines: {
     title: 'Barrieren (Linien)',
-    geometry: 'line',
     keys: [
       {
         key: 'highway',
@@ -92,7 +90,6 @@ const data = {
   },
   bicycleParking_points: {
     title: 'Fahrradparken (Punkte)',
-    geometry: 'point',
     shadowTable: 'bicycleParking_areas',
     keys: [
       {
@@ -311,7 +308,6 @@ const data = {
   },
   bikelanes: {
     title: 'Radinfrastruktur',
-    geometry: 'line',
     keys: [
       {
         key: 'category',
@@ -849,7 +845,6 @@ const data = {
   },
   bikelanesPresence: {
     title: 'Vollständigkeit Radinfrastruktur',
-    geometry: 'line',
     keys: [
       {
         key: 'bikelane_left',
@@ -969,7 +964,6 @@ const data = {
   },
   bikeroutes: {
     title: 'Radrouten',
-    geometry: 'line',
     keys: [
       {
         key: 'distance',
@@ -1044,7 +1038,6 @@ const data = {
   },
   bikeSuitability: {
     title: 'Radeignung',
-    geometry: 'line',
     keys: [
       {
         key: 'bikeSuitability',
@@ -1207,7 +1200,6 @@ const data = {
   },
   boundaries: {
     title: 'Grenzen',
-    geometry: 'area',
     keys: [
       {
         key: 'admin_level',
@@ -1263,7 +1255,6 @@ const data = {
   },
   highwayAreas: {
     title: 'Verkehrsflächen',
-    geometry: 'area',
     keys: [
       {
         key: 'road',
@@ -1509,7 +1500,6 @@ const data = {
   },
   landuse: {
     title: 'Flächennutzung',
-    geometry: 'area',
     keys: [
       {
         key: 'landuse',
@@ -1573,7 +1563,6 @@ const data = {
   },
   off_street_parking_areas: {
     title: 'Parken abseits des Straßenraums',
-    geometry: 'area',
     keys: [
       {
         key: 'category',
@@ -1850,7 +1839,6 @@ const data = {
   },
   off_street_parking_points: {
     title: 'Parken abseits des Straßenraums (Punkte)',
-    geometry: 'point',
     keys: [
       {
         key: 'category',
@@ -2072,7 +2060,6 @@ const data = {
   },
   parkings: {
     title: 'Straßenparken',
-    geometry: 'line',
     shadowTable: 'parkings_separate',
     keys: [
       {
@@ -2448,7 +2435,6 @@ const data = {
   },
   parkings_cutouts: {
     title: 'Parkraumstanzungen',
-    geometry: 'area',
     keys: [
       {
         key: 'category',
@@ -2674,7 +2660,6 @@ const data = {
   },
   parkings_no: {
     title: 'Parkverbote',
-    geometry: 'line',
     keys: [
       {
         key: 'parking',
@@ -3034,7 +3019,6 @@ const data = {
   },
   places: {
     title: 'Orte',
-    geometry: 'point',
     keys: [
       {
         key: 'place',
@@ -3061,7 +3045,6 @@ const data = {
   },
   poiClassification: {
     title: 'Quellen & Ziele',
-    geometry: 'point',
     keys: [
       {
         key: 'name',
@@ -3380,7 +3363,6 @@ const data = {
   },
   publicTransport: {
     title: 'ÖPNV-Haltepunkte und Fähranleger',
-    geometry: 'point',
     keys: [
       {
         key: 'category',
@@ -3425,7 +3407,6 @@ const data = {
   },
   roads: {
     title: 'Straßen',
-    geometry: 'line',
     keys: [
       {
         key: 'road',
@@ -3926,7 +3907,6 @@ const data = {
   },
   roadsPathClasses: {
     title: 'Wege',
-    geometry: 'line',
     keys: [
       {
         key: 'road',
@@ -4340,7 +4320,6 @@ const data = {
   },
   trafficSigns: {
     title: 'Verkehrszeichen',
-    geometry: 'point',
     keys: [
       {
         key: 'traffic_sign',

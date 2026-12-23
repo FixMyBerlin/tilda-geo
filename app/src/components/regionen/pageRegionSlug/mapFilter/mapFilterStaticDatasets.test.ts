@@ -53,8 +53,8 @@ describe('mapFilterStaticDatasets', () => {
       id: 'static-infravelo-abstellanlagen',
       name: 'InfraVelo – Abstellanlagen',
       configs: [
-        { sourceKey: 'infravelo-abstellanlagen--a', sourceLayer: undefined, minzoom: 0 },
-        { sourceKey: 'infravelo-abstellanlagen--b', sourceLayer: undefined, minzoom: 0 },
+        { sourceKey: 'infravelo-abstellanlagen--a', sourceLayer: undefined },
+        { sourceKey: 'infravelo-abstellanlagen--b', sourceLayer: undefined },
       ],
     })
     expect(isMapFilterStaticId(filterable?.id ?? '')).toBe(true)
@@ -64,16 +64,12 @@ describe('mapFilterStaticDatasets', () => {
     expect(mapFilterTables.filter((table) => isMapFilterStaticId(table.table))).toEqual([])
   })
 
-  test('PMTiles are read from the layer "default"; a config shows from the lowest zoom of its layers', () => {
+  test('PMTiles are read from the layer "default"', () => {
     const filterable = one({
       mapRenderFormat: 'pmtiles',
       mapRenderUrl: '/api/uploads/a.pmtiles',
-      layers: [
-        { id: 'a', type: 'circle', paint: {}, minzoom: 12 },
-        { id: 'b', type: 'circle', paint: {}, minzoom: 10 },
-      ],
     })
-    expect(filterable?.configs[0]).toMatchObject({ sourceLayer: 'default', minzoom: 10 })
+    expect(filterable?.configs[0]).toMatchObject({ sourceLayer: 'default' })
     expect(filterable?.renderedPmtilesUrl).toBe('/api/uploads/a.pmtiles')
     expect(one()?.renderedPmtilesUrl).toBeUndefined()
   })

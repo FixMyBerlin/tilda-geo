@@ -14,6 +14,8 @@ const filterChips = (page: Page) => page.getByTestId('map-filter-chips')
 const privateChip = (page: Page) =>
   filterChips(page).getByRole('button', { name: /Straßenparken · Betreibertyp: Privat/ })
 
+const restLine = expect.stringMatching(/^mapfilter--.*--parkings--line-0$/)
+
 const mapFilterLayers = (page: Page) =>
   page.evaluate(() => {
     const layers = window.__mainMap?.getStyle().layers ?? []
@@ -48,9 +50,7 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await waitForMapLoad(page)
 
     await expect(privateChip(page)).toBeVisible()
-    await expect
-      .poll(async () => (await mapFilterLayers(page)).rest)
-      .toContain('mapfilter--parkings--line')
+    await expect.poll(async () => (await mapFilterLayers(page)).rest).toContainEqual(restLine)
     expect((await mapFilterLayers(page)).styledWithFilter).toBeGreaterThan(0)
 
     await privateChip(page).click()
@@ -153,9 +153,7 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await waitForMapLoad(page)
 
     await expect(privateChip(page)).toBeVisible()
-    await expect
-      .poll(async () => (await mapFilterLayers(page)).rest)
-      .toContain('mapfilter--parkings--line')
+    await expect.poll(async () => (await mapFilterLayers(page)).rest).toContainEqual(restLine)
     await privateChip(page).click()
     await expect(page.getByRole('button', { name: 'Filter löschen' })).toBeVisible()
   })

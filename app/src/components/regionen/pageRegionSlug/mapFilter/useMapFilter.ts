@@ -2,7 +2,6 @@ import { useCategoriesConfig } from '@/components/regionen/pageRegionSlug/hooks/
 import { useDataParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useDataParam'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useRegion'
-import { createSourceKeyTilda } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { calculatorDatasetsForCategories } from '../modes/calculator/calculatorDatasets.const'
 import { useCalculatorModeParam } from '../modes/calculator/useCalculatorModeParam'
 import type { PropertyFilterCondition } from '../modes/propertyFilter/propertyFilterCondition'
@@ -18,8 +17,7 @@ import { useMapFilterParam } from './useMapFilterParam'
  * The tables that are on the map: the tile layers of the styles that are switched on. A source can
  * serve several tables, so the source of a subcategory does not say which of them is shown. Per
  * table the lowest zoom a layer of it shows from (parking lines from 14, the sum per side of the
- * street below) and a source that is mounted for it, so the grey layer uses tiles that are loaded
- * anyway. Summieren hides the categories and shows the tables of its dataset with its own sources.
+ * street below). Summieren hides the categories and shows the tables of its dataset.
  */
 const useTablesOnMap = (categoryIds: Parameters<typeof calculatorDatasetsForCategories>[0]) => {
   const { categoriesConfig } = useCategoriesConfig()
@@ -31,9 +29,7 @@ const useTablesOnMap = (categoryIds: Parameters<typeof calculatorDatasetsForCate
         const dataset =
           calculatorDatasets.find((candidate) => candidate.id === calculatorMode.key) ??
           calculatorDatasets[0]
-        return (dataset?.parts ?? []).flatMap((part) =>
-          part.layers.map((layer) => ({ layer, sourceKey: undefined })),
-        )
+        return (dataset?.parts ?? []).flatMap((part) => part.layers)
       })()
     : (categoriesConfig ?? [])
         .filter((category) => category.active)
@@ -41,23 +37,16 @@ const useTablesOnMap = (categoryIds: Parameters<typeof calculatorDatasetsForCate
           category.subcategories.flatMap((subcategory) =>
             subcategory.styles
               .filter((style) => style.active)
-              .flatMap((style) => style.layers ?? [])
-              .map((layer) => ({
-                layer,
-                sourceKey: createSourceKeyTilda(category.id, subcategory.sourceId, subcategory.id),
-              })),
+              .flatMap((style) => style.layers ?? []),
           ),
         )
-  const tables = new Map<string, { minzoom: number; sourceKey: string | undefined }>()
-  for (const { layer, sourceKey } of layers) {
+  const minzoomByTable = new Map<string, number>()
+  for (const layer of layers) {
     const minzoom = layer.minzoom ?? 0
-    const known = tables.get(layer['source-layer'])
-    tables.set(layer['source-layer'], {
-      minzoom: Math.min(known?.minzoom ?? minzoom, minzoom),
-      sourceKey: known?.sourceKey ?? sourceKey,
-    })
+    const table = layer['source-layer']
+    minzoomByTable.set(table, Math.min(minzoomByTable.get(table) ?? minzoom, minzoom))
   }
-  return tables
+  return minzoomByTable
 }
 
 /** The datasets of the region the map filter can narrow: tables first, then static datasets. */
@@ -73,18 +62,17 @@ export const useMapFilter = () => {
 
   const tildaDatasets = mapFilterTablesForCategories(region.categories).map((table) => {
     const keys = mapFilterKeysOfTable(table)
-    const onMap = tablesOnMap.get(table.table)
+    const minzoomOnMap = tablesOnMap.get(table.table)
     return {
       id: table.table,
       name: table.name,
       kind: 'tilda' as const,
       table,
-      sourceKey: onMap?.sourceKey,
       keys,
       conditions: conditionsOf(table.table, keys),
-      active: onMap !== undefined,
+      active: minzoomOnMap !== undefined,
       // Below it the map does not draw the table, or not with the tags the filter reads.
-      minzoom: Math.max(mapFilterMinZoom(table), onMap?.minzoom ?? 0),
+      minzoom: Math.max(mapFilterMinZoom(table), minzoomOnMap ?? 0),
     }
   })
 

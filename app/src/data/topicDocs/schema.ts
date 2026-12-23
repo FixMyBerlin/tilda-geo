@@ -137,7 +137,6 @@ export type KeyDocEntry = z.infer<typeof keyDocEntrySchema>
 export type TopicDocsYaml = z.infer<typeof topicDocsYamlSchema>
 export type TopicDocAttributeFormat = z.infer<typeof topicDocAttributeFormatSchema>
 export type TopicDocAttributePurpose = z.infer<typeof topicDocAttributePurposeSchema>
-export type TopicDocGeometry = z.infer<typeof topicDocGeometrySchema>
 export type TopicDocMapFilter = z.infer<typeof topicDocMapFilterSchema>
 export type TopicDocNumericFormat = (typeof topicDocNumericFormats)[number]
 export type TopicDocDateFormat = (typeof topicDocDateFormats)[number]
