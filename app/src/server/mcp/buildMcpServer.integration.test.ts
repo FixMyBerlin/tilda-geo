@@ -1,6 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { DEFAULT_FACTOR_TEMPLATE } from '@/components/regionen/pageRegionSlug/modes/spaceFinder/factors/spaceFinderDefaults'
 import db from '@/server/db.server'
 import { buildMcpServer } from '@/server/mcp/buildMcpServer'
 import { isIntegrationDbAvailable } from '../../../test/integrationDb'
@@ -47,6 +48,7 @@ async function cleanup() {
   await db.note.deleteMany({ where: { folder: inRegion } })
   await db.noteFolder.deleteMany({ where: inRegion })
   await db.reviewList.deleteMany({ where: inRegion })
+  await db.spaceFinderArea.deleteMany({ where: { region: { slug: REGION_SLUG } } })
   const inQaRegion = { region: { slug: REGION_SLUG } }
   await db.qaEvaluation.deleteMany({ where: { config: inQaRegion } })
   await db.qaConfig.deleteMany({ where: inQaRegion })
@@ -215,7 +217,9 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
       ],
     })
 
-    const byRegion = await callTool(client, 'map_dataset_uploads_list', { regionSlug: REGION_SLUG })
+    const byRegion = await callTool(client, 'map_dataset_uploads_list', {
+      regionSlug: REGION_SLUG,
+    })
     expect(slugsOf(byRegion)).toEqual([UPLOAD_SLUG])
     const byCategory = await callTool(client, 'map_dataset_uploads_list', { categoryKey })
     expect(slugsOf(byCategory)).toEqual([UPLOAD_SLUG])
@@ -284,7 +288,9 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
       { action: 'DELETE', metadata: { changeSource: 'API' } },
     ])
 
-    const deletedAgain = await callTool(client, 'map_dataset_uploads_delete', { slug: UPLOAD_SLUG })
+    const deletedAgain = await callTool(client, 'map_dataset_uploads_delete', {
+      slug: UPLOAD_SLUG,
+    })
     expect(deletedAgain.isError).toBe(true)
     expect(deletedAgain.text).toBe(`Error: Map dataset upload not found: ${UPLOAD_SLUG}`)
   })
@@ -302,7 +308,9 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
     const list = await callTool(client, 'region_contracts_list')
     expect(list.text).toContain(CONTRACT_SLUG)
 
-    const blockedDelete = await callTool(client, 'region_contracts_delete', { slug: CONTRACT_SLUG })
+    const blockedDelete = await callTool(client, 'region_contracts_delete', {
+      slug: CONTRACT_SLUG,
+    })
     expect(blockedDelete.isError).toBe(true)
 
     const updated = await callTool(client, 'region_contracts_update', {
@@ -352,7 +360,10 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
       maxzoom: 21,
       regionSlugs: [],
     })
-    expect(updated.json()).toMatchObject({ name: 'Vitest MCP background renamed', regionSlugs: [] })
+    expect(updated.json()).toMatchObject({
+      name: 'Vitest MCP background renamed',
+      regionSlugs: [],
+    })
     const stored = await db.privateBackgroundSource.findUniqueOrThrow({
       where: { slug: PRIVATE_BACKGROUND_SLUG },
     })
@@ -532,7 +543,10 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
     const deletedNote = await callTool(client, 'notes_delete', { regionSlug: REGION_SLUG, noteId })
     expect(deletedNote.isError).toBe(false)
     for (const id of [folderId, secondFolderId]) {
-      const deleted = await callTool(client, 'note_folders_delete', { regionSlug: REGION_SLUG, id })
+      const deleted = await callTool(client, 'note_folders_delete', {
+        regionSlug: REGION_SLUG,
+        id,
+      })
       expect(deleted.isError).toBe(false)
     }
   })
@@ -838,5 +852,151 @@ describe.skipIf(!integrationDb)('admin MCP tools (integration)', () => {
     expect(deleted.isError).toBe(false)
     const missing = await callTool(client, 'qa_configs_get', { id })
     expect(missing.text).toBe('Error: Not found')
+  })
+
+  test('space_finder_* round-trip', async () => {
+    const polygon = (size: number) => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [13.4, 52.5],
+          [13.4 + size, 52.5],
+          [13.4 + size, 52.5 + size],
+          [13.4, 52.5 + size],
+          [13.4, 52.5],
+        ],
+      ],
+    })
+    const area = { regionSlug: REGION_SLUG, title: 'MCP Gebiet', studyArea: polygon(0.01) }
+
+    const disabled = await callTool(client, 'space_finder_areas_create', area)
+    expect(disabled.text).toContain('Not allowed: Flächenfinder is not enabled for this region')
+    await db.region.update({ where: { slug: REGION_SLUG }, data: { spaceFinderEnabled: true } })
+
+    const withoutArea = await callTool(client, 'space_finder_areas_create', {
+      regionSlug: REGION_SLUG,
+      title: 'MCP Gebiet',
+    })
+    expect(withoutArea.isError).toBe(true)
+    const tooLarge = await callTool(client, 'space_finder_areas_create', {
+      ...area,
+      studyArea: polygon(0.2),
+    })
+    expect(tooLarge.text).toContain('26 km²')
+    const typo = await callTool(client, 'space_finder_areas_create', {
+      ...area,
+      factorConfig: { weights: { w_cycleway: 0.2 } },
+    })
+    expect(typo.isError).toBe(true)
+    expect(await db.spaceFinderArea.count({ where: { region: { slug: REGION_SLUG } } })).toBe(0)
+
+    const created = await callTool(client, 'space_finder_areas_create', {
+      ...area,
+      userDatasets: [
+        { id: 'wish', name: 'Wünsche', mode: 'bonus', geojson: polygon(0.001) },
+        { id: 'tabu', name: 'Tabu', mode: 'exclude_inside', geojson: polygon(0.002) },
+      ],
+      variantTitle: 'Basis',
+      factorConfig: { weights: { w_parken: 0.3 } },
+    })
+    expect(created.isError).toBe(false)
+    const { areaId, variantId, url } = created.json() as {
+      areaId: number
+      variantId: number
+      url: string
+    }
+    expect(url).toContain(`/regionen/${REGION_SLUG}/flaechenfinder?`)
+    const audit = await db.auditLog.findFirst({
+      where: { model: 'SpaceFinderArea', recordId: String(areaId), userId: ADMIN_USER_ID },
+    })
+    expect(audit?.metadata).toMatchObject({ changeSource: 'API' })
+
+    const first = await callTool(client, 'space_finder_variants_get', { variantId })
+    expect(first.json()).toMatchObject({
+      title: 'Basis',
+      url,
+      factorConfig: {
+        weights: { w_parken: 0.3, w_cyclepath: 0.2 },
+        eigendaten_weights: { wish: 0.1, tabu: 0.1 },
+        min_area_m2: 2,
+        min_score_threshold: 60,
+      },
+      latestJob: null,
+    })
+    expect(first.text).not.toContain('coordinates')
+
+    const second = await callTool(client, 'space_finder_variants_create', {
+      areaId,
+      title: 'Ohne Parken',
+      factorConfig: { weights: { w_parken: 0 }, bewohnerbedarf_saettigung_ew: 50 },
+    })
+    expect(second.json()).toMatchObject({
+      title: 'Ohne Parken',
+      factorConfig: { weights: { w_parken: 0 }, bewohnerbedarf_saettigung_auto: false },
+    })
+
+    const secondId = second.json().id as number
+
+    // Without factorConfig: the default factors, and the datasets of the Planungsgebiet.
+    const defaults = await callTool(client, 'space_finder_variants_create', {
+      areaId,
+      title: 'Standard',
+    })
+    expect(defaults.json()).toMatchObject({
+      title: 'Standard',
+      area: { title: 'MCP Gebiet', userDatasets: [{ id: 'wish' }, { id: 'tabu' }] },
+      factorConfig: {
+        ...DEFAULT_FACTOR_TEMPLATE,
+        eigendaten_weights: { wish: 0.1, tabu: 0.1 },
+      },
+    })
+    const defaultId = defaults.json().id as number
+
+    const updated = await callTool(client, 'space_finder_variants_update', {
+      variantId: secondId,
+      factorConfig: { weights: { w_slope: 0.5 }, min_area_m2: 12 },
+    })
+    expect(updated.json()).toMatchObject({
+      title: 'Ohne Parken',
+      factorConfig: {
+        weights: { w_parken: 0, w_slope: 0.5, w_cyclepath: 0.2 },
+        bewohnerbedarf_saettigung_ew: 50,
+        min_area_m2: 12,
+      },
+    })
+    // The area belongs to the Planungsgebiet and must not leak into the stored variant.
+    const row = await db.spaceFinderVariant.findUniqueOrThrow({ where: { id: secondId } })
+    expect(row.factorConfig).not.toHaveProperty('study_area')
+    expect(row.factorConfig).not.toHaveProperty('user_datasets')
+    expect(row.updatedById).toBe(ADMIN_USER_ID)
+
+    // One dataset renamed without sending its geometry, the other one removed.
+    const areaUpdated = await callTool(client, 'space_finder_areas_update', {
+      areaId,
+      title: 'MCP Gebiet 2',
+      userDatasets: [{ id: 'wish', name: 'Bürgerwünsche', mode: 'bonus' }],
+    })
+    expect(areaUpdated.isError).toBe(false)
+    const gotArea = await callTool(client, 'space_finder_areas_get', { areaId })
+    expect(gotArea.json()).toMatchObject({
+      title: 'MCP Gebiet 2',
+      regionSlug: REGION_SLUG,
+      userDatasets: [{ id: 'wish', name: 'Bürgerwünsche', mode: 'bonus', featureCount: 1 }],
+      variants: [{ id: variantId }, { id: secondId }, { id: defaultId }],
+    })
+    expect(gotArea.text).not.toContain('coordinates')
+    const synced = await callTool(client, 'space_finder_variants_get', { variantId })
+    expect((synced.json().factorConfig as object | undefined) ?? {}).toMatchObject({
+      eigendaten_weights: { wish: 0.1 },
+    })
+    expect(synced.text).not.toContain('tabu')
+
+    const list = await callTool(client, 'space_finder_areas_list', { regionSlug: REGION_SLUG })
+    expect(JSON.parse(list.text)).toEqual([expect.objectContaining({ id: areaId })])
+
+    // A running job blocks a second one. Created directly: the tool would wake a local worker.
+    await db.spaceFinderJob.create({ data: { variantId, status: 'RUNNING' } })
+    const blocked = await callTool(client, 'space_finder_variants_run', { variantId })
+    expect(blocked.text).toContain('already RUNNING')
   })
 })

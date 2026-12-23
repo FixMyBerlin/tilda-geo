@@ -1,9 +1,7 @@
 import { z } from 'zod'
 import { Prisma } from '@/prisma/generated/client'
-import {
-  memberFormAuditContext,
-  runWithAuditContextAsync,
-} from '@/server/audit/auditContext.server'
+import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
+import { type MemberCaller, memberAuditContext } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { authorizeSpaceFinderVariant } from '../authorizeSpaceFinderRegion.server'
 import {
@@ -32,9 +30,9 @@ export const UpdateVariantInput = z.object({
 
 export async function updateSpaceFinderVariant(
   data: z.infer<typeof UpdateVariantInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  const session = await authorizeSpaceFinderVariant(headers, data.variantId)
+  const session = await authorizeSpaceFinderVariant(caller, data.variantId)
   const existing = await db.spaceFinderVariant.findFirstOrThrow({
     where: { id: data.variantId },
     select: {
@@ -76,20 +74,18 @@ export async function updateSpaceFinderVariant(
           areaInputFromRow(existing.area).userDatasets,
         )
       : undefined
-  const result = await runWithAuditContextAsync(
-    memberFormAuditContext(headers, session.userId),
-    () =>
-      db.spaceFinderVariant.update({
-        where: { id: data.variantId },
-        data: {
-          updatedById: session.userId,
-          ...(data.title !== undefined && { title: data.title }),
-          ...(data.description !== undefined && { description: data.description }),
-          ...(stored !== undefined && {
-            factorConfig: stored as Prisma.InputJsonValue,
-          }),
-        },
-      }),
+  const result = await runWithAuditContextAsync(memberAuditContext(caller, session.userId), () =>
+    db.spaceFinderVariant.update({
+      where: { id: data.variantId },
+      data: {
+        updatedById: session.userId,
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.description !== undefined && { description: data.description }),
+        ...(stored !== undefined && {
+          factorConfig: stored as Prisma.InputJsonValue,
+        }),
+      },
+    }),
   )
   // Title and description do not change the result. `min_area_m2` is a client filter and does
   // not count in `runFreshnessAfterFactorSave`. A save that matches the last run again

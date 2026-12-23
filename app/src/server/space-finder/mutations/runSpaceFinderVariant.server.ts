@@ -1,19 +1,17 @@
 import { z } from 'zod'
-import {
-  memberFormAuditContext,
-  runWithAuditContextAsync,
-} from '@/server/audit/auditContext.server'
+import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
+import { type MemberCaller, memberAuditContext } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { authorizeSpaceFinderVariant } from '../authorizeSpaceFinderRegion.server'
 import { VariantIdInput } from '../schemas'
 
 export async function runSpaceFinderVariant(
   data: z.infer<typeof VariantIdInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  const session = await authorizeSpaceFinderVariant(headers, data.variantId)
+  const session = await authorizeSpaceFinderVariant(caller, data.variantId)
   const job = await runWithAuditContextAsync(
-    memberFormAuditContext(headers, session.userId),
+    memberAuditContext(caller, session.userId),
     async () => {
       // Starting a run counts as working on the variant (start selection in the Flächenfinder).
       await db.spaceFinderVariant.update({

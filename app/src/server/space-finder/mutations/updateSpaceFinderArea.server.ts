@@ -1,9 +1,7 @@
 import { z } from 'zod'
 import { Prisma } from '@/prisma/generated/client'
-import {
-  memberFormAuditContext,
-  runWithAuditContextAsync,
-} from '@/server/audit/auditContext.server'
+import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
+import { type MemberCaller, memberAuditContext } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { authorizeSpaceFinderArea } from '../authorizeSpaceFinderRegion.server'
 import { refreshAreaCensusStats } from '../censusSaettigung.server'
@@ -28,10 +26,10 @@ const jsonEqual = jsonEqualIgnoringKeyOrder
 
 export async function updateSpaceFinderArea(
   data: z.infer<typeof UpdateAreaInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  const session = await authorizeSpaceFinderArea(headers, data.areaId)
-  return runWithAuditContextAsync(memberFormAuditContext(headers, session.userId), async () => {
+  const session = await authorizeSpaceFinderArea(caller, data.areaId)
+  return runWithAuditContextAsync(memberAuditContext(caller, session.userId), async () => {
     const existing = await db.spaceFinderArea.findFirstOrThrow({
       where: { id: data.areaId },
       select: {

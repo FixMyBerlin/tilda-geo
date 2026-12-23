@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import { Prisma } from '@/prisma/generated/client'
+import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
 import {
-  memberFormAuditContext,
-  runWithAuditContextAsync,
-} from '@/server/audit/auditContext.server'
-import { requireAuth } from '@/server/auth/session.server'
+  type MemberCaller,
+  memberAuditContext,
+  requireMemberSession,
+} from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { getRegionIdBySlug } from '@/server/regions/queries/getRegionIdBySlug.server'
 import { authorizeSpaceFinderRegion } from '../authorizeSpaceFinderRegion.server'
@@ -27,12 +28,12 @@ export const CreateAreaInput = z.object({
 /** Creates a Planungsgebiet and its first variant (no auto-run). */
 export async function createSpaceFinderArea(
   data: z.infer<typeof CreateAreaInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  const session = await requireAuth(headers)
+  const session = await requireMemberSession(caller)
   await authorizeSpaceFinderRegion(session, data.regionSlug)
   const regionId = await getRegionIdBySlug(data.regionSlug)
-  return runWithAuditContextAsync(memberFormAuditContext(headers, session.userId), async () => {
+  return runWithAuditContextAsync(memberAuditContext(caller, session.userId), async () => {
     // Two creates instead of a nested `variants: { create }`: the audit extension only logs the
     // top-level model, so a nested variant would get no CREATE row.
     const { area, variant } = await db.$transaction(async (tx) => {

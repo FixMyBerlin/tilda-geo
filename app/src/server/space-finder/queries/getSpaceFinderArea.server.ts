@@ -1,15 +1,17 @@
 import { z } from 'zod'
+import type { MemberCaller } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { authorizeSpaceFinderArea } from '../authorizeSpaceFinderRegion.server'
 import { AreaIdInput } from '../schemas'
 
-export async function getSpaceFinderArea(data: z.infer<typeof AreaIdInput>, headers: Headers) {
-  await authorizeSpaceFinderArea(headers, data.areaId)
+export async function getSpaceFinderArea(data: z.infer<typeof AreaIdInput>, caller: MemberCaller) {
+  await authorizeSpaceFinderArea(caller, data.areaId)
   return db.spaceFinderArea.findFirstOrThrow({
     where: { id: data.areaId },
     select: {
       id: true,
       title: true,
+      region: { select: { slug: true } },
       studyArea: true,
       userDatasets: true,
       useCase: true,

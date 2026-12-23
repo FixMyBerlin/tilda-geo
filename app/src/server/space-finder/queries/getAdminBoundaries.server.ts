@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Prisma } from '@/prisma/generated/client'
-import { requireAuth } from '@/server/auth/session.server'
+import { type MemberCaller, requireMemberSession } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { parseRegionGeoJsonBBox } from '@/server/regions/regionGeoJson'
 import { authorizeSpaceFinderRegion } from '../authorizeSpaceFinderRegion.server'
@@ -16,9 +16,9 @@ const escapeLikePattern = (value: string) => value.replace(/[\\%_]/g, '\\$&')
 
 export async function getAdminBoundaries(
   data: z.infer<typeof BoundarySearchInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  const session = await requireAuth(headers)
+  const session = await requireMemberSession(caller)
   await authorizeSpaceFinderRegion(session, data.regionSlug)
 
   const region = await db.region.findFirst({

@@ -1,12 +1,15 @@
 import { z } from 'zod'
-import { requireAuth } from '@/server/auth/session.server'
+import { type MemberCaller, requireMemberSession } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { getRegionIdBySlug } from '@/server/regions/queries/getRegionIdBySlug.server'
 import { authorizeSpaceFinderRegion } from '../authorizeSpaceFinderRegion.server'
 import { RegionSlugInput } from '../schemas'
 
-export async function getSpaceFinderAreas(data: z.infer<typeof RegionSlugInput>, headers: Headers) {
-  const session = await requireAuth(headers)
+export async function getSpaceFinderAreas(
+  data: z.infer<typeof RegionSlugInput>,
+  caller: MemberCaller,
+) {
+  const session = await requireMemberSession(caller)
   await authorizeSpaceFinderRegion(session, data.regionSlug)
   const regionId = await getRegionIdBySlug(data.regionSlug)
   const areas = await db.spaceFinderArea.findMany({

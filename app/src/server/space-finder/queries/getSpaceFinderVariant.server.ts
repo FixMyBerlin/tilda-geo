@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { StoredUserDatasetsSchema } from '@/lib/spaceFinderUserGeojson'
+import type { MemberCaller } from '@/server/auth/memberCaller.server'
 import db from '@/server/db.server'
 import { parseSpaceFinderDataNotes } from '@/shared/regionen/spaceFinderDataNotes'
 import { authorizeSpaceFinderVariant } from '../authorizeSpaceFinderRegion.server'
@@ -11,9 +12,9 @@ import { VariantIdInput } from '../schemas'
 
 export async function getSpaceFinderVariant(
   data: z.infer<typeof VariantIdInput>,
-  headers: Headers,
+  caller: MemberCaller,
 ) {
-  await authorizeSpaceFinderVariant(headers, data.variantId)
+  await authorizeSpaceFinderVariant(caller, data.variantId)
   const variant = await db.spaceFinderVariant.findFirstOrThrow({
     where: { id: data.variantId },
     include: {
@@ -21,6 +22,7 @@ export async function getSpaceFinderVariant(
         select: {
           id: true,
           title: true,
+          region: { select: { slug: true } },
           studyArea: true,
           userDatasets: true,
           useCase: true,

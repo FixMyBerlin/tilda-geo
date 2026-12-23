@@ -31,6 +31,7 @@ import { ok, run } from '@/server/mcp/mcpToolResult'
 import { registerNotesTools } from '@/server/mcp/tools/registerNotesTools'
 import { registerQaTools } from '@/server/mcp/tools/registerQaTools'
 import { registerReviewListsTools } from '@/server/mcp/tools/registerReviewListsTools'
+import { registerSpaceFinderTools } from '@/server/mcp/tools/registerSpaceFinderTools'
 import {
   PrivateBackgroundConfigSchema,
   PrivateBackgroundUpdateSchema,
@@ -101,7 +102,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
     {
       instructions:
         `TILDA admin tools bound to the ${envLabel} environment (${origin}). ` +
-        `Writes (regions_*, region_uploads_create, region_contracts_*, private_backgrounds_*, map_dataset_categories_*, map_dataset_uploads_delete, map_dataset_uploads_remove_region, data_schema_import, qa_configs_*) mutate the ${envLabel} database — ` +
+        `Writes (regions_*, region_uploads_create, region_contracts_*, private_backgrounds_*, map_dataset_categories_*, map_dataset_uploads_delete, map_dataset_uploads_remove_region, data_schema_import, qa_configs_*, space_finder_*) mutate the ${envLabel} database — ` +
         `call env_info first and confirm you are on the intended environment before any write. ` +
         `Writes are attributed in the audit log to the API token owner. ` +
         `regions_get / regions_list return { region, config }; use config for regions_update. ` +
@@ -116,7 +117,8 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         `note_folders_* / notes_* / note_comments_* manage internal notes (Hinweise) and review_lists_* / review_entries_* / review_entry_comments_* manage review lists (Prüflisten) of one region (regionSlug). ` +
         `They act as the API token owner with the same rules as the region UI: notes and comments can only be edited or deleted by their author (the tool answers "Not allowed: …" otherwise), and only empty folders and lists can be deleted (an admin deletes a list with its entries in the admin UI, see review_lists_delete). note_folders_update / review_lists_update also set which regions a folder or list is linked to. ` +
         `qa_configs_* manage the QA configs (Qualitätssicherung) of a region with the validation of the admin form; qa_configs_get returns the form values for qa_configs_update. ` +
-        `qa_areas_list / qa_evaluations_* read the cells of one config (regionSlug, configSlug) with their numbers and status, and store user decisions and comments as the API token owner with the same rules as the region UI; evaluations are a history and cannot be deleted.`,
+        `qa_areas_list / qa_evaluations_* read the cells of one config (regionSlug, configSlug) with their numbers and status, and store user decisions and comments as the API token owner with the same rules as the region UI; evaluations are a history and cannot be deleted. ` +
+        `space_finder_* manage the Flächenfinder of a region with spaceFinderEnabled: Planungsgebiete (areas), their Varianten and factors (factorConfig, a patch of the fields to change), and start calculations. Creating or updating never starts one; call space_finder_variants_run. Deleting areas and Varianten is only possible in the region UI.`,
     },
   )
 
@@ -129,7 +131,8 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
         'Tools include regions_*, region_uploads_create, region_contracts_*, private_backgrounds_*, ' +
         'map_dataset_categories_*, map_dataset_uploads_*, map_dataset_feature_link, data_schema_*, processing_runs_*, audit_list, ' +
         'note_folders_*, notes_*, note_comments_*, ' +
-        'review_lists_*, review_entries_*, review_entry_comments_*, qa_configs_*, qa_areas_list and qa_evaluations_*.',
+        'review_lists_*, review_entries_*, review_entry_comments_*, qa_configs_*, qa_areas_list, ' +
+        'qa_evaluations_* and space_finder_*.',
     },
     () => ok({ environment: envLabel, origin, viteAppEnv: process.env.VITE_APP_ENV }),
   )
@@ -544,6 +547,7 @@ export function buildMcpServer({ auth, request }: { auth: AdminApiAuth; request:
   registerNotesTools(server, memberCaller)
   registerReviewListsTools(server, memberCaller, origin)
   registerQaTools(server, memberCaller)
+  registerSpaceFinderTools(server, memberCaller, { origin, request })
 
   return server
 }
