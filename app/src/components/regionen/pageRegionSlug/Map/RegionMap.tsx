@@ -40,6 +40,7 @@ import {
 } from '@/components/shared/utils/playwright'
 import { mapStyleUrl } from '@/server/api/map-style/mapStyleUrl.const'
 import { SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
+import { withoutRestBehindMatches } from '../mapFilter/withoutRestBehindMatches'
 import { CalculatorMap } from '../modes/calculator/CalculatorMap'
 import { useCalculatorDraw } from '../modes/calculator/drawing/useCalculatorDraw'
 import { useModeListActions } from '../modes/mode-list-store'
@@ -80,11 +81,12 @@ const extractInteractiveFeatures = (
   features: MapGeoJSONFeature[] | undefined,
 ) => {
   if (!features) return []
-  return features.filter(({ sourceLayer }) => {
+  const withInspectorData = features.filter(({ sourceLayer }) => {
     const layer = String(sourceLayer) as keyof InteracitvityConfiguartion
     const config = interactivityConfiguration[layer]
     return config === undefined || mapParam.zoom >= config.minzoom
   })
+  return withoutRestBehindMatches(withInspectorData)
 }
 
 // Stable reference so toggling draw mode doesn't churn the <Map> interactiveLayerIds prop.
@@ -200,7 +202,9 @@ export const RegionMap = () => {
   }
 
   const hoveredFeatures = useRef<MapGeoJSONFeature[]>([])
-  const key = ({ id, layer }: MapGeoJSONFeature) => `${id}>${layer.id}`
+  // Several layers draw the same feature, but it has one hover state: without the layer in the key
+  // it stays hovered while the mouse moves from one of its layers to another.
+  const key = ({ id, source, sourceLayer }: MapGeoJSONFeature) => `${source}>${sourceLayer}>${id}`
   const sourceExists = (feature: MapGeoJSONFeature) => {
     const sourceId = feature.source?.toString()
     if (!sourceId) return false

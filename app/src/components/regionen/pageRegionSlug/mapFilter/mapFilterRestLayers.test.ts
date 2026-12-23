@@ -13,7 +13,14 @@ import { mapFilterRestLayers, restSize, type StyledLayer } from './mapFilterRest
 
 const rest: ExpressionSpecification = ['!', ['==', ['get', 'surface'], 'asphalt']]
 const restOf = (layers: StyledLayer[], minzoom = 0) =>
-  mapFilterRestLayers({ source: 'source', sourceLayer: 'table', layers, rest, minzoom }).map(
+  mapFilterRestLayers({
+    source: 'source',
+    sourceLayer: 'table',
+    layers,
+    rest,
+    minzoom,
+    interactive: false,
+  }).map(
     ({ layerProps }) => layerProps as Record<string, unknown> & { paint: Record<string, unknown> },
   )
 
@@ -107,6 +114,43 @@ describe('mapFilterRestLayers', () => {
       [0, 10],
       [14, 24],
     ])
+  })
+})
+
+describe('what can be clicked', () => {
+  const interactiveOf = (layers: StyledLayer[], interactive = true) =>
+    mapFilterRestLayers({
+      source: 'source',
+      sourceLayer: 'table',
+      layers,
+      rest,
+      minzoom: 0,
+      interactive,
+    })
+      .filter((layer) => layer.interactive)
+      .map(({ layerProps }) => layerProps)
+
+  test('a line and a point as large as in the style, an area as a whole', () => {
+    expect(interactiveOf([{ type: 'line', paint: { 'line-width': 6 } }])).toMatchObject([
+      { id: 'mapfilter--source--table--line-highlight-0', paint: { 'line-width': 6 } },
+    ])
+    expect(interactiveOf([{ type: 'circle', paint: { 'circle-radius': 4 } }])).toMatchObject([
+      { id: 'mapfilter--source--table--circle-highlight-0', paint: { 'circle-radius': 4 } },
+    ])
+    expect(interactiveOf([{ type: 'fill' }])).toMatchObject([
+      { id: 'mapfilter--source--table--fill-0' },
+    ])
+  })
+
+  test('the invisible layers that make a line easier to click', () => {
+    expect(
+      interactiveOf([{ type: 'line', paint: { 'line-opacity': 0, 'line-width': 12 } }]),
+    ).toMatchObject([{ paint: { 'line-width': 12 } }])
+  })
+
+  test('nothing the style or the source excludes from the inspector', () => {
+    expect(interactiveOf([{ type: 'line', interactive: false }])).toEqual([])
+    expect(interactiveOf([{ type: 'line' }, { type: 'fill' }], false)).toEqual([])
   })
 })
 

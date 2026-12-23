@@ -5,6 +5,7 @@ import { useDataParam } from '@/components/regionen/pageRegionSlug/hooks/useQuer
 import { useQaParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useQaParam'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
+import { useMapFilterRestLayers } from '@/components/regionen/pageRegionSlug/mapFilter/useMapFilterRestLayers'
 import { useNotesSelection } from '@/components/regionen/pageRegionSlug/modes/notes/useNotesSelection'
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { useRegion } from '@/components/regionen/pageRegionSlug/regionUtils/useRegion'
@@ -95,6 +96,7 @@ export const useInteractiveLayers = () => {
   const { data: regionDatasets } = useRegionDatasetsQuery()
   const currentMode = useCurrentMode()
   const notesSelection = useNotesSelection()
+  const mapFilterRestLayers = useMapFilterRestLayers()
 
   // Debug mode: return ALL layers from config
   if (debugLayerStyles && categoriesConfig) {
@@ -139,5 +141,9 @@ export const useInteractiveLayers = () => {
       })
     })
 
-  return [...activeCategoryLayerIds, ...datasetsActiveLayerIds]
+  const mapFilterRestLayerIds = mapFilterRestLayers
+    .filter((layer) => layer.interactive)
+    .map((layer) => layer.layerProps.id)
+
+  return [...activeCategoryLayerIds, ...datasetsActiveLayerIds, ...mapFilterRestLayerIds]
 }

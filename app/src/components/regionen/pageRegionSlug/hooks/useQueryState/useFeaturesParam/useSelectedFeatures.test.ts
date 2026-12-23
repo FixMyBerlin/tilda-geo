@@ -3,7 +3,12 @@ import { describe, expect, test } from 'vitest'
 import type { UrlFeature } from '../types'
 import { featureIdsEqual } from './featureIdsEqual'
 import { adlerChecksum, parseFeaturesParam, serializeFeaturesParam } from './featuresParamCodec'
-import { findMapFeature, urlFeatureMatchesSource } from './useSelectedFeatures'
+import {
+  dataKeyOf,
+  findMapFeature,
+  foundOrDrawn,
+  urlFeatureMatchesSource,
+} from './useSelectedFeatures'
 
 describe('featureIdsEqual', () => {
   test('matches string and number forms of the same id', () => {
@@ -88,6 +93,42 @@ describe('findMapFeature', () => {
     const b = rendered(staticB, 7)
     const c = rendered(staticC, 7)
     expect(findMapFeature(urlFeature(12345, 7), [b, c])).toBeUndefined()
+  })
+})
+
+describe('foundOrDrawn', () => {
+  const road = rendered(tildaRoads, 'way/123')
+  const url = urlFeature('atlas_roads', 'way/123')
+  const shownData = new Set([dataKeyOf(tildaRoads, undefined), dataKeyOf(tildaRoads, 'bikelanes')])
+  const find = (
+    map: object,
+    zoom: number,
+    renderedFeatures: MapGeoJSONFeature[],
+    shown = shownData,
+  ) => foundOrDrawn({ map, zoom, urlFeature: url, renderedFeatures, shownData: shown })
+
+  test('a feature that is not drawn anymore is still found, and wins over one of another source', () => {
+    const map = {}
+    expect(find(map, 14, [road])).toBe(road)
+    expect(find(map, 14, [])).toBe(road)
+    expect(find(map, 14, [rendered(tildaBikelanes, 'way/123')])).toBe(road)
+    expect(find({}, 14, [])).toBeUndefined()
+  })
+
+  test('a feature whose data is switched off is not found, until it is switched on again', () => {
+    const map = {}
+    expect(find(map, 14, [road])).toBe(road)
+    expect(find(map, 14, [], new Set([dataKeyOf(tildaBikelanes, undefined)]))).toBeUndefined()
+    expect(find(map, 14, [])).toBe(road)
+  })
+
+  test('a feature from far out, without all its tags, does not replace the one found', () => {
+    const map = {}
+    const full = { ...road, sourceLayer: 'bikelanes' } as MapGeoJSONFeature
+    const reduced = { ...road, sourceLayer: 'bikelanes' } as MapGeoJSONFeature
+    expect(find(map, 5, [reduced])).toBe(reduced)
+    expect(find(map, 14, [full])).toBe(full)
+    expect(find(map, 5, [reduced])).toBe(full)
   })
 })
 

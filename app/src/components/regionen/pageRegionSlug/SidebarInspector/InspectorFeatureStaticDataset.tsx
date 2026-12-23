@@ -6,6 +6,7 @@ import { parseSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyU
 import { regionDatasetFullName } from '../utils/staticDatasetFullName'
 import { Disclosure } from './Disclosure/Disclosure'
 import type { InspectorFeature } from './Inspector'
+import { NoticeMapFilter } from './NoticeMapFilter'
 import { TagsTable } from './TagsTable/TagsTable'
 import { translations } from './TagsTable/translations/translations.const'
 import { ToolsLinks } from './Tools/ToolsLinks'
@@ -39,6 +40,7 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
           dangerouslySetInnerHTML={{ __html: sourceData.attributionHtml }}
           className="border-b py-1.5 pr-2 pl-2 text-gray-400"
         />
+        <NoticeMapFilter datasetId={mapFilterStaticId(sourceId)} properties={feature.properties} />
         <TagsTable
           properties={feature.properties}
           rows={sourceData.inspector.rows}

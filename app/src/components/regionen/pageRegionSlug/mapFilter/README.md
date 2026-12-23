@@ -8,6 +8,8 @@ A filter belongs to a **data set**, a table of the processing (`bikelanes`, `par
 
 What does not match is drawn in grey (`mapFilterRestLayers.ts`). The grey layers are made from the layers of the active style: same place, same zoom range, but thinner and smaller than the matches at every zoom. So what the style does not draw (private parking in the style for public parking) is not grey either.
 
+Grey features can be hovered, clicked and selected like all others, where the style and its source allow it. Under the mouse a feature in color wins over a grey one, only an area does not win over a grey line or point on it (`withoutRestBehindMatches`). The inspector says above the table which attributes do not match (`NoticeMapFilter`).
+
 The URL param `filter` is one JSON object:
 
 ```ts
@@ -18,7 +20,7 @@ The URL param `filter` is one JSON object:
 ```
 
 - `by`: the conditions per data set, in the shape of the review list filters (`../modes/propertyFilter/`) plus `'*'` for "any value the topic doc does not list".
-- `unmatched`: `'hidden'` when the map leaves out what does not match. Without it, that is drawn in grey. Summieren ignores it for its own layers.
+- `unmatched`: `'hidden'` when the map leaves out what does not match. Without it, that is drawn in grey and can be clicked. Summieren ignores it for its own layers.
 
 ## Which tables and tags
 

@@ -1,4 +1,5 @@
 import type { MapDataCategoryConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/type'
+import type { SourcesId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import type { FileMapDataSubcategoryStyleLayer } from '@/components/regionen/pageRegionSlug/mapData/types'
 import {
   createLayerKeyTilda,
@@ -15,7 +16,12 @@ export const tildaStyledLayersOnMap = (categories: MapDataCategoryConfig[]) => {
   const seen = new Set<string>()
   const byTable = new Map<
     string,
-    { source: string; sourceLayer: string; layers: FileMapDataSubcategoryStyleLayer[] }
+    {
+      source: string
+      sourceId: SourcesId
+      sourceLayer: string
+      layers: FileMapDataSubcategoryStyleLayer[]
+    }
   >()
   for (const category of categories) {
     for (const { id, sourceId, styles } of category.subcategories) {
@@ -30,7 +36,7 @@ export const tildaStyledLayersOnMap = (categories: MapDataCategoryConfig[]) => {
           seen.add(layerKey)
           const sourceLayer = layer['source-layer']
           const key = `${source}--${sourceLayer}`
-          const entry = byTable.get(key) ?? { source, sourceLayer, layers: [] }
+          const entry = byTable.get(key) ?? { source, sourceId, sourceLayer, layers: [] }
           entry.layers.push(layer)
           byTable.set(key, entry)
         }

@@ -1,6 +1,7 @@
 import { useCategoriesConfig } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useCategoriesConfig/useCategoriesConfig'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import { wrapFilterWithAll } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/filterUtils/wrapFilterWithAll'
+import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
 import { createSourceKeyStaticDatasets } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { useCurrentMode } from '../modes/useCurrentMode'
 import { mapFilterRestLayers } from './mapFilterRestLayers'
@@ -27,11 +28,18 @@ export const useMapFilterRestLayers = () => {
 
   const styled =
     isCalculator || layerFilters.length === 0 ? [] : tildaStyledLayersOnMap(categoriesConfig ?? [])
-  const tildaLayers = styled.flatMap(({ source, sourceLayer, layers }) => {
+  const tildaLayers = styled.flatMap(({ source, sourceId, sourceLayer, layers }) => {
     const layerFilter = layerFilters.find(({ table }) => table.table === sourceLayer)
     if (!layerFilter) return []
     const { rest, minzoom } = layerFilter
-    return mapFilterRestLayers({ source, sourceLayer, layers, rest, minzoom })
+    return mapFilterRestLayers({
+      source,
+      sourceLayer,
+      layers,
+      rest,
+      minzoom,
+      interactive: getSourceData(sourceId).inspector.enabled,
+    })
   })
 
   const staticLayers = staticLayerFilters.flatMap(({ sourceKey, sourceLayer, rest }) => {
@@ -48,6 +56,7 @@ export const useMapFilterRestLayers = () => {
       })),
       rest,
       minzoom: 0,
+      interactive: dataset.inspector.enabled,
     })
   })
 

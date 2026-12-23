@@ -101,33 +101,41 @@ export const mapFilterConditions = (
   return conditions
 }
 
+const matchesCondition = (condition: MapFilterCondition, tags: Record<string, unknown>) => {
+  const text = propertyFilterText(tags[condition.key])
+  switch (condition.kind) {
+    case 'values':
+      return (
+        condition.values.includes(text) ||
+        (condition.other && text !== '' && !condition.documented.includes(text))
+      )
+    case 'list':
+      return (text === '' ? [text] : propertyFilterListItems(text)).some((item) =>
+        condition.values.includes(item),
+      )
+    case 'text':
+      return matchesPropertyFilterCondition(text, { q: condition.q })
+    case 'range':
+      return matchesPropertyFilterCondition(text, { min: condition.min, max: condition.max })
+    case 'ids':
+      return condition.values.some((value) =>
+        mapFilterIdNeedles(value).some((needle) => `;${text};`.includes(needle)),
+      )
+  }
+}
+
 /**
- * Whether a feature matches all conditions. The reference for map and server. "Other" is the map
- * filter's own; the rest is the rule of the review list filters.
+ * The conditions a feature does not match. "Other" is the map filter's own; the rest is the rule of
+ * the review list filters.
  */
+export const mapFilterFailedConditions = (
+  conditions: MapFilterCondition[],
+  tags: Record<string, unknown>,
+) => conditions.filter((condition) => !matchesCondition(condition, tags))
+
+/** Whether a feature matches all conditions. The reference for map and server. */
 export const mapFilterMatches = (conditions: MapFilterCondition[], tags: Record<string, unknown>) =>
-  conditions.every((condition) => {
-    const text = propertyFilterText(tags[condition.key])
-    switch (condition.kind) {
-      case 'values':
-        return (
-          condition.values.includes(text) ||
-          (condition.other && text !== '' && !condition.documented.includes(text))
-        )
-      case 'list':
-        return (text === '' ? [text] : propertyFilterListItems(text)).some((item) =>
-          condition.values.includes(item),
-        )
-      case 'text':
-        return matchesPropertyFilterCondition(text, { q: condition.q })
-      case 'range':
-        return matchesPropertyFilterCondition(text, { min: condition.min, max: condition.max })
-      case 'ids':
-        return condition.values.some((value) =>
-          mapFilterIdNeedles(value).some((needle) => `;${text};`.includes(needle)),
-        )
-    }
-  })
+  mapFilterFailedConditions(conditions, tags).length === 0
 
 const ID_SEPARATORS = [';', ',', ':']
 

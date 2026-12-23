@@ -6,6 +6,7 @@ import { Disclosure } from './Disclosure/Disclosure'
 import type { InspectorFeature } from './Inspector'
 import { NoticeMaproulette } from './InspectorFeatureSource/NoticeMaproulette'
 import { NoticeTransformedGeometry } from './InspectorFeatureSource/NoticeTransformedGeometry'
+import { NoticeMapFilter } from './NoticeMapFilter'
 import { TagsTable } from './TagsTable/TagsTable'
 import { translations } from './TagsTable/translations/translations.const'
 import { extractOsmTypeIdByConfig } from './Tools/osmUrls/extractOsmTypeIdByConfig'
@@ -48,6 +49,7 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
           />
         </div>
 
+        <NoticeMapFilter datasetId={feature.sourceLayer} properties={properties} />
         <TagsTable
           properties={properties}
           rows={sourceData.inspector.rows}

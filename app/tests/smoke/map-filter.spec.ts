@@ -86,6 +86,47 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await expect.poll(async () => (await mapFilterLayers(page)).rest.length).toBeGreaterThan(0)
   })
 
+  test('a click on a grey line opens the inspector, which says why it is grey', async ({
+    page,
+  }) => {
+    await page.goto(`${REGION_URL}?map=17/52.4946/13.4295&filter=${FILTER}`)
+    await waitForMapLoad(page)
+
+    // Off the panels, where only the rest is below the mouse. Null while the tiles load, and in a
+    // database without parking data.
+    const findGreyPoint = () =>
+      page.evaluate(() => {
+        const map = window.__mainMap
+        if (!map?.areTilesLoaded()) return null
+        const { left, top, width, height } = map.getCanvas().getBoundingClientRect()
+        const step = 5
+        for (let x = 350; x < width - 100; x += step) {
+          for (let y = 100; y < height - 100; y += step) {
+            const [first] = map
+              .queryRenderedFeatures([x, y])
+              .filter(({ source }) => source.startsWith('cat:'))
+            if (first?.layer.id.includes('line-highlight')) return { x: x + left, y: y + top }
+          }
+        }
+        return null
+      })
+    let point: Awaited<ReturnType<typeof findGreyPoint>> = null
+    await expect
+      .poll(async () => (point = await findGreyPoint()) !== null, { timeout: 15_000 })
+      .toBe(true)
+      .catch(() => test.skip(true, 'no parking data in this database'))
+    if (!point) return
+
+    const { x, y } = point
+    await page.mouse.click(x, y)
+    const notice = page.getByText('Passt nicht zum Filter: Betreibertyp')
+    await expect(notice).toBeVisible()
+    expect(new URL(page.url()).searchParams.get('f')).not.toBeNull()
+
+    await page.reload()
+    await expect(notice).toBeVisible({ timeout: 15_000 })
+  })
+
   test('the filter button adds a chip that opens; a checkbox sets the filter in the link', async ({
     page,
   }) => {
