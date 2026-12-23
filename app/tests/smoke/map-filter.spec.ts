@@ -73,7 +73,7 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await addButton(page).click()
     // Search finds the tag across the data sets, grouped by data set; sub-keys are not listed.
     await page.getByRole('searchbox', { name: 'Merkmal suchen' }).fill('Betreibertyp')
-    const group = page.getByRole('region', { name: 'Straßenparken' })
+    const group = page.getByRole('region', { name: 'Straßenparken', exact: true })
     await expect(group.getByRole('button', { name: /Herkunft/ })).toHaveCount(0)
     await group.getByRole('button', { name: /^Betreibertyp/ }).click()
 

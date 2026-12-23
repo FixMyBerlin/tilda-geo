@@ -5689,6 +5689,18 @@ const data = {
             value: 'garage',
             label: 'Garage',
           },
+          {
+            value: 'depot',
+            label: 'Betriebshof',
+          },
+          {
+            value: 'layby',
+            label: 'Haltebucht',
+          },
+          {
+            value: 'sheds',
+            label: 'Schuppen',
+          },
         ],
       },
       {
@@ -6445,6 +6457,734 @@ const data = {
         label: 'Verkehrszeichen',
         description: 'Verkehrszeichennummer, mit der dieses Feature ausgeschildert ist.',
         values: [],
+      },
+    ],
+    chapters: [
+      {
+        id: 'capacity-calculation',
+        title: 'Berechnung der Kapazität',
+        markdown:
+          'Kapazitätswerte stammen je nach Datenlage aus unterschiedlichen Quellen:\n\n- Direkte OSM-Tag-Angaben (`capacity`, inkl. Schätzungsvarianten)\n- Flächen- und ausrichtungsbasierte Schätzung\n- Längen- und ausrichtungsbasierte Schätzung\n- Konservative Standardannahmen bei fehlenden Angaben\n\nBei Segmenten mit alternierendem Parken wird die Kapazität reduziert, um realistische Manövrierverluste abzubilden.\n\nDie genaue Herleitung ist im Feld `capacity_source` nachvollziehbar dokumentiert.\n',
+      },
+      {
+        id: 'condition-category',
+        title: 'Parkbeschränkung',
+        markdown:
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+      },
+      {
+        id: 'kanten',
+        title: 'Straßenkanten',
+        markdown:
+          '`parkings_edges` fasst das Parknetz zwischen Knotenpunkten (OSM-Knoten, an denen nicht genau zwei Kanten zusammenlaufen) zu einer Linie zusammen. Das Netz sind dieselben OSM-Ways, für die TILDA Straßenparken erzeugt (`has_parking`: normale Straßen sowie Einfahrten/`highway=service` mit expliziten `parking:*`-Tags).\n\nDie Objekt-ID ist das Paar `start_node`-`end_node`. Liegen zwei Kanten auf demselben Knotenpaar (parallele Geometrien), erhält die zweite einen Suffix.\n\nKapazität je Seite: `capacity_left` / `capacity_right` sind die öffentlichen Stellplätze, deren Parklinie auf **dieser** Kante liegt (Straßenparken auf der Bordsteinlinie sowie separat erfasste Parkflächen, deren Linie auf der Polygonkante liegt). Ein OSM-Way, der an einer Kreuzung in mehrere Kanten zerfällt, gibt jeder Kante nur die Stellplätze auf diesem Abschnitt, nicht einen Längenanteil der gesamten Way-Kapazität. `capacity_private_*` ist die private Summe, wenn vorhanden. Einträge in `parkings_no` zählen nicht.\n\nSeparat erfasste Parkflächen (Quelle `separate_parking_areas`, also als Fläche kartierte `street_side`- und `lane`-Buchten) werden im Umkreis von 6 m dem nächsten Bordstein zugeordnet; liegt jedes Teilstück einer Parklinie unter 20 % ihrer Länge, bleibt das längste Teilstück erhalten.\n\nPro Straßenseite gewinnt der Operator mit mehr Stellplätzen (bei Gleichstand öffentlich). `operator_type_*` sowie Beschränkung, Lage und Oberfläche stammen nur aus dieser Gruppe. Die Karte zeigt die Hilfslinie und die Zahl in der passenden Unterkategorie.\n\nDie Zahl steht einmal pro Kante, in der Mitte der Linie. Dafür gibt es eine eigene Punkt-Tabelle `parkings_edges_labels` (nur für die Karte, ab Zoom 14) mit den Kapazitäts- und Operator-Werten der Kante. `angle` dreht die Zahl entlang der Straße, sodass sie nie auf dem Kopf steht. `flipped` sagt, ob der Text dafür um 180° gewendet wurde; dann liegt die linke Straßenseite unter dem Text, und die Karte setzt die linke und rechte Zahl entsprechend.\n',
+      },
+    ],
+  },
+  off_street_parking_points: {
+    topic: 'parking',
+    tableName: 'off_street_parking_points',
+    sourceIds: ['tilda_parkings_off_street'],
+    title: 'Parken abseits des Straßenraums (Punkte)',
+    summary:
+      'Zufahrten und Eingänge von Garagen, Tiefgaragen und Parkhäusern, die in OpenStreetMap als Punkt erfasst sind. Flächen stehen in der Tabelle `off_street_parking_areas`.',
+    groups: [
+      {
+        id: 'parking',
+        label: 'Parkraum-Prozessierung',
+      },
+    ],
+    attributes: [
+      {
+        key: 'category',
+        type: 'string',
+        label: 'Kategorie',
+        description: 'Kategorie der Parkmöglichkeit.',
+        values: [
+          {
+            value: 'parking_entrance',
+            label: 'Zufahrt oder Eingang einer Parkmöglichkeit',
+          },
+          {
+            value: 'garage_entrance',
+            label: 'Zufahrt einer Garage',
+          },
+        ],
+      },
+      {
+        key: 'parking',
+        type: 'string',
+        label: 'Parkplatztyp',
+        description: 'Typ der Parkmöglichkeit.',
+        values: [
+          {
+            value: 'surface',
+            label: 'Oberflächenparkplatz',
+          },
+          {
+            value: 'underground',
+            label: 'Tiefgarage',
+          },
+          {
+            value: 'multi-storey',
+            label: 'Parkhaus',
+          },
+          {
+            value: 'rooftop',
+            label: 'Dachparkplatz',
+          },
+          {
+            value: 'carport',
+            label: 'Carport',
+          },
+          {
+            value: 'garage_boxes',
+            label: 'Garagenboxen',
+          },
+          {
+            value: 'garage',
+            label: 'Garage',
+          },
+          {
+            value: 'depot',
+            label: 'Betriebshof',
+          },
+          {
+            value: 'layby',
+            label: 'Haltebucht',
+          },
+          {
+            value: 'sheds',
+            label: 'Schuppen',
+          },
+        ],
+      },
+      {
+        key: 'capacity',
+        type: 'number',
+        label: 'Stellplatzanzahl',
+        description: 'Geschätzte oder explizit erfasste Anzahl von Stellplätzen.',
+        chapterRefs: ['capacity-calculation'],
+        values: [],
+      },
+      {
+        key: 'capacity_source',
+        type: 'string',
+        label: 'Herkunft der Stellplatzanzahl',
+        purpose: 'qa',
+        description: 'Herkunft der Stellplatzanzahl inklusive Schätz- oder Umverteilungslogik.',
+        chapterRefs: ['capacity-calculation'],
+        values: [
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM.',
+          },
+          {
+            value: 'tag_estimation',
+            label: 'Explizite Angabe einer Schätzung aus OSM.',
+          },
+          {
+            value: 'tag_redistributed',
+            label: 'Explizite Angabe aus OSM, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'tag_estimation_redistributed',
+            label:
+              'Explizite Angabe einer Schätzung aus OSM, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_parallel',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_perpendicular',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_diagonal',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_parallel_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_perpendicular_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_diagonal_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_fallback_parallel',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung. Allerdings war die Parkausrichtung unbekannt, so dass Parallelparken angenommen wurde.',
+          },
+          {
+            value: 'estimated_from_length',
+            label: 'Berechnet auf Basis der Linien-Länge und Ausrichtung.',
+          },
+          {
+            value: 'estimated_from_area',
+            label: 'Berechnet auf Basis der Fläche und Ausrichtung.',
+          },
+          {
+            value: 'estimated',
+            label: 'Berechnung',
+          },
+          {
+            value: 'estimated_redistributed',
+            label: 'Geschätzt, Kapazität umverteilt',
+          },
+          {
+            value: 'assumed_default',
+            label: 'Keine explizite Angabe vorgefunden; dieser Wert ist eine Annahme.',
+          },
+        ],
+      },
+      {
+        key: 'capacity_confidence',
+        type: 'string',
+        label: 'Konfidenz der Stellplatzanzahl',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'condition_category',
+        type: 'string',
+        label: 'Parkbeschränkung',
+        chapterRefs: ['condition-category'],
+        values: [
+          {
+            value: 'access_restriction',
+            label: 'Zugangsbeschränkung',
+          },
+          {
+            value: 'assumed_free',
+            label: 'Wahrscheinlich keine Parkbeschränkungen',
+          },
+          {
+            value: 'assumed_private',
+            label: 'Sehr wahrscheinlich privat',
+          },
+          {
+            value: 'bus_lane',
+            label: 'Bussonderfahrstreifen',
+          },
+          {
+            value: 'car_sharing',
+            label: 'Nur für Carsharing-Fahrzeuge',
+          },
+          {
+            value: 'charging',
+            label: 'Laden von Elektrofahrzeugen',
+          },
+          {
+            value: 'disabled',
+            label: 'Behindertenparkplatz',
+          },
+          {
+            value: 'disabled_private',
+            label: 'Personenbezogener Behindertenparkplatz',
+          },
+          {
+            value: 'free',
+            label: 'Keine Parkbeschränkungen',
+          },
+          {
+            value: 'invalid',
+            label: 'Ungültige Angabe in OSM',
+            description:
+              'Mindestens ein `*:conditional`-Tag ist syntaktisch fehlerhaft (z. B. unvollständige Klammern). Die tatsächliche Beschränkung ist daher unbekannt; der Tag ist in `parking_errors` gelistet und sollte in OSM korrigiert werden.',
+          },
+          {
+            value: 'loading',
+            label: 'Ladezone',
+          },
+          {
+            value: 'maxweight',
+            label: 'Gewichtsbegrenzung',
+          },
+          {
+            value: 'mixed',
+            label: 'Nur mit Parkschein oder Bewohnerparkausweis',
+          },
+          {
+            value: 'no_parking',
+            label: 'Eingeschränktes Haltverbot',
+          },
+          {
+            value: 'no_standing',
+            label: 'Nur kurzes Halten erlaubt',
+          },
+          {
+            value: 'no_stopping',
+            label: 'Absolutes Haltverbot',
+          },
+          {
+            value: 'paid',
+            label: 'Nur mit Parkschein',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+          {
+            value: 'taxi',
+            label: 'Taxenstand',
+          },
+          {
+            value: 'time_limited',
+            label: 'Höchstparkdauer',
+          },
+          {
+            value: 'unspecified',
+            label: 'Unbestimmt',
+          },
+          {
+            value: 'vehicle_restriction',
+            label: 'Beschränkung auf Fahrzeugklassen',
+          },
+        ],
+      },
+      {
+        key: 'condition_category_primary',
+        type: 'string',
+        label: 'Primäre Parkbeschränkung',
+        description:
+          'Der wichtigste Wert aus `condition_category`, immer genau einer. Nach ihm richten sich die Farben der Karte, der Filter und die Auswertungen. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Die vollständige Regelung mit allen Werten, Zeiten und Grenzen steht in `condition_category`.',
+        values: [
+          {
+            value: 'access_restriction',
+            label: 'Zugangsbeschränkung',
+          },
+          {
+            value: 'assumed_free',
+            label: 'Wahrscheinlich keine Parkbeschränkungen',
+          },
+          {
+            value: 'assumed_private',
+            label: 'Sehr wahrscheinlich privat',
+          },
+          {
+            value: 'bus_lane',
+            label: 'Bussonderfahrstreifen',
+          },
+          {
+            value: 'car_sharing',
+            label: 'Nur für Carsharing-Fahrzeuge',
+          },
+          {
+            value: 'charging',
+            label: 'Laden von Elektrofahrzeugen',
+          },
+          {
+            value: 'disabled',
+            label: 'Behindertenparkplatz',
+          },
+          {
+            value: 'disabled_private',
+            label: 'Personenbezogener Behindertenparkplatz',
+          },
+          {
+            value: 'free',
+            label: 'Keine Parkbeschränkungen',
+          },
+          {
+            value: 'invalid',
+            label: 'Ungültige Angabe in OSM',
+            description:
+              'Mindestens ein `*:conditional`-Tag ist syntaktisch fehlerhaft (z. B. unvollständige Klammern). Die tatsächliche Beschränkung ist daher unbekannt; der Tag ist in `parking_errors` gelistet und sollte in OSM korrigiert werden.',
+          },
+          {
+            value: 'loading',
+            label: 'Ladezone',
+          },
+          {
+            value: 'maxweight',
+            label: 'Gewichtsbegrenzung',
+          },
+          {
+            value: 'mixed',
+            label: 'Nur mit Parkschein oder Bewohnerparkausweis',
+          },
+          {
+            value: 'no_parking',
+            label: 'Eingeschränktes Haltverbot',
+          },
+          {
+            value: 'no_standing',
+            label: 'Nur kurzes Halten erlaubt',
+          },
+          {
+            value: 'no_stopping',
+            label: 'Absolutes Haltverbot',
+          },
+          {
+            value: 'paid',
+            label: 'Nur mit Parkschein',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+          {
+            value: 'taxi',
+            label: 'Taxenstand',
+          },
+          {
+            value: 'time_limited',
+            label: 'Höchstparkdauer',
+          },
+          {
+            value: 'unspecified',
+            label: 'Unbestimmt',
+          },
+          {
+            value: 'vehicle_restriction',
+            label: 'Beschränkung auf Fahrzeugklassen',
+          },
+          {
+            value: 'default',
+            label: 'Keine Zuordnung',
+          },
+        ],
+      },
+      {
+        key: 'access',
+        type: 'string',
+        label: 'Zugang',
+        values: [
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'customers',
+            label: 'Kund:innen',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei (Nicht-Durchgangsverkehr erlaubt)',
+          },
+          {
+            value: 'employees',
+            label: 'Mitarbeiter',
+          },
+          {
+            value: 'permissive',
+            label: 'Öffentliche Nutzung geduldet',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich (explizit)',
+          },
+          {
+            value: 'delivery',
+            label: 'Lieferverkehr',
+          },
+          {
+            value: 'no',
+            label: 'Kein Zugang',
+          },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+        ],
+      },
+      {
+        key: 'operator_type',
+        type: 'string',
+        label: 'Betreibertyp',
+        values: [
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich',
+          },
+        ],
+      },
+      {
+        key: 'operator_type_source',
+        type: 'string',
+        label: 'Herkunft des Betreibertyps',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'default_fallback',
+            label: 'Annahme bei fehlender Angabe.',
+          },
+          {
+            value: 'driveway_inference',
+            label: 'Annahme bei fehlender Angabe wenn eine Einfahrt erkannt wurde.',
+          },
+          {
+            value: 'manual_overwrite_list',
+            label: 'Anhand einer manuellen Korrekturliste in TILDA.',
+          },
+          {
+            value: 'parent_highway_tag',
+            label: 'Explizite Angabe aus OSM an der zugeordneten Straße.',
+          },
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM.',
+          },
+        ],
+      },
+      {
+        key: 'operator_type_confidence',
+        type: 'string',
+        label: 'Konfidenz des Betreibertyps',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'zone',
+        type: 'sanitized_strings',
+        label: 'Parkzone',
+        description:
+          'Parkzonennummer oder -bezeichnung entsprechend der lokalen Parkraumbewirtschaftung bei Stellplätzen, die nur mit einem entsprechenden Parkrausweis genutzt werden dürfen. Sind (insbesondere an Zonengrenzen) mehrere Parkzonen berechtigt, sind diese üblicherweise als semikolongetrennte Liste aufgeführt.',
+        values: [],
+      },
+      {
+        key: 'traffic_sign',
+        type: 'sanitized_strings',
+        label: 'Verkehrszeichen',
+        description: 'Verkehrszeichennummer, mit der dieses Feature ausgeschildert ist.',
+        values: [],
+      },
+      {
+        key: 'covered',
+        type: 'string',
+        label: 'Überdacht',
+        values: [
+          {
+            value: 'partial',
+            label: 'Teilweise überdacht',
+          },
+          {
+            value: 'yes',
+            label: 'Überdacht',
+          },
+        ],
+      },
+      {
+        key: 'surface',
+        type: 'string',
+        label: 'Oberfläche',
+        description: 'Oberflächenbelag des Parkraumabschnitts.',
+        values: [
+          {
+            value: 'asphalt',
+            label: 'Asphalt',
+          },
+          {
+            value: 'paved',
+            label: 'Befestigt (unspezifisch)',
+          },
+          {
+            value: 'unpaved',
+            label: 'Unbefestigt',
+          },
+          {
+            value: 'concrete',
+            label: 'Beton',
+          },
+          {
+            value: 'concrete:plates',
+            label: 'Betonplatten',
+          },
+          {
+            value: 'concrete:lanes',
+            label: 'Betonstreifen / -bahnen',
+          },
+          {
+            value: 'paving_stones',
+            label: 'Verbund&shy;pflastersteine',
+          },
+          {
+            value: 'paving_stones:lanes',
+            label: 'Pflasterstein&shy;bahnen',
+          },
+          {
+            value: 'sett',
+            label: 'Behauenes Pflaster / Natursteinpflaster',
+          },
+          {
+            value: 'mosaic_sett',
+            label: 'Mosaikpflaster',
+          },
+          {
+            value: 'small_sett',
+            label: 'Kleinpflaster',
+          },
+          {
+            value: 'large_sett',
+            label: 'Großpflaster',
+          },
+          {
+            value: 'bricks',
+            label: 'Ziegel',
+          },
+          {
+            value: 'stone',
+            label: 'Stein',
+          },
+          {
+            value: 'ground',
+            label: 'Erde/Boden',
+          },
+          {
+            value: 'grass',
+            label: 'Gras',
+          },
+          {
+            value: 'sand',
+            label: 'Sand',
+          },
+          {
+            value: 'compacted',
+            label: 'Verdichteter Untergrund',
+          },
+          {
+            value: 'fine_gravel',
+            label: 'Splitt',
+          },
+          {
+            value: 'gravel',
+            label: 'Schotter',
+          },
+          {
+            value: 'pebblestone',
+            label: 'Kieselsteine',
+          },
+          {
+            value: 'wood',
+            label: 'Holz',
+          },
+          {
+            value: 'woodchips',
+            label: 'Hackschnitzel',
+          },
+          {
+            value: 'metal',
+            label: 'Metall',
+          },
+          {
+            value: 'metal_grid',
+            label: 'Metallgitter',
+          },
+          {
+            value: 'plastic',
+            label: 'Kunststoff',
+          },
+          {
+            value: 'rubber',
+            label: 'Gummi',
+          },
+          {
+            value: 'grass_paver',
+            label: 'Rasengitter / Grasgitter',
+          },
+        ],
+      },
+      {
+        key: 'surface_source',
+        type: 'string',
+        label: 'Herkunft der Oberfläche',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM',
+          },
+          {
+            value: 'tag_transformed',
+            label: 'Aus OSM-Tag normalisiert',
+          },
+          {
+            value: 'parent_highway_tag',
+            label: 'Von zugeordneter Straße (OSM)',
+          },
+          {
+            value: 'parent_highway_tag_transformed',
+            label: 'Von zugeordneter Straße, normalisiert',
+          },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
+        ],
+      },
+      {
+        key: 'surface_confidence',
+        type: 'string',
+        label: 'Konfidenz der Oberfläche',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
       },
     ],
     chapters: [
@@ -10725,6 +11465,886 @@ const data = {
         label: '(Intern) Ursprüngliche Kapazität (vor Staggered-Anpassung)',
         purpose: 'qa',
         description: 'Interner Zwischenwert vor Anwendung der alternierenden-Parken-Logik',
+        values: [],
+      },
+    ],
+    chapters: [
+      {
+        id: 'capacity-calculation',
+        title: 'Berechnung der Kapazität',
+        markdown:
+          'Kapazitätswerte stammen je nach Datenlage aus unterschiedlichen Quellen:\n\n- Direkte OSM-Tag-Angaben (`capacity`, inkl. Schätzungsvarianten)\n- Flächen- und ausrichtungsbasierte Schätzung\n- Längen- und ausrichtungsbasierte Schätzung\n- Konservative Standardannahmen bei fehlenden Angaben\n\nBei Segmenten mit alternierendem Parken wird die Kapazität reduziert, um realistische Manövrierverluste abzubilden.\n\nDie genaue Herleitung ist im Feld `capacity_source` nachvollziehbar dokumentiert.\n',
+      },
+      {
+        id: 'condition-category',
+        title: 'Parkbeschränkung',
+        markdown:
+          'Unter dem Wert "Parkbeschränkungen" (`condition_category`) wird eine Semikolon getrennte Liste ausgeliefert die verschiedene Parkbeschränkungen beschreibt. Getrennt wird nur an Semikolons außerhalb der Klammern. Innerhalb der Klammern steht die Bedingung wie in OSM: Nach `;` beginnt eine neue Regel, die für ihre Tage die Regel davor ersetzt; `,` ergänzt die Regel davor.\n\nBeispiele:\n\n| Wert                                                      | Übersetzung                                                                       |\n| --------------------------------------------------------- | --------------------------------------------------------------------------------- |\n| `access_restriction (agricultural)`                       | Zugangsbeschränkung (Land-/Forstwirtschaftlicher Verkehr)                         |\n| `access_restriction (no, Tu 15:00-18:00)`                 | Zugangsbeschränkung (kein Zugang, Dienstag 15:00-18:00)                           |\n| `access_restriction (Mo-Fr 04:30-20:00, PH off)`          | Zugangsbeschränkung (Montag-Freitag 04:30-20:00, Feiertag ausgenommen)            |\n| `disabled (except emergency)`                             | Behindertenparkplatz (ausgenommen Einsatz-/Krankenfahrzeuge)                      |\n| `paid (stay > 1 hour)`                                    | Nur mit Parkschein (Parkdauer > 1 Stunde)                                         |\n| `time_limited (2 days)`                                   | Höchstparkdauer (2 Tage)                                                          |\n| `time_limited (4 hours) (08:00-18:00)`                    | Höchstparkdauer (4 Stunden) (08:00-18:00)                                         |\n| `vehicle_restriction (only motorcar, motorcycle)`         | Beschränkung auf Fahrzeugklassen (nur Pkw, Motorräder)                            |\n| `vehicle_restriction (only delivery) (Mo-Sa 07:00-20:00)` | Beschränkung auf Fahrzeugklassen (nur Lieferverkehr) (Montag-Samstag 07:00-20:00) |\n| `no_stopping (Mo-Fr 12:00-14:00; Tu 09:00-12:00)`         | Halteverbot (Montag-Freitag 12:00-14:00, Dienstag nur 09:00-12:00)                |\n\nIn der TILDA Inspektor-Ansicht werden diese Werte übersetzt dargestellt. In der Attributtabelle sind sie aber nur beispielhaft in ihrer einfachsten Form angegeben. Ebenso kann die Masterportal-Übersetzungs-Tabelle dieser Werte leider nicht übersetzen.\n',
+      },
+      {
+        id: 'kanten',
+        title: 'Straßenkanten',
+        markdown:
+          '`parkings_edges` fasst das Parknetz zwischen Knotenpunkten (OSM-Knoten, an denen nicht genau zwei Kanten zusammenlaufen) zu einer Linie zusammen. Das Netz sind dieselben OSM-Ways, für die TILDA Straßenparken erzeugt (`has_parking`: normale Straßen sowie Einfahrten/`highway=service` mit expliziten `parking:*`-Tags).\n\nDie Objekt-ID ist das Paar `start_node`-`end_node`. Liegen zwei Kanten auf demselben Knotenpaar (parallele Geometrien), erhält die zweite einen Suffix.\n\nKapazität je Seite: `capacity_left` / `capacity_right` sind die öffentlichen Stellplätze, deren Parklinie auf **dieser** Kante liegt (Straßenparken auf der Bordsteinlinie sowie separat erfasste Parkflächen, deren Linie auf der Polygonkante liegt). Ein OSM-Way, der an einer Kreuzung in mehrere Kanten zerfällt, gibt jeder Kante nur die Stellplätze auf diesem Abschnitt, nicht einen Längenanteil der gesamten Way-Kapazität. `capacity_private_*` ist die private Summe, wenn vorhanden. Einträge in `parkings_no` zählen nicht.\n\nSeparat erfasste Parkflächen (Quelle `separate_parking_areas`, also als Fläche kartierte `street_side`- und `lane`-Buchten) werden im Umkreis von 6 m dem nächsten Bordstein zugeordnet; liegt jedes Teilstück einer Parklinie unter 20 % ihrer Länge, bleibt das längste Teilstück erhalten.\n\nPro Straßenseite gewinnt der Operator mit mehr Stellplätzen (bei Gleichstand öffentlich). `operator_type_*` sowie Beschränkung, Lage und Oberfläche stammen nur aus dieser Gruppe. Die Karte zeigt die Hilfslinie und die Zahl in der passenden Unterkategorie.\n\nDie Zahl steht einmal pro Kante, in der Mitte der Linie. Dafür gibt es eine eigene Punkt-Tabelle `parkings_edges_labels` (nur für die Karte, ab Zoom 14) mit den Kapazitäts- und Operator-Werten der Kante. `angle` dreht die Zahl entlang der Straße, sodass sie nie auf dem Kopf steht. `flipped` sagt, ob der Text dafür um 180° gewendet wurde; dann liegt die linke Straßenseite unter dem Text, und die Karte setzt die linke und rechte Zahl entsprechend.\n',
+      },
+    ],
+  },
+  parkings_separate: {
+    topic: 'parking',
+    tableName: 'parkings_separate',
+    sourceIds: [],
+    title: 'Straßenparken (Flächen)',
+    summary:
+      'Parkflächen im Straßenraum, die in OpenStreetMap einzeln als Fläche erfasst sind, zum Beispiel Parkbuchten und markierte Stellplätze. Die Tabelle `parkings` enthält dieselben Parkplätze als Linie entlang der Straße.',
+    groups: [
+      {
+        id: 'parking',
+        label: 'Parkraum-Prozessierung',
+      },
+    ],
+    attributes: [
+      {
+        key: 'parking',
+        type: 'string',
+        label: 'Parkposition',
+        description: 'Lage oder Art des Parkraums im Straßenland.',
+        values: [
+          {
+            value: 'lane',
+            label: 'Auf der Fahrbahn',
+          },
+          {
+            value: 'half_on_kerb',
+            label: 'Halb auf dem Gehweg',
+          },
+          {
+            value: 'on_kerb',
+            label: 'Ganz auf dem Gehweg',
+          },
+          {
+            value: 'no_parking',
+            label: 'Eingeschränktes Haltverbot',
+          },
+          {
+            value: 'no_stopping',
+            label: 'Absolutes Haltverbot',
+          },
+          {
+            value: 'separate',
+            label: 'Parkraum als separate Geometrie erfasst',
+          },
+          {
+            value: 'shoulder',
+            label: 'Auf dem Seitenstreifen',
+          },
+          {
+            value: 'street_side',
+            label: 'Parkbucht',
+          },
+          {
+            value: 'yes',
+            label: 'Nicht näher bestimmtes Straßenparken',
+          },
+          {
+            value: 'no',
+            label: 'Kein Parken (Sonstiger/Unbekannter Grund)',
+          },
+          {
+            value: 'no_standing',
+            label: 'Nur kurzes Halten erlaubt',
+          },
+          {
+            value: 'missing',
+            label: 'Daten in OSM fehlen',
+          },
+          {
+            value: 'not_expected',
+            label: 'Kein Parken zu erwarten',
+          },
+        ],
+      },
+      {
+        key: 'capacity',
+        type: 'number',
+        label: 'Stellplatzanzahl',
+        description: 'Geschätzte oder explizit erfasste Anzahl von Stellplätzen.',
+        chapterRefs: ['capacity-calculation'],
+        values: [],
+      },
+      {
+        key: 'capacity_source',
+        type: 'string',
+        label: 'Herkunft der Stellplatzanzahl',
+        purpose: 'qa',
+        description: 'Herkunft der Stellplatzanzahl inklusive Schätz- oder Umverteilungslogik.',
+        chapterRefs: ['capacity-calculation'],
+        values: [
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM.',
+          },
+          {
+            value: 'tag_estimation',
+            label: 'Explizite Angabe einer Schätzung aus OSM.',
+          },
+          {
+            value: 'tag_redistributed',
+            label: 'Explizite Angabe aus OSM, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'tag_estimation_redistributed',
+            label:
+              'Explizite Angabe einer Schätzung aus OSM, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_parallel',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_perpendicular',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_diagonal',
+            label: 'Berechnet auf Basis der Fläche und Parkausrichtung.',
+          },
+          {
+            value: 'area_and_orientation_parallel_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_perpendicular_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_diagonal_redistributed',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung, dann anteilig aufgeteilt nach Stanzung.',
+          },
+          {
+            value: 'area_and_orientation_fallback_parallel',
+            label:
+              'Berechnet auf Basis der Fläche und Parkausrichtung. Allerdings war die Parkausrichtung unbekannt, so dass Parallelparken angenommen wurde.',
+          },
+          {
+            value: 'estimated_from_length',
+            label: 'Berechnet auf Basis der Linien-Länge und Ausrichtung.',
+          },
+          {
+            value: 'estimated_from_area',
+            label: 'Berechnet auf Basis der Fläche und Ausrichtung.',
+          },
+          {
+            value: 'estimated',
+            label: 'Berechnung',
+          },
+          {
+            value: 'estimated_redistributed',
+            label: 'Geschätzt, Kapazität umverteilt',
+          },
+          {
+            value: 'assumed_default',
+            label: 'Keine explizite Angabe vorgefunden; dieser Wert ist eine Annahme.',
+          },
+        ],
+      },
+      {
+        key: 'capacity_confidence',
+        type: 'string',
+        label: 'Konfidenz der Stellplatzanzahl',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'orientation',
+        type: 'string',
+        label: 'Ausrichtung',
+        description: 'Ausrichtung der Fahrzeuge im Straßenland zur Verkehrsrichtung.',
+        values: [
+          {
+            value: 'parallel',
+            label: 'Parallelparken',
+          },
+          {
+            value: 'perpendicular',
+            label: 'Querparken',
+          },
+          {
+            value: 'diagonal',
+            label: 'Schrägparken',
+          },
+        ],
+      },
+      {
+        key: 'direction',
+        type: 'string',
+        label: 'Einparkrichtung',
+        description: 'Vorgesehene oder ausgeschilderte Fahrzeugrichtung beim Einparken.',
+        values: [
+          {
+            value: 'back_in',
+            label: 'Rückwärts einparken',
+          },
+          {
+            value: 'head_in',
+            label: 'Vorwärts einparken',
+          },
+        ],
+      },
+      {
+        key: 'condition_category',
+        type: 'string',
+        label: 'Parkbeschränkung',
+        chapterRefs: ['condition-category'],
+        values: [
+          {
+            value: 'access_restriction',
+            label: 'Zugangsbeschränkung',
+          },
+          {
+            value: 'assumed_free',
+            label: 'Wahrscheinlich keine Parkbeschränkungen',
+          },
+          {
+            value: 'assumed_private',
+            label: 'Sehr wahrscheinlich privat',
+          },
+          {
+            value: 'bus_lane',
+            label: 'Bussonderfahrstreifen',
+          },
+          {
+            value: 'car_sharing',
+            label: 'Nur für Carsharing-Fahrzeuge',
+          },
+          {
+            value: 'charging',
+            label: 'Laden von Elektrofahrzeugen',
+          },
+          {
+            value: 'disabled',
+            label: 'Behindertenparkplatz',
+          },
+          {
+            value: 'disabled_private',
+            label: 'Personenbezogener Behindertenparkplatz',
+          },
+          {
+            value: 'free',
+            label: 'Keine Parkbeschränkungen',
+          },
+          {
+            value: 'invalid',
+            label: 'Ungültige Angabe in OSM',
+            description:
+              'Mindestens ein `*:conditional`-Tag ist syntaktisch fehlerhaft (z. B. unvollständige Klammern). Die tatsächliche Beschränkung ist daher unbekannt; der Tag ist in `parking_errors` gelistet und sollte in OSM korrigiert werden.',
+          },
+          {
+            value: 'loading',
+            label: 'Ladezone',
+          },
+          {
+            value: 'maxweight',
+            label: 'Gewichtsbegrenzung',
+          },
+          {
+            value: 'mixed',
+            label: 'Nur mit Parkschein oder Bewohnerparkausweis',
+          },
+          {
+            value: 'no_parking',
+            label: 'Eingeschränktes Haltverbot',
+          },
+          {
+            value: 'no_standing',
+            label: 'Nur kurzes Halten erlaubt',
+          },
+          {
+            value: 'no_stopping',
+            label: 'Absolutes Haltverbot',
+          },
+          {
+            value: 'paid',
+            label: 'Nur mit Parkschein',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+          {
+            value: 'taxi',
+            label: 'Taxenstand',
+          },
+          {
+            value: 'time_limited',
+            label: 'Höchstparkdauer',
+          },
+          {
+            value: 'unspecified',
+            label: 'Unbestimmt',
+          },
+          {
+            value: 'vehicle_restriction',
+            label: 'Beschränkung auf Fahrzeugklassen',
+          },
+        ],
+      },
+      {
+        key: 'condition_category_primary',
+        type: 'string',
+        label: 'Primäre Parkbeschränkung',
+        description:
+          'Der wichtigste Wert aus `condition_category`, immer genau einer. Nach ihm richten sich die Farben der Karte, der Filter und die Auswertungen. Reihenfolge: Sonderparkplätze (Behinderte, Taxi, Ladezone, E-Laden, Carsharing) vor Park- und Haltverboten, dann private/eingeschränkte Flächen, dann Höchstparkdauer vor Bewirtschaftung. Die vollständige Regelung mit allen Werten, Zeiten und Grenzen steht in `condition_category`.',
+        values: [
+          {
+            value: 'access_restriction',
+            label: 'Zugangsbeschränkung',
+          },
+          {
+            value: 'assumed_free',
+            label: 'Wahrscheinlich keine Parkbeschränkungen',
+          },
+          {
+            value: 'assumed_private',
+            label: 'Sehr wahrscheinlich privat',
+          },
+          {
+            value: 'bus_lane',
+            label: 'Bussonderfahrstreifen',
+          },
+          {
+            value: 'car_sharing',
+            label: 'Nur für Carsharing-Fahrzeuge',
+          },
+          {
+            value: 'charging',
+            label: 'Laden von Elektrofahrzeugen',
+          },
+          {
+            value: 'disabled',
+            label: 'Behindertenparkplatz',
+          },
+          {
+            value: 'disabled_private',
+            label: 'Personenbezogener Behindertenparkplatz',
+          },
+          {
+            value: 'free',
+            label: 'Keine Parkbeschränkungen',
+          },
+          {
+            value: 'invalid',
+            label: 'Ungültige Angabe in OSM',
+            description:
+              'Mindestens ein `*:conditional`-Tag ist syntaktisch fehlerhaft (z. B. unvollständige Klammern). Die tatsächliche Beschränkung ist daher unbekannt; der Tag ist in `parking_errors` gelistet und sollte in OSM korrigiert werden.',
+          },
+          {
+            value: 'loading',
+            label: 'Ladezone',
+          },
+          {
+            value: 'maxweight',
+            label: 'Gewichtsbegrenzung',
+          },
+          {
+            value: 'mixed',
+            label: 'Nur mit Parkschein oder Bewohnerparkausweis',
+          },
+          {
+            value: 'no_parking',
+            label: 'Eingeschränktes Haltverbot',
+          },
+          {
+            value: 'no_standing',
+            label: 'Nur kurzes Halten erlaubt',
+          },
+          {
+            value: 'no_stopping',
+            label: 'Absolutes Haltverbot',
+          },
+          {
+            value: 'paid',
+            label: 'Nur mit Parkschein',
+          },
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+          {
+            value: 'taxi',
+            label: 'Taxenstand',
+          },
+          {
+            value: 'time_limited',
+            label: 'Höchstparkdauer',
+          },
+          {
+            value: 'unspecified',
+            label: 'Unbestimmt',
+          },
+          {
+            value: 'vehicle_restriction',
+            label: 'Beschränkung auf Fahrzeugklassen',
+          },
+          {
+            value: 'default',
+            label: 'Keine Zuordnung',
+          },
+        ],
+      },
+      {
+        key: 'access',
+        type: 'string',
+        label: 'Zugang',
+        values: [
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'customers',
+            label: 'Kund:innen',
+          },
+          {
+            value: 'destination',
+            label: 'Anlieger frei (Nicht-Durchgangsverkehr erlaubt)',
+          },
+          {
+            value: 'employees',
+            label: 'Mitarbeiter',
+          },
+          {
+            value: 'permissive',
+            label: 'Öffentliche Nutzung geduldet',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich (explizit)',
+          },
+          {
+            value: 'delivery',
+            label: 'Lieferverkehr',
+          },
+          {
+            value: 'no',
+            label: 'Kein Zugang',
+          },
+          {
+            value: 'permit',
+            label: 'Mit Genehmigung',
+          },
+          {
+            value: 'residents',
+            label: 'Nur mit Bewohnerparkausweis',
+          },
+        ],
+      },
+      {
+        key: 'operator_type',
+        type: 'string',
+        label: 'Betreibertyp',
+        values: [
+          {
+            value: 'private',
+            label: 'Privat',
+          },
+          {
+            value: 'public',
+            label: 'Öffentlich',
+          },
+        ],
+      },
+      {
+        key: 'operator_type_source',
+        type: 'string',
+        label: 'Herkunft des Betreibertyps',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'default_fallback',
+            label: 'Annahme bei fehlender Angabe.',
+          },
+          {
+            value: 'driveway_inference',
+            label: 'Annahme bei fehlender Angabe wenn eine Einfahrt erkannt wurde.',
+          },
+          {
+            value: 'manual_overwrite_list',
+            label: 'Anhand einer manuellen Korrekturliste in TILDA.',
+          },
+          {
+            value: 'parent_highway_tag',
+            label: 'Explizite Angabe aus OSM an der zugeordneten Straße.',
+          },
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM.',
+          },
+        ],
+      },
+      {
+        key: 'operator_type_confidence',
+        type: 'string',
+        label: 'Konfidenz des Betreibertyps',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'informal',
+        type: 'string',
+        label: 'Duldung',
+        values: [
+          {
+            value: 'yes',
+            label: 'Parken im rechtlichen Graubereich oder etabliertes, geduldetes Falschparken.',
+          },
+        ],
+      },
+      {
+        key: 'zone',
+        type: 'sanitized_strings',
+        label: 'Parkzone',
+        description:
+          'Parkzonennummer oder -bezeichnung entsprechend der lokalen Parkraumbewirtschaftung bei Stellplätzen, die nur mit einem entsprechenden Parkrausweis genutzt werden dürfen. Sind (insbesondere an Zonengrenzen) mehrere Parkzonen berechtigt, sind diese üblicherweise als semikolongetrennte Liste aufgeführt.',
+        values: [],
+      },
+      {
+        key: 'traffic_sign',
+        type: 'sanitized_strings',
+        label: 'Verkehrszeichen',
+        description: 'Verkehrszeichennummer, mit der dieses Feature ausgeschildert ist.',
+        values: [],
+      },
+      {
+        key: 'location',
+        type: 'string',
+        label: 'Lage im Straßenraum',
+        description: 'Besondere Lagemerkmale des Parkraums im Straßenland.',
+        values: [
+          {
+            value: 'lane_centre',
+            label: 'Fahrbahnmitte',
+          },
+          {
+            value: 'median',
+            label: 'Mittelstreifen',
+          },
+        ],
+      },
+      {
+        key: 'markings',
+        type: 'string',
+        label: 'Markierungen',
+        values: [
+          {
+            value: 'no',
+            label: 'Ohne Markierungen',
+          },
+          {
+            value: 'yes',
+            label: 'Mit Markierungen',
+          },
+        ],
+      },
+      {
+        key: 'covered',
+        type: 'string',
+        label: 'Überdacht',
+        values: [
+          {
+            value: 'partial',
+            label: 'Teilweise überdacht',
+          },
+          {
+            value: 'yes',
+            label: 'Überdacht',
+          },
+        ],
+      },
+      {
+        key: 'surface',
+        type: 'string',
+        label: 'Oberfläche',
+        description: 'Oberflächenbelag des Parkraumabschnitts.',
+        values: [
+          {
+            value: 'asphalt',
+            label: 'Asphalt',
+          },
+          {
+            value: 'paved',
+            label: 'Befestigt (unspezifisch)',
+          },
+          {
+            value: 'unpaved',
+            label: 'Unbefestigt',
+          },
+          {
+            value: 'concrete',
+            label: 'Beton',
+          },
+          {
+            value: 'concrete:plates',
+            label: 'Betonplatten',
+          },
+          {
+            value: 'concrete:lanes',
+            label: 'Betonstreifen / -bahnen',
+          },
+          {
+            value: 'paving_stones',
+            label: 'Verbund&shy;pflastersteine',
+          },
+          {
+            value: 'paving_stones:lanes',
+            label: 'Pflasterstein&shy;bahnen',
+          },
+          {
+            value: 'sett',
+            label: 'Behauenes Pflaster / Natursteinpflaster',
+          },
+          {
+            value: 'mosaic_sett',
+            label: 'Mosaikpflaster',
+          },
+          {
+            value: 'small_sett',
+            label: 'Kleinpflaster',
+          },
+          {
+            value: 'large_sett',
+            label: 'Großpflaster',
+          },
+          {
+            value: 'bricks',
+            label: 'Ziegel',
+          },
+          {
+            value: 'stone',
+            label: 'Stein',
+          },
+          {
+            value: 'ground',
+            label: 'Erde/Boden',
+          },
+          {
+            value: 'grass',
+            label: 'Gras',
+          },
+          {
+            value: 'sand',
+            label: 'Sand',
+          },
+          {
+            value: 'compacted',
+            label: 'Verdichteter Untergrund',
+          },
+          {
+            value: 'fine_gravel',
+            label: 'Splitt',
+          },
+          {
+            value: 'gravel',
+            label: 'Schotter',
+          },
+          {
+            value: 'pebblestone',
+            label: 'Kieselsteine',
+          },
+          {
+            value: 'wood',
+            label: 'Holz',
+          },
+          {
+            value: 'woodchips',
+            label: 'Hackschnitzel',
+          },
+          {
+            value: 'metal',
+            label: 'Metall',
+          },
+          {
+            value: 'metal_grid',
+            label: 'Metallgitter',
+          },
+          {
+            value: 'plastic',
+            label: 'Kunststoff',
+          },
+          {
+            value: 'rubber',
+            label: 'Gummi',
+          },
+          {
+            value: 'grass_paver',
+            label: 'Rasengitter / Grasgitter',
+          },
+        ],
+      },
+      {
+        key: 'surface_source',
+        type: 'string',
+        label: 'Herkunft der Oberfläche',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'tag',
+            label: 'Explizite Angabe aus OSM',
+          },
+          {
+            value: 'tag_transformed',
+            label: 'Aus OSM-Tag normalisiert',
+          },
+          {
+            value: 'parent_highway_tag',
+            label: 'Von zugeordneter Straße (OSM)',
+          },
+          {
+            value: 'parent_highway_tag_transformed',
+            label: 'Von zugeordneter Straße, normalisiert',
+          },
+          {
+            value: 'tag_directional',
+            label: 'Schlechtere der richtungs- oder seitenbezogenen Angaben aus OSM',
+          },
+          {
+            value: 'parent_highway_tag_directional',
+            label: 'Von zugeordneter Straße, Angabe für diese Seite oder Richtung',
+          },
+        ],
+      },
+      {
+        key: 'surface_confidence',
+        type: 'string',
+        label: 'Konfidenz der Oberfläche',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'area',
+        type: 'square_meter',
+        label: 'Fläche',
+        description:
+          'Fläche des durch parkende Fahrzeuge auf diesem Parkraumabschnitt belegten Raumes in Quadratmetern.',
+        values: [],
+      },
+      {
+        key: 'area_source',
+        type: 'string',
+        label: 'Herkunft der Flächenangabe',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'estimated',
+            label: 'Berechnet auf Basis der Länge der Liniengeometrie und Fahrzeugausrichtung.',
+          },
+          {
+            value: 'geometry',
+            label: 'Basiert auf dem Flächeninhalt der Geometrie aus OSM.',
+          },
+        ],
+      },
+      {
+        key: 'area_confidence',
+        type: 'string',
+        label: 'Konfidenz der Flächenangabe',
+        purpose: 'qa',
+        values: [
+          {
+            value: 'high',
+            label: 'Hoch',
+          },
+          {
+            value: 'medium',
+            label: 'Mittel',
+          },
+          {
+            value: 'low',
+            label: 'Niedrig',
+          },
+        ],
+      },
+      {
+        key: 'road_name',
+        type: 'sanitized_strings',
+        label: 'Straßenname',
+        description: 'Name der Straße, an dem der Parkraum liegt.',
+        values: [],
+      },
+      {
+        key: 'source',
+        type: 'string',
+        label: 'Datenquelle',
+        description: 'Datenquelle der Parkraumgeometrie aus OpenStreetMap.',
+        values: [
+          {
+            value: 'parkings',
+            label: 'Angaben an der Straßenlinie',
+          },
+          {
+            value: 'separate_parking_areas',
+            label: 'Separat erfasste Flächendaten',
+          },
+          {
+            value: 'separate_parking_points',
+            label: 'Separate erfasste Punktdaten',
+          },
+        ],
+      },
+      {
+        key: 'mapillary',
+        type: 'sanitized_strings',
+        label: 'Mapillary',
+        description: 'Mapillary-Foto-ID für dieses Feature.',
         values: [],
       },
     ],

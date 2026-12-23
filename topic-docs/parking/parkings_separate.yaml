@@ -1,0 +1,62 @@
+title: Straßenparken (Flächen)
+summary: Parkflächen im Straßenraum, die in OpenStreetMap einzeln als Fläche erfasst sind, zum Beispiel Parkbuchten und markierte Stellplätze. Die Tabelle `parkings` enthält dieselben Parkplätze als Linie entlang der Straße.
+geometry: area
+mapFilter: true
+# No `sourceIds`: `parkings` has the same source and already provides its labels.
+attributes:
+  - key: parking
+    ref: parkings.parking
+  - key: capacity
+    ref: parkings.capacity
+  - key: capacity_source
+    ref: parkings.capacity_source
+  - key: capacity_confidence
+    ref: parkings.capacity_confidence
+  - key: orientation
+    ref: parkings.orientation
+  - key: direction
+    ref: parkings.direction
+  - key: condition_category
+    ref: parkings.condition_category
+  - key: condition_category_primary
+    ref: parkings.condition_category_primary
+  - key: access
+    ref: parkings.access
+  - key: operator_type
+    ref: parkings.operator_type
+  - key: operator_type_source
+    ref: parkings.operator_type_source
+  - key: operator_type_confidence
+    ref: parkings.operator_type_confidence
+  - key: informal
+    ref: parkings.informal
+  - key: zone
+    ref: parkings.zone
+  - key: traffic_sign
+    ref: parkings.traffic_sign
+  - key: location
+    ref: parkings.location
+  - key: markings
+    ref: parkings.markings
+  - key: covered
+    ref: parkings.covered
+  - key: surface
+    ref: parkings.surface
+  - key: surface_source
+    ref: parkings.surface_source
+  - key: surface_confidence
+    ref: parkings.surface_confidence
+  - key: area
+    ref: parkings.area
+  - key: area_source
+    ref: parkings.area_source
+  - key: area_confidence
+    ref: parkings.area_confidence
+  - key: road_name
+    ref: parkings.road_name
+  - key: source
+    ref: parkings.source
+    # The same value in every row.
+    mapFilter: false
+  - key: mapillary
+    ref: parkings.mapillary

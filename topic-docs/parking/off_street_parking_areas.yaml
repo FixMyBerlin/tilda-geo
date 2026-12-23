@@ -39,6 +39,12 @@ attributes:
         label: Garagenboxen
       - value: garage
         label: Garage
+      - value: depot
+        label: Betriebshof
+      - value: layby
+        label: Haltebucht
+      - value: sheds
+        label: Schuppen
 
   - key: amenity
     label: Einrichtung

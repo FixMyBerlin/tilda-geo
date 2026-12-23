@@ -31,9 +31,9 @@ const bibi: RegionForDatasetDerivation = {
 
 const allExportIds = exportConfigs.map((config) => config.id)
 
-test('an export has its own title only without a topic doc', () => {
-  for (const { id, title } of exportConfigs) {
-    expect(title === undefined, id).toBe(getTopicDocTitle(id) !== null)
+test('every export has a topic doc, which names it', () => {
+  for (const { id } of exportConfigs) {
+    expect(getTopicDocTitle(id), id).not.toBeNull()
   }
 })
 

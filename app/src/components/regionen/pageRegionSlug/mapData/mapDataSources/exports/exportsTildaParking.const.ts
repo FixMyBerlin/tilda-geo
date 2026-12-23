@@ -24,7 +24,6 @@ export const exportConfigssTildaParking: MapDataExportConfig[] = [
   },
   {
     id: 'parkings_separate',
-    title: 'Straßenparken (separat erfasste Flächen)',
     desc: 'Separat erfasste Parkraumflächen im Straßenraum aus OpenStreetMap (u.a. Parkbuchten und markierte Einzelstellplätze).',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
@@ -39,7 +38,6 @@ export const exportConfigssTildaParking: MapDataExportConfig[] = [
   },
   {
     id: 'off_street_parking_points',
-    title: 'Zugangspunkte zu (Tief-)Garagen und Parkhäusern',
     desc: 'Zugangspunkte zu Parkmöglichkeiten abseits des Straßenraums, wie (Tief-)Garagen und Parkhäusern.',
     attributionHtml:
       '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>; <a href="https://tilda-geo.de">tilda-geo.de</a>',
