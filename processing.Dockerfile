@@ -75,9 +75,14 @@ COPY processing /processing/
 COPY bunfig.toml /bunfig.toml
 
 # Download and setup Geofabrik OAuth client to /usr/local/bin (outside the mounted volume).
+# Pinned to the last commit where the script is a single file; later ones import a package of that repo.
+# `--help` runs all imports, so a broken script fails the build and not the nightly login.
 # Note: This is where (the only place) `python3-requests` is used.
-RUN curl -o /usr/local/bin/oauth_cookie_client.py https://raw.githubusercontent.com/geofabrik/sendfile_osm_oauth_protector/master/oauth_cookie_client.py && \
-    chmod +x /usr/local/bin/oauth_cookie_client.py
+ARG GEOFABRIK_OAUTH_CLIENT_COMMIT=7936bbcca2f3875f6c51d697c0bcd47208d8bac1
+RUN curl --fail --silent --show-error --location --retry 3 -o /usr/local/bin/oauth_cookie_client.py \
+      https://raw.githubusercontent.com/geofabrik/sendfile_osm_oauth_protector/${GEOFABRIK_OAUTH_CLIENT_COMMIT}/oauth_cookie_client.py && \
+    chmod +x /usr/local/bin/oauth_cookie_client.py && \
+    python3 /usr/local/bin/oauth_cookie_client.py --help > /dev/null
 
 # install bun packages
 RUN bun install && sha256sum bun.lock | awk '{print $1}' > node_modules/.processing-bun-lock-hash

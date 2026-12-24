@@ -173,9 +173,9 @@ Additionally all tests are being run in the [husky](https://typicode.github.io/h
 
 On each run ([index.ts](/processing/index.ts)):
 
-1. [`ensureOAuthReady`](/processing/utils/oauth.ts) logs in with [Geofabrik's `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) (installed by [processing.Dockerfile](/processing.Dockerfile)) and gets a fresh cookie.
+1. [`ensureOAuthReady`](/processing/utils/oauth.ts) logs in with [Geofabrik's `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) (installed by [processing.Dockerfile](/processing.Dockerfile) from a pinned commit) and gets a fresh cookie.
 2. [download.ts](/processing/steps/download.ts) downloads the file when its ETag has changed.
-   If the login or the server fails, the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
+   If the login or the server fails, the log shows `[ERROR] Download: ⚠️ Login or server failed` and the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
 
 ## Deployment
 
