@@ -1,4 +1,5 @@
 import { LockClosedIcon } from '@heroicons/react/20/solid'
+import type { ReactNode } from 'react'
 import { twJoin } from 'tailwind-merge'
 
 type Props = {
@@ -8,10 +9,19 @@ type Props = {
   /** Pretitle and subtitle shrink to one line each until the row is selected. */
   selected: boolean
   isPublic: boolean
+  /** Between the title and the lock. */
+  hint?: ReactNode
 }
 
 /** Pretitle, title and subtitle of a sidebar row; the lock icon sits next to the title. */
-export const StaticDatasetRowLabel = ({ pretitle, title, subtitle, selected, isPublic }: Props) => (
+export const StaticDatasetRowLabel = ({
+  pretitle,
+  title,
+  subtitle,
+  selected,
+  isPublic,
+  hint,
+}: Props) => (
   <>
     {pretitle && (
       <span
@@ -24,7 +34,8 @@ export const StaticDatasetRowLabel = ({ pretitle, title, subtitle, selected, isP
       </span>
     )}
     <span className="flex justify-between gap-1 font-medium">
-      <span>{title}</span>
+      <span className="flex-1">{title}</span>
+      {hint}
       {!isPublic && (
         <LockClosedIcon
           className="size-4 flex-none text-gray-400"

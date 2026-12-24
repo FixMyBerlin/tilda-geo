@@ -4,6 +4,7 @@ import type { RegionDataset } from '@/server/uploads/queries/getUploadsForRegion
 import { createSourceKeyStaticDatasets } from '../../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { staticDatasetFullName } from '../../utils/staticDatasetFullName'
 import { DatasetInfoPanel } from './DatasetInfoPanel'
+import { DatasetZoomHint } from './DatasetZoomHint'
 import { StaticDatasetRowLabel } from './StaticDatasetRowLabel'
 
 export const SelectDataset = ({ dataset }: { dataset: RegionDataset }) => {
@@ -42,6 +43,7 @@ export const SelectDataset = ({ dataset }: { dataset: RegionDataset }) => {
           subtitle={dataset.subtitle}
           selected={selected}
           isPublic={dataset.public}
+          hint={selected && <DatasetZoomHint dataset={dataset} />}
         />
       </button>
       {selected && <DatasetInfoPanel dataset={dataset} />}
