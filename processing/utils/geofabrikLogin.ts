@@ -10,22 +10,26 @@ const OSM_URL = 'https://www.openstreetmap.org'
 const ALLOWED_SCOPES = ['read_prefs', 'openid']
 
 /**
- * `fetch` that returns redirects instead of following them.
+ * `fetch` that reads the whole answer and returns redirects instead of following them.
  * Bun's own errors contain the URL, which can hold the login code. Only their message is passed on.
  */
 async function request(url: string, init?: RequestInit) {
   try {
-    return await fetch(url, {
+    const response = await fetch(url, {
       ...init,
       redirect: 'manual',
       signal: AbortSignal.timeout(30_000),
     })
+    const { status, ok, headers } = response
+    return { status, ok, headers, body: await response.text() }
   } catch (error) {
     const { origin, pathname } = new URL(url)
     const message = error instanceof Error ? error.message : 'unknown error'
     throw new Error(`Geofabrik login: No answer from ${origin}${pathname} (${message})`)
   }
 }
+
+type Answer = Awaited<ReturnType<typeof request>>
 
 /** `request` that keeps cookies between requests. */
 function createSession() {
@@ -46,9 +50,9 @@ function createSession() {
 }
 
 /** The hidden fields (name, value) of each form on the page that posts to `action`. */
-async function readForms(page: Response, action: string) {
+function readForms(page: Answer, action: string) {
   const forms: Record<string, string>[] = []
-  await new HTMLRewriter()
+  new HTMLRewriter()
     .on(`form[action="${action}"]`, { element: () => void forms.push({}) })
     .on(`form[action="${action}"] input[type="hidden"][name]`, {
       element: (input) => {
@@ -56,24 +60,30 @@ async function readForms(page: Response, action: string) {
         if (form) form[input.getAttribute('name') ?? ''] = input.getAttribute('value') ?? ''
       },
     })
-    .transform(page)
-    .text()
+    .transform(page.body)
   return forms
 }
 
-function fail(step: string, response: Response): never {
+function fail(step: string, response: Answer): never {
   throw new Error(`Geofabrik login: ${step} (HTTP ${response.status})`)
 }
 
-const redirectsTo = (response: Response, url: string) =>
+const redirectsTo = (response: Answer, url: string) =>
   response.headers.get('Location')?.startsWith(url) ?? false
+
+function parseAuthorizationUrl(json: string) {
+  try {
+    return (JSON.parse(json) as { authorization_url?: string } | null)?.authorization_url
+  } catch {
+    return undefined // for example an HTML error page
+  }
+}
 
 async function getAuthorizationUrl() {
   const response = await request(`${GEOFABRIK_COOKIE_API}?action=get_authorization_url`, {
     method: 'POST',
   })
-  const answer = (await response.json().catch(() => null)) as { authorization_url?: string } | null
-  const url = answer?.authorization_url
+  const url = parseAuthorizationUrl(response.body)
   if (!url?.startsWith(`${OSM_URL}/`)) {
     fail('Geofabrik did not send a login URL of openstreetmap.org', response)
   }
@@ -92,7 +102,7 @@ export async function geofabrikLogin(username: string, password: string) {
 
   const osm = createSession()
   const loginPage = await osm(`${OSM_URL}/login?cookie_test=true`)
-  const [loginForm] = await readForms(loginPage, '/login')
+  const [loginForm] = readForms(loginPage, '/login')
   if (!loginForm) fail('No login form on openstreetmap.org', loginPage)
   const login = await osm(`${OSM_URL}/login`, { ...loginForm, username, password })
   if (redirectsTo(login, `${OSM_URL}/login`)) {
@@ -106,7 +116,7 @@ export async function geofabrikLogin(username: string, password: string) {
     fail('Not logged in at openstreetmap.org, check the account in the browser', authorization)
   }
   if (authorization.status === 200) {
-    const forms = await readForms(authorization, '/oauth2/authorize')
+    const forms = readForms(authorization, '/oauth2/authorize')
     const allowForm = forms.find((form) => !form._method) // the form to deny has `_method=delete`
     if (!allowForm?.scope) fail('No form to allow access on openstreetmap.org', authorization)
     if (!allowForm.scope.split(' ').every((scope) => ALLOWED_SCOPES.includes(scope))) {
@@ -121,7 +131,7 @@ export async function geofabrikLogin(username: string, password: string) {
 
   const result = await request(`${callbackUrl}&format=http`)
   // `name=value; expires=…; Path=/`
-  const cookie = (await result.text()).match(/^[\w-]+=[^;\s]+(?=;|\s*$)/)?.[0]
+  const cookie = result.body.match(/^[\w-]+=[^;\s]+(?=;|\s*$)/)?.[0]
   if (!result.ok || !cookie) fail('Geofabrik sent no cookie', result)
   return cookie
 }
