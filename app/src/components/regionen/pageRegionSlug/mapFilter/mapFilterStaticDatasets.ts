@@ -87,6 +87,7 @@ export const mapFilterStaticDatasets = (datasets: RegionDatasetUser[]) => {
         id: mapFilterStaticId(uploadId),
         name: staticDatasetFullName(first.styleGroup ?? first),
         configs: configs.map(configOf),
+        renderedPmtilesUrl: first.mapRenderFormat === 'pmtiles' ? first.mapRenderUrl : undefined,
         keys: keysOfDataset(first, first.mapFilter.keys),
       },
     ]

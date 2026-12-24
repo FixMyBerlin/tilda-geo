@@ -67,12 +67,15 @@ describe('mapFilterStaticDatasets', () => {
   test('PMTiles are read from the layer "default"; a config shows from the lowest zoom of its layers', () => {
     const filterable = one({
       mapRenderFormat: 'pmtiles',
+      mapRenderUrl: '/api/uploads/a.pmtiles',
       layers: [
         { id: 'a', type: 'circle', paint: {}, minzoom: 12 },
         { id: 'b', type: 'circle', paint: {}, minzoom: 10 },
       ],
     })
     expect(filterable?.configs[0]).toMatchObject({ sourceLayer: 'default', minzoom: 10 })
+    expect(filterable?.renderedPmtilesUrl).toBe('/api/uploads/a.pmtiles')
+    expect(one()?.renderedPmtilesUrl).toBeUndefined()
   })
 
   test('without translations the keys and values are their own labels', () => {

@@ -20,6 +20,8 @@ import {
 import { PropertyFilterValues } from '../modes/propertyFilter/PropertyFilterValues'
 import { routeRelationsKey } from '../routeRelations/routeRelations'
 import { useRouteRelationLabels } from '../routeRelations/useRouteRelationLabels'
+import { useIncompleteTiles } from '../zoomHint/useIncompleteTiles'
+import { ZoomInfoIcon } from '../zoomHint/ZoomInfoIcon'
 import type { MapFilterCondition } from './mapFilterConditions'
 import type { MapFilterKey } from './mapFilterKeys'
 import {
@@ -277,6 +279,11 @@ export const MapFilterChip = ({
   )
   const [hintOpen, setHintOpen] = useState(false)
   const tooLow = mapParam.zoom < dataset.minzoom
+  const incomplete = useIncompleteTiles(
+    dataset.kind === 'static' && dataset.active ? dataset.renderedPmtilesUrl : undefined,
+  )
+  const withoutEffect = !dataset.active || tooLow
+  const dependsOnZoom = dataset.active && (tooLow || incomplete !== undefined)
   const summaryOf = (countOnly: boolean) => {
     const textOf = (key: MapFilterKey, entry: MapFilterCondition | undefined) =>
       (countOnly ? mapFilterCountSummary(entry) : undefined) ??
@@ -295,7 +302,8 @@ export const MapFilterChip = ({
     ? `${frenchQuote(dataset.name)} ist ausgeblendet. Der Filter wirkt, sobald die Daten wieder auf der Karte sind.`
     : tooLow
       ? `Der Filter wirkt ab Zoomstufe ${dataset.minzoom}. Weiter draußen zeigt die Karte alle Daten.`
-      : undefined
+      : incomplete && `Auf der Karte können Treffer fehlen. ${incomplete}`
+  const NoticeIcon = dependsOnZoom ? ZoomInfoIcon : InformationCircleIcon
   const label = `${dataset.name} · ${filterKey.label}`
   const chipName = showDatasetName ? label : filterKey.label
   const isLong = `${chipName}: ${summary}`.length > MAX_CHIP_CHARACTERS
@@ -309,7 +317,12 @@ export const MapFilterChip = ({
       title={notice ? `${label}: ${summary} – ${notice}` : `${label}: ${summary}`}
       active={conditions.size > 0}
       className="max-w-full min-w-0"
-      triggerClassName={twJoin(chipClassName, notice && 'text-gray-400 opacity-80')}
+      triggerClassName={twJoin(chipClassName, withoutEffect && 'text-gray-400 opacity-80')}
+      statusIcon={
+        dependsOnZoom ? (
+          <ZoomInfoIcon className="size-3.5 shrink-0 text-yellow-700" aria-hidden />
+        ) : null
+      }
       panelClassName="w-72 max-w-[calc(100vw-1rem)]"
       openOnMount={openOnMount}
       onOpenedOnMount={onOpenedOnMount}
@@ -337,7 +350,7 @@ export const MapFilterChip = ({
     >
       {notice ? (
         <p className="mb-1 flex items-start gap-1 rounded bg-yellow-50 px-1.5 py-1 text-[11px] text-gray-700">
-          <InformationCircleIcon className="mt-px size-4 shrink-0 text-yellow-600" aria-hidden />
+          <NoticeIcon className="mt-px size-4 shrink-0 text-yellow-700" aria-hidden />
           {notice}
         </p>
       ) : null}

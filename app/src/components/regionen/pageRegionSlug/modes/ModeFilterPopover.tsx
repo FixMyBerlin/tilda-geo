@@ -19,6 +19,8 @@ type Props = {
   heading?: ReactNode
   /** A darker border while the filter narrows the list. */
   active?: boolean
+  /** Before the chevron, e.g. a hint on the current choice; `title` has its text. */
+  statusIcon?: ReactNode
   /** A spinner instead of the chevron. */
   loading?: boolean
   /** Width of the closed control. */
@@ -55,6 +57,7 @@ export const ModeFilterPopover = ({
   triggerPrefix,
   heading,
   active = false,
+  statusIcon,
   loading = false,
   className,
   triggerClassName,
@@ -103,6 +106,7 @@ export const ModeFilterPopover = ({
             {value}
           </span>
         </span>
+        {statusIcon}
         {loading ? (
           <SmallSpinner />
         ) : (

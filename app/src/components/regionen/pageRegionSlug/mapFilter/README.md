@@ -36,6 +36,7 @@ A `list` tag ([what it is](../../../../../scripts/StaticDatasets/README.md#make-
 ## Limits
 
 - Below the zoom `interactivityConfiguration` sets for a table its tiles only hold the styling keys: the map shows the table unfiltered and the chip says from which zoom the filter applies.
+- The PMTiles of a static dataset leave out objects at low zooms, so hits can be missing on the map. The chip shows `ZoomInfoIcon` and says from which zoom all are there (`../zoomHint/`, read from the `strategies` in the metadata of the file). Very short lines also go missing at low zooms, which the file does not record.
 - Counts only from zoom 11 on and only for tables; the server knows nothing of the static datasets.
 - Labels of a table that come from another table (`parkings_labels`, `boundaryLabels`) are not filtered.
 
