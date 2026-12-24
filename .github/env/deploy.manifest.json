@@ -50,7 +50,7 @@
       "required": false,
       "sensitive": true,
       "githubSource": "secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME",
-      "description": "Optional Geofabrik OAuth username."
+      "description": "User of the OSM account for the Geofabrik login; only for internal extracts."
     },
     {
       "name": "PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD",
@@ -58,7 +58,7 @@
       "required": false,
       "sensitive": true,
       "githubSource": "secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD",
-      "description": "Optional Geofabrik OAuth password."
+      "description": "Password of the OSM account for the Geofabrik login; only for internal extracts."
     },
     {
       "name": "TILES_URL",

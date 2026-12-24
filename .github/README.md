@@ -45,8 +45,8 @@
 | `DATABASE_PASSWORD` | `secrets.DATABASE_PASSWORD` | yes | Database password. Sensitive. |
 | `DATABASE_NAME` | `secrets.DATABASE_NAME` | yes | Database name. |
 | `PROCESS_GEOFABRIK_DOWNLOAD_URL` | `vars.PROCESS_GEOFABRIK_DOWNLOAD_URL` | yes | PBF download URL (internal/public Geofabrik extract). |
-| `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | no | Optional Geofabrik OAuth username. Sensitive. |
-| `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | no | Optional Geofabrik OAuth password. Sensitive. |
+| `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | no | User of the OSM account for the Geofabrik login; only for internal extracts. Sensitive. |
+| `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | no | Password of the OSM account for the Geofabrik login; only for internal extracts. Sensitive. |
 | `TILES_URL` | `vars.TILES_URL` | yes | Public tile endpoint hostname. |
 | `CACHELESS_URL` | `vars.CACHELESS_URL` | yes | Cacheless tile endpoint hostname. |
 | `VITE_APP_ORIGIN` | `vars.VITE_APP_ORIGIN` | yes | Public app origin. Must be listed in `app/src/components/shared/utils/appInstances.const.ts`. |

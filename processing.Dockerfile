@@ -58,7 +58,7 @@ RUN echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sou
 # LuaJIT build of LuaFileSystem (penlight); the pure-Lua rocks above are found through LUA_PATH.
 RUN apt update && \
   apt install -y -t trixie-backports osm2pgsql osmium-tool curl && \
-  apt install -y wget python3 python3-requests python3-pyosmium && \
+  apt install -y wget python3-pyosmium && \
   apt install -y --no-install-recommends libluajit-5.1-2 lua-filesystem && \
   ln -s /usr/lib/python3-pyosmium/pyosmium-up-to-date /usr/local/bin/ && \
   apt upgrade -y
@@ -73,16 +73,6 @@ COPY processing /processing/
 
 # `bun fmt` config for dev `generateTypes`. Not in `/processing`, which is a bind mount in dev.
 COPY bunfig.toml /bunfig.toml
-
-# Download and setup Geofabrik OAuth client to /usr/local/bin (outside the mounted volume).
-# Pinned to the last commit where the script is a single file; later ones import a package of that repo.
-# `--help` runs all imports, so a broken script fails the build and not the nightly login.
-# Note: This is where (the only place) `python3-requests` is used.
-ARG GEOFABRIK_OAUTH_CLIENT_COMMIT=7936bbcca2f3875f6c51d697c0bcd47208d8bac1
-RUN curl --fail --silent --show-error --location --retry 3 -o /usr/local/bin/oauth_cookie_client.py \
-      https://raw.githubusercontent.com/geofabrik/sendfile_osm_oauth_protector/${GEOFABRIK_OAUTH_CLIENT_COMMIT}/oauth_cookie_client.py && \
-    chmod +x /usr/local/bin/oauth_cookie_client.py && \
-    python3 /usr/local/bin/oauth_cookie_client.py --help > /dev/null
 
 # install bun packages
 RUN bun install && sha256sum bun.lock | awk '{print $1}' > node_modules/.processing-bun-lock-hash
