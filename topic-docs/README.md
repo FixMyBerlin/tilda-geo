@@ -98,6 +98,7 @@ Each `attributes[]` entry supports:
   - `text`: searched as text although it has `values`
   - `ids`: a list of ids, only the inspector filters by it
   - `{ min: 0, max: 200, step: 5 }`: the range of the slider of a number; the upper end stands for "and more". Required for every number the filter offers, except for `kilometer_per_hour` (0–130)
+- `ignoreInHistory: true` (optional, only has an effect for `bikelanes`, see [feature history](../docs/FeatureHistory.md)): a new value alone is not a change, so it does not start a new version and nobody gets a point for it in a leaderboard. Set it when TILDA computes the value from something other than the tags of the bike way (`length`, `adjoining_road`) or when it only links photos (`mapillary`). An attribute with `ref` does not inherit it.
 
 Each value entry in `values` and `valuesAdd` supports:
 

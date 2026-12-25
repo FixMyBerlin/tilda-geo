@@ -3,6 +3,7 @@ import { exportSidepathData } from '../topics/roads_bikelanes/pseudo_tags_sidepa
 import { logEnd, logStart } from '../utils/logging'
 import { aggregateLengths } from './afterthoughts/aggregateLengths'
 import { computeCampaignCounts } from './afterthoughts/campaignCounts'
+import { updateFeatureHistory } from './afterthoughts/featureHistory'
 import { recordAfterthought } from './metadata'
 
 /**
@@ -32,6 +33,16 @@ export async function runAfterthoughts(
     processingId,
     'sidepath_export',
     await exportSidepathData(fileChanged, ranTopics),
+  )
+  await recordAfterthought(
+    processingId,
+    'feature_history_bikelanes',
+    await updateFeatureHistory('bikelanes', processingId, ranTopics),
+  )
+  await recordAfterthought(
+    processingId,
+    'feature_history_schools',
+    await updateFeatureHistory('schools', processingId, ranTopics),
   )
 
   logEnd('Processing: Afterthoughts')

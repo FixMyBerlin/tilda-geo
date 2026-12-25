@@ -70,6 +70,7 @@ services:
       S3_BUCKET:
       ATLAS_API_KEY:
       MAPROULETTE_TOKEN:
+      FEATURE_HISTORY_API_KEY:
       BREVO_API_KEY:
       FORCE_COLOR: 1
     ports:

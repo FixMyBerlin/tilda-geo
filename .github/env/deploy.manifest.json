@@ -166,6 +166,14 @@
       "description": "MapRoulette personal access token (scope `challenges:write`)."
     },
     {
+      "name": "FEATURE_HISTORY_API_KEY",
+      "sourceEnv": "SECRET_FEATURE_HISTORY_API_KEY",
+      "required": false,
+      "sensitive": true,
+      "githubSource": "secrets.FEATURE_HISTORY_API_KEY",
+      "description": "Key for `/api/feature-history/…`, used by the builds of radinfra.de and the Schulabgleich."
+    },
+    {
       "name": "BREVO_API_KEY",
       "sourceEnv": "SECRET_BREVO_API_KEY",
       "required": true,

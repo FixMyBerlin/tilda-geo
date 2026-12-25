@@ -61,6 +61,8 @@ const keyDocEntrySchema = z
     values: z.array(valueDocNodeSchema).optional(),
     purpose: topicDocAttributePurposeSchema.optional(),
     mapFilter: topicDocMapFilterSchema.optional(),
+    /** A new value does not start a new version of the object, see docs/FeatureHistory.md. */
+    ignoreInHistory: z.literal(true).optional(),
   })
   .refine(
     (attribute) => Boolean(attribute.ref || attribute.label || attribute.format === 'ignore'),

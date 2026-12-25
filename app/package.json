@@ -74,7 +74,7 @@
     "processing": "bun ./scripts/processing-generate-command/index.ts -- --skip-download 1 --skip-warm-cache 1 --skip-unchanged 0",
     "topic-docs-build": "bun run --sequential topic-docs-build:*",
     "topic-docs-build:1generate": "bun ./scripts/topic-docs-build/index.ts",
-    "topic-docs-build:2format": "bun fmt src/data/generated/topicDocs",
+    "topic-docs-build:2format": "bun fmt src/data/generated/topicDocs ../processing/constants/featureHistoryIgnoredTags.gen.ts",
     "topic-docs-coverage-check": "bun --env-file=../.env --env-file=../.env.local ./scripts/topic-docs-coverage-check/index.ts",
     "static-datasets-update": "bun --env-file=../.env --env-file=../.env.local ./scripts/StaticDatasets/updateStaticDatasets.ts --folder-filter=",
     "static-datasets-download-sources": "bun --env-file=../.env --env-file=../.env.local ./scripts/StaticDatasets/updateDownloadSources.ts --folder-filter=",

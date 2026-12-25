@@ -260,6 +260,10 @@ const data = {
       type: 'sanitized_strings',
       purpose: 'qa',
     },
+    _is_sidepath: {
+      type: 'ignore',
+      purpose: 'processing',
+    },
     _in_settlement_area: {
       type: 'ignore',
       purpose: 'processing',

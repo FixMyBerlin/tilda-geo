@@ -62,6 +62,7 @@
 | `S3_BUCKET` | `secrets.S3_BUCKET` | yes | S3 bucket used by app/scripts. |
 | `ATLAS_API_KEY` | `secrets.ATLAS_API_KEY` | yes | Internal atlas API key. Sensitive. |
 | `MAPROULETTE_TOKEN` | `secrets.MAPROULETTE_TOKEN` | yes | MapRoulette personal access token (scope `challenges:write`). Sensitive. |
+| `FEATURE_HISTORY_API_KEY` | `secrets.FEATURE_HISTORY_API_KEY` | no | Key for `/api/feature-history/…`, used by the builds of radinfra.de and the Schulabgleich. Sensitive. |
 | `BREVO_API_KEY` | `secrets.BREVO_API_KEY` | yes | Brevo API key for transactional email delivery. Sensitive. |
 | `SKIP_DOWNLOAD` | `vars.SKIP_DOWNLOAD` | no | Processing flag (default 1). Default: `1`. |
 | `SKIP_UNCHANGED` | `vars.SKIP_UNCHANGED` | no | Processing flag (default 0). Default: `0`. |

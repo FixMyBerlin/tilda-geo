@@ -15,7 +15,7 @@ import {
 import { compileMapFilterKeys } from './mapFilter'
 import type { MasterportalTableOutput } from './masterportal'
 import { buildMasterportalMap } from './masterportal'
-import { inputRoot, outputRoot } from './paths'
+import { featureHistoryIgnoredTagsPath, inputRoot, outputRoot } from './paths'
 import type { CompiledTopicDoc, InspectorAttributes, InspectorDescriptions } from './types'
 
 // These outputs are committed to git, so they must be byte-stable. Sort every emitted record by
@@ -67,6 +67,7 @@ export const main = async () => {
   const inspectorDescriptions: InspectorDescriptions = {}
   const masterportalByTableName: Record<string, MasterportalTableOutput> = {}
   const mapFilterTables: Record<string, MapFilterTopicDocs[keyof MapFilterTopicDocs]> = {}
+  const featureHistoryIgnoredTags: Record<string, Array<string>> = {}
 
   for (const parsedDoc of parsedDocs) {
     const { data: doc, filePath } = parsedDoc
@@ -103,6 +104,11 @@ export const main = async () => {
         geometry: doc.geometry,
         keys: compileMapFilterKeys(compiledAttributes, tableName),
       }
+    }
+
+    const ignoredTags = doc.attributes.filter((attribute) => attribute.ignoreInHistory)
+    if (ignoredTags.length) {
+      featureHistoryIgnoredTags[tableName] = ignoredTags.map((attribute) => attribute.key)
     }
 
     for (const sourceId of doc.sourceIds) {
@@ -187,6 +193,11 @@ export const main = async () => {
     data: sortRecordByKey(inspectorDescriptions),
     satisfiesType:
       'Record<string, { keys: Record<string, string>; values: Record<string, Record<string, string>> }>',
+  })
+
+  await writeTsModule({
+    filePath: featureHistoryIgnoredTagsPath,
+    data: sortRecordByKey(featureHistoryIgnoredTags),
   })
 
   console.log(`Built topic docs for ${Object.keys(byTableName).length} table(s).`)

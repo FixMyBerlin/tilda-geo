@@ -65,9 +65,11 @@ attributes:
     ref: roads.road
     label: Straßentyp Fahrbahn
   - key: parent_road
+    ignoreInHistory: true
     ref: roads.road
     description: TILDA-Straßentyp (`roads.road`) der zugeordneten Straßenmittellinie für aus ihr abgeleitete, straßenbegleitende Radinfrastruktur.
   - key: parent_maxspeed
+    ignoreInHistory: true
     label: Höchstgeschwindigkeit der zugeordneten Straße
     format: kilometer_per_hour
     description: Höchstgeschwindigkeit des Kfz-Verkehrs neben der Radinfrastruktur, wenn diese einen eigenen Bereich an der Straße hat, etwa Schutzstreifen, Radfahrstreifen (auch in Mittellage) oder einen Radweg an der Straße. Sie beschreibt das Umfeld, nicht den Radverkehr. Wie bei `roads.maxspeed` das Tempo werktags tagsüber.
@@ -76,6 +78,7 @@ attributes:
     format: kilometer_per_hour
     description: Höchstgeschwindigkeit, die auch für den Radverkehr gilt, weil er sich den Raum mit anderem Verkehr teilt, etwa auf einer Fahrradstraße (30 km/h), in einer Fußgängerzone, in der Radfahren erlaubt ist (Schrittgeschwindigkeit, 7 km/h), auf einer Busspur mit Radverkehr frei oder einem gemeinsam genutzten Fahrstreifen. Wie bei `roads.maxspeed` das Tempo werktags tagsüber. Sonst leer.
   - key: adjoining_road
+    ignoreInHistory: true
     label: Straßentyp der angrenzenden Straße
     valuesRef: roads.road
     chapterRefs:
@@ -87,6 +90,7 @@ attributes:
       Wegs; ist in OSM die zugehörige Straße erfasst (`is_sidepath:of`), gilt deren Klasse, außer bei Querungen.
       Auch gesetzt, wenn der Weg selbstständig geführt ist.
   - key: adjoining_maxspeed
+    ignoreInHistory: true
     label: Höchstgeschwindigkeit der angrenzenden Straße
     format: kilometer_per_hour
     chapterRefs:
@@ -99,6 +103,7 @@ attributes:
   - key: name
     ref: roads.name
   - key: length
+    ignoreInHistory: true
     ref: roads.length
   - key: prefix
     label: Quellpräfix
@@ -242,6 +247,7 @@ attributes:
     label: Verkehrsform (Rechts)
     description: Rechts des Radwegs in Fahrtrichtung, also rechts der Linie in ihrer Richtung.
   - key: mapillary_coverage
+    ignoreInHistory: true
     label: Mapillary-Abdeckung
     description: Basiert auf einer Analyse der Mapillary-Foto-Sequenzen der letzten ca. 2 Jahre, die mit den OSM-Wegen verschnitten wurden. Mehr unter https://tilda-geo.de/docs/mapillary-coverage
     values:
@@ -250,26 +256,31 @@ attributes:
       - value: pano
         label: Panorama-Aufnahmen
   - key: mapillary
+    ignoreInHistory: true
     label: Straßenfotos (Mapillary)
     format: sanitized_strings
     mapFilter: false
     description: Mapillary-Bild-IDs (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_forward
+    ignoreInHistory: true
     label: Mapillary in Linienrichtung
     format: sanitized_strings
     mapFilter: false
     description: Mapillary-Bild-IDs in Linienrichtung (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_backward
+    ignoreInHistory: true
     label: Mapillary gegen Linienrichtung
     format: sanitized_strings
     mapFilter: false
     description: Mapillary-Bild-IDs in Gegenrichtung (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: mapillary_traffic_sign
+    ignoreInHistory: true
     label: Mapillary für Verkehrszeichen
     format: sanitized_strings
     mapFilter: false
     description: Mapillary-Bild-IDs für Verkehrszeichen (technisch bereinigt). Mehrere IDs sind als semikolongetrennte Liste möglich. Im Inspector wird pro ID ein Link erzeugt, z. B. `https://www.mapillary.com/app/?pKey=<ID>&focus=photo&z=15`.
   - key: route_relations
+    ignoreInHistory: true
     label: Routen
     mapFilter: ids
     description: Routen und Netze, zu denen der Weg gehört.
@@ -286,6 +297,7 @@ attributes:
   - key: lit
     ref: roads.lit
   - key: offset
+    ignoreInHistory: true
     format: meter
     purpose: rendering
     label: Linien-Offset
@@ -340,6 +352,12 @@ attributes:
     mapFilter: text
     valuesRef: bikelanes.traffic_sign
   - key: todos
+    ignoreInHistory: true
     ref: todos_lines.todos
+  - key: _is_sidepath
+    ignoreInHistory: true
+    purpose: processing
+    format: ignore
   - key: _in_settlement_area
+    ignoreInHistory: true
     ref: roads._in_settlement_area

@@ -3060,6 +3060,13 @@ const data = {
         values: [],
       },
       {
+        key: '_is_sidepath',
+        type: 'ignore',
+        label: '_is_sidepath',
+        purpose: 'processing',
+        values: [],
+      },
+      {
         key: '_in_settlement_area',
         type: 'ignore',
         label: '_in_settlement_area',

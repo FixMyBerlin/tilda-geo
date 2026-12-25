@@ -85,6 +85,7 @@ After `Processing: Finished`, the **afterthoughts** phase runs deferred work (se
 
 1. **Statistics** — populates `public.aggregated_lengths` (empty table created at initialize; afterthoughts fill rows; feeds `/api/stats` and region statistics UI).
 2. **Sidepath export** — writes `is_sidepath_estimation.csv` for the pseudo tags of the next `roads_bikelanes` run (or afterthoughts when topic schedule moved sidepath post-topics). Skipped when `roads_bikelanes` did not run only if a CSV already exists; otherwise exports from the current DB. When the topic ran, the CSV is always written again.
+3. **Feature history** — stores what changed in the bike ways and schools since the last run, see [docs/FeatureHistory.md](/docs/FeatureHistory.md).
 
 Settlement-area export is not run (#3423).
 
