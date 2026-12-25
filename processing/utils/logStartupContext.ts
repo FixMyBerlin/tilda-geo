@@ -74,6 +74,7 @@ function warnPerRunEnvOverrides() {
   if (params.processOnlyTopics.length > 0) overrides.push('PROCESS_ONLY_TOPICS')
   if (params.processOnlyBbox) overrides.push('PROCESS_ONLY_BBOX')
   if (process.env.OSM2PGSQL_NUMBER_PROCESSES) overrides.push('OSM2PGSQL_NUMBER_PROCESSES')
+  if (process.env.OSM2PGSQL_LUA_THREADS) overrides.push('OSM2PGSQL_LUA_THREADS')
   if (process.env.OSM2PGSQL_LOG_LEVEL && process.env.OSM2PGSQL_LOG_LEVEL !== 'info') {
     overrides.push('OSM2PGSQL_LOG_LEVEL')
   }

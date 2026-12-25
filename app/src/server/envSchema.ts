@@ -63,6 +63,7 @@ const envProcessingSchema = z.object({
   PROCESS_ONLY_BBOX: z.string().optional(),
   OSM2PGSQL_LOG_LEVEL: z.string().optional(),
   OSM2PGSQL_NUMBER_PROCESSES: z.string().optional(),
+  OSM2PGSQL_LUA_THREADS: z.string().optional(),
   TILES_PORT: z.string().min(1).default(DEFAULT_TILES_PORT),
 })
 

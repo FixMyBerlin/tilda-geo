@@ -1,11 +1,6 @@
 import { join } from 'node:path'
 import { $ } from 'bun'
-import {
-  osm2pgsqlLuaThreads,
-  singleLuaThreadTopics,
-  type Topic,
-  topicsConfig,
-} from '../constants/topics.const'
+import { singleLuaThreadTopics, type Topic, topicsConfig } from '../constants/topics.const'
 import {
   createReferenceTable,
   diffTables,
@@ -63,7 +58,7 @@ async function runSQL(topic: Topic) {
 async function runLua(fileName: string, topic: Topic) {
   const filePath = filteredFilePath(fileName)
   const luaFile = `${mainFilePath(topic)}.lua`
-  const luaThreads = singleLuaThreadTopics.includes(topic) ? 1 : osm2pgsqlLuaThreads
+  const luaThreads = singleLuaThreadTopics.includes(topic) ? 1 : params.osm2pgsqlLuaThreads
   console.log('runTopic: runLua', topic, JSON.stringify({ luaFile, filePath, luaThreads }))
   try {
     // `OSM2PGSQL_LUA_THREADS` is read by our patch, see processing/osm2pgsql/README.md

@@ -12,6 +12,16 @@ Each thread needs its own memory. `roads_bikelanes` on Brandenburg takes 1.3 GB 
 
 [`OSM2PGSQL_NUMBER_PROCESSES`](../docs/osm2pgsql-number-processes.md) is independent of it and sets the threads for clustering and indexes.
 
+### Temporary: set it per run
+
+To measure several thread counts on staging without a deploy for each, `OSM2PGSQL_LUA_THREADS` (1 to 8) replaces the value for one run:
+
+```bash
+OSM2PGSQL_LUA_THREADS=4 docker compose up processing
+```
+
+Do not put it into `.env` on the servers. After the measurement, revert the commit that added it, then set `osm2pgsqlLuaThreads`.
+
 ## What a topic must not do
 
 - **Remember something from one object for a later one.** Each thread sees only some of the objects, in no fixed order. Rows then go missing or get wrong values, without an error. A cache that only saves work is fine.

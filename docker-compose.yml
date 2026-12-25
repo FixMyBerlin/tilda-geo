@@ -24,6 +24,8 @@ services:
       PROCESS_ONLY_BBOX:
       OSM2PGSQL_LOG_LEVEL:
       OSM2PGSQL_NUMBER_PROCESSES:
+      # TEMPORARY: Only to measure on staging, see processing/osm2pgsql/README.md
+      OSM2PGSQL_LUA_THREADS:
       TILES_URL:
       ENVIRONMENT:
       PROCESSING_DIFFING_MODE:
