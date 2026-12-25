@@ -46,6 +46,18 @@ const config = [
 
 export type Topic = (typeof config)[number]['id']
 
+/** Threads for the topic Lua, 1 means off. See processing/osm2pgsql/README.md */
+export const osm2pgsqlLuaThreads = 1
+
+/**
+ * Topics whose Lua remembers something from one object for a later one. They always run with one
+ * Lua thread, because with more each thread knows only a part. See processing/osm2pgsql/README.md
+ */
+export const singleLuaThreadTopics: readonly Topic[] = [
+  // `process_node` marks the signs that get their direction from the way, `process_way` looks them up.
+  'trafficSigns',
+]
+
 export const topicsConfig: Map<Topic, TopicConfigEntry> = new Map(
   config.map((entry): [Topic, TopicConfigEntry] => [entry.id, entry]),
 )

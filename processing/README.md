@@ -131,6 +131,8 @@ Per-run vars (`PROCESS_ONLY_TOPICS`, `PROCESS_ONLY_BBOX`, `OSM2PGSQL_*`, `SKIP_W
 
 `OSM2PGSQL_NUMBER_PROCESSES` defaults to **4** on staging and production (benchmarked 2026-06-26). See [`docs/osm2pgsql-number-processes.md`](docs/osm2pgsql-number-processes.md).
 
+The topic Lua can run in several threads, which is off by default. See [`osm2pgsql/README.md`](osm2pgsql/README.md).
+
 Per-topic osmium tag-filter profiles were tried and reverted (2026-06-28) — see [`docs/per-topic-osmium-tag-filter.md`](docs/per-topic-osmium-tag-filter.md) before changing filter architecture.
 
 - Use `PROCESS_ONLY_TOPICS=parking` to only run the "parking" topic.

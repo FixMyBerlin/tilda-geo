@@ -1,0 +1,444 @@
+diff --git a/src/output-flex.cpp b/src/output-flex.cpp
+index 379e111..40a5596 100644
+--- a/src/output-flex.cpp
++++ b/src/output-flex.cpp
+@@ -37,9 +37,16 @@
+ #include "util.hpp"
+ #include "wkb.hpp"
+ 
++#include <osmium/thread/util.hpp>
++
++#include <algorithm>
++#include <atomic>
+ #include <cassert>
++#include <condition_variable>
+ #include <cstdlib>
+ #include <cstring>
++#include <deque>
++#include <exception>
+ #include <limits>
+ #include <memory>
+ #include <mutex>
+@@ -47,12 +54,10 @@
+ #include <stdexcept>
+ #include <string>
+ #include <string_view>
++#include <thread>
+ 
+ namespace {
+ 
+-// Mutex used to coordinate access to Lua code
+-std::mutex lua_mutex;
+-
+ // Lua can't call functions on C++ objects directly. This macro defines simple
+ // C "trampoline" functions which are called from Lua which get the current
+ // context (the output_flex_t object) and call the respective function on the
+@@ -91,6 +96,221 @@ TRAMPOLINE(app_as_geometrycollection, as_geometrycollection)
+ TRAMPOLINE(table_insert, insert)
+ TRAMPOLINE(table_in_id_cache, in_id_cache)
+ 
++/**
++ * Runs the Lua callbacks in several threads. Each thread has its own
++ * output_flex_t with its own Lua state and COPY connection, all of them write
++ * into the same tables.
++ *
++ * The main thread copies the OSM objects into batches and queues them. It must
++ * be the only one calling the public functions. An exception in a worker is
++ * rethrown in the main thread by the next call to add() or finish().
++ */
++class output_flex_t::lua_workers_t
++{
++public:
++    explicit lua_workers_t(std::vector<std::unique_ptr<output_flex_t>> outputs)
++    : m_outputs(std::move(outputs))
++    {
++        for (auto const &output : m_outputs) {
++            m_threads.emplace_back(&lua_workers_t::run, this, output.get());
++        }
++    }
++
++    lua_workers_t(lua_workers_t const &) = delete;
++    lua_workers_t &operator=(lua_workers_t const &) = delete;
++
++    lua_workers_t(lua_workers_t &&) = delete;
++    lua_workers_t &operator=(lua_workers_t &&) = delete;
++
++    ~lua_workers_t()
++    {
++        {
++            std::lock_guard<std::mutex> const lock{m_mutex};
++            m_queue.clear();
++        }
++        join();
++    }
++
++    void add(osmium::OSMObject const &object)
++    {
++        m_batch.add_item(object);
++        m_batch.commit();
++        if (m_batch.committed() >= BATCH_BYTES) {
++            submit();
++        }
++    }
++
++    /// Wait until the data of all objects is in the database.
++    void finish()
++    {
++        submit();
++        join();
++        if (m_error) {
++            std::rethrow_exception(m_error);
++        }
++    }
++
++private:
++    static constexpr std::size_t BATCH_BYTES = 512UL * 1024UL;
++
++    static osmium::memory::Buffer make_batch()
++    {
++        return osmium::memory::Buffer{BATCH_BYTES * 2,
++                                      osmium::memory::Buffer::auto_grow::yes};
++    }
++
++    void submit()
++    {
++        {
++            std::unique_lock<std::mutex> lock{m_mutex};
++            m_batch_taken.wait(lock, [&] {
++                return m_queue.size() < m_outputs.size() * 4 || m_error;
++            });
++            if (m_error) {
++                std::rethrow_exception(m_error);
++            }
++            m_queue.push_back(std::move(m_batch));
++        }
++        m_batch_added.notify_one();
++        m_batch = make_batch();
++    }
++
++    void join()
++    {
++        {
++            std::lock_guard<std::mutex> const lock{m_mutex};
++            m_done = true;
++        }
++        m_batch_added.notify_all();
++        for (auto &thread : m_threads) {
++            if (thread.joinable()) {
++                thread.join();
++            }
++        }
++    }
++
++    /// The function running in the worker threads.
++    void run(output_flex_t *output)
++    {
++        osmium::thread::set_thread_name("_osm2pgsql_lua");
++
++        try {
++            while (true) {
++                osmium::memory::Buffer batch;
++                {
++                    std::unique_lock<std::mutex> lock{m_mutex};
++                    m_batch_added.wait(
++                        lock, [&] { return m_done || !m_queue.empty(); });
++                    if (m_queue.empty()) {
++                        break;
++                    }
++                    batch = std::move(m_queue.front());
++                    m_queue.pop_front();
++                }
++                m_batch_taken.notify_one();
++
++                for (auto &object : batch.select<osmium::OSMObject>()) {
++                    output->process_object(&object);
++                }
++            }
++            output->sync();
++        } catch (...) {
++            {
++                std::lock_guard<std::mutex> const lock{m_mutex};
++                if (!m_error) {
++                    m_error = std::current_exception();
++                }
++                m_queue.clear();
++            }
++            m_batch_taken.notify_one();
++        }
++    }
++
++    std::vector<std::unique_ptr<output_flex_t>> m_outputs;
++
++    /// The batch currently being filled. Only used by the main thread.
++    osmium::memory::Buffer m_batch = make_batch();
++
++    /// Protects the queue, the error, and the done flag.
++    std::mutex m_mutex;
++    std::deque<osmium::memory::Buffer> m_queue;
++    std::exception_ptr m_error;
++    bool m_done = false; ///< No more batches will be added.
++
++    std::condition_variable m_batch_added;
++    std::condition_variable m_batch_taken;
++
++    std::vector<std::thread> m_threads;
++};
++
++output_flex_t::output_flex_t(output_flex_t const *main,
++                             std::shared_ptr<middle_query_t> mid,
++                             properties_t const &properties)
++: output_t(main, std::move(mid)),
++  m_db_connection(get_options()->connection_params, "out.flex.worker"),
++  m_copy_thread(
++      std::make_shared<db_copy_thread_t>(get_options()->connection_params)),
++  m_area_buffer(1024, osmium::memory::Buffer::auto_grow::yes)
++{
++    init_lua(get_options()->style, properties);
++
++    for (auto &table : *m_tables) {
++        m_table_connections.emplace_back(&table, m_copy_thread);
++    }
++}
++
++bool output_flex_t::can_use_workers() const
++{
++    // Workers share the middle. Reading from it in several threads is only
++    // possible if it is all in memory.
++    return !get_options()->slim && get_options()->flat_node_file.empty() &&
++           !m_select_relation_members && !m_after_nodes && !m_after_ways &&
++           !m_after_relations && m_expire_outputs->empty() &&
++           std::none_of(
++               m_tables->cbegin(), m_tables->cend(),
++               [](auto const &table) { return table.with_id_cache(); });
++}
++
++void output_flex_t::start_workers(std::shared_ptr<middle_query_t> const &mid,
++                                  properties_t const &properties)
++{
++    char const *const env = std::getenv("OSM2PGSQL_LUA_THREADS");
++    int const count = env ? std::atoi(env) : 1;
++    if (count <= 1) {
++        return;
++    }
++
++    if (!can_use_workers()) {
++        log_warn("Running Lua callbacks in 1 thread instead of {}. Slim mode,"
++                 " flat node files, select_relation_members(), after_*()"
++                 " callbacks, expire outputs, and id caches need this.",
++                 count);
++        return;
++    }
++
++    std::vector<std::unique_ptr<output_flex_t>> outputs;
++    for (int i = 0; i < count; ++i) {
++        outputs.push_back(
++            std::make_unique<output_flex_t>(this, mid, properties));
++    }
++    m_workers = std::make_shared<lua_workers_t>(std::move(outputs));
++    log_info("Running Lua callbacks in {} threads.", count);
++}
++
++void output_flex_t::process_object(osmium::OSMObject *object)
++{
++    switch (object->type()) {
++    case osmium::item_type::node:
++        node_add(static_cast<osmium::Node const &>(*object));
++        break;
++    case osmium::item_type::way:
++        way_add(static_cast<osmium::Way *>(object));
++        break;
++    default:
++        relation_add(static_cast<osmium::Relation const &>(*object));
++    }
++}
++
+ prepared_lua_function_t::prepared_lua_function_t(lua_State *lua_state,
+                                                  calling_context context,
+                                                  char const *name, int nresults)
+@@ -240,7 +460,7 @@ typename CONTAINER::value_type &get_from_idx_param(lua_State *lua_state,
+ std::size_t get_nodes(middle_query_t const &middle, osmium::Way *way)
+ {
+     constexpr std::size_t MAX_MISSING_NODES = 100;
+-    static std::size_t count_missing_nodes = 0;
++    static std::atomic<std::size_t> count_missing_nodes = 0;
+ 
+     auto const count = middle.nodes_get_list(&way->nodes());
+ 
+@@ -297,8 +517,8 @@ void create_expire_tables(std::vector<expire_output_t> const &expire_outputs,
+ void check_for_object(lua_State *lua_state, char const *const function_name)
+ {
+     // This is used to make sure we are printing warnings only once per
+-    // function name.
+-    static std::set<std::string> message_shown;
++    // function name (and thread).
++    static thread_local std::set<std::string> message_shown;
+     if (message_shown.count(function_name)) {
+         return;
+     }
+@@ -900,14 +1120,14 @@ void output_flex_t::call_lua_function(prepared_lua_function_t func,
+ void output_flex_t::get_mutex_and_call_lua_function(
+     prepared_lua_function_t func)
+ {
+-    std::lock_guard<std::mutex> const guard{lua_mutex};
++    std::lock_guard<std::mutex> const guard{*m_lua_mutex};
+     call_lua_function(func);
+ }
+ 
+ void output_flex_t::get_mutex_and_call_lua_function(
+     prepared_lua_function_t func, osmium::OSMObject const &object)
+ {
+-    std::lock_guard<std::mutex> const guard{lua_mutex};
++    std::lock_guard<std::mutex> const guard{*m_lua_mutex};
+     call_lua_function(func, object);
+ }
+ 
+@@ -938,7 +1158,7 @@ void output_flex_t::select_relation_members()
+ 
+     // We can not use get_mutex_and_call_lua_function() here, because we need
+     // the mutex to stick around as long as we are looking at the Lua stack.
+-    std::lock_guard<std::mutex> const guard{lua_mutex};
++    std::lock_guard<std::mutex> const guard{*m_lua_mutex};
+     call_lua_function(m_select_relation_members, m_relation_cache.get());
+ 
+     // If the function returned nil there is nothing to be marked.
+@@ -1018,6 +1238,13 @@ void output_flex_t::pending_relation_stage1c(osmid_t id)
+ 
+ void output_flex_t::sync()
+ {
++    if (m_workers) {
++        m_workers->finish();
++        // Free the memory of the Lua states and close the database connections
++        // before the tables are clustered and indexed.
++        m_workers.reset();
++    }
++
+     for (auto &table : m_table_connections) {
+         table.sync();
+     }
+@@ -1123,6 +1350,11 @@ void output_flex_t::node_add(osmium::Node const &node)
+     auto const &func =
+         node.tags().empty() ? m_process_untagged_node : m_process_node;
+ 
++    if (func && m_workers) {
++        m_workers->add(node);
++        return;
++    }
++
+     if (func) {
+         m_context_node = &node;
+         get_mutex_and_call_lua_function(func, node);
+@@ -1139,6 +1371,11 @@ void output_flex_t::way_add(osmium::Way *way)
+     auto const &func =
+         way->tags().empty() ? m_process_untagged_way : m_process_way;
+ 
++    if (func && m_workers) {
++        m_workers->add(*way);
++        return;
++    }
++
+     if (func) {
+         m_way_cache.init(way);
+         get_mutex_and_call_lua_function(func, m_way_cache.get());
+@@ -1152,6 +1389,11 @@ void output_flex_t::relation_add(osmium::Relation const &relation)
+     auto const &func = relation.tags().empty() ? m_process_untagged_relation
+                                                : m_process_relation;
+ 
++    if (func && m_workers) {
++        m_workers->add(relation);
++        return;
++    }
++
+     if (func) {
+         m_relation_cache.init(relation);
+         select_relation_members();
+@@ -1305,7 +1547,7 @@ output_flex_t::output_flex_t(output_flex_t const *other,
+   m_process_deleted_relation(other->m_process_deleted_relation),
+   m_select_relation_members(other->m_select_relation_members),
+   m_after_nodes(other->m_after_nodes), m_after_ways(other->m_after_ways),
+-  m_after_relations(other->m_after_relations)
++  m_after_relations(other->m_after_relations), m_lua_mutex(other->m_lua_mutex)
+ {
+     for (auto &table : *m_tables) {
+         table.prepare(m_db_connection);
+@@ -1387,6 +1629,8 @@ output_flex_t::output_flex_t(std::shared_ptr<middle_query_t> const &mid,
+     }
+ 
+     create_expire_tables(*m_expire_outputs, get_options()->connection_params);
++
++    start_workers(mid, properties);
+ }
+ 
+ void output_flex_t::init_lua(std::string const &filename,
+diff --git a/src/output-flex.hpp b/src/output-flex.hpp
+index 791aa0f..34b8ae7 100644
+--- a/src/output-flex.hpp
++++ b/src/output-flex.hpp
+@@ -26,6 +26,7 @@
+ 
+ #include <cstdint>
+ #include <memory>
++#include <mutex>
+ #include <string>
+ #include <utility>
+ #include <vector>
+@@ -112,6 +113,14 @@ public:
+     output_flex_t(output_flex_t &&) = delete;
+     output_flex_t &operator=(output_flex_t &&) = delete;
+ 
++    /**
++     * Constructor for the output of a Lua worker. It loads the Lua style again
++     * and has its own Lua state, tables, and database connections.
++     */
++    output_flex_t(output_flex_t const *main,
++                  std::shared_ptr<middle_query_t> mid,
++                  properties_t const &properties);
++
+     ~output_flex_t() noexcept override = default;
+ 
+     std::shared_ptr<output_t>
+@@ -224,6 +233,17 @@ private:
+ 
+     lua_State *lua_state() noexcept { return m_lua_state.get(); }
+ 
++    /// Runs the Lua callbacks in several threads (OSM2PGSQL_LUA_THREADS).
++    class lua_workers_t;
++
++    bool can_use_workers() const;
++
++    void start_workers(std::shared_ptr<middle_query_t> const &mid,
++                       properties_t const &properties);
++
++    /// Call the Lua callback for one object. Used in the worker threads.
++    void process_object(osmium::OSMObject *object);
++
+     void create_id_cache(flex_table_t const &table)
+     {
+         if (table.num() >= m_id_caches.size()) {
+@@ -345,6 +365,12 @@ private:
+ 
+     calling_context m_calling_context = calling_context::main;
+ 
++    // Protects m_lua_state. Shared with clones, each worker has its own.
++    std::shared_ptr<std::mutex> m_lua_mutex = std::make_shared<std::mutex>();
++
++    /// Only set in the main output and only if there is more than one thread.
++    std::shared_ptr<lua_workers_t> m_workers;
++
+     /**
+      * This is set before calling stage1c process_relation() to disable the
+      * insert() command.
+diff --git a/src/reprojection.cpp b/src/reprojection.cpp
+index fe1ba9c..7fd12fe 100644
+--- a/src/reprojection.cpp
++++ b/src/reprojection.cpp
+@@ -91,7 +91,9 @@ reprojection_t const &get_projection(int srs)
+ {
+     // In almost all cases there will be only one or two projections used, so
+     // storing them in a vector and doing linear search is totally fine.
+-    static std::vector<std::shared_ptr<reprojection_t>> projections;
++    // PROJ contexts must not be shared between threads.
++    static thread_local std::vector<std::shared_ptr<reprojection_t>>
++        projections;
+ 
+     for (auto const &p : projections) {
+         if (p->target_srs() == srs) {

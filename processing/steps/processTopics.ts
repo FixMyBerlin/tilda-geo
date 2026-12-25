@@ -1,6 +1,11 @@
 import { join } from 'node:path'
 import { $ } from 'bun'
-import { type Topic, topicsConfig } from '../constants/topics.const'
+import {
+  osm2pgsqlLuaThreads,
+  singleLuaThreadTopics,
+  type Topic,
+  topicsConfig,
+} from '../constants/topics.const'
 import {
   createReferenceTable,
   diffTables,
@@ -58,9 +63,11 @@ async function runSQL(topic: Topic) {
 async function runLua(fileName: string, topic: Topic) {
   const filePath = filteredFilePath(fileName)
   const luaFile = `${mainFilePath(topic)}.lua`
-  console.log('runTopic: runLua', topic, JSON.stringify({ luaFile, filePath }))
+  const luaThreads = singleLuaThreadTopics.includes(topic) ? 1 : osm2pgsqlLuaThreads
+  console.log('runTopic: runLua', topic, JSON.stringify({ luaFile, filePath, luaThreads }))
   try {
-    await $`osm2pgsql \
+    // `OSM2PGSQL_LUA_THREADS` is read by our patch, see processing/osm2pgsql/README.md
+    await $`OSM2PGSQL_LUA_THREADS=${luaThreads} osm2pgsql \
               --number-processes=${params.osm2pgsqlNumberProcesses} \
               --create \
               --output=flex \

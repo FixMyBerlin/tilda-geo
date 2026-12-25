@@ -110,6 +110,7 @@ Required naming rhythm:
   - parking remains the known exception where existing pattern may differ
 - root files containing business logic
 - noop `*_points.lua` modules
+- remembering something from one object for a later one: rows go missing when the Lua runs in several threads, see [`osm2pgsql/README.md`](../osm2pgsql/README.md#what-a-topic-must-not-do)
 
 ## Performance (categorization hot paths)
 

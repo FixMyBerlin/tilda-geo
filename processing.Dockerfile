@@ -10,7 +10,10 @@ ARG OSM2PGSQL_VERSION=2.3.1
 RUN apt update && apt install -y --no-install-recommends ca-certificates git cmake make g++ libboost-dev \
   libexpat1-dev zlib1g-dev libbz2-dev libpq-dev libproj-dev libluajit-5.1-dev nlohmann-json3-dev \
   libosmium2-dev libprotozero-dev libfmt-dev
+# Lets the topic Lua run in several threads, off by default. Made for this osm2pgsql version: processing/osm2pgsql/README.md
+COPY processing/osm2pgsql/parallel-lua.patch /patches/
 RUN git clone --depth 1 --branch ${OSM2PGSQL_VERSION} https://github.com/osm2pgsql-dev/osm2pgsql.git /src && \
+  git -C /src apply /patches/parallel-lua.patch && \
   cmake -S /src -B /build -DWITH_LUAJIT=ON -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF && \
   cmake --build /build -j"$(nproc)" --target osm2pgsql
 
