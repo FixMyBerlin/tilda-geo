@@ -34,6 +34,22 @@ const AfterthoughtEntrySchema = z.union([TopicPhaseWindowSchema, AfterthoughtSki
 
 const ProcessingAfterthoughtsMetaSchema = z.record(z.string(), AfterthoughtEntrySchema)
 
+const TileCacheCountSchema = z.object({ tiles: z.number(), bytes: z.number() })
+
+/** Written by `processing/steps/tileCacheStats.ts`. */
+const TileCacheStatsSchema = z.object({
+  collected_at: z.string(),
+  duration_ms: z.number(),
+  complete: z.boolean(),
+  total: TileCacheCountSchema,
+  empty_tiles: z.number(),
+  other_files: z.number(),
+  by_format: z.record(z.string(), TileCacheCountSchema),
+  by_zoom: z.record(z.string(), TileCacheCountSchema),
+  by_source: z.record(z.string(), TileCacheCountSchema),
+  areas: z.array(TileCacheCountSchema.extend({ name: z.string() })),
+})
+
 export const isAfterthoughtSkipped = (
   entry: AfterthoughtEntry | undefined,
 ): entry is AfterthoughtSkippedEntry => entry !== undefined && 'skipped' in entry
@@ -64,6 +80,8 @@ const ProcessingRunRowSchema = z.object({
   afterthoughts: z
     .preprocess(normalizeAfterthoughtsMetaInput, ProcessingAfterthoughtsMetaSchema)
     .catch({}),
+  /** Only the detail query selects it. */
+  tile_cache: TileCacheStatsSchema.nullish().catch(null),
 })
 
 export const parseProcessingRunRow = (row: unknown) => ProcessingRunRowSchema.safeParse(row)
@@ -76,4 +94,5 @@ export type ProcessingTopicsMeta = z.infer<typeof ProcessingTopicsMetaSchema>
 export type AfterthoughtSkippedEntry = z.infer<typeof AfterthoughtSkippedEntrySchema>
 export type AfterthoughtEntry = z.infer<typeof AfterthoughtEntrySchema>
 export type ProcessingAfterthoughtsMeta = z.infer<typeof ProcessingAfterthoughtsMetaSchema>
+export type TileCacheStats = z.infer<typeof TileCacheStatsSchema>
 export type ProcessingRunRow = z.infer<typeof ProcessingRunRowSchema>

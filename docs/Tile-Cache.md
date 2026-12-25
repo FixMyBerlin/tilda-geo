@@ -30,6 +30,17 @@ To avoid this, the script executes [`warmCache.ts`](/app/src/server/api/private/
 
 The `cacheWarming` config on `prisma."Region"` (editable via `/admin/regions`) defines which layers and geographic bounds to pre-warm.
 
+## Decide what to warm
+
+For developers and admins who edit `cacheWarming` of a region. Every tile we warm costs time after each processing run, so we only want to warm what users open. To see that, each run counts the cached tiles right before it clears the cache.
+
+Open `/admin/processing/<run>` and look at the tiles by zoom, source and district:
+
+- Many tiles in a district above the warmed zooms: users open this area, so warming one more zoom there can help.
+- Few tiles there: hardly anyone looks at this area, so warming can be reduced.
+
+Ignore the warmed zooms themselves. They are always full, whether somebody opened them or not. The numbers show which tiles were opened at least once, not how often.
+
 ## Changes between processing runs
 
 Nothing clears the cache when an app deploy changes the generalization functions or when a public table is changed by hand. Until the next run, users may see old tiles. If that matters, run the processing or empty `cache_proxy/` on the server.

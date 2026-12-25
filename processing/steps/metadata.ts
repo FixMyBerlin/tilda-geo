@@ -3,6 +3,7 @@ import type { AfterthoughtId } from '../constants/afterthoughts.const'
 import { berlinTimeString } from '../utils/berlinTime'
 import { type AfterthoughtEntry, type ProcessingAfterthoughtsMeta } from './afterthoughts/types'
 import { originalFilePath } from './download'
+import type { TileCacheStats } from './tileCacheStats'
 
 /**
  * Create the metadata table in the database. If already exists, does nothing.
@@ -20,8 +21,11 @@ export async function initializeMetadataTable() {
       qa_update_completed_at TIMESTAMP,
       status VARCHAR(20) DEFAULT 'processed' CHECK (status IN ('processing', 'postprocessing', 'processed')),
       topics JSONB NOT NULL DEFAULT '{}',
-      afterthoughts JSONB NOT NULL DEFAULT '{}'
+      afterthoughts JSONB NOT NULL DEFAULT '{}',
+      tile_cache JSONB
     )`
+  // Temporary: remove once every server has the column.
+  await sql`ALTER TABLE public.meta ADD COLUMN IF NOT EXISTS tile_cache JSONB`
 
   return true
 }
@@ -185,4 +189,16 @@ export async function updateProcessingTopics(
 
   // Pass the object directly — Bun.SQL serializes it as jsonb. JSON.stringify double-encodes.
   return sql`UPDATE public.meta SET topics = ${topics} WHERE id = ${processingId}`
+}
+
+/**
+ * Store what the tile cache held right before this run cleared it.
+ */
+export async function recordTileCacheStats(processingId: number | null, stats: TileCacheStats) {
+  if (!processingId) {
+    console.error('[ERROR] Processing: Cannot record tile cache stats - no processingId available')
+    return
+  }
+
+  return sql`UPDATE public.meta SET tile_cache = ${stats} WHERE id = ${processingId}`
 }

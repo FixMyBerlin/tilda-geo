@@ -65,5 +65,6 @@ export const mapProcessingRunDetail = (run: ProcessingRunRow, topic?: string) =>
     orphanedTopics:
       topic === undefined ? orphanedTopics : orphanedTopics.filter((row) => row.topicId === topic),
     afterthoughts: parseAfterthoughts(run),
+    tileCache: run.tile_cache ?? null,
   }
 }
