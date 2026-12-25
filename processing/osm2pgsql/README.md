@@ -34,7 +34,9 @@ To check a topic, run it twice with `SKIP_UNCHANGED=0` and `SKIP_DOWNLOAD=1`:
 1. One thread and [`PROCESSING_DIFFING_MODE=reference`](../README.md#reference).
 2. 4 threads and `PROCESSING_DIFFING_MODE=fixed`. The log must show `Diffing: Update diffs (fixed)`, and no `_diff` table may exist afterwards.
 
-This compares ids and tags, not geometries.
+This compares ids and tags, not geometries. It leaves out `todos_lines`.
+
+When you compare `todos_lines` yourself, a few rows can differ between two runs, also with one thread: the todo `currentness_too_old` depends on the age of an object in days at the time of the run.
 
 For `roads_bikelanes`, put back the same `is_sidepath_estimation.csv` before the second run, because every run overwrites it. The skill [test-processing-diff](../../.agents/skills/test-processing-diff/SKILL.md) has the commands.
 
