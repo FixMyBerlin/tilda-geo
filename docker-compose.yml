@@ -104,6 +104,19 @@ services:
         condition: service_healthy
       tiles:
         condition: service_started
+  # Runs only on demand, `docker compose run --rm -T backup`, see docs/Backup.md
+  backup:
+    image: ${ECR_REGISTRY}/tilda/app:${ENVIRONMENT}-latest
+    profiles: ['backup']
+    command: ['bun', 'scripts/deploy/backupDatabase.ts']
+    # A file of its own, because `processing` gets everything from `.env`
+    env_file: configs/backup.env
+    environment:
+      PGHOST: ${DATABASE_HOST}
+      PGUSER: ${DATABASE_USER}
+      PGPASSWORD: ${DATABASE_PASSWORD}
+      PGDATABASE: ${DATABASE_NAME}
+      ENVIRONMENT:
   tiles:
     image: ghcr.io/maplibre/martin:2.1.0
     container_name: tiles

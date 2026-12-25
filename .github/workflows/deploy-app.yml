@@ -102,6 +102,8 @@ jobs:
           username: ${{ secrets.SSH_USERNAME }}
           password: ${{ secrets.SSH_PASSWORD }}
           envs: ECR_PASSWORD,ECR_REGISTRY
+          # The default of 10 minutes is tight for image pull plus backup
+          command_timeout: 30m
           # Note on the "Cleanup docker"
           # There might be a race condition with the other github action as we are building app an processing in parallel
           # The 72h grace period should make sure nothing happend during the current build but old things get cleaned up
@@ -119,10 +121,8 @@ jobs:
             set -e
 
             if [ "$status" -eq 10 ]; then
-              # Temporary: backup script lives on quirky-penguin, not github $HOME.
-              # Re-enable once FixMyBerlin/backup-script#1 host ownership is settled.
-              echo "==> Pending migrations — SKIPPING Scaleway backup (temporary; see FixMyBerlin/backup-script#1)"
-              # "$HOME/ionos-db-backup.sh"
+              echo "==> Pending migrations — backup first (docs/Backup.md)"
+              docker compose run --rm -T backup
             elif [ "$status" -ne 0 ]; then
               echo "==> Migration status check failed (exit $status)" >&2
               exit "$status"

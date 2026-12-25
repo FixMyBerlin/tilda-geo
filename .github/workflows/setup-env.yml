@@ -61,6 +61,18 @@ jobs:
             --manifest .github/env/deploy.manifest.json \
             --output .env.deploy.generated
 
+      - name: Generate configs/backup.env from manifest
+        env:
+          SECRET_BACKUP_S3_KEY: ${{ secrets.BACKUP_S3_KEY }}
+          SECRET_BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          SECRET_BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+        run: |
+          bun .github/scripts/generate-deploy-env.ts \
+            --manifest .github/env/backup.manifest.json \
+            --output configs/backup.env
+          # The copy on the server keeps this mode
+          chmod 640 configs/backup.env
+
       - name: Copy files to server
         uses: appleboy/scp-action@v1
         with:
@@ -84,3 +96,5 @@ jobs:
             mv .env.deploy.generated .env
             # chgrp docker .env
             # chmod 640 .env
+            # Cron runs the backup as another user of this group
+            chgrp docker configs/backup.env

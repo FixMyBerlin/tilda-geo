@@ -20,7 +20,7 @@ export default {
     'src/components/shared/utils/getCachelessTilesUrl.ts': ['exports'],
     'src/components/shared/utils/getTilesUrl.ts': ['exports'],
   },
-  ignoreBinaries: ['gdal', 'gdalinfo', 'ogr2ogr', 'ogrinfo'],
+  ignoreBinaries: ['gdal', 'gdalinfo', 'ogr2ogr', 'ogrinfo', 'pg_dump', 'psql'],
   ignoreDependencies: [
     // Tests import `vitest` from Bun itself, so it is not in `package.json`
     'vitest',

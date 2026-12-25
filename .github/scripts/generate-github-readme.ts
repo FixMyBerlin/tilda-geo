@@ -18,7 +18,9 @@ type Manifest = {
 
 const START_MARKER = '<!-- GENERATED_ENV_TABLE_START -->'
 const END_MARKER = '<!-- GENERATED_ENV_TABLE_END -->'
-const MANIFEST_PATH = resolve(import.meta.dir, '..', 'env', 'deploy.manifest.json')
+const MANIFEST_PATHS = ['deploy.manifest.json', 'backup.manifest.json'].map((file) =>
+  resolve(import.meta.dir, '..', 'env', file),
+)
 // Listed in `ignorePatterns` of `bunfig.toml` (repo root) so `bun fmt` does not pad the generated table.
 const README_PATH = resolve(import.meta.dir, '..', 'README.md')
 
@@ -48,7 +50,7 @@ function buildGeneratedBlock(vars: ManifestVariable[]) {
 
   return [
     START_MARKER,
-    '<!-- This block is GENERATED. Edit .github/env/deploy.manifest.json and run `bun .github/scripts/generate-github-readme.ts`. -->',
+    '<!-- This block is GENERATED. Edit the manifests in .github/env/ and run `bun .github/scripts/generate-github-readme.ts`. -->',
     '| Name | Source | Required | Description |',
     '| --- | --- | --- | --- |',
     ...rows,
@@ -57,7 +59,7 @@ function buildGeneratedBlock(vars: ManifestVariable[]) {
 }
 
 function main() {
-  const variables = readManifest(MANIFEST_PATH)
+  const variables = MANIFEST_PATHS.flatMap(readManifest)
   const generatedBlock = buildGeneratedBlock(variables)
   const readme = readFileSync(README_PATH, 'utf8')
 
