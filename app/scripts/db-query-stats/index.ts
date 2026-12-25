@@ -70,7 +70,12 @@ function listSql(list: List, limit: number) {
       round(max(max_exec_time)::numeric) AS max_ms,
       round(sum(rows) / sum(calls), 1) AS rows_per_call,
       round(100 * sum(shared_blks_hit) / nullif(sum(shared_blks_hit + shared_blks_read), 0)) AS cache_pct,
-      left(regexp_replace(query, '\\s+', ' ', 'g'), 200) AS query
+      -- All tile queries start the same, only the table tells them apart.
+      (
+        SELECT string_agg(DISTINCT replace(match[1], '"', ''), ', ')
+        FROM regexp_matches(query, '(?:FROM|JOIN)\\s+("?\\w+"?\\."?\\w+"?)', 'gi') AS match
+      ) AS tables,
+      left(regexp_replace(query, '\\s+', ' ', 'g'), 120) AS query
     FROM pg_stat_statements
     WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
       AND query NOT LIKE '%pg_stat_statements%'
