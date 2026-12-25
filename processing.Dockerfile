@@ -17,7 +17,7 @@ RUN git clone --depth 1 --branch ${OSM2PGSQL_VERSION} https://github.com/osm2pgs
 FROM debian:trixie AS testing
 WORKDIR /processing
 
-# LuaJIT, the same Lua that osm2pgsql runs the topics with (see `osm2pgsql_luajit`).
+# LuaJIT, the same Lua that osm2pgsql runs the topics with (see `osm2pgsql_luajit`), so the tests can use FFI.
 # "luarocks" (Lua package manager) – https://luarocks.org/
 # libluajit-5.1-dev: headers, luarocks compiles some packages (e.g. LuaFileSystem) against them.
 # curl: LuaLS download in typecheck-lua-in-container.ts.
@@ -29,17 +29,21 @@ RUN apt update && apt install -y luajit libluajit-5.1-dev luarocks curl && \
 # `busted` is our testing framework https://lunarmodules.github.io/busted/
 # `inspect` is to print / inspect tables https://github.com/kikito/inspect.lua
 # `penlight` is to add python like helpers to lua https://lunarmodules.github.io/Penlight/, https://github.com/lunarmodules/Penlight, https://luarocks.org/modules/tieske/penlight
-# `ftcsv` is to read CSV files https://github.com/FourierTransformer/ftcsv, https://luarocks.org/modules/fouriertransformer/ftcsv
+# `dkjson` is to read JSON http://dkolf.de/dkjson-lua/, https://luarocks.org/modules/dhkolf/dkjson
 #
 # REMINDER: `docker compose build processing` is required to install new packages
 RUN luarocks install busted && \
     luarocks install inspect && \
     luarocks install penlight && \
-    luarocks install ftcsv
+    luarocks install dkjson
 
-# bun: Lua typecheck runner (`typecheck-lua-in-container.ts`); inherited by `processing`.
+# bun: Lua typecheck runner (`typecheck-lua-in-container.ts`) and pseudo-tags file for the tests; inherited by `processing`.
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 RUN ln -s /usr/local/bin/bun /usr/local/bin/bunx
+
+# Packages for the TypeScript that the Lua tests run (`buildPseudoTagsFile.ts`)
+COPY processing/package.json processing/bun.lock processing/bunfig.toml ./
+RUN bun install --frozen-lockfile
 
 ENTRYPOINT [ "busted" ]
 CMD ["--pattern=%.test%.lua$", "/processing/topics/"]

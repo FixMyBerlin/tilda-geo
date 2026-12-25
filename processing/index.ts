@@ -7,6 +7,7 @@ import { generateTypes } from './steps/generateTypes'
 import { initialize } from './steps/initialize'
 import { createProcessingEntry, updateProcessingEntry } from './steps/metadata'
 import { processTopics } from './steps/processTopics'
+import { buildPseudoTagsFile } from './topics/roads_bikelanes/pseudo_tags/buildPseudoTagsFile'
 import { berlinTimeString } from './utils/berlinTime'
 import { isDev } from './utils/isDev'
 import { logPadded, logTileInfo } from './utils/logging'
@@ -43,6 +44,10 @@ async function main() {
       nightlyFilterRegenerated,
     )
     if (globalBboxFilterResponse) fileName = globalBboxFilterResponse.fileName
+
+    logPadded('Processing: Pseudo tags', berlinTimeString(new Date()))
+    await buildPseudoTagsFile()
+    Bun.gc(true) // Gives about 1 GB back before osm2pgsql starts
 
     const processingStartTime = Date.now()
     topicsStarted = true

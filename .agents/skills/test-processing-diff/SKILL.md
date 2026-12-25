@@ -87,13 +87,15 @@ Keep Geofabrik OAuth, default extract URL (e.g. Berlin/Brandenburg), DB, and oth
 5. **Your branch:** `git checkout <branch-with-changes>`.
 6. **Fixed run** — same flags except **`--diff-mode fixed`** (or edit only `PROCESSING_DIFFING_MODE` on a reused line).
 
+If `processing.Dockerfile` differs between baseline and branch, run `docker compose build processing` after each checkout: the image `processing:latest` is shared by all checkouts, only the source is mounted.
+
 Do **not** change other diff-related flags between reference and fixed unless you mean to invalidate the comparison.
 
 **Mapillary pseudo-tags:** With `reference`, processing always re-downloads `mapillary_coverage.csv`. With `fixed`, it reuses that file (no re-download) so `mapillary_coverage` diffs reflect Lua changes only. Run reference before fixed on the same Docker volume.
 
 ### Pseudo-tag CSV: pin `is_sidepath_estimation.csv` (only if `roads_bikelanes` is in the diff)
 
-**Why:** `roads_bikelanes` reads `/data/pseudoTagsData/is_sidepath_estimation.csv` at the start of a run. After every run that included `roads_bikelanes`, an afterthought overwrites that file **for the next run**. So the reference run changes the input of the fixed run, and the diff shows `_is_sidepath` / `adjoining_*` changes your code did not cause. Pinning means: save the file before the reference run, put it back before the fixed run.
+**Why:** every run builds the pseudo tags of `roads_bikelanes` from the CSVs in `/data/pseudoTagsData` right before the topics (`pseudo_tags.bin`, always rebuilt, so you never pin or restore that file). One of them is `is_sidepath_estimation.csv`. After every run that included `roads_bikelanes`, an afterthought overwrites that file **for the next run**. So the reference run changes the input of the fixed run, and the diff shows `_is_sidepath` / `adjoining_*` changes your code did not cause. Pinning means: save the file before the reference run, put it back before the fixed run.
 
 **Do you need this?**
 
@@ -180,9 +182,9 @@ Notes:
 
 ## Lua heap profiling (performance / memory investigations)
 
-Use when tuning osm2pgsql Lua (CSV cache size, per-way growth) — not for routine diff tests.
+Use when tuning osm2pgsql Lua (lookup table size, per-way growth) — not for routine diff tests.
 
-1. **Helper:** [`processing/topics/helper/memory_reporter.lua`](../../../processing/topics/helper/memory_reporter.lua) — copy the usage example at the bottom into the topic under investigation (e.g. `prepare_pseudo_tags_roads_bikelanes.lua`, `load_merged_pseudo_tags.lua`). Remove the wiring after the run.
+1. **Helper:** [`processing/topics/helper/memory_reporter.lua`](../../../processing/topics/helper/memory_reporter.lua) — copy the usage example at the bottom into the topic under investigation (e.g. `prepare_pseudo_tags_roads_bikelanes.lua`). Remove the wiring after the run.
 2. **Enable for one run:** add to repo root **`.env`** (not `docker-compose.yml`):
    - `PT_MEMORY_REPORT=1`
    - optional `PT_MEMORY_REPORT_EVERY=100000`

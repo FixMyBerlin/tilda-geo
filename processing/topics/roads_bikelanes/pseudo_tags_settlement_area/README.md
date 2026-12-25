@@ -35,9 +35,10 @@ https://github.com/FixMyBerlin/tilda-geo/pull/424
    [CLASSIFICATION_STATS.md](../../landcover/settlement_areas/CLASSIFICATION_STATS.md) for production
    splits (count vs length, per-Bundesland). If `public._settlement_areas` doesn't exist yet, the
    export skips gracefully.
-2. **Attach (Lua, next run)** — [in_settlement_area.lua](in_settlement_area.lua) +
-   [load_csv_in_settlement_area.lua](load_csv_in_settlement_area.lua), wired in
-   `../pseudo_tags/prepare_pseudo_tags_roads_bikelanes.lua`, set
+2. **Attach (Lua, next run)** — to re-enable, add the CSV to `../pseudo_tags/buildPseudoTagsFile.ts`
+   (see [`../pseudo_tags/README.md`](../pseudo_tags/README.md)) and use
+   [in_settlement_area.lua](in_settlement_area.lua) in `../pseudo_tags/apply_pseudo_tags.lua` (it must check
+   the settlement tag of the row, a way can have a row because of other pseudo tags) to set
    `object_tags._in_settlement_area` = `assumed_yes` (in CSV ⇒ no / out of CSV ⇒ yes / out of scope ⇒ nil).
 
 ## Data source
