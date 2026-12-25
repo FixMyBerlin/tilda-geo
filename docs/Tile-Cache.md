@@ -12,9 +12,11 @@ Code: [`configs/nginx.conf`](/configs/nginx.conf)
   - If the content hasn't changed, the server returns `304 Not Modified`
   - If the content has changed (after the daily cache flush), the new tile is returned
 
-## One entry per tile
+## One entry per tile and format
 
-The cache key is `/<source>/<z>/<x>/<y>`. All clients share this entry, and so does the cache warming.
+The cache key is `<format>/<source>/<z>/<x>/<y>`. All clients share this entry, and so does the cache warming.
+
+The format is `mvt` or `mlt`. A client that sends `Accept: application/vnd.maplibre-tile` gets MLT (MapLibre Tiles), all others get MVT. Our map and the cache warming use MVT.
 
 Which website or browser asks makes no difference: Nginx sends every request to Martin in the same form, ignores Martin's `Vary` header and sets the CORS header itself.
 
