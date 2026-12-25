@@ -24,6 +24,7 @@
     "db-pull": "bun --env-file=../.env --env-file=../.env.local scripts/db-pull/run.ts",
     "db-pull:pull": "bun --env-file=../.env --env-file=../.env.local scripts/db-pull/pull.ts",
     "db-pull:restore": "bun --env-file=../.env --env-file=../.env.local scripts/db-pull/restore-local.ts",
+    "db-query-stats": "bun --env-file=../.env --env-file=../.env.local scripts/db-query-stats/index.ts",
     "data-schema-verify": "bun --env-file=../.env --env-file=../.env.local ./scripts/data-schema/verify/index.ts",
     "data-schema-pull": "bun --env-file=../.env --env-file=../.env.local ./scripts/data-schema/pull/index.ts",
     "data-schema-load": "bun --env-file=../.env --env-file=../.env.local ./scripts/data-schema/load/index.ts",

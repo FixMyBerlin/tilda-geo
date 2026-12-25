@@ -11,7 +11,9 @@ services:
       PGPASSWORD: ${DATABASE_PASSWORD}
       # Processing SQL builds large TEMP tables (millions of rows); the server-wide temp_buffers
       # (configs/postgres.conf) is sized for app/tiles sessions. Only processing sessions get more.
-      PGOPTIONS: -c temp_buffers=1GB
+      # `log_min_duration_statement=-1` turns the slow query log off for psql and osm2pgsql, where long queries are normal.
+      # `Bun.sql` does not read PGOPTIONS, so its few slow queries still show up in the log.
+      PGOPTIONS: -c temp_buffers=1GB -c log_min_duration_statement=-1
       PROCESS_GEOFABRIK_DOWNLOAD_URL:
       PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME:
       PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD:
