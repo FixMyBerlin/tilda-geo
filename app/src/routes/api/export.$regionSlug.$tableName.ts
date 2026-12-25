@@ -236,7 +236,7 @@ export const Route = createFileRoute('/api/export/$regionSlug/$tableName')({
           requestId: request.headers.get('x-request-id') || undefined,
         })
 
-        if (!compareApiKeyTimingSafe(apiKey)) {
+        if (!compareApiKeyTimingSafe(apiKey, process.env.ATLAS_API_KEY)) {
           const authResponse = await guardRegionMembership({
             headers: request.headers,
             regionIds: [region.id],
