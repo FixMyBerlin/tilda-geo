@@ -4,6 +4,12 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `poiClassification`: more places are included, mainly schools and other education
+
+- Education with `access=private` is no longer skipped. The grounds are often closed to the public, but people still travel there.
+- `education=*` without `amenity=*` counts like the same `amenity` value (school, college, kindergarten, childcare, university, research institute). When both tags are set, `amenity` wins.
+- Places mapped as a multipolygon with several outer areas, e.g. a school on both sides of a street, were missing. They are now included, with the point in the largest area.
+
 ### `parkings_cutouts`, `parkings`: marked crossings are read from `crossing:markings`
 
 - A crossing with `crossing:markings=*` (any value except `no`) is now `crossing_marked` and cuts 2 m out of the parking on both sides. Before, it needed `crossing=marked`. OSM replaces `crossing=*` with `crossing:markings`, `crossing:signals` and `crossing_ref` ([proposal](https://wiki.openstreetmap.org/wiki/Proposal:Highway_crossing_cleanup)); `crossing=marked` still counts.
