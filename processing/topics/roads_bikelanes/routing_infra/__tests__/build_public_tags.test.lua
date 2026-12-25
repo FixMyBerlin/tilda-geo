@@ -127,6 +127,30 @@ describe('build_public_tags', function()
     end)
   end)
 
+  describe('lifecycle', function()
+    it('publishes lifecycle on carriageway and path edges', function()
+      local road = row_of(public_rows({ highway = 'residential', lifecycle = 'construction' }), 'roads')
+      local path = row_of(public_rows({ highway = 'path', lifecycle = 'blocked' }), 'roadsPathClasses')
+      assert.are.equal(road.lifecycle, 'construction')
+      assert.are.equal(path.lifecycle, 'blocked')
+    end)
+
+    it('publishes no lifecycle for an open road or an unknown value', function()
+      assert.is_nil(row_of(public_rows({ highway = 'residential' }), 'roads').lifecycle)
+      assert.is_nil(row_of(public_rows({ highway = 'residential', lifecycle = 'foo' }), 'roads').lifecycle)
+    end)
+
+    it('publishes the value of the lane, not of the road', function()
+      local lane = {
+        _id = 'way/42/cycleway/right', _side = 'right', _infrastructureExists = true,
+        category = 'cyclewayOnHighway_advisory', oneway = 'implicit_yes', lifecycle = 'temporary',
+      }
+      local rows = public_rows({ highway = 'residential' }, { lane })
+      assert.are.equal(row_of(rows, 'bikelanes').lifecycle, 'temporary')
+      assert.is_nil(row_of(rows, 'roads').lifecycle)
+    end)
+  end)
+
   describe('bikelane edges', function()
     local object_tags = { highway = 'residential', width = '12 m', surface = 'asphalt' }
     local lane = {
@@ -167,7 +191,7 @@ describe('build_public_tags', function()
     local raw_keys = {
       'access_bicycle', 'adjoining_maxspeed', 'adjoining_road', 'category', 'length', 'maxspeed', 'offset',
       'oneway', 'oneway_motor', 'parent_id', 'prefix', 'road', 'side', 'smoothness', 'source_id', 'source_table',
-      'surface', 'width', 'informal',
+      'surface', 'width', 'informal', 'lifecycle',
     }
 
     local function way_with_raw_tags(highway)

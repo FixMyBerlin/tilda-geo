@@ -6328,6 +6328,17 @@ const data = {
           yes: 'Ja',
         },
       },
+      lifecycle: {
+        name: 'Status',
+        condition: 'contains',
+        type: 'string',
+        format: {
+          blocked: 'Gesperrt (Sperrung)',
+          construction: 'In Bau',
+          construction_no_access: 'Gesperrt aufgrund einer Baustelle',
+          temporary: 'Temporärer Weg',
+        },
+      },
       access_bicycle: {
         name: 'Zugang Radverkehr',
         condition: 'contains',

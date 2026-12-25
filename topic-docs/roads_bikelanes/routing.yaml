@@ -125,6 +125,8 @@ attributes:
     values:
       - value: yes
         label: Ja
+  - key: lifecycle
+    ref: roads.lifecycle
   - key: access_bicycle
     label: Zugang Radverkehr
     chapterRefs:

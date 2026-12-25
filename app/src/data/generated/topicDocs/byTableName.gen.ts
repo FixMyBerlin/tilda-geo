@@ -17408,6 +17408,31 @@ const data = {
         ],
       },
       {
+        key: 'lifecycle',
+        type: 'string',
+        label: 'Status',
+        values: [
+          {
+            value: 'blocked',
+            label: 'Gesperrt (Sperrung)',
+          },
+          {
+            value: 'construction',
+            label: 'In Bau',
+          },
+          {
+            value: 'construction_no_access',
+            label: 'Gesperrt aufgrund einer Baustelle',
+          },
+          {
+            value: 'temporary',
+            label: 'Temporärer Weg',
+            description:
+              'Aus `temporary=yes` am Weg oder `cycleway:<Seite>:temporary=yes` / `sidewalk:<Seite>:temporary=yes` für eine Seite. Radwege und Gehwege an einer temporären Straße sind ebenfalls temporär.',
+          },
+        ],
+      },
+      {
         key: 'access_bicycle',
         type: 'string',
         label: 'Zugang Radverkehr',
