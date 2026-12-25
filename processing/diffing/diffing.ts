@@ -22,7 +22,7 @@ export async function getTopicTables(topic: Topic) {
       'poiClassification_errors',
     ]
 
-    const tables = await $`lua /processing/utils/TableNames.lua ${topic}`.text().then(
+    const tables = await $`luajit /processing/utils/TableNames.lua ${topic}`.text().then(
       (tables) =>
         new Set(
           tables

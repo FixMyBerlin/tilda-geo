@@ -48,7 +48,7 @@ async function writeTopicIdTypes() {
 
 async function callLuaForNames(luaFilename: 'extract_bikelane_todos' | 'extract_road_todos') {
   try {
-    const rawResult = await $`lua /processing/utils/types/${luaFilename}.lua`.text()
+    const rawResult = await $`luajit /processing/utils/types/${luaFilename}.lua`.text()
     const lines = rawResult.split('\n').filter(Boolean).sort()
     const result = lines.flatMap((line) => {
       const [id, todoTableOnly] = line.split(';')

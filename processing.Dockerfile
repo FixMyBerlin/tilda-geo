@@ -17,9 +17,14 @@ RUN git clone --depth 1 --branch ${OSM2PGSQL_VERSION} https://github.com/osm2pgs
 FROM debian:trixie AS testing
 WORKDIR /processing
 
-# Install Lua and "luarocks" (Lua package manager) – https://luarocks.org/
+# LuaJIT, the same Lua that osm2pgsql runs the topics with (see `osm2pgsql_luajit`).
+# "luarocks" (Lua package manager) – https://luarocks.org/
+# libluajit-5.1-dev: headers, luarocks compiles some packages (e.g. LuaFileSystem) against them.
 # curl: LuaLS download in typecheck-lua-in-container.ts.
-RUN apt update && apt install -y lua5.3 liblua5.3-dev luarocks curl
+RUN apt update && apt install -y luajit libluajit-5.1-dev luarocks curl && \
+    luarocks config --scope system lua_version 5.1 && \
+    luarocks config --scope system lua_interpreter luajit && \
+    luarocks config --scope system variables.LUA_INCDIR /usr/include/luajit-2.1
 
 # `busted` is our testing framework https://lunarmodules.github.io/busted/
 # `inspect` is to print / inspect tables https://github.com/kikito/inspect.lua
@@ -54,16 +59,13 @@ LABEL maintainer="FixMyCity - https://fixmycity.de"
 # Needed for :as_point(n) and n_points() in flex Lua (downstream error-table work).
 # curl is pinned to backports alongside osm2pgsql to avoid libcurl4 version collision.
 RUN echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
-# The LuaJIT osm2pgsql in /usr/local/bin comes before the Debian one in PATH. `lua-filesystem` is the
-# LuaJIT build of LuaFileSystem (penlight); the pure-Lua rocks above are found through LUA_PATH.
+# The LuaJIT osm2pgsql in /usr/local/bin comes before the Debian one in PATH.
 RUN apt update && \
   apt install -y -t trixie-backports osm2pgsql osmium-tool curl && \
   apt install -y wget python3-pyosmium && \
-  apt install -y --no-install-recommends libluajit-5.1-2 lua-filesystem && \
   ln -s /usr/lib/python3-pyosmium/pyosmium-up-to-date /usr/local/bin/ && \
   apt upgrade -y
 COPY --from=osm2pgsql_luajit /build/osm2pgsql /usr/local/bin/osm2pgsql
-ENV LUA_PATH="./?.lua;/usr/local/share/lua/5.3/?.lua;/usr/local/share/lua/5.3/?/init.lua;/usr/share/lua/5.3/?.lua;/usr/share/lua/5.3/?/init.lua;;"
 
 # 'data' folder is root
 RUN mkdir /data
