@@ -48,7 +48,7 @@ The first run on a database creates the schema `query_stats` with the extension.
 - `mean_ms`, `max_ms`: average and slowest call in milliseconds.
 - `rows_per_call`: rows returned or changed per call.
 - `cache_pct`: share of the data found in the Postgres cache. With a low value, the query reads a lot from outside of it, often from disk.
-- `tables`: tables the query reads. For a tile query, this is the layer.
+- `tables`: tables the query reads. Empty for the tiles of the map, their `query` starts with the layer, e.g. `atlas_generalized_roads`.
 - `query`: the first 120 characters. Values are replaced by `$1`, `$2`.
 
 The numbers include the app, the tile server Martin and part of the nightly processing. Not counted are:

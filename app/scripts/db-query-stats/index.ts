@@ -70,7 +70,7 @@ function listSql(list: List, limit: number) {
       round(max(max_exec_time)::numeric) AS max_ms,
       round(sum(rows) / sum(calls), 1) AS rows_per_call,
       round(100 * sum(shared_blks_hit) / nullif(sum(shared_blks_hit + shared_blks_read), 0)) AS cache_pct,
-      -- All tile queries start the same, only the table tells them apart.
+      -- Tile queries that read a table directly all start the same, only the table tells them apart.
       (
         SELECT string_agg(DISTINCT replace(match[1], '"', ''), ', ')
         FROM regexp_matches(query, '(?:FROM|JOIN)\\s+("?\\w+"?\\."?\\w+"?)', 'gi') AS match
