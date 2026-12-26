@@ -5,7 +5,7 @@ type FeatureHistoryDataset = (typeof featureHistoryDatasets)[number]
 
 /**
  * When the same person deleted one object and created another next to it, the object was redrawn.
- * The middle of one has to be within this distance of the other, so a new way that only touches the old one does not match.
+ * The middle of one has to be within this distance of the other, so a new way that only touches the end of the old one does not match, unless one of them is very short.
  * About 15 m and 100 m, because EPSG:3857 stretches distances in Germany ~1.6x.
  */
 const REDRAWN_WITHIN = { bikelanes: 24, schools: 160 } satisfies Record<
@@ -82,21 +82,22 @@ export async function getFeatureHistoryChanges(dataset: FeatureHistoryDataset, m
         FROM deleted
         WHERE (id, valid_to) NOT IN (SELECT old_id, run FROM redrawn)
       ), edits AS (
-        -- Two versions of an object can have the same changeset. \`created\` then wins over \`changed\`.
+        -- Two versions of an object can have the same changeset. \`changed\` then loses, otherwise the latest wins.
         SELECT DISTINCT ON (changeset_id, id) *
         FROM versions
         WHERE changeset_id IS NOT NULL
-        ORDER BY changeset_id, id, kind = 'changed'
+        ORDER BY changeset_id, id, kind = 'changed', edited_at DESC
       ), changed_tags AS (
         SELECT changeset_id, jsonb_object_agg(tag, objects) AS tags
         FROM (
           -- \`surface_source\` and \`surface_confidence\` belong to \`surface\`.
           SELECT started.changeset_id, regexp_replace(key, '_(source|confidence)$', '') AS tag, count(DISTINCT started.id)::int AS objects
-          FROM started
+          FROM edits
+          JOIN started ON started.changeset_id = edits.changeset_id AND started.id = edits.id
           JOIN history.features AS before
-            ON before.dataset = ${dataset} AND before.id = started.id AND before.valid_to = started.valid_from
+            ON before.dataset = ${dataset} AND before.id = started.id AND before.valid_to = started.valid_from AND before.valid_from < started.valid_from
           CROSS JOIN LATERAL (SELECT jsonb_object_keys(before.tags || started.tags) AS key) AS keys
-          WHERE started.change = 'changed' AND before.tags -> key IS DISTINCT FROM started.tags -> key
+          WHERE edits.kind = 'changed' AND started.change = 'changed' AND before.tags -> key IS DISTINCT FROM started.tags -> key
           GROUP BY started.changeset_id, tag
         ) AS counted
         GROUP BY changeset_id

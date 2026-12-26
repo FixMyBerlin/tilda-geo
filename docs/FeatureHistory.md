@@ -27,6 +27,7 @@ Good to know:
 - **Deleted objects:** OSM data does not say who deleted something. [featureHistoryDeletedBy.ts](../processing/steps/afterthoughts/featureHistoryDeletedBy.ts) asks the OSM API after every run and stores the answer in `deleted_*`. When the API fails, the next run asks again. When nobody edited the object, `ended_by` becomes `rules`.
 - **Moved objects** get a new version, so a map of an earlier date can show the right place. The API leaves them out.
 - **Redrawn objects** have a new id, for example when a bike lane that was tagged on the road (`way/4711/cycleway/left`) becomes a line of its own. The table has one deleted and one created object. The API recognizes the pair when the same person deleted and created the objects between the same two runs and they lie next to each other (`REDRAWN_WITHIN`). It then counts only the new object.
+- **Split ways:** when somebody splits a way, one piece keeps the id and the other pieces get new ids. They count as created.
 - **Several edits between two runs:** only the last one is visible. When several people edit the same object on one day, only the last of them gets the point.
 - **Dates of the runs:** they come from `valid_from` and `valid_to`. A run without any change leaves no trace, so the last run always means the last run with a change, and `recordedUntil` stays at its date.
 - **Skipped runs:** with `PROCESS_ONLY_BBOX`, with OSM data older than in the last run, or after an error nothing is stored. The next run compares with the last stored version.
