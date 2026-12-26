@@ -3,12 +3,12 @@ import type { QaIndicatorStatusPair } from '@/shared/qaIndicatorStatus'
 import { encodeQaStatusLetters } from '@/shared/qaIndicatorStatus'
 import {
   applyQaDecisionsToMapRow,
+  type QaMapDataRow,
   qaMapRowMatchesStatus,
   resolveQaIndicatorPairs,
   restoreQaMapDataRow,
   selectQaIndicatorPairs,
   upsertQaMapDataRow,
-  type QaMapDataRow,
 } from './useQaMapData'
 
 const indicators = [{ key: 'total' }, { key: 'surface' }, { key: 'access' }]

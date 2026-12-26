@@ -1,7 +1,7 @@
 import { feature, featureCollection } from '@turf/turf'
 import type { Geometry } from 'geojson'
 import { z } from 'zod'
-import { type MemberCaller, getMemberSession } from '@/server/auth/memberCaller.server'
+import { getMemberSession, type MemberCaller } from '@/server/auth/memberCaller.server'
 import { canAccessMemberModeForRegion } from '@/server/authorization/canAccessMemberModeForRegion.server'
 import db from '@/server/db.server'
 import { formatUserDisplayName } from '@/shared/userDisplayName'

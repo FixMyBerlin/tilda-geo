@@ -1,0 +1,48 @@
+title: Parken abseits des Straßenraums (Punkte)
+summary: Zufahrten und Eingänge von Garagen, Tiefgaragen und Parkhäusern, die in OpenStreetMap als Punkt erfasst sind. Flächen stehen in der Tabelle `off_street_parking_areas`.
+geometry: point
+mapFilter: true
+# The same source as `off_street_parking_areas`, listed for the labels of `category`.
+sourceIds:
+  - tilda_parkings_off_street
+attributes:
+  - key: category
+    label: Kategorie
+    description: Kategorie der Parkmöglichkeit.
+    values:
+      - value: parking_entrance
+        label: Zufahrt oder Eingang einer Parkmöglichkeit
+      - value: garage_entrance
+        label: Zufahrt einer Garage
+  - key: parking
+    ref: off_street_parking_areas.parking
+  - key: capacity
+    ref: off_street_parking_areas.capacity
+  - key: capacity_source
+    ref: off_street_parking_areas.capacity_source
+  - key: capacity_confidence
+    ref: off_street_parking_areas.capacity_confidence
+  - key: condition_category
+    ref: off_street_parking_areas.condition_category
+  - key: condition_category_primary
+    ref: off_street_parking_areas.condition_category_primary
+  - key: access
+    ref: off_street_parking_areas.access
+  - key: operator_type
+    ref: off_street_parking_areas.operator_type
+  - key: operator_type_source
+    ref: off_street_parking_areas.operator_type_source
+  - key: operator_type_confidence
+    ref: off_street_parking_areas.operator_type_confidence
+  - key: zone
+    ref: off_street_parking_areas.zone
+  - key: traffic_sign
+    ref: off_street_parking_areas.traffic_sign
+  - key: covered
+    ref: off_street_parking_areas.covered
+  - key: surface
+    ref: off_street_parking_areas.surface
+  - key: surface_source
+    ref: off_street_parking_areas.surface_source
+  - key: surface_confidence
+    ref: off_street_parking_areas.surface_confidence

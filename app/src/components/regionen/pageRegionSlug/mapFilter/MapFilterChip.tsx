@@ -18,11 +18,14 @@ import {
   PropertyFilterRange,
 } from '../modes/propertyFilter/PropertyFilterRange'
 import { PropertyFilterValues } from '../modes/propertyFilter/PropertyFilterValues'
+import { routeRelationsKey } from '../routeRelations/routeRelations'
+import { useRouteRelationLabels } from '../routeRelations/useRouteRelationLabels'
 import type { MapFilterCondition } from './mapFilterConditions'
 import type { MapFilterKey } from './mapFilterKeys'
 import {
   formatMapFilterNumber,
   mapFilterConditionSummary,
+  mapFilterCountSummary,
   mapFilterOtherLabel,
   mapFilterSelectedValues,
 } from './mapFilterLabels'
@@ -32,6 +35,8 @@ import type { MapFilterDataset } from './useMapFilter'
 import { useMapFilterValueCounts } from './useMapFilterValueCounts'
 
 const COLLAPSED_ROWS = 8
+/** Name and values of a chip up to about 320 px wide. */
+const MAX_CHIP_CHARACTERS = 45
 
 const chipClassName = twJoin(
   mobileControlButtonClassName,
@@ -130,6 +135,8 @@ type ControlProps = {
   rangeMode: ReturnType<typeof initialPropertyFilterRangeMode>
   /** Once per chip. */
   showTotal?: boolean
+  /** The names of ids that have one. */
+  labels?: Map<string, string>
 }
 
 /** The values of a tag with how many features of the map view have each (tables only). */
@@ -187,6 +194,22 @@ const MapFilterValueControl = ({
   )
 }
 
+/** Set from the inspector; the chip only takes entries out. */
+const MapFilterIdsControl = ({ condition, onChange, labels }: ControlProps) => {
+  const values = mapFilterSelectedValues(condition)
+  return (
+    <PropertyFilterValues
+      values={values.map((value) => ({
+        value,
+        label: labels?.get(value),
+      }))}
+      selected={values}
+      onChange={(next) => onChange(valuesCondition(next))}
+      collapseAfter={COLLAPSED_ROWS}
+    />
+  )
+}
+
 const MapFilterControl = (props: ControlProps) => {
   const { filterKey, condition, onChange, rangeMode } = props
   switch (filterKey.kind) {
@@ -194,6 +217,8 @@ const MapFilterControl = (props: ControlProps) => {
     case 'mixed':
     case 'list':
       return <MapFilterValueControl {...props} />
+    case 'ids':
+      return <MapFilterIdsControl {...props} />
     case 'text':
       return (
         <div className="flex flex-col gap-1.5 px-1 py-1">
@@ -244,36 +269,43 @@ export const MapFilterChip = ({
 }: Props) => {
   const { mapParam } = useMapParam()
   const condition = conditions.get(filterKey.key)
+  const labels = useRouteRelationLabels(
+    filterKey.key === routeRelationsKey ? mapFilterSelectedValues(condition) : [],
+  )
   const [rangeMode, setRangeMode] = useState(() =>
     initialPropertyFilterRangeMode(condition?.kind === 'range' ? condition : {}),
   )
   const [hintOpen, setHintOpen] = useState(false)
   const tooLow = mapParam.zoom < dataset.minzoom
-  const subSummaries = filterKey.subKeys.flatMap((subKey) => {
-    const subCondition = conditions.get(subKey.key)
-    return subCondition
-      ? [`${subKey.label}: ${mapFilterConditionSummary(subKey, subCondition)}`]
-      : []
-  })
-  const summary = [
-    ...(condition || subSummaries.length === 0
-      ? [mapFilterConditionSummary(filterKey, condition)]
-      : []),
-    ...subSummaries,
-  ].join(' · ')
+  const summaryOf = (countOnly: boolean) => {
+    const textOf = (key: MapFilterKey, entry: MapFilterCondition | undefined) =>
+      (countOnly ? mapFilterCountSummary(entry) : undefined) ??
+      mapFilterConditionSummary(key, entry, labels)
+    const subSummaries = filterKey.subKeys.flatMap((subKey) => {
+      const subCondition = conditions.get(subKey.key)
+      return subCondition ? [`${subKey.label}: ${textOf(subKey, subCondition)}`] : []
+    })
+    return [
+      ...(condition || subSummaries.length === 0 ? [textOf(filterKey, condition)] : []),
+      ...subSummaries,
+    ].join(' · ')
+  }
+  const summary = summaryOf(false)
   const notice = !dataset.active
     ? `${frenchQuote(dataset.name)} ist ausgeblendet. Der Filter wirkt, sobald die Daten wieder auf der Karte sind.`
     : tooLow
       ? `Der Filter wirkt ab Zoomstufe ${dataset.minzoom}. Weiter draußen zeigt die Karte alle Daten.`
       : undefined
   const label = `${dataset.name} · ${filterKey.label}`
+  const chipName = showDatasetName ? label : filterKey.label
+  const isLong = `${chipName}: ${summary}`.length > MAX_CHIP_CHARACTERS
 
   return (
     <ModeFilterPopover
       label={label}
       icon={FunnelIcon}
-      triggerPrefix={showDatasetName ? label : filterKey.label}
-      value={summary}
+      triggerPrefix={chipName}
+      value={isLong ? summaryOf(true) : summary}
       title={notice ? `${label}: ${summary} – ${notice}` : `${label}: ${summary}`}
       active={conditions.size > 0}
       className="max-w-full min-w-0"
@@ -318,6 +350,7 @@ export const MapFilterChip = ({
         condition={condition}
         onChange={(next) => onChange(filterKey.key, next)}
         rangeMode={rangeMode}
+        labels={labels}
         showTotal
       />
       {filterKey.subKeys.map((subKey) => (

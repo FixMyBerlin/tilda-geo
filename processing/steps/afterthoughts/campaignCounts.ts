@@ -21,8 +21,8 @@ type BundeslandCountRow = {
 }
 
 async function getTodoIds() {
-  const rawRoadTodos = await $`lua /processing/utils/types/extract_road_todos.lua`.text()
-  const rawBikelaneTodos = await $`lua /processing/utils/types/extract_bikelane_todos.lua`.text()
+  const rawRoadTodos = await $`luajit /processing/utils/types/extract_road_todos.lua`.text()
+  const rawBikelaneTodos = await $`luajit /processing/utils/types/extract_bikelane_todos.lua`.text()
   const parseLines = (raw: string) =>
     raw
       .split('\n')

@@ -36,6 +36,8 @@ export const useMapFilterChips = () => {
       chipCount: chips.filter((chip) => chip.dataset.id === dataset.id).length,
       keys: dataset.keys.filter(
         (filterKey) =>
+          // The inspector sets these, nobody picks an id from a menu.
+          filterKey.kind !== 'ids' &&
           !chips.some(
             (chip) => chip.dataset.id === dataset.id && chip.filterKey.key === filterKey.key,
           ),

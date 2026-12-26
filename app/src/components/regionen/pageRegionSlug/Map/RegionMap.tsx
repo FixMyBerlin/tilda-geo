@@ -27,8 +27,8 @@ import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQuery
 import { type MapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParam'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import {
-  interactivityConfiguration,
   type InteracitvityConfiguartion,
+  interactivityConfiguration,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/interacitvityConfiguartion'
 import { useMeasureDraw } from '@/components/regionen/pageRegionSlug/modes/measure/drawing/useMeasureDraw'
 import { MeasureMap } from '@/components/regionen/pageRegionSlug/modes/measure/MeasureMap'

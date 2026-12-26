@@ -9,7 +9,7 @@
 import { $ } from 'bun'
 import { classifyMigrateStatus } from './classifyMigrateStatus'
 
-const result = await $`bunx prisma migrate status`.quiet().nothrow()
+const result = await $`bunx --bun prisma migrate status`.quiet().nothrow()
 const output = `${result.stdout.toString()}${result.stderr.toString()}`
 
 if (output.trim()) {

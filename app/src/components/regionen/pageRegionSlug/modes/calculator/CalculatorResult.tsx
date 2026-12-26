@@ -14,8 +14,8 @@ import { useCalculatorDraw } from './drawing/useCalculatorDraw'
 import type { useCalculatorDatasets } from './useCalculatorDatasets'
 import { useCalculatorQuery } from './useCalculatorQuery'
 import {
-  type CalculatorColumn,
   calculateMetricSummaryForAreas,
+  type CalculatorColumn,
 } from './utils/calculateMetricSummaries'
 import { useCalculatorStyleColors } from './utils/calculatorStyleColors'
 import { roundCapacity } from './utils/roundCapacity'

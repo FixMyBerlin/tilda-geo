@@ -44,8 +44,8 @@ import { NotesModeList } from './NotesModeList'
 import { NotesModeListCount } from './NotesModeListCount'
 import {
   compactNotesModeParam,
-  notesOsmCollectionKey,
   type NotesCollectionKey,
+  notesOsmCollectionKey,
 } from './notesModeParam'
 import { compactNotesCollectionKey } from './notesSelection'
 import { useAllowInternalNotes } from './useAllowInternalNotes'

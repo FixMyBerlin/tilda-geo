@@ -3,9 +3,9 @@ import { IntlProvider } from 'react-intl'
 import {
   applyQaDecisionsToMapRow,
   qaMapDataQueryOptions,
+  type QaMapDataRow,
   restoreQaMapDataRow,
   upsertQaMapDataRow,
-  type QaMapDataRow,
 } from '@/components/regionen/pageRegionSlug/hooks/mapState/useQaMapData'
 import { useQaParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useQaParam'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'

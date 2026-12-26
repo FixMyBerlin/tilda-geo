@@ -1,6 +1,7 @@
 import { IntlProvider } from 'react-intl'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import { quote } from '@/components/shared/text/Quotes'
+import { mapFilterStaticId } from '../mapFilter/mapFilterStaticDatasets'
 import { parseSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { regionDatasetFullName } from '../utils/staticDatasetFullName'
 import { Disclosure } from './Disclosure/Disclosure'
@@ -42,6 +43,7 @@ export const InspectorFeatureStaticDataset = ({ sourceKey, feature }: InspectorF
           properties={feature.properties}
           rows={sourceData.inspector.rows}
           sourceId={sourceId}
+          filterDatasetId={mapFilterStaticId(sourceId)}
           relatedTildaFeaturesKeys={sourceData.inspector.relatedTildaFeatures?.keys}
         />
 

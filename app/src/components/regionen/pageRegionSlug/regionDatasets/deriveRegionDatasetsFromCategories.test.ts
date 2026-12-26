@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { getRegionModalDatasets } from '@/components/regionen/pageRegionSlug/DownloadModal/regionModalAccess'
 import type { ExportId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/exports/exports.const'
 import { exportConfigs } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/exports/exports.const'
+import { getTopicDocTitle } from '@/data/topicDocs/inspector'
 import {
   deriveRegionDatasetsFromCategories,
   getExportIdsOrderedByRegionCategories,
@@ -29,6 +30,12 @@ const bibi: RegionForDatasetDerivation = {
 }
 
 const allExportIds = exportConfigs.map((config) => config.id)
+
+test('every export has a topic doc, which names it', () => {
+  for (const { id } of exportConfigs) {
+    expect(getTopicDocTitle(id), id).not.toBeNull()
+  }
+})
 
 describe('getExportIdsOrderedByRegionCategories', () => {
   test('matches download modal category-derived order for bibi', () => {

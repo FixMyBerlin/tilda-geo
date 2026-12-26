@@ -18,7 +18,6 @@ export type RegionForDatasetDerivation = {
 }
 
 const exportTableSet = new Set<SourceExportApiIdentifier>(exportApiIdentifier)
-const exportTitleByTableName = new Map(exportConfigs.map((config) => [config.id, config.title]))
 
 // Export tables without map tiles (e.g. `routing`) are never reached from a map source.
 const isExportTableName = (
@@ -48,8 +47,9 @@ const getTableNamesForSourceId = (
   return Array.from(tableNames)
 }
 
-const getDatasetLabel = (tableName: SourceExportApiIdentifier) => {
-  return getTopicDocTitle(tableName) || exportTitleByTableName.get(tableName) || tableName
+/** The name of a table, wherever it is offered as a download: the title of its topic doc. */
+export const getDatasetLabel = (tableName: SourceExportApiIdentifier) => {
+  return getTopicDocTitle(tableName) ?? tableName
 }
 
 export type RegionDatasetFromCategories = {

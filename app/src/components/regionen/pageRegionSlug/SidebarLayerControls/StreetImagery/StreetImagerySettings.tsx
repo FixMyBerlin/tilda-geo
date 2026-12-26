@@ -2,22 +2,23 @@ import { isIsoDate } from '@osm-editor-kit/street-imagery'
 import {
   PhotoDateRangeFilter,
   StreetImageryLocaleProvider,
+  useStreetImageryCapturedAt,
 } from '@osm-editor-kit/street-imagery-react'
+import {
+  DEFAULT_MAX_AGE_YEARS,
+  STREET_IMAGERY_STYLE_IDS,
+} from '@osm-editor-kit/street-imagery/url-param'
 import { useState } from 'react'
 import { twJoin, twMerge } from 'tailwind-merge'
+import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useMapParam'
 import {
   mapControlButtonGroupSegmentClassName,
   mobileControlButtonClassName,
 } from '../../mobile/mobileControlButton.const'
 import {
-  streetImageryDefaultMaxAgeYears,
-  streetImageryStyleIds,
-} from '../../streetImagery/streetImageryParam'
-import {
   getStreetImageryStyle,
   streetImageryStyleNames,
 } from '../../streetImagery/streetImageryStyles'
-import { useStreetImageryCapturedAt } from '../../streetImagery/useStreetImageryCapturedAt'
 import { useStreetImageryParam } from '../../streetImagery/useStreetImageryParam'
 
 const DATE_INPUTS_ID = 'street-imagery-date-inputs'
@@ -33,7 +34,13 @@ const lineCount = (count: number) =>
 export const StreetImagerySettings = () => {
   const { providers, style, date, photoType, setStyle, setDate, setPhotoType } =
     useStreetImageryParam()
-  const { capturedAt, counts } = useStreetImageryCapturedAt(providers, photoType)
+  const { mapParam } = useMapParam()
+  const { capturedAt, counts } = useStreetImageryCapturedAt({
+    mapId: 'mainMap',
+    zoom: mapParam.zoom,
+    providers,
+    photoType,
+  })
   const [dateInputsOpen, setDateInputsOpen] = useState(false)
 
   if (providers.length === 0) {
@@ -50,7 +57,7 @@ export const StreetImagerySettings = () => {
         <p className="text-xs text-gray-500">Stil</p>
         {/* One connected toggle, as the buttons above. */}
         <div className="isolate mt-1 flex -space-x-px rounded-md shadow-sm">
-          {streetImageryStyleIds.map((id) => (
+          {STREET_IMAGERY_STYLE_IDS.map((id) => (
             <button
               key={id}
               type="button"
@@ -141,7 +148,7 @@ export const StreetImagerySettings = () => {
             value={date}
             onChange={setDate}
             capturedAt={capturedAt}
-            recommendedMaxAgeYears={streetImageryDefaultMaxAgeYears}
+            recommendedMaxAgeYears={DEFAULT_MAX_AGE_YEARS}
             // The panel is narrow: fewer years give the year lines and their labels room.
             maxYears={5}
             // Exact days are below, one row each, so the full date fits.

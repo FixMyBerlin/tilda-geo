@@ -12,7 +12,7 @@ const sourceLayer = 'bikelanes'
 export type SubcatRadinfraLitBikelanesId = typeof subcatId
 export type SubcatRadinfraLitBikelanesStyleIds = 'default'
 
-const completenessLegends = [...litLineLegends, litMissingDataLegendRadinfra]
+const completenessLegends = [...litLineLegends(sourceLayer), litMissingDataLegendRadinfra]
 
 export const subcat_radinfra_lit_bikelanes: FileMapDataSubcategory = {
   id: subcatId,

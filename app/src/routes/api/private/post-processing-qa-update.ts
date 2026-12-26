@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { GuardEndpointSchema, guardEndpoint } from '@/server/api/private/guardEndpoint'
+import { guardEndpoint, GuardEndpointSchema } from '@/server/api/private/guardEndpoint'
 import { runQaUpdate } from '@/server/qa-configs/evaluation/runQaUpdate.server'
 
 export const Route = createFileRoute('/api/private/post-processing-qa-update')({

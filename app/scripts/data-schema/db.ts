@@ -2,8 +2,8 @@ import { basename, dirname } from 'node:path'
 import { $ } from 'bun'
 import { assertDataSchemaTableName } from '@/server/dataSchema/dataSchemaS3Keys'
 import {
-  POSTGRES_CLI_IMAGE,
   getLocalTargetDatabaseUrl,
+  POSTGRES_CLI_IMAGE,
   toDockerNetworkUrl,
 } from '../db-pull/db-helpers'
 

@@ -6,53 +6,54 @@ import {
 import type { SourcesId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import { DisclosureChevron } from '@/components/shared/DisclosureChevron/DisclosureChevron'
 import { parseMarkdownKey } from '@/components/shared/text/markdownKey'
+import { useMapFilter } from '../../mapFilter/useMapFilter'
 import type { InspectorFeatureProperty } from '../Inspector'
 import { TagsTableRowChart } from './charts/TagsTableRowChart'
-import { TagsTableRowColor, tableKeysColor } from './compositTableRows/TagsTableRowColor'
+import { tableKeysColor, TagsTableRowColor } from './compositTableRows/TagsTableRowColor'
 import {
-  TagsTableRowCompositConditionCategory,
   tableKeyConditionCategory,
+  TagsTableRowCompositConditionCategory,
 } from './compositTableRows/TagsTableRowCompositConditionCategory'
 import {
-  TagsTableRowCompositMapillary,
   tableKeyMapillary,
+  TagsTableRowCompositMapillary,
 } from './compositTableRows/TagsTableRowCompositMapillary'
 import {
-  TagsTableRowCompositMaxspeed,
   tableKeyMaxspeed,
+  TagsTableRowCompositMaxspeed,
 } from './compositTableRows/TagsTableRowCompositMaxspeed'
 import {
-  TagsTableRowCompositParentHighway,
   tableKeyHighway,
+  TagsTableRowCompositParentHighway,
 } from './compositTableRows/TagsTableRowCompositParentHighway'
 import {
-  TagsTableRowCompositRoadBikelanes,
   tableKeyRoadBikelanes,
+  TagsTableRowCompositRoadBikelanes,
 } from './compositTableRows/TagsTableRowCompositRoadBikelanes'
 import {
-  TagsTableRowCompositRouteRelations,
   tableKeyRouteRelations,
+  TagsTableRowCompositRouteRelations,
 } from './compositTableRows/TagsTableRowCompositRouteRelations'
 import {
-  TagsTableRowCompositSurfaceSmoothness,
   tableKeySurfaceSmoothness,
+  TagsTableRowCompositSurfaceSmoothness,
 } from './compositTableRows/TagsTableRowCompositSurfaceSmoothness'
 import {
-  TagsTableRowCompositTrafficSign,
   tableKeyTrafficSign,
+  TagsTableRowCompositTrafficSign,
 } from './compositTableRows/TagsTableRowCompositTrafficSign'
 import {
-  TagsTableRowCompositTrassencoutSurveyResponse,
   tableKeyTrassencoutSurveyResponse,
+  TagsTableRowCompositTrassencoutSurveyResponse,
 } from './compositTableRows/TagsTableRowCompositTrassencoutSurveyResponse'
 import {
-  TagsTableRowDescription,
   tableKeyDescription,
+  TagsTableRowDescription,
 } from './compositTableRows/TagsTableRowDescription'
 import { TagsTableRowlifecycle } from './compositTableRows/TagsTableRowLifecycle'
 import { TagsTableRowValueSourceConfidence } from './compositTableRows/TagsTableRowValueSourceConfidence'
-import { TagsTableRowWebsite, tableKeyWebsite } from './compositTableRows/TagsTableRowWebsite'
-import { TagsTableRowWikipedia, tableKeyWikipedia } from './compositTableRows/TagsTableRowWikipedia'
+import { tableKeyWebsite, TagsTableRowWebsite } from './compositTableRows/TagsTableRowWebsite'
+import { tableKeyWikipedia, TagsTableRowWikipedia } from './compositTableRows/TagsTableRowWikipedia'
 import {
   type InspectorKeyRow,
   type InspectorRow,
@@ -61,6 +62,7 @@ import {
   isInspectorRowGroup,
 } from './inspectorRows/inspectorRows.schema'
 import { groupHasValue, rowHasValue } from './inspectorRows/rowHasValue'
+import { TagsTableFilterContext } from './TagsTableFilterValue'
 import {
   tagsTableBodyClass,
   tagsTableClass,
@@ -78,6 +80,11 @@ type Props = {
   sourceId: SourcesId | string // string = StaticDatasetsIds
   /** Properties with TILDA feature ids, see `inspector.relatedTildaFeatures` */
   relatedTildaFeaturesKeys?: string[]
+}
+
+type TableProps = Props & {
+  /** The dataset of the map filter the feature belongs to: its table, or the static dataset. */
+  filterDatasetId: string | undefined
 }
 
 type RowProps = Omit<Props, 'rows'> & { row: InspectorKeyRow }
@@ -246,57 +253,61 @@ const TagsTableRowGroup = ({ group, ...rowProps }: GroupProps) => {
   )
 }
 
-export const TagsTable = ({ rows, ...rowProps }: Props) => {
+export const TagsTable = ({ rows, filterDatasetId, ...rowProps }: TableProps) => {
+  const { datasets } = useMapFilter()
+  const dataset = datasets.find(({ id, active }) => active && id === filterDatasetId)
   const sections = toSections(
     rows === 'all' ? Object.keys(rowProps.properties).map((key) => ({ key })) : rows,
   )
 
   return (
-    <div className={tagsTableContainerClass}>
-      <table className={tagsTableClass}>
-        <thead className="sr-only">
-          <tr>
-            <th
-              scope="col"
-              className={twJoin(
-                'py-1.5 pr-2 pl-2 text-left text-sm',
-                tagsTableLeadingClass,
-                'font-semibold text-gray-900',
-              )}
-            >
-              Schlüssel
-            </th>
-            <th
-              scope="col"
-              className={twJoin(
-                'px-2 py-1.5 text-left text-sm',
-                tagsTableLeadingClass,
-                'font-semibold text-gray-900',
-              )}
-            >
-              Wert
-            </th>
-          </tr>
-        </thead>
-        <tbody className={tagsTableBodyClass}>
-          <TagsTableRowlifecycle
-            sourceId={rowProps.sourceId}
-            tagKey="lifecycle"
-            properties={rowProps.properties}
-          />
-        </tbody>
-        {sections.map((section) =>
-          Array.isArray(section) ? (
-            <tbody key={`rows-${section[0]?.key}`} className={tagsTableBodyClass}>
-              {section.map((row) => (
-                <TagsTableKeyRow key={row.key} row={row} {...rowProps} />
-              ))}
-            </tbody>
-          ) : (
-            <TagsTableRowGroup key={`group-${section.group}`} group={section} {...rowProps} />
-          ),
-        )}
-      </table>
-    </div>
+    <TagsTableFilterContext value={{ dataset, properties: rowProps.properties }}>
+      <div className={tagsTableContainerClass}>
+        <table className={tagsTableClass}>
+          <thead className="sr-only">
+            <tr>
+              <th
+                scope="col"
+                className={twJoin(
+                  'py-1.5 pr-2 pl-2 text-left text-sm',
+                  tagsTableLeadingClass,
+                  'font-semibold text-gray-900',
+                )}
+              >
+                Schlüssel
+              </th>
+              <th
+                scope="col"
+                className={twJoin(
+                  'px-2 py-1.5 text-left text-sm',
+                  tagsTableLeadingClass,
+                  'font-semibold text-gray-900',
+                )}
+              >
+                Wert
+              </th>
+            </tr>
+          </thead>
+          <tbody className={tagsTableBodyClass}>
+            <TagsTableRowlifecycle
+              sourceId={rowProps.sourceId}
+              tagKey="lifecycle"
+              properties={rowProps.properties}
+            />
+          </tbody>
+          {sections.map((section) =>
+            Array.isArray(section) ? (
+              <tbody key={`rows-${section[0]?.key}`} className={tagsTableBodyClass}>
+                {section.map((row) => (
+                  <TagsTableKeyRow key={row.key} row={row} {...rowProps} />
+                ))}
+              </tbody>
+            ) : (
+              <TagsTableRowGroup key={`group-${section.group}`} group={section} {...rowProps} />
+            ),
+          )}
+        </table>
+      </div>
+    </TagsTableFilterContext>
   )
 }

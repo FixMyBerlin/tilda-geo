@@ -51,8 +51,10 @@ export const data: MetaData = {
       // Override what the script derives from the data
       { key: 'Baujahr', kind: 'enum' },
       { key: 'Anzahl_Stellplätze1', min: 0, max: 100, step: 5 },
-      // Several values in one property: "Berlin-Dresden; Spreeradweg"
+      // Several values in one property: `routen_fernradweg: "Berlin-Dresden; Spreeradweg"`
       { key: 'routen_fernradweg', kind: 'list' },
+      // Several ids in one property: `objectids: "1;557"`. This filter is only set from the inspector
+      { key: 'objectids', kind: 'ids' },
     ],
   },
   configs: [ … ],
@@ -65,7 +67,8 @@ The upload script reads the values from the uploaded file and stores the result 
 - up to 30 distinct values → `enum`: checkboxes with the sorted values
 - more → `text`: a text the value contains
 - `kind: 'list'`, only when set → checkboxes with the sorted items of all values: a value is split at `;` and each item trimmed (`"Berlin-Dresden; Spreeradweg"` is `Berlin-Dresden` and `Spreeradweg`). A feature matches when one of its items is checked. Translations of the values (`<dataset id>--<key>=<value>`) are per item.
-- `kind: 'enum' | 'list' | 'text' | 'number'` overrides the guess
+- `kind: 'ids'`, only when set → a list of ids, separated by `;` without spaces (`"1;557"`). The filter menu does not offer it. The inspector shows each id of such a key as an entry that filters by it; without the kind, the ids are plain values. Entries have no texts of their own, so name the property well (`Linien`: 1, 557).
+- `kind: 'enum' | 'list' | 'text' | 'number' | 'ids'` overrides the guess
 
 A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 
@@ -103,8 +106,7 @@ Use `--keep-tmp` to keep the files for debugging.
 
 ### Skipping files
 
-- All folders prefixed with `_` are skipped
-- All files or folders specified in `app/scripts/StaticDatasets/geojson/.updateignore` are skipped
+- Region and dataset folders whose name starts with `_` are skipped
 
 ### Using compressed `.geojson.gz` Files
 
@@ -124,11 +126,8 @@ Use `--keep-tmp` to keep the files for debugging.
 
 ### Formatting & linting
 
-- `bun run format` (Husky pre-commit) runs `format:static-datasets-code` — `oxfmt.static-datasets-code.config.mjs` on `scripts/StaticDatasets` and `scripts/StaticDatasets/geojson` (skips `*.geojson`, `*.json`, `_geojson_temp` via config). Second path is required: `geojson/` is gitignored, so oxfmt would not enter the symlink otherwise.
-- `bun run check` / `lint` runs `lint:static-datasets-code` — same two paths; `lint:main` alone skips gitignored `geojson/` like `oxlint .` does.
-- `format:main` / `format-check` walk the repo root with `oxfmt.config.mjs`, which ignores all of `scripts/StaticDatasets/geojson/**` (symlinked `tilda-static-data` repo).
-- GeoJSON / JSON data files: editor format-on-save or `format-static-datasets-geojson` with explicit paths. Named for geojson, but any passed file under `StaticDatasets` formats (e.g. a stray `.ts` is fine).
-- Agents adding datasets: `bun run format-static-datasets-geojson -- scripts/StaticDatasets/geojson/<group>/<dataset>/*.{geojson,json}` (see [add-static-dataset skill](../../../.agents/skills/add-static-dataset/SKILL.md)).
+- `bun run format` and `bun run lint` cover the scripts in `scripts/StaticDatasets`, not `geojson/`, which is a gitignored symlink to the `tilda-static-data` repo.
+- Dataset files: run `bun fmt .` inside the dataset folder. It uses the config of the `tilda-static-data` repo.
 
 ## Delete existing database entries
 

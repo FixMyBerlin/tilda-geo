@@ -75,9 +75,10 @@ const inspectorLegacySchema = inspectorEnabledSchema
 /**
  * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
  * only), checkboxes of the items of a value like `"a; b"` (`list`, static datasets only, see
- * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`).
+ * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`). `ids` is an id
+ * list like `"1;557"`; its entries are set from the inspector and not offered to add.
  */
-export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number'])
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number', 'ids'])
 
 export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
 
@@ -99,6 +100,7 @@ const staticDatasetMapFilterSchema = z.object({
       z.object({ key: z.string(), kind: z.enum(['enum', 'list']), values: z.array(z.string()) }),
       z.object({ key: z.string(), kind: z.literal('text') }),
       z.object({ key: z.string(), kind: z.literal('number'), range: mapFilterRangeSchema }),
+      z.object({ key: z.string(), kind: z.literal('ids') }),
     ]),
   ),
 })

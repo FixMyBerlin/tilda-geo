@@ -2,11 +2,11 @@
 import * as p from '@clack/prompts'
 import { dataSchemaLocalSpecPath, loadLocalSpec } from '@/server/dataSchema/dataSchemaLocalPaths'
 import {
-  type DataSchemaSpec,
   dataSchemaSourceKind,
+  type DataSchemaSpec,
 } from '@/server/dataSchema/dataSchemaSpec.schema'
 import { runCli } from '../cli'
-import { SCHEMA, assertDevelopmentEnvironment, getRowCount, runPsql, runPsqlFile } from '../db'
+import { assertDevelopmentEnvironment, getRowCount, runPsql, runPsqlFile, SCHEMA } from '../db'
 import { resolveRequiredTable } from '../localTables'
 import { parseLoadArgs, printLoadHelp } from './args'
 import { assertGdalPresent, getSourceLayerInfo, runOgr2ogrImport } from './ogr'

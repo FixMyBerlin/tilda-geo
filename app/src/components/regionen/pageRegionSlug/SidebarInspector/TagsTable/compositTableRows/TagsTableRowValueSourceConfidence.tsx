@@ -1,4 +1,5 @@
 import { isDev } from '@/components/shared/utils/isEnv'
+import { TagsTableFilterValue } from '../TagsTableFilterValue'
 import { TagsTableRow } from '../TagsTableRow'
 import { ConditionalFormattedValue } from '../translations/ConditionalFormattedValue'
 import { ValueDisclosure, ValueDisclosureButton, ValueDisclosurePanel } from '../ValueDisclosure'
@@ -14,15 +15,17 @@ export const TagsTableRowValueSourceConfidence = ({
   return (
     <TagsTableRow key={tagKey} sourceId={sourceId} tagKey={tagKey}>
       <ValueDisclosure>
-        <ValueDisclosureButton>
-          <span title={isDev ? `${sourceId}--${tagKey}=${properties[tagKey]}` : undefined}>
-            <ConditionalFormattedValue
-              sourceId={sourceId}
-              tagKey={tagKey}
-              tagValue={properties[tagKey]}
-            />
-          </span>
-        </ValueDisclosureButton>
+        <TagsTableFilterValue tagKey={tagKey} tagValue={properties[tagKey]}>
+          <ValueDisclosureButton>
+            <span title={isDev ? `${sourceId}--${tagKey}=${properties[tagKey]}` : undefined}>
+              <ConditionalFormattedValue
+                sourceId={sourceId}
+                tagKey={tagKey}
+                tagValue={properties[tagKey]}
+              />
+            </span>
+          </ValueDisclosureButton>
+        </TagsTableFilterValue>
         <ValueDisclosurePanel>
           <p title={isDev ? `${sourceId}--${tagKey}=${properties[`${tagKey}_source`]}` : undefined}>
             <em>Quelle:</em>{' '}

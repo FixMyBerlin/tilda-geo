@@ -4,9 +4,9 @@ import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hoo
 import type { SourcesId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import { isDev } from '@/components/shared/utils/isEnv'
 import {
+  formatInspectorTagValue,
   getInspectorAttributeFormat,
   getInspectorValueTranslationKey,
-  formatInspectorTagValue,
   isNumericTopicDocFormat,
 } from '@/data/topicDocs/inspector'
 import { getTopicDocNumericFormatSuffix, isTopicDocDateFormat } from '@/data/topicDocs/schema'

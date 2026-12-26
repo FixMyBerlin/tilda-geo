@@ -8,6 +8,7 @@ import type {
   VectorSourceSpecification,
 } from 'maplibre-gl'
 import type { LegendIconTypes } from '../../../../components/regionen/pageRegionSlug/SidebarLayerControls/Legend/LegendIcons/types'
+import type { PropertyFilterRange } from '../modes/propertyFilter/propertyFilterCondition'
 import type { InspectorRow } from '../SidebarInspector/TagsTable/inspectorRows/inspectorRows.schema'
 import type { MapDataCategoryId } from './mapDataCategories/MapDataCategoryId'
 import type { SourcesId } from './mapDataSources/sources.const'
@@ -132,6 +133,7 @@ type StaticMapDataSubcategory = FileMapDataSubcategory & {
 // We have some layer without content in our Maptiler basemap style that can be used as an anchor.
 // Listed from the bottom of the map to the top.
 // Modify at https://cloud.maptiler.com/maps/editor?map=08357855-50d4-44e1-ac9f-ea099d9de4a5
+// eslint-disable-next-line no-unused-vars -- only used as a type
 const APP_ANCHOR_IDS = [
   'atlas-app-beforeid-above-landuse',
   'atlas-app-beforeid-below-road',
@@ -214,6 +216,11 @@ export type FileMapDataSubcategoryStyleLegend = {
   name: string
   /** @description Strings can be Markdown */
   desc?: string[]
+  /**
+   * The map filter condition this entry stands for: a click toggles it, and the entry is greyed
+   * out when the view holds none of its features. All entries of a legend share table and key.
+   */
+  filter?: { table: TableId; key: string; condition: string[] | PropertyFilterRange }
   style:
     | {
         type: Exclude<LegendIconTypes, 'line'>

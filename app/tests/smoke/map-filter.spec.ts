@@ -12,7 +12,7 @@ const addButton = (page: Page) => page.getByRole('button', { name: 'Filter hinzu
 // The chips of the filter float on the map, next to the search.
 const filterChips = (page: Page) => page.getByTestId('map-filter-chips')
 const privateChip = (page: Page) =>
-  filterChips(page).getByRole('button', { name: /Parken im Straßenraum · Betreibertyp: Privat/ })
+  filterChips(page).getByRole('button', { name: /Straßenparken · Betreibertyp: Privat/ })
 
 const mapFilterLayers = (page: Page) =>
   page.evaluate(() => {
@@ -73,7 +73,7 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await addButton(page).click()
     // Search finds the tag across the data sets, grouped by data set; sub-keys are not listed.
     await page.getByRole('searchbox', { name: 'Merkmal suchen' }).fill('Betreibertyp')
-    const group = page.getByRole('region', { name: 'Parken im Straßenraum' })
+    const group = page.getByRole('region', { name: 'Straßenparken', exact: true })
     await expect(group.getByRole('button', { name: /Herkunft/ })).toHaveCount(0)
     await group.getByRole('button', { name: /^Betreibertyp/ }).click()
 

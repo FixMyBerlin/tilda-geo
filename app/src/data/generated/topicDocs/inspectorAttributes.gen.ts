@@ -260,6 +260,10 @@ const data = {
       type: 'sanitized_strings',
       purpose: 'qa',
     },
+    _is_sidepath: {
+      type: 'ignore',
+      purpose: 'processing',
+    },
     _in_settlement_area: {
       type: 'ignore',
       purpose: 'processing',
@@ -928,7 +932,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     staggered: {
       type: 'string',
@@ -1319,7 +1322,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     capacity: {
       type: 'number',
@@ -1463,7 +1465,6 @@ const data = {
     },
     condition_category_primary: {
       type: 'string',
-      purpose: 'rendering',
     },
     access: {
       type: 'string',

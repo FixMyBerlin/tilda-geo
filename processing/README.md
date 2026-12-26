@@ -70,7 +70,7 @@ The workflow is…
 3. Inspect the new results, see "Inspect changes"
 
 > **Note**
-> Our [development docker compose](../docker-compose.override.yml) bind-mounts `./processing` and keeps image `node_modules` in a named volume `processing_node_modules` (one per compose project, reused across recreates). On start, the entrypoint re-runs `bun install` when `bun.lock` changes, then runs `bun run /processing/index.ts`. In most cases we don't need to run `docker compose build`. For multiple local checkouts and isolated stacks, see [`docs/docker-local-development.md`](../docs/docker-local-development.md).
+> Our [development docker compose](../docker-compose.override.yml) bind-mounts `./processing` and keeps image `node_modules` in a named volume `processing_node_modules` (one per compose project, reused across recreates). On start, the entrypoint re-runs `bun install` when `bun.lock` changes, then runs `bun run /processing/index.ts`. In most cases we don't need to run `docker compose build`; the entrypoint stops with a message when the image is too old. For multiple local checkouts and isolated stacks, see [`docs/docker-local-development.md`](../docs/docker-local-development.md).
 
 > **Note**
 > Learn more about the file/folder-structure and coding patterns in [`processing/topics/README.md`](/processing/topics/README.md)
@@ -84,7 +84,8 @@ If any helper in (`topics/helper`)[processing/topics/helper] or the OSM file has
 After `Processing: Finished`, the **afterthoughts** phase runs deferred work (see `processing/steps/afterthoughts.ts`):
 
 1. **Statistics** — populates `public.aggregated_lengths` (empty table created at initialize; afterthoughts fill rows; feeds `/api/stats` and region statistics UI).
-2. **Sidepath export** — writes `is_sidepath_estimation.csv` for the next run's `roads_bikelanes` Lua import (or afterthoughts when topic schedule moved sidepath post-topics). Skipped when `roads_bikelanes` did not run only if a CSV already exists; otherwise exports from the current DB. When the topic ran but the OSM file and `pseudo_tags_sidepath/` are unchanged, an existing CSV is reused.
+2. **Sidepath export** — writes `is_sidepath_estimation.csv` for the pseudo tags of the next `roads_bikelanes` run (or afterthoughts when topic schedule moved sidepath post-topics). Skipped when `roads_bikelanes` did not run only if a CSV already exists; otherwise exports from the current DB. When the topic ran, the CSV is always written again.
+3. **Feature history** — stores what changed in the bike ways and schools since the last run, see [docs/FeatureHistory.md](/docs/FeatureHistory.md).
 
 Settlement-area export is not run (#3423).
 
@@ -173,9 +174,15 @@ Additionally all tests are being run in the [husky](https://typicode.github.io/h
 
 On each run ([index.ts](/processing/index.ts)):
 
-1. [`ensureOAuthReady`](/processing/utils/oauth.ts) logs in with [Geofabrik's `oauth_cookie_client.py`](https://github.com/geofabrik/sendfile_osm_oauth_protector) (installed by [processing.Dockerfile](/processing.Dockerfile)) and gets a fresh cookie.
+1. [`geofabrikLogin`](/processing/utils/geofabrikLogin.ts) logs in with the OSM account and gets a fresh cookie, like [Geofabrik's Python client](https://github.com/geofabrik/sendfile_osm_oauth_protector/blob/master/doc/client.md).
 2. [download.ts](/processing/steps/download.ts) downloads the file when its ETag has changed.
-   If the login or the server fails, the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
+   If the login or the server fails, the log shows `[ERROR] Download: ⚠️ Login or server failed` and the run continues with the existing file and brings it up to date with the OSM minute changes. Without an existing file, the run stops.
+
+### Geofabrik login
+
+- The login needs the user and password of an OSM account. A stored token does not work: OSM only offers the login in the browser, and Geofabrik's cookie is valid for about two days. So the code sends the same forms as a browser.
+- The account has to allow access for Geofabrik once. The code does this itself, but only for the permissions in `ALLOWED_SCOPES`.
+- When the login fails, the error in the log names the step. Log in with the same account at [osm-internal.download.geofabrik.de](https://osm-internal.download.geofabrik.de/) in the browser: this shows whether the account, OSM or Geofabrik is the cause, and allows access again if needed.
 
 ## Deployment
 

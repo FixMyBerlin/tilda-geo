@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ModeFilterBar } from '../ModeFilterBar'
-import { ModeFilterSelect, modeFilterIcons } from '../ModeFilterSelect'
+import { modeFilterIcons, ModeFilterSelect } from '../ModeFilterSelect'
 import {
   NOTES_COMMENTED_FILTER_OPTIONS,
   NOTES_REACTION_FILTER_OPTIONS,

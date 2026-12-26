@@ -14,6 +14,7 @@ import { useSelectedFeatures } from '@/components/regionen/pageRegionSlug/hooks/
 import { isModeOwnedSource } from '@/components/regionen/pageRegionSlug/modes/modeScopedSelection'
 import { useBreakpoint } from '@/components/shared/hooks/viewport/useBreakpoint'
 import { FadeSlideIn } from '@/components/shared/motion/FadeSlideIn'
+import { mapFilterShiftZone } from '../mapFilter/useMapFilterShiftHeld'
 import { mapOverlayMaxHeightClassName, mapOverlaySheetClassName } from '../mapOverlayChrome.const'
 import { MobileBottomSheet } from '../mobile/MobileBottomSheet'
 import { PanelResizeHandle } from '../PanelResizeHandle'
@@ -103,6 +104,7 @@ export const SidebarInspector = () => {
   return (
     <div
       ref={desktopPanelRef}
+      {...mapFilterShiftZone}
       className={twJoin(
         'absolute z-20 flex w-(--inspector-width) max-w-[800px] flex-col overflow-visible transition-opacity duration-150',
         'top-(--map-overlay-inset) right-(--map-overlay-inset)',

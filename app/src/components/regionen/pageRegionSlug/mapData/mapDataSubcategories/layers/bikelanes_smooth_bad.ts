@@ -10,7 +10,7 @@ export const layers_bikelanes_smooth_bad: StyleLayer[] = [
         'match',
         ['get', 'smoothness'],
         ['bad'],
-        '#d8035c',
+        '#f90606',
         ['very_bad'],
         '#d8035c',
         'rgba(0, 0, 0, 0)',

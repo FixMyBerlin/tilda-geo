@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  clearComposerDraftSlot,
   COMPOSER_DRAFT_TTL_MS,
   COMPOSER_DRAFTS_STORAGE_KEY,
-  clearComposerDraftSlot,
   readComposerDraftsForUser,
   writeComposerDraftSlot,
 } from './composerDraftStorage'

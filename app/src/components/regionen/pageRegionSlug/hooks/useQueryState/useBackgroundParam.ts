@@ -4,7 +4,7 @@ import { useMeasureAutomaticBackground } from '@/components/regionen/pageRegionS
 import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCurrentMode'
 import { isPrivateBackgroundParam } from '@/server/private-backgrounds/privateBackgroundParam'
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
-import { defaultBackgroundParam, type BackgroundParam } from './backgroundParam.const'
+import { type BackgroundParam, defaultBackgroundParam } from './backgroundParam.const'
 import { useRegionSearchNavigation } from './useRegionSearchNavigation'
 
 const routeApi = getRouteApi('/regionen/$regionSlug')

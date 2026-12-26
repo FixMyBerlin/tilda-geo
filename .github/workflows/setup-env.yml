@@ -20,6 +20,8 @@ jobs:
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
 
       - name: Verify env manifest
         run: bun .github/scripts/verify-env-manifest.ts
@@ -48,6 +50,7 @@ jobs:
           SECRET_S3_BUCKET: ${{ secrets.S3_BUCKET }}
           SECRET_ATLAS_API_KEY: ${{ secrets.ATLAS_API_KEY }}
           SECRET_MAPROULETTE_TOKEN: ${{ secrets.MAPROULETTE_TOKEN }}
+          SECRET_FEATURE_HISTORY_API_KEY: ${{ secrets.FEATURE_HISTORY_API_KEY }}
           SECRET_BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           VAR_SKIP_DOWNLOAD: ${{ vars.SKIP_DOWNLOAD }}
           VAR_SKIP_UNCHANGED: ${{ vars.SKIP_UNCHANGED }}
@@ -58,6 +61,18 @@ jobs:
           bun .github/scripts/generate-deploy-env.ts \
             --manifest .github/env/deploy.manifest.json \
             --output .env.deploy.generated
+
+      - name: Generate configs/backup.env from manifest
+        env:
+          SECRET_BACKUP_S3_KEY: ${{ secrets.BACKUP_S3_KEY }}
+          SECRET_BACKUP_S3_SECRET: ${{ secrets.BACKUP_S3_SECRET }}
+          SECRET_BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+        run: |
+          bun .github/scripts/generate-deploy-env.ts \
+            --manifest .github/env/backup.manifest.json \
+            --output configs/backup.env
+          # The copy on the server keeps this mode
+          chmod 640 configs/backup.env
 
       - name: Copy files to server
         uses: appleboy/scp-action@v1
@@ -82,3 +97,5 @@ jobs:
             mv .env.deploy.generated .env
             # chgrp docker .env
             # chmod 640 .env
+            # Cron runs the backup as another user of this group
+            chgrp docker configs/backup.env

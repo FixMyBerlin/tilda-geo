@@ -40,6 +40,6 @@ export const todoIds = [
   'unexpected_highway_path',
   'unexpected_highway_path__mapillary',
   'unusual_width',
-  // (oxlint: one line per entry)
+  // (formatter: one line per entry)
 ] as const
 export type TodoId = (typeof todoIds)[number]

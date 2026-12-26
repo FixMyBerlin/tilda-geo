@@ -27,9 +27,6 @@ updates:
       security-dev-tools:
         applies-to: security-updates
         patterns:
-          - 'oxlint*'
-          - 'oxfmt*'
-          - 'vitest*'
           - '@playwright/*'
           - '@testing-library/*'
           - 'knip*'
@@ -43,14 +40,11 @@ updates:
         applies-to: version-updates
         group-by: dependency-name
         patterns:
-          - 'oxlint*'
-          - 'oxfmt*'
           - '@types/bun'
 
       app-dev-minor-patch:
         applies-to: version-updates
         patterns:
-          - '@aws-sdk/*'
           - '@clack/*'
           - '@heroicons/*'
           - '@playwright/*'
@@ -62,19 +56,14 @@ updates:
           - 'husky'
           - 'jsdom'
           - 'knip'
-          - 'oxfmt'
-          - 'oxlint*'
           - 'papaparse'
-          - 'picomatch'
           - 'preview-email'
           - 'react-email'
           - 'sharp'
-          - 'vitest'
           - 'vite'
           - '@types/*'
           - 'typescript'
           - '@typescript/typescript-*'
-          - 'dotenv'
           - 'favicons'
         update-types:
           - minor
@@ -150,6 +139,8 @@ updates:
         patterns:
           - '*'
 
+  # Bumps the `oven/bun` tags in `app.Dockerfile` and `processing.Dockerfile`. CI (`verify-bun-version.ts`) stays red
+  # until `.bun-version` and `engines.bun` name the same version, so local dev and CI move along deliberately.
   - package-ecosystem: docker
     directories:
       - /

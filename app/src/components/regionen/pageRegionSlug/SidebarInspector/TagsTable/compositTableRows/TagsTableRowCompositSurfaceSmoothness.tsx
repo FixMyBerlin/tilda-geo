@@ -1,4 +1,5 @@
 import { isDev } from '@/components/shared/utils/isEnv'
+import { TagsTableFilterValue } from '../TagsTableFilterValue'
 import {
   tagsTableCompositRowClass,
   tagsTableCompositSubLabelCellClass,
@@ -34,15 +35,19 @@ export const TagsTableRowCompositSurfaceSmoothness = ({
               <div className={tagsTableCompositSubRowHeaderClass}>
                 <div className={tagsTableCompositSubLabelCellClass}>Belag</div>
                 <div className={tagsTableCompositSubValueCellClass}>
-                  <ValueDisclosureButton>
-                    <span title={isDev ? `${sourceId}--surface=${properties.surface}` : undefined}>
-                      <ConditionalFormattedValue
-                        sourceId={sourceId}
-                        tagKey={'surface'}
-                        tagValue={properties.surface}
-                      />
-                    </span>
-                  </ValueDisclosureButton>
+                  <TagsTableFilterValue tagKey="surface" tagValue={properties.surface}>
+                    <ValueDisclosureButton>
+                      <span
+                        title={isDev ? `${sourceId}--surface=${properties.surface}` : undefined}
+                      >
+                        <ConditionalFormattedValue
+                          sourceId={sourceId}
+                          tagKey={'surface'}
+                          tagValue={properties.surface}
+                        />
+                      </span>
+                    </ValueDisclosureButton>
+                  </TagsTableFilterValue>
                 </div>
               </div>
               <ValueDisclosurePanel>
@@ -80,17 +85,21 @@ export const TagsTableRowCompositSurfaceSmoothness = ({
               <div className={tagsTableCompositSubRowHeaderClass}>
                 <div className={tagsTableCompositSubLabelCellClass}>Fahrqualität</div>
                 <div className={tagsTableCompositSubValueCellClass}>
-                  <ValueDisclosureButton>
-                    <span
-                      title={isDev ? `${sourceId}--smoothness=${properties.smoothness}` : undefined}
-                    >
-                      <ConditionalFormattedValue
-                        sourceId={sourceId}
-                        tagKey={'smoothness'}
-                        tagValue={properties.smoothness}
-                      />
-                    </span>
-                  </ValueDisclosureButton>
+                  <TagsTableFilterValue tagKey="smoothness" tagValue={properties.smoothness}>
+                    <ValueDisclosureButton>
+                      <span
+                        title={
+                          isDev ? `${sourceId}--smoothness=${properties.smoothness}` : undefined
+                        }
+                      >
+                        <ConditionalFormattedValue
+                          sourceId={sourceId}
+                          tagKey={'smoothness'}
+                          tagValue={properties.smoothness}
+                        />
+                      </span>
+                    </ValueDisclosureButton>
+                  </TagsTableFilterValue>
                 </div>
               </div>
               <ValueDisclosurePanel>

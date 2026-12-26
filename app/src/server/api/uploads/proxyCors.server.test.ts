@@ -1,22 +1,20 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
-
-const send = vi.hoisted(() => vi.fn())
-vi.mock('@aws-sdk/client-s3', () => ({
-  S3Client: class {
-    send = send
-  },
-  GetObjectCommand: class {},
-  HeadObjectCommand: class {
-    constructor(readonly input: unknown) {}
-  },
-}))
-
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { proxyExternalUrl } from './proxyExternalUrl'
 import { proxyS3Url } from './proxyS3Url.server'
 
+const s3Fetch = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  vi.stubEnv('S3_KEY', 'test-key')
+  vi.stubEnv('S3_SECRET', 'test-secret')
+  vi.stubEnv('S3_REGION', 'eu-central-1')
+  vi.stubGlobal('fetch', s3Fetch)
+})
+
 afterEach(() => {
-  send.mockReset()
+  s3Fetch.mockReset()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 function expectCors(response: Response) {
@@ -30,47 +28,87 @@ describe('proxies answer with CORS headers, also on errors', () => {
   const request = new Request('https://tilda-geo.de/api/uploads/x.geojson')
 
   test('S3: error, 304 and file', async () => {
-    send.mockRejectedValueOnce(
-      Object.assign(new Error('boom'), { $metadata: { httpStatusCode: 500 } }),
-    )
+    s3Fetch.mockResolvedValue(new Response(null, { status: 500 }))
     const failed = await proxyS3Url(request, 'https://bucket.s3.example/x.pmtiles')
     expect(failed.status).toBe(500)
     expectCors(failed)
 
-    send.mockRejectedValueOnce(
-      Object.assign(new Error('nm'), { $metadata: { httpStatusCode: 304 } }),
-    )
+    s3Fetch.mockResolvedValueOnce(new Response(null, { status: 304 }))
     const notModified = await proxyS3Url(request, 'https://bucket.s3.example/x.pmtiles')
     expect(notModified.status).toBe(304)
     expectCors(notModified)
 
-    send.mockResolvedValueOnce({
-      Body: Object.assign(new Uint8Array([1, 2]), { statusCode: 200 }),
-      ContentLength: 2,
-      ContentType: 'application/x-protobuf',
-      ETag: '"abc"',
-    })
+    s3Fetch.mockResolvedValueOnce(
+      new Response(new Uint8Array([1, 2]), {
+        headers: { 'Content-Length': '2', 'Content-Type': 'application/x-protobuf', ETag: '"abc"' },
+      }),
+    )
     const file = await proxyS3Url(request, 'https://bucket.s3.example/x.pmtiles')
     expect(file.status).toBe(200)
     expectCors(file)
+
+    s3Fetch.mockRejectedValue(new Error('offline'))
+    const offline = await proxyS3Url(request, 'https://bucket.s3.example/x.pmtiles')
+    expect(offline.status).toBe(500)
+    expectCors(offline)
+  })
+
+  test('S3: a short-lived error is retried', async () => {
+    s3Fetch
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockRejectedValueOnce(new Error('connection reset'))
+      .mockResolvedValueOnce(new Response('ok'))
+    const response = await proxyS3Url(request, 'https://bucket.s3.example/x.pmtiles')
+
+    expect(response.status).toBe(200)
+    expect(s3Fetch).toHaveBeenCalledTimes(3)
+  })
+
+  test('S3: a range request is signed for the bucket and stays partial', async () => {
+    s3Fetch.mockResolvedValueOnce(
+      new Response(new Uint8Array([1, 2]), { status: 206, headers: { 'Content-Length': '2' } }),
+    )
+    const response = await proxyS3Url(
+      new Request('https://tilda-geo.de/api/uploads/x.pmtiles', {
+        headers: { Range: 'bytes=0-1' },
+      }),
+      'https://bucket.s3.example/uploads/x.pmtiles',
+    )
+
+    const [signedUrl, init] = s3Fetch.mock.calls[0] ?? []
+    expect(String(signedUrl)).toContain(
+      'https://bucket.s3.eu-central-1.amazonaws.com/uploads/x.pmtiles?',
+    )
+    expect(String(signedUrl)).toContain('X-Amz-Signature=')
+    expect(new Headers(init?.headers).get('range')).toBe('bytes=0-1')
+    expect(response.status).toBe(206)
+    expect(response.headers.get('Content-Length')).toBe('2')
+    expect(await response.bytes()).toEqual(new Uint8Array([1, 2]))
   })
 
   test('S3 HEAD: only the metadata is asked for, no body, headers to check for a new version', async () => {
-    send.mockResolvedValueOnce({
-      ContentLength: 2,
-      ContentType: 'application/x-protobuf',
-      ETag: '"abc"',
-      LastModified: new Date('2026-11-01T10:00:00Z'),
-    })
+    s3Fetch.mockResolvedValueOnce(
+      new Response(null, {
+        headers: {
+          'Content-Length': '2',
+          'Content-Type': 'application/x-protobuf',
+          ETag: '"abc"',
+          'Last-Modified': 'Sun, 01 Nov 2026 10:00:00 GMT',
+        },
+      }),
+    )
     const response = await proxyS3Url(
       new Request('https://tilda-geo.de/api/uploads/x.pmtiles', {
         method: 'HEAD',
-        headers: { 'If-None-Match': '"old"' },
+        headers: { 'If-None-Match': '"old"', Range: 'bytes=0-1' },
       }),
       'https://bucket.s3.example/x.pmtiles',
     )
 
-    expect(send.mock.calls[0]?.[0].input).toMatchObject({ IfNoneMatch: '"old"' })
+    const init = s3Fetch.mock.calls[0]?.[1]
+    expect(init?.method).toBe('HEAD')
+    expect(new Headers(init?.headers).get('if-none-match')).toBe('"old"')
+    expect(new Headers(init?.headers).get('range')).toBeNull()
     expect(response.status).toBe(200)
     expect(response.body).toBeNull()
     expect(response.headers.get('ETag')).toBe('"abc"')
@@ -85,28 +123,24 @@ describe('proxies answer with CORS headers, also on errors', () => {
       method: 'HEAD',
       headers: { 'If-None-Match': '"abc"' },
     })
-    send.mockRejectedValueOnce(
-      Object.assign(new Error('nm'), { $metadata: { httpStatusCode: 304 } }),
-    )
+    s3Fetch.mockResolvedValueOnce(new Response(null, { status: 304 }))
     const notModified = await proxyS3Url(headRequest, 'https://bucket.s3.example/x.pmtiles')
     expect(notModified.status).toBe(304)
     expect(notModified.body).toBeNull()
     expectCors(notModified)
 
-    send.mockRejectedValueOnce(
-      Object.assign(new Error('NotFound'), { $metadata: { httpStatusCode: 404 } }),
-    )
+    s3Fetch.mockResolvedValueOnce(new Response(null, { status: 404 }))
     const missing = await proxyS3Url(headRequest, 'https://bucket.s3.example/x.pmtiles')
     expect(missing.status).toBe(404)
     expectCors(missing)
   })
 
   test('S3 HEAD of a GeoJSON: no Content-Length (a GET may send it compressed), geo+json type', async () => {
-    send.mockResolvedValueOnce({
-      ContentLength: 1000,
-      ContentType: 'binary/octet-stream',
-      ETag: '"geo"',
-    })
+    s3Fetch.mockResolvedValueOnce(
+      new Response(null, {
+        headers: { 'Content-Length': '1000', 'Content-Type': 'binary/octet-stream', ETag: '"geo"' },
+      }),
+    )
     const response = await proxyS3Url(
       new Request('https://tilda-geo.de/api/uploads/x.geojson', { method: 'HEAD' }),
       'https://bucket.s3.example/x.geojson',

@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  clampInspectorWidth,
   INSPECTOR_WIDTH_DEFAULT,
   INSPECTOR_WIDTH_MAX,
   INSPECTOR_WIDTH_MIN,
   INSPECTOR_WIDTH_STORAGE_KEY,
-  clampInspectorWidth,
   readInspectorWidth,
   writeInspectorWidth,
 } from './inspectorWidthStorage'

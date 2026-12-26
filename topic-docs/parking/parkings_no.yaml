@@ -1,5 +1,7 @@
-title: Kein Parken
+title: Parkverbote
 summary: Abschnitte ohne reguläres Parken, inklusive Verboten und Bereichen mit fehlenden Parkraumdaten.
+geometry: line
+mapFilter: true
 sourceIds: [tilda_parkings_no]
 
 attributes:
@@ -20,6 +22,7 @@ attributes:
 
   - key: capacity
     ref: parkings.capacity
+    mapFilter: { min: 0, max: 100, step: 1 }
 
   - key: capacity_source
     ref: parkings.capacity_source
@@ -62,6 +65,7 @@ attributes:
 
   - key: area
     ref: parkings.area
+    mapFilter: { min: 0, max: 600, step: 5 }
 
   - key: area_source
     ref: parkings.area_source

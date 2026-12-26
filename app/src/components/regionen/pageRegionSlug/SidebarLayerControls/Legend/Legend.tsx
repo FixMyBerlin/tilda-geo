@@ -1,10 +1,12 @@
+import { useState } from 'react'
+import { twJoin } from 'tailwind-merge'
 import type { SubcategoryId } from '@/components/regionen/pageRegionSlug/mapData/typeId'
 import type {
   FileMapDataSubcategoryHiddenStyle,
   FileMapDataSubcategoryStyle,
   FileMapDataSubcategoryStyleLegend,
 } from '@/components/regionen/pageRegionSlug/mapData/types'
-import { Tooltip } from '@/components/shared/Tooltip/Tooltip'
+import { useMapFilterPatch } from '../../mapFilter/useMapFilterPatch'
 import { createSubcatStyleKey } from '../../utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { DetailToggle } from '../DetailToggle'
 import { useExpanded, useExpandedActions } from '../expanded-store'
@@ -15,6 +17,7 @@ import { LegendIconLine } from './LegendIcons/LegendIconLine'
 import { LegendIconText } from './LegendIcons/LegendIconText'
 import type { LegendIconTypes } from './LegendIcons/types'
 import { LegendNameDesc } from './LegendNameDesc'
+import { type LegendFilter, useLegendMapFilter } from './useLegendMapFilter'
 
 /** Longer legends start collapsed as an icon grid; expand to the full list. */
 export const LEGEND_COMPACT_THRESHOLD = 3
@@ -80,39 +83,148 @@ const iconByStyle = ({
   }
 }
 
-/** Layer-config legend names may include light HTML (`<br>`, `&nbsp;`). Tooltips need plain text. */
+/**
+ * Layer-config legend names may include light HTML (`<br>`, `&nbsp;`). The hover label and
+ * `aria-label` need plain text.
+ */
 const legendLabelPlain = (name: string) =>
   new DOMParser().parseFromString(name, 'text/html').body.textContent?.trim() ?? ''
 
-const LegendList = ({ legends }: { legends: FileMapDataSubcategoryStyleLegend[] }) => (
+type LegendsProps = {
+  legends: FileMapDataSubcategoryStyleLegend[]
+  /** Only for legends whose entries have a `filter`. */
+  legendFilter: ReturnType<typeof useLegendMapFilter> | undefined
+}
+
+/** A swatch with a filter: hovering previews it on the map, a click toggles it. */
+const FilterSwatch = ({
+  legend,
+  filter,
+  outOfView,
+  className,
+}: {
+  legend: FileMapDataSubcategoryStyleLegend
+  filter: LegendFilter
+  outOfView: boolean
+  className: string
+}) => {
+  const { isSet, toggle, hoverProps } = useMapFilterPatch(
+    { [filter.table]: { [filter.key]: filter.condition } },
+    { previewOn: 'hover' },
+  )
+  const label = legendLabelPlain(legend.name)
+  return (
+    <button
+      type="button"
+      {...hoverProps}
+      onClick={toggle}
+      aria-pressed={isSet}
+      aria-label={outOfView ? `${label}, nicht im Ausschnitt` : label}
+      className={twJoin(
+        className,
+        // The ring grows outwards and moves nothing.
+        'cursor-pointer rounded-xs hover:bg-black/5 hover:ring-2 hover:not-aria-pressed:ring-black/5 aria-pressed:ring-2 aria-pressed:ring-yellow-500',
+        // Entries the view does not hold are greyed out until hovered.
+        outOfView && 'opacity-40 grayscale hover:opacity-100 hover:grayscale-0',
+      )}
+    >
+      <div className="size-3.5">{iconFromLegend(legend)}</div>
+    </button>
+  )
+}
+
+const LegendSwatch = ({
+  legend,
+  legendFilter,
+  className,
+}: {
+  legend: FileMapDataSubcategoryStyleLegend
+  legendFilter: LegendsProps['legendFilter']
+  className: string
+}) => {
+  if (legend.filter && legendFilter) {
+    return (
+      <FilterSwatch
+        legend={legend}
+        filter={legend.filter}
+        outOfView={legendFilter.isOutOfView(legend.filter)}
+        className={className}
+      />
+    )
+  }
+
+  return (
+    <div className={className}>
+      <div className="size-3.5">{iconFromLegend(legend)}</div>
+    </div>
+  )
+}
+
+/**
+ * Container query: two columns once the legend has room (e.g. the mobile layer sheet); the narrower
+ * desktop sidebar stays a single column.
+ */
+const LegendList = ({ legends, legendFilter }: LegendsProps) => (
   <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 @[17rem]:grid-cols-2">
-    {legends.map((legendData) => {
-      return (
-        <div className="group relative flex items-start gap-1.5" key={legendData.id}>
-          <div className="size-3.5 flex-none">{iconFromLegend(legendData)}</div>
-          <LegendNameDesc name={legendData.name} desc={legendData.desc} />
-        </div>
-      )
-    })}
+    {legends.map((legendData) => (
+      <div className="group relative flex items-start gap-1.5" key={legendData.id}>
+        <LegendSwatch
+          legend={legendData}
+          legendFilter={legendFilter}
+          className="-m-0.75 flex size-5 flex-none items-center justify-center"
+        />
+        <LegendNameDesc name={legendData.name} desc={legendData.desc} />
+      </div>
+    ))}
   </div>
 )
 
-const LegendCompactGrid = ({ legends }: { legends: FileMapDataSubcategoryStyleLegend[] }) => (
-  // Negative margin: cells pad the swatch for the hover target; without it the swatches sit
-  // further from the toggle and the left edge than the icons of the detailed list.
-  <div className="-m-0.75 grid w-full grid-cols-[repeat(auto-fill,minmax(1.25rem,1.25rem))]">
-    {legends.map((legendData) => {
-      const label = legendLabelPlain(legendData.name)
+const LegendCompactGrid = ({ legends, legendFilter }: LegendsProps) => {
+  const [shown, setShown] = useState<FileMapDataSubcategoryStyleLegend>()
+  return (
+    // Negative margin: cells pad the swatch for the hover target; without it the swatches sit
+    // further from the toggle and the left edge than the icons of the detailed list.
+    <div
+      className="relative -m-0.75 grid w-full grid-cols-[repeat(auto-fill,minmax(1.25rem,1.25rem))]"
+      // After a tap the label stays, so touch shows the name of the swatch just tapped.
+      onPointerLeave={(event) => event.pointerType !== 'touch' && setShown(undefined)}
+      onBlur={() => setShown(undefined)}
+    >
+      {/* One label in a fixed spot above the grid, so it never covers the next swatch. */}
+      {shown && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-0 bottom-full z-10 mb-0.5 w-max max-w-full rounded bg-gray-900/90 px-1.5 py-0.5 text-xs text-white shadow-md"
+        >
+          {legendLabelPlain(shown.name)}
+        </div>
+      )}
+      {legends.map((legendData) => (
+        <div
+          key={legendData.id}
+          onPointerEnter={() => setShown(legendData)}
+          onFocus={() => setShown(legendData)}
+        >
+          <LegendSwatch
+            legend={legendData}
+            legendFilter={legendFilter}
+            className="flex size-5 items-center justify-center"
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
 
-      return (
-        <Tooltip key={legendData.id} text={label} placement="left" className="size-5">
-          <div className="flex size-5 cursor-help items-center justify-center hover:bg-black/5">
-            <div className="size-3.5">{iconFromLegend(legendData)}</div>
-          </div>
-        </Tooltip>
-      )
-    })}
-  </div>
+const LegendEntries = ({ compact, ...props }: LegendsProps & { compact: boolean }) => {
+  if (compact) return <LegendCompactGrid {...props} />
+
+  return <LegendList {...props} />
+}
+
+/** Only legends with filters read the map filter and count their entries in the view. */
+const FilterLegendEntries = (props: Omit<Parameters<typeof LegendEntries>[0], 'legendFilter'>) => (
+  <LegendEntries {...props} legendFilter={useLegendMapFilter(props.legends)} />
 )
 
 /**
@@ -133,7 +245,7 @@ export const LegendItems = ({
   const { expand, collapse } = useExpandedActions()
 
   const canToggle = legends.length > LEGEND_COMPACT_THRESHOLD
-  const useCompact = canToggle && !expanded
+  const compact = canToggle && !expanded
 
   return (
     <div className="@container space-y-1.5">
@@ -144,12 +256,11 @@ export const LegendItems = ({
           label={expanded ? 'Kompakte Legende' : 'Detaillierte Legende'}
         />
       )}
-      {useCompact ? (
-        <LegendCompactGrid legends={legends} />
+      {legends.some((legend) => legend.filter) ? (
+        // `key`: the counts of another legend must not grey out the entries while new ones load.
+        <FilterLegendEntries key={legendKey} legends={legends} compact={compact} />
       ) : (
-        /* Container query: two columns once the legend has room (e.g. the mobile layer
-            sheet); the narrower desktop sidebar stays a single column. */
-        <LegendList legends={legends} />
+        <LegendEntries legends={legends} compact={compact} legendFilter={undefined} />
       )}
     </div>
   )

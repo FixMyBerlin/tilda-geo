@@ -11,6 +11,7 @@ const bikelanesOnewayLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'yes',
     name: 'eine Richtung',
+    filter: { table: 'bikelanes', key: 'oneway', condition: ['yes'] },
     style: {
       type: 'line',
       color: '#a1e217',
@@ -19,6 +20,7 @@ const bikelanesOnewayLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'no',
     name: 'beide Richtungen',
+    filter: { table: 'bikelanes', key: 'oneway', condition: ['no'] },
     style: {
       type: 'line',
       color: '#00c29e',
@@ -27,6 +29,7 @@ const bikelanesOnewayLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'no_bike',
     name: 'beide Richtungen für Fahrrad',
+    filter: { table: 'bikelanes', key: 'oneway', condition: ['car_not_bike'] },
     style: {
       type: 'line',
       color: '#00c29e',
@@ -36,6 +39,7 @@ const bikelanesOnewayLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'assumed_no',
     name: 'Zu prüfen: beide Richtungen?',
+    filter: { table: 'bikelanes', key: 'oneway', condition: ['assumed_no'] },
     style: {
       type: 'line',
       color: '#fda5e4',
@@ -46,6 +50,7 @@ const bikelanesOnewayLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'implicit_yes',
     name: 'Eine Richtung (abgeleitet)',
+    filter: { table: 'bikelanes', key: 'oneway', condition: ['implicit_yes'] },
     style: {
       type: 'line',
       color: '#d8a5fd',

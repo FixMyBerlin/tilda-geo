@@ -6,7 +6,7 @@ import {
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/buildTildaLayerProps'
 import { layerVisibility } from '@/components/regionen/pageRegionSlug/Map/utils/layerVisibility'
 import { categories } from '@/components/regionen/pageRegionSlug/mapData/mapDataCategories/categories.const'
-import { getTopicDocByTableName } from '@/data/topicDocs/runtime'
+import topicDocs from '@/data/generated/topicDocs/mapFilterTables.gen'
 import { mapFilterTables } from './mapFilterDatasets.const'
 import { mapFilterKeysOfTable } from './mapFilterKeys'
 import { mapFilterLayerFilter, mapFilterMinZoom } from './mapFilterLayerFilters'
@@ -73,23 +73,15 @@ describe('mapFilterTables', () => {
     expect(new Set(tables).size).toBe(tables.length)
   })
 
-  test('every table has a topic doc and tags to filter by', () => {
-    for (const table of mapFilterTables) {
-      expect(getTopicDocByTableName(table.docTable ?? table.table), table.table).not.toBeNull()
-      expect(mapFilterKeysOfTable(table).length, table.table).toBeGreaterThan(0)
-    }
+  test('every table with `mapFilter` in its topic doc is in the tiles of a source', () => {
+    expect(mapFilterTables.map((table) => table.table).sort()).toEqual(
+      Object.keys(topicDocs).sort(),
+    )
   })
 
-  test('the overrides of a table name tags of its topic doc', () => {
+  test('every table has tags to filter by', () => {
     for (const table of mapFilterTables) {
-      const documented = new Set(
-        getTopicDocByTableName(table.docTable ?? table.table)?.attributes.map(
-          (attribute) => attribute.key,
-        ) ?? [],
-      )
-      for (const key of Object.keys(table.keys ?? {})) {
-        expect(documented.has(key), `${table.table}: ${key}`).toBe(true)
-      }
+      expect(mapFilterKeysOfTable(table).length, table.table).toBeGreaterThan(0)
     }
   })
 

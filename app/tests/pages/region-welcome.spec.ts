@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { regionWelcomeDemoSpecs } from '../../prisma/seeds/regionWelcomeDemoContent'
 import db from '../../src/server/db.server'
 import { WELCOME_DISMISSED_COOKIE_NAME } from '../../src/shared/regionen/welcomeDismissCookie'

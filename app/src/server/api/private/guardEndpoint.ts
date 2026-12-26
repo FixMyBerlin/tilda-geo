@@ -16,7 +16,7 @@ export function guardEndpoint(req: Request, schema: z.ZodObject<{ apiKey: z.ZodS
       response: Response.json({ error: 'Invalid input', ...params.error }, { status: 400 }),
     }
   }
-  if (!compareApiKeyTimingSafe(params.data.apiKey)) {
+  if (!compareApiKeyTimingSafe(params.data.apiKey, process.env.ATLAS_API_KEY)) {
     return {
       access: false as const,
       params,

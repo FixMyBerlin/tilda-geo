@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import {
-  PROPERTY_FILTER_NUMBER_PATTERN,
   PROPERTY_FILTER_LIST_SEPARATOR,
+  PROPERTY_FILTER_NUMBER_PATTERN,
   propertyFilterListItems,
   roundToStep,
   withoutFloatNoise,
@@ -17,15 +17,19 @@ const MAX_ENUM_VALUES = 30
 /** The slider of a property of whole numbers has a step of 1 up to this span. */
 const MAX_INTEGER_STEPS = 500
 
-const keyInputSchema = z.object({
-  key: z.string(),
-  /** Default: `number`, `enum` or `text`, derived from the values; `list` only when set */
-  kind: staticDatasetMapFilterKindSchema.optional(),
-  /** `number` only: the ends and the step of the slider. Default: derived from the values */
-  min: z.number().optional(),
-  max: z.number().optional(),
-  step: z.number().positive().optional(),
-})
+// Strict, so a range for an id list is an error instead of being dropped.
+const keyInputSchema = z.union([
+  z.strictObject({ key: z.string(), kind: z.literal('ids') }),
+  z.strictObject({
+    key: z.string(),
+    /** Default: `number`, `enum` or `text`, derived from the values; `list` only when set */
+    kind: staticDatasetMapFilterKindSchema.exclude(['ids']).optional(),
+    /** `number` only: the ends and the step of the slider. Default: derived from the values */
+    min: z.number().optional(),
+    max: z.number().optional(),
+    step: z.number().positive().optional(),
+  }),
+])
 
 type KeyInput = z.infer<typeof keyInputSchema>
 
@@ -103,10 +107,8 @@ const listItems = (key: string) => (text: string) => {
 type Feature = z.infer<typeof featureCollectionSchema>['features'][number]
 type MapFilterKey = StaticDatasetMapFilter['keys'][number]
 
-const deriveKey = (
-  features: Feature[],
-  { key, kind: kindOverride, ...rangeOverride }: KeyInput,
-) => {
+const deriveKey = (features: Feature[], input: KeyInput) => {
+  const { key } = input
   const texts = new Set<string>()
   // Kept in the loop: `Math.min(...numbers)` overflows the stack above ~1M values.
   const stats: NumberStats = { min: Infinity, max: -Infinity, allIntegers: true }
@@ -128,8 +130,10 @@ const deriveKey = (
     throw new Error(`mapFilter: no feature of the data file has a value for "${key}"`)
   }
 
+  if (input.kind === 'ids') return input satisfies MapFilterKey
+
   const kind =
-    kindOverride ?? (allNumeric ? 'number' : texts.size <= MAX_ENUM_VALUES ? 'enum' : 'text')
+    input.kind ?? (allNumeric ? 'number' : texts.size <= MAX_ENUM_VALUES ? 'enum' : 'text')
 
   switch (kind) {
     case 'enum':
@@ -146,7 +150,7 @@ const deriveKey = (
       if (stats.min > stats.max) {
         throw new Error(`mapFilter: "${key}" is a number but no value of it is a number`)
       }
-      return { key, kind, range: deriveRange(stats, rangeOverride) } satisfies MapFilterKey
+      return { key, kind, range: deriveRange(stats, input) } satisfies MapFilterKey
   }
 }
 

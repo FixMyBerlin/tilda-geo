@@ -17,7 +17,7 @@ const privateFilter: WrapSourceLayersProps['additionalFilter'] = [
 
 export const subcat_parkingTilda_offStreet_private: FileMapDataSubcategory = {
   id: subcatId,
-  name: 'Privates Parken abseits des Straßenraum',
+  name: 'Privates Parken abseits des Straßenraums',
   ui: 'dropdown',
   sourceId: source,
   beforeId: undefined,

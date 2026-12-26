@@ -1,4 +1,4 @@
-export const tagsTableContainerClass = '@container w-full min-w-0'
+export const tagsTableContainerClass = '@container/table w-full min-w-0'
 
 /** Overrides `text-sm` default line-height so all inspector table text aligns. */
 export const tagsTableLeadingClass = 'leading-4'
@@ -25,7 +25,7 @@ export const tagsTableLabelCellClass = `block w-full min-w-0 pt-2 pb-1 text-sm $
  * Raw keys in `code` break without a hyphen, which would read as part of the key.
  */
 export const tagsTableLabelContentClass =
-  'block hyphens-auto [&_code]:hyphens-none @[350px]:w-max @[350px]:max-w-[45cqi]'
+  'block hyphens-auto [&_code]:hyphens-none @[350px]:mr-1 @[350px]:w-max @[350px]:max-w-[45cqi]'
 
 export const tagsTableValueCellClass = `block w-full min-w-0 pt-1 pb-2 text-sm ${tagsTableLeadingClass} wrap-anywhere @[350px]:table-cell @[350px]:py-2 @[350px]:w-full @[350px]:align-top @[350px]:px-2`
 

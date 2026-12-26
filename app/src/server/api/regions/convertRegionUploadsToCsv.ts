@@ -3,8 +3,10 @@ import invariant from 'tiny-invariant'
 import { regionDatasetFullName } from '@/components/regionen/pageRegionSlug/utils/staticDatasetFullName'
 import { getStaticDatasetUrl } from '@/components/shared/utils/getStaticDatasetUrl'
 import type { MapDatasetLayerConfig, MapDatasetUpload, Region } from '@/prisma/generated/client'
-import { categoryPresentationForConfigCategory } from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
-import { loadMapDatasetCategoryMap } from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
+import {
+  categoryPresentationForConfigCategory,
+  loadMapDatasetCategoryMap,
+} from '@/server/map-dataset-categories/queries/loadMapDatasetCategoryMap.server'
 import { styleGroupOfLayerConfig } from '@/server/uploads/mapDatasetUploadStyleGroups'
 
 type UploadWithRegions = MapDatasetUpload & {

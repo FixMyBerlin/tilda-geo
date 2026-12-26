@@ -1,5 +1,6 @@
 import { FormattedMessage, IntlProvider } from 'react-intl'
 import { getSourceData } from '@/components/regionen/pageRegionSlug/mapData/utils/getMapDataUtils'
+import { getTopicDocTitle } from '@/data/topicDocs/inspector'
 import { parseSourceKeyTilda } from '../utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { Disclosure } from './Disclosure/Disclosure'
 import type { InspectorFeature } from './Inspector'
@@ -27,9 +28,14 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
   if (!sourceData?.inspector.enabled) return null
   if (!sourceId) return null
 
+  // By table first: a source with several tables has only one title.
+  const title = getTopicDocTitle(feature.sourceLayer ?? '') ?? (
+    <FormattedMessage id={`${sourceId}--title`} />
+  )
+
   return (
     <IntlProvider messages={translations} locale="de" defaultLocale="de">
-      <Disclosure title={<FormattedMessage id={`${sourceId}--title`} />} objectId={osmTypeId}>
+      <Disclosure title={title} objectId={osmTypeId}>
         {/* Takes no space when empty; `pb-2` spaces the notices from the table */}
         <div className="pb-2 empty:hidden">
           <NoticeTransformedGeometry sourceId={sourceId} properties={properties} />
@@ -42,7 +48,12 @@ export const InspectorFeatureTilda = ({ sourceKey, feature }: InspectorFeature) 
           />
         </div>
 
-        <TagsTable properties={properties} rows={sourceData.inspector.rows} sourceId={sourceId} />
+        <TagsTable
+          properties={properties}
+          rows={sourceData.inspector.rows}
+          sourceId={sourceId}
+          filterDatasetId={feature.sourceLayer}
+        />
 
         {/* <Verification properties={properties} sourceId={sourceId} /> */}
 

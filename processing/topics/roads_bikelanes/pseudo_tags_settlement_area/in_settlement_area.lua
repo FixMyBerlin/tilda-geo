@@ -22,7 +22,7 @@ local way_classes = SET.join_sets({
 ---  - in scope and IN csv  -> 'assumed_no'  (außerorts / outside)
 ---  - in scope and NOT csv -> 'assumed_yes' (innerorts / inside — the default)
 ---  - out of scope         -> nil
----@param rows table - map osm_id -> row, from load_csv_in_settlement_area:get()
+---@param rows table - lookup osm_id -> row for the ways in the CSV
 ---@param osm_id number|string
 ---@param highway string|nil
 ---@return 'assumed_yes'|'assumed_no'|nil

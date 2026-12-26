@@ -1,5 +1,6 @@
-title: Kampagnen
+title: Aufgaben zur Datenverbesserung
 summary: Datenbasis für Kampagnen zur Qualitätssicherung. Angaben aus diesen Tabellen werden auf TILDA und auf radinfra.de mit Erklärungen zur Datenverbesserung angezeigt. Beschreibt potenziell fehlende oder falsche Attribute in OpenStreetMap. Pro OSM-Weg und Quelle gibt es eine Linie; bei Radinfrastruktur stehen die Todos aller Straßenseiten zusammen darin.
+geometry: line
 sourceIds:
   - atlas_todos_lines
 attributes:

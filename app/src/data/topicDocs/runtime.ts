@@ -2,8 +2,7 @@ import topicDocsByTableName from '@/data/generated/topicDocs/byTableName.gen'
 import masterportalByTableName from '@/data/generated/topicDocs/masterportalByTableName.gen'
 import { getInspectorTagKeyCandidates } from '@/data/topicDocs/inspector'
 import type { TopicDocMasterportalGfiConfig } from '@/data/topicDocs/masterportalGfi.types'
-import type { TopicDocAttributeFormat } from '@/data/topicDocs/schema'
-import type { TopicDocAttributePurpose } from '@/data/topicDocs/schema'
+import type { TopicDocAttributeFormat, TopicDocAttributePurpose } from '@/data/topicDocs/schema'
 
 export type TopicDocCompiledValue = {
   readonly value: string

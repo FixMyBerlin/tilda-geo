@@ -7,10 +7,12 @@ const subcatId = 'bikelanes'
 const source = 'atlas_bikelanes'
 const sourceLayer = 'bikelanes'
 
+// Range ends are included: a width on a boundary belongs to both entries.
 export const bikelanesWidthLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'below1m',
     name: '< 1,0 m',
+    filter: { table: 'bikelanes', key: 'width', condition: { max: 1 } },
     style: {
       type: 'line',
       color: '#ef9043',
@@ -19,6 +21,7 @@ export const bikelanesWidthLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: '1to16m',
     name: '1,0–1.6 m',
+    filter: { table: 'bikelanes', key: 'width', condition: { min: 1, max: 1.6 } },
     style: {
       type: 'line',
       color: '#f6de09',
@@ -27,6 +30,7 @@ export const bikelanesWidthLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: '165-24m',
     name: '1,6–2.2 m',
+    filter: { table: 'bikelanes', key: 'width', condition: { min: 1.6, max: 2.2 } },
     style: {
       type: 'line',
       color: '#a1e217',
@@ -35,6 +39,7 @@ export const bikelanesWidthLegend: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'above24',
     name: '≥ 2.2 m',
+    filter: { table: 'bikelanes', key: 'width', condition: { min: 2.2 } },
     style: {
       type: 'line',
       color: '#15c65c',

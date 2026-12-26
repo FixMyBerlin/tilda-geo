@@ -16,8 +16,6 @@ services:
     volumes:
       - ./processing:/processing
       - processing_node_modules:/processing/node_modules
-      # oxfmt config: must not mount under /processing (nested bind breaks Docker Desktop virtiofs)
-      - ./app/oxfmt.config.mjs:/mnt/oxfmt.config.mjs:ro
       # Opt-in shared PBF cache (OSM_PBFS_DIR, see .env.example); unset: empty volume
       - ${OSM_PBFS_DIR:-osm_pbfs_unset}:/osm-pbfs:ro
     # INFO: The overwrite of `journald` is needed for mac systems which did not work with `journald`

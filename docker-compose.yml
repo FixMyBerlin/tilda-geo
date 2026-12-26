@@ -11,7 +11,9 @@ services:
       PGPASSWORD: ${DATABASE_PASSWORD}
       # Processing SQL builds large TEMP tables (millions of rows); the server-wide temp_buffers
       # (configs/postgres.conf) is sized for app/tiles sessions. Only processing sessions get more.
-      PGOPTIONS: -c temp_buffers=1GB
+      # `log_min_duration_statement=-1` turns the slow query log off for psql and osm2pgsql, where long queries are normal.
+      # `Bun.sql` does not read PGOPTIONS, so its few slow queries still show up in the log.
+      PGOPTIONS: -c temp_buffers=1GB -c log_min_duration_statement=-1
       PROCESS_GEOFABRIK_DOWNLOAD_URL:
       PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME:
       PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD:
@@ -68,6 +70,7 @@ services:
       S3_BUCKET:
       ATLAS_API_KEY:
       MAPROULETTE_TOKEN:
+      FEATURE_HISTORY_API_KEY:
       BREVO_API_KEY:
       FORCE_COLOR: 1
     ports:
@@ -102,6 +105,19 @@ services:
         condition: service_healthy
       tiles:
         condition: service_started
+  # Runs only on demand, `docker compose run --rm -T backup`, see docs/Backup.md
+  backup:
+    image: ${ECR_REGISTRY}/tilda/app:${ENVIRONMENT}-latest
+    profiles: ['backup']
+    command: ['bun', 'scripts/deploy/backupDatabase.ts']
+    # A file of its own, because `processing` gets everything from `.env`
+    env_file: configs/backup.env
+    environment:
+      PGHOST: ${DATABASE_HOST}
+      PGUSER: ${DATABASE_USER}
+      PGPASSWORD: ${DATABASE_PASSWORD}
+      PGDATABASE: ${DATABASE_NAME}
+      ENVIRONMENT:
   tiles:
     image: ghcr.io/maplibre/martin:2.1.0
     container_name: tiles

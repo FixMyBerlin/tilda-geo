@@ -66,7 +66,7 @@ Create directory if group folder doesn't exist. Ensure sub-folder name follows n
 
 ### 2. Prepare GeoJSON file
 
-Run these **in order** on committed data files. **Never** reproject, round, or pretty-print coordinates in `transform.ts` — use ogr2ogr (2.2–2.3) and oxfmt (2.4) on the files instead. Host GDAL 3.8+ (`brew install gdal`); not required for `bun run dev`.
+Run these **in order** on committed data files. **Never** reproject, round, or pretty-print coordinates in `transform.ts` — use ogr2ogr (steps 2.2 and 2.3) and the formatter (step 2.4) on the files instead. Host GDAL 3.8+ (`brew install gdal`); not required for `bun run dev`.
 
 #### 2.1 Move
 
@@ -104,13 +104,13 @@ ogr2ogr -f GeoJSON -lco COORDINATE_PRECISION=8 \
 
 Upload runs `validateProjection` again on WGS84 bounds.
 
-#### 2.4 Format (oxfmt)
+#### 2.4 Format
 
-From `app/` (skill / agents only — devs use format-on-save in the editor):
+Run it inside the dataset folder. From `app/`, `bun fmt` skips these files because the folder is a symlink.
 
 ```bash
-bun run format-static-datasets-geojson -- \
-  scripts/StaticDatasets/geojson/<GROUP_FOLDER>/<SUB_FOLDER>/*.{json,geojson}
+cd app/scripts/StaticDatasets/geojson/<GROUP_FOLDER>/<SUB_FOLDER>
+bun fmt .
 ```
 
 #### 2.5 Gzip (if large)
@@ -258,8 +258,8 @@ This temporarily removes the `geojson` symlink, runs TypeScript type-checking, a
 Before completing:
 
 1. ✅ Folder structure created
-2. ✅ GeoJSON prepared (**Step 2.1–2.5**: moved, EPSG:4326, ≤8 decimals, oxfmt, gzip if >6 MiB)
-3. ✅ `transform.ts` only if needed — **never** for CRS (Step 2); `meta.ts` / `transform.ts` via format-on-save or `format-static-datasets-geojson`
+2. ✅ GeoJSON prepared (**Step 2.1–2.5**: moved, EPSG:4326, ≤8 decimals, formatted, gzip if >6 MiB)
+3. ✅ `transform.ts` only if needed — **never** for CRS (Step 2); `meta.ts` / `transform.ts` formatted (Step 2.4)
 4. ✅ meta.ts follows type structure (check with TypeScript)
 5. ✅ Similar datasets in group folder reviewed for patterns
 6. ✅ Command verified and provided as one-click action

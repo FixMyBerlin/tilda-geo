@@ -6,8 +6,8 @@ import { UI_SPRING } from '@/components/shared/motion/spring.const'
 import { modeIdentity } from './modeIdentity'
 import { modeSwitcherSearch } from './modeSwitcherSearch'
 import {
-  type RegionMode,
   modeRoutePaths,
+  type RegionMode,
   regionModeOrder,
   useOptimisticMode,
 } from './useCurrentMode'

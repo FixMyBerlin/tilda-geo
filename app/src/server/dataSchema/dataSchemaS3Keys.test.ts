@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   dataSchemaDumpKey,
   dataSchemaManifestKey,
-  dataSchemaSpecKey,
   dataSchemaSnapshotDumpKey,
   dataSchemaSnapshotId,
   dataSchemaSnapshotManifestKey,
   dataSchemaSnapshotSpecKey,
+  dataSchemaSpecKey,
   parseDataSchemaSnapshotFolder,
   parseDataSchemaTableFolder,
 } from './dataSchemaS3Keys'

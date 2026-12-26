@@ -8,9 +8,9 @@ import { reviewEntriesSourceId } from '@/components/regionen/pageRegionSlug/Map/
 import { mergeModeUrlFeature } from '@/components/regionen/pageRegionSlug/Map/utils/partitionClickedFeatures'
 import { SmallSpinner } from '@/components/shared/Spinner/SmallSpinner'
 import {
+  readableTextColor,
   type ReviewListStatusStyles,
   type ReviewStatus,
-  readableTextColor,
 } from '@/shared/reviewLists/reviewListStatusStyles'
 import { reviewCommentDraftId } from '../composerDrafts/composerDraftIds'
 import { ComposerDraftDot } from '../composerDrafts/DraftIndicatorDot'

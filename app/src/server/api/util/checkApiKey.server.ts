@@ -36,20 +36,22 @@ export const parseData = <T extends z.ZodTypeAny>(body: unknown, Schema: T) => {
  * - OWASP Timing Attack: https://owasp.org/www-community/attacks/Timing_Attack
  * - Cloudflare Workers example: https://developers.cloudflare.com/workers/examples/protect-against-timing-attacks
  */
-export function compareApiKeyTimingSafe(providedKey: string | null | undefined) {
-  const expectedKey = process.env.ATLAS_API_KEY
-  if (!expectedKey) {
-    return false
-  }
-
-  if (!providedKey || providedKey.length !== expectedKey.length) {
+export function compareApiKeyTimingSafe(
+  providedKey: string | null | undefined,
+  expectedKey: string | undefined,
+) {
+  if (!expectedKey || !providedKey) {
     return false
   }
 
   const providedKeyBuffer = Buffer.from(providedKey, 'utf8')
   const expectedKeyBuffer = Buffer.from(expectedKey, 'utf8')
 
-  return timingSafeEqual(providedKeyBuffer, expectedKeyBuffer)
+  // `timingSafeEqual` throws for different lengths. `ü` has two bytes, so the length of the strings is not enough.
+  return (
+    providedKeyBuffer.length === expectedKeyBuffer.length &&
+    timingSafeEqual(providedKeyBuffer, expectedKeyBuffer)
+  )
 }
 
 export const checkApiKey = (data: Request | Record<string, unknown>) => {
@@ -66,7 +68,7 @@ export const checkApiKey = (data: Request | Record<string, unknown>) => {
     apiKey = null
   }
 
-  if (compareApiKeyTimingSafe(apiKey)) {
+  if (compareApiKeyTimingSafe(apiKey, process.env.ATLAS_API_KEY)) {
     return { ok: true as const, errorResponse: null }
   } else {
     return {

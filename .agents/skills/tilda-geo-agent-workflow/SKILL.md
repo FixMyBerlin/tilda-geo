@@ -194,7 +194,7 @@ Use the **built-in browser** of Claude Code (preview pane). Predev writes the gi
 
 ### Finishing work
 
-Load skill `finish-work` when wrapping up, and skill `close-worktree` when a worktree is done (it lands the branch and removes the worktree and its Docker stack).
+Load skill `wrap-up` when the work is done: it commits with skill `clean-commits`, reviews, lands a worktree and removes the worktree and its Docker stack. Load skill `catch-up` to bring an old worktree up to date.
 
 ### MCP tools (user-level, not in repo)
 
@@ -235,5 +235,5 @@ The DEV servers follow the default ports, so they do not reach a worktree's own 
 - [ ] Fresh local db? -> `bun run seed`, then `bun run dev` (not db-pull)
 - [ ] Static data edits? -> `main` of `../tilda-static-data`, no worktree, no relinking, see [section 3](#static-data)
 - [ ] Private experiment? -> load [tilda-geo-private-repo](../tilda-geo-private-repo/SKILL.md)
-- [ ] Done? -> skill `finish-work`, then skill `close-worktree` in a worktree
+- [ ] Done? -> skill `wrap-up`
 ```

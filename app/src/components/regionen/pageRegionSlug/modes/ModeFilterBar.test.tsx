@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_REVIEW_LIST_STATUS_STYLES } from '@/shared/reviewLists/reviewListStatusStyles'
 import { ModeFilterBar } from './ModeFilterBar'
-import { ModeFilterSelect, modeFilterIcons } from './ModeFilterSelect'
+import { modeFilterIcons, ModeFilterSelect } from './ModeFilterSelect'
 import { ModeListCount } from './ModeListCount'
 import { NotesModeFilterBar } from './notes/NotesModeFilterBar'
 import {

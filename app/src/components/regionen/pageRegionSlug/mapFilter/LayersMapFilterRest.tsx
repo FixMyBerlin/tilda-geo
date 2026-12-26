@@ -5,13 +5,14 @@ import {
   beforeIdOnBackground,
   type LayerPosition,
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/beforeId'
-import type { MapFilterGeometry } from './mapFilterDatasets.const'
+import type { MapFilterTable } from './mapFilterDatasets.const'
 import {
   useMapFilterLayerFilters,
   useMapFilterStaticLayerFilters,
 } from './useMapFilterLayerFilters'
 
-// Darker than the streets of the basemap, so what is ruled out stays readable as data.
+// Darker than the streets of the basemap, so what is ruled out stays readable as data. Lines and
+// points are thinner, smaller and fainter than most styled layers, so the matches stand out.
 const REST_COLOR = '#6b7280'
 
 const fillPosition = 'landuse' satisfies LayerPosition
@@ -24,7 +25,7 @@ type RestLayersParams = {
   rest: ExpressionSpecification
   minzoom: number
   /** `any`: the dataset can hold every geometry, so each layer only draws its own. */
-  geometry: MapFilterGeometry | 'any'
+  geometry: MapFilterTable['geometry'] | 'any'
 }
 
 const restLayers = (
@@ -48,8 +49,8 @@ const restLayers = (
     layout: { 'line-cap': 'round' },
     paint: {
       'line-color': REST_COLOR,
-      'line-opacity': 0.7,
-      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 16, 2.5],
+      'line-opacity': 0.6,
+      'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.75, 16, 1.75],
     },
   }
   const fill: LayerProps = {
@@ -73,8 +74,8 @@ const restLayers = (
     beforeId: beforeIdOnBackground(linePosition, backgroundId),
     paint: {
       'circle-color': REST_COLOR,
-      'circle-opacity': 0.6,
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1, 17, 4],
+      'circle-opacity': 0.45,
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 0.75, 17, 2.5],
     },
   }
   const layersByGeometry: Record<RestLayersParams['geometry'], LayerProps[]> = {

@@ -14,6 +14,7 @@
 .env
 .env.local
 .env.deploy.generated
+configs/backup.env
 *.DS_Store
 
 /node_modules

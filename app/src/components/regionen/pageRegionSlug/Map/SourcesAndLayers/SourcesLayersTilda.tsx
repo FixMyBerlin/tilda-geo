@@ -14,7 +14,6 @@ import { useCurrentMode } from '@/components/regionen/pageRegionSlug/modes/useCu
 import { createSourceKeyTilda } from '@/components/regionen/pageRegionSlug/utils/sourceKeyUtils/sourceKeyUtilsTilda'
 import { getCachelessTilesUrl } from '@/components/shared/utils/getCachelessTilesUrl'
 import { mapLayerOrderQueryOptions } from '@/server/map-layer-order/mapLayerOrderQueryOptions'
-import { LayersInspectorHighlight } from '../../inspectorHighlight/LayersInspectorHighlight'
 import { LayersWithHighlights } from './LayersWithHighlights'
 import { buildTildaLayerEntries } from './sortLayers/buildTildaLayerEntries'
 
@@ -99,10 +98,5 @@ export const LayersTilda = () => {
     ),
   })
 
-  return (
-    <>
-      <LayersWithHighlights entries={layerEntries} />
-      <LayersInspectorHighlight layerEntries={layerEntries} />
-    </>
-  )
+  return <LayersWithHighlights entries={layerEntries} />
 }

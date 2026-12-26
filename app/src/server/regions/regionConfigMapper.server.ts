@@ -23,7 +23,7 @@ import {
   type RegionGeoJsonBBox,
 } from '@/server/regions/regionGeoJson'
 import { parseRegionWelcomeSections } from '@/server/regions/regionWelcomeSections'
-import type { RegionWriteInput, RegionCacheWarming } from '@/server/regions/regionWriteSchema'
+import type { RegionCacheWarming, RegionWriteInput } from '@/server/regions/regionWriteSchema'
 
 export type RegionMaskConfig = {
   maskOsmRelationIds: number[]

@@ -1,4 +1,4 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, type Page, test, type TestInfo } from '@playwright/test'
 import db from '../../src/server/db.server'
 import { cleanupStubbedSessionData, createStubbedUserSession } from '../fixtures/auth'
 

@@ -23,7 +23,7 @@ export const subcat_lit_path_classes: FileMapDataSubcategory = {
         sourceLayer,
         idPrefix: sourceLayer,
       }),
-      legends: [...litLineLegends, litAbsentDataLegend],
+      legends: [...litLineLegends(sourceLayer), litAbsentDataLegend],
     },
   ],
 }

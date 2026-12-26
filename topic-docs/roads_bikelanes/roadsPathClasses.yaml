@@ -1,4 +1,6 @@
-title: Daten zu Wegen
+title: Wege
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_roadsPathClasses
 attributes:

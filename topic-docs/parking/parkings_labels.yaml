@@ -1,5 +1,6 @@
 title: Straßenparken Beschriftung
 summary: Ein Punkt in der Mitte jeder Parklinie aus `parkings`, für die Beschriftung mit der Stellplatzzahl ab Zoom 16. Die Werte stammen aus der Parklinie.
+geometry: point
 sourceIds:
   - tilda_parkings
 attributes:

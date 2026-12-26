@@ -39,6 +39,8 @@ Each `<tableName>.yaml` file has this top-level structure:
 ```yaml
 title: Human readable table title
 summary: Optional short summary
+geometry: line
+mapFilter: true
 sourceIds:
   - lua_table_name
 attributes:
@@ -48,8 +50,11 @@ attributes:
 
 Top-level keys:
 
-- `title` (required): non-empty string
+- `title` (required): non-empty string; also the name of the table in the map filter, the inspector, the downloads and the list of data sets, so keep it short
+- `shortTitle` (optional): the name in the map filter, where `title` is too long for a chip
 - `summary` (optional): non-empty string
+- `geometry` (required): `line`, `area` or `point`
+- `mapFilter` (optional): `true` when the map filter offers the table; it must be in the tiles of a source in `sources.const.ts`
 - `sourceIds` (optional, default `[]`): list of non-empty strings
   - Each `sourceId` should match a Lua source/table identifier from processing output.
   - In almost all cases, use exactly one `sourceId` per file.
@@ -88,6 +93,12 @@ Each `attributes[]` entry supports:
   - `processing`
   - `rendering`
   - `qa`
+- `mapFilter` (optional): config of the map filter, not shown to readers. The filter offers every attribute in the way its `format` and `values` suggest; set this only where that does not fit. An attribute with `ref` inherits it and can set its own.
+  - `false`: not offered
+  - `text`: searched as text although it has `values`
+  - `ids`: a list of ids, only the inspector filters by it
+  - `{ min: 0, max: 200, step: 5 }`: the range of the slider of a number; the upper end stands for "and more". Required for every number the filter offers, except for `kilometer_per_hour` (0–130)
+- `ignoreInHistory: true` (optional, only has an effect for `bikelanes`, see [feature history](../docs/FeatureHistory.md)): a new value alone is not a change, so it does not start a new version and nobody gets a point for it in a leaderboard. Set it when TILDA computes the value from something other than the tags of the bike way (`length`, `adjoining_road`) or when it only links photos (`mapillary`). An attribute with `ref` does not inherit it.
 
 Each value entry in `values` and `valuesAdd` supports:
 
