@@ -8,6 +8,10 @@ TILDA rebuilds its tables from the OSM data of every night, so they only know th
 
 This is separate from the diffing of processing (`PROCESSING_DIFFING_MODE`), which compares two versions of our code on the same OSM data and does not keep the result.
 
+## In short
+
+Processing starts every night at 01:30 UTC on production ([generate-tiles.production.yml](../.github/workflows/generate-tiles.production.yml)) and loads the OSM data of that moment. It compares them with the run before. Every bike way and school with a relevant change in between counts once, for the person who edited it last. The next section says what is relevant.
+
 ## What is stored
 
 The table has one row per version of an object, for the datasets `bikelanes` and `schools`. After each run, processing compares the new data with the versions that are still valid (`valid_to IS NULL`). An object without a difference costs nothing. Otherwise its version ends and a new one starts.
@@ -23,7 +27,7 @@ Good to know:
 - **Deleted objects:** OSM data does not say who deleted something. [featureHistoryDeletedBy.ts](../processing/steps/afterthoughts/featureHistoryDeletedBy.ts) asks the OSM API after every run and stores the answer in `deleted_*`. When the API fails, the next run asks again. When nobody edited the object, `ended_by` becomes `rules`.
 - **Moved objects** get a new version, so a map of an earlier date can show the right place. The API leaves them out.
 - **Redrawn objects** have a new OSM id, so one is deleted and one is created.
-- **Several edits between two runs:** only the last one is visible.
+- **Several edits between two runs:** only the last one is visible. When several people edit the same object on one day, only the last of them gets the point.
 - **Dates of the runs:** they come from `valid_from` and `valid_to`. A run without any change leaves no trace, so the last run always means the last run with a change, and `recordedUntil` stays at its date.
 - **Skipped runs:** with `PROCESS_ONLY_BBOX`, with OSM data older than in the last run, or after an error nothing is stored. The next run compares with the last stored version.
 
