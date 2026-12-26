@@ -26,7 +26,7 @@ Good to know:
 - **Our own rules:** `osm_edited` is `false` when nobody edited the OSM object since the run before. Then our rules or a neighboring object caused the change, and nobody gets a point.
 - **Deleted objects:** OSM data does not say who deleted something. [featureHistoryDeletedBy.ts](../processing/steps/afterthoughts/featureHistoryDeletedBy.ts) asks the OSM API after every run and stores the answer in `deleted_*`. When the API fails, the next run asks again. When nobody edited the object, `ended_by` becomes `rules`.
 - **Moved objects** get a new version, so a map of an earlier date can show the right place. The API leaves them out.
-- **Redrawn objects** have a new OSM id, so one is deleted and one is created.
+- **Redrawn objects** have a new id, for example when a bike lane that was tagged on the road (`way/4711/cycleway/left`) becomes a line of its own. The table has one deleted and one created object. The API recognizes the pair when the same person deleted and created the objects between the same two runs and they lie next to each other (`REDRAWN_WITHIN`). It then counts only the new object.
 - **Several edits between two runs:** only the last one is visible. When several people edit the same object on one day, only the last of them gets the point.
 - **Dates of the runs:** they come from `valid_from` and `valid_to`. A run without any change leaves no trace, so the last run always means the last run with a change, and `recordedUntil` stays at its date.
 - **Skipped runs:** with `PROCESS_ONLY_BBOX`, with OSM data older than in the last run, or after an error nothing is stored. The next run compares with the last stored version.
@@ -44,7 +44,15 @@ The response has the names of OSM accounts, so it needs the header `Authorizatio
   "recordedUntil": "2027-01-21T21:20:00.000Z",
   "users": { "42": "Anna" },
   "changesets": {
-    "111": { "userId": 42, "ids": ["way/4711/cycleway/left"] }
+    "111": {
+      "userId": 42,
+      "ids": ["way/4711/cycleway/left", "way/4712"],
+      "created": 0,
+      "redrawn": 1,
+      "changed": 1,
+      "deleted": 0,
+      "changedTags": { "surface": 1, "lit": 1 }
+    }
   }
 }
 ```
@@ -52,6 +60,10 @@ The response has the names of OSM accounts, so it needs the header `Authorizatio
 - `recordedFrom`, `recordedUntil`: edits in this time are included. A month is complete when it lies between the two. `recordedUntil` stays behind as long as the OSM API did not say who deleted something.
 - `users`: OSM user id → the name of the account at its last edit of the month
 - `changesets`: OSM changeset → the account and the objects that it created, changed or deleted. `userId` is `null` when OSM has no id for the account, it is then missing in `users`. Objects that only moved are left out.
+- `created`, `redrawn`, `changed`, `deleted`: how many objects of the changeset are of this kind. The old object of a redrawn one is not in `ids`.
+- `changedTags`: tag of TILDA → number of changed objects in which it has a new value. One object can count for several tags. `surface_source` and `surface_confidence` count as `surface`. TILDA derives some values from others, so a new `surface` can also change `smoothness`. For schools it is often empty, because every edit counts, also of tags that TILDA does not store.
+
+The numbers are per changeset, so a project can leave out accounts or changesets and add up the rest.
 
 ## Changing the structure
 

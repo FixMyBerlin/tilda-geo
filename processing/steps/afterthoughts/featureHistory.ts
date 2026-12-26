@@ -209,6 +209,8 @@ export async function updateFeatureHistory(
     } catch (error) {
       console.warn(`${logPrefix} WARN: OSM API failed — the next run asks again.`, error)
     }
+    // The API needs less than a second for a month with fresh statistics, and more than 25 seconds without.
+    await sql`ANALYZE history.features`
     logEnd(`Afterthoughts: Feature history ${name}`)
     return toIsoWindow(start, new Date())
   } catch (error) {
