@@ -4,6 +4,7 @@ const data = {
     'parent_maxspeed',
     'adjoining_road',
     'adjoining_maxspeed',
+    'name',
     'length',
     'mapillary_coverage',
     'mapillary',

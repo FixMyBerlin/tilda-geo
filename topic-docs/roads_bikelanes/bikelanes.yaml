@@ -101,6 +101,7 @@ attributes:
       verschiedenen Tempi an den Weg, steht hier das höchste. Leer, wenn `adjoining_road` aus OSM stammt und
       eine andere Straßenklasse nennt als die Schätzung von TILDA.
   - key: name
+    ignoreInHistory: true
     ref: roads.name
   - key: length
     ignoreInHistory: true
