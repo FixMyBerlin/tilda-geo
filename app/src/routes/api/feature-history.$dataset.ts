@@ -6,6 +6,7 @@ import {
 } from '@/server/api/feature-history/getFeatureHistoryChanges.server'
 import { compareApiKeyTimingSafe } from '@/server/api/util/checkApiKey.server'
 import { bearerToken } from '@/server/auth/externalSession.server'
+import { extendBunRequestIdleTimeout } from '@/server/http/extendBunRequestIdleTimeout.server'
 
 const RequestSchema = z.object({
   dataset: z.enum(featureHistoryDatasets),
@@ -33,6 +34,9 @@ export const Route = createFileRoute('/api/feature-history/$dataset')({
             { status: 400 },
           )
         }
+
+        // A month with many edits can take longer than the default of 10 seconds.
+        extendBunRequestIdleTimeout(request, 0)
 
         try {
           const { dataset, month } = parsed.data
