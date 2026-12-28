@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { rangeConditionSchema } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
 import { inspectorChartSchema } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import {
   type InspectorRows,
@@ -29,6 +30,13 @@ const legendSchema = z.object({
   id: z.string(),
   name: z.string(),
   desc: z.array(z.string()).optional(),
+  /** Checked against `mapFilter` by `legendFilterProblems`. */
+  filter: z
+    .object({
+      key: z.string(),
+      condition: z.union([z.array(z.string()).min(1), rangeConditionSchema]),
+    })
+    .optional(),
   style: z.union([
     z.object({
       type: legendIconTypes.exclude(['line']),

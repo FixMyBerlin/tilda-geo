@@ -4,7 +4,11 @@ import type { RegionDatasetUser } from '@/server/uploads/queries/getUploadsForRe
 import { mapFilterConditions, mapFilterKeyIndex } from './mapFilterConditions'
 import { mapFilterTables } from './mapFilterDatasets.const'
 import { mapFilterLayerFilter } from './mapFilterLayerFilters'
-import { isMapFilterStaticId, mapFilterStaticDatasets } from './mapFilterStaticDatasets'
+import {
+  isMapFilterStaticId,
+  mapFilterStaticDatasets,
+  staticDatasetLegends,
+} from './mapFilterStaticDatasets'
 
 const dataset = (partial: Partial<RegionDatasetUser> = {}) =>
   ({
@@ -146,6 +150,23 @@ describe('mapFilterLayerFilter', () => {
       false,
       true,
       true,
+    ])
+  })
+})
+
+describe('staticDatasetLegends', () => {
+  const style = { type: 'line' as const, color: '#E20026' }
+
+  test('an entry with a filter sets it on its dataset, others stay plain', () => {
+    const filter = { key: 'Bezirk', condition: ['Mitte'] }
+    const legends = [
+      { id: 'mitte', name: 'Mitte', style, filter },
+      { id: 'rest', name: 'Rest', style },
+    ]
+    const result = staticDatasetLegends(dataset({ legends }))
+    expect(result).toEqual([
+      { id: 'mitte', name: 'Mitte', style, filter: { ...filter, table: one()?.id } },
+      { id: 'rest', name: 'Rest', style },
     ])
   })
 })

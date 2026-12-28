@@ -17,7 +17,7 @@ import { LegendIconLine } from './LegendIcons/LegendIconLine'
 import { LegendIconText } from './LegendIcons/LegendIconText'
 import type { LegendIconTypes } from './LegendIcons/types'
 import { LegendNameDesc } from './LegendNameDesc'
-import { type LegendFilter, useLegendMapFilter } from './useLegendMapFilter'
+import { type LegendEntry, type LegendFilter, useLegendMapFilter } from './useLegendMapFilter'
 
 /** Longer legends start collapsed as an icon grid; expand to the full list. */
 export const LEGEND_COMPACT_THRESHOLD = 3
@@ -27,7 +27,7 @@ type Props = {
   styleConfig: FileMapDataSubcategoryStyle | FileMapDataSubcategoryHiddenStyle | undefined
 }
 
-const iconFromLegend = (legend: FileMapDataSubcategoryStyleLegend) => {
+const iconFromLegend = (legend: LegendEntry) => {
   if (!legend?.style?.type && !legend?.style?.color) {
     console.warn('pickIconFromLegend: missing data', {
       type: legend?.style?.type,
@@ -91,7 +91,7 @@ const legendLabelPlain = (name: string) =>
   new DOMParser().parseFromString(name, 'text/html').body.textContent?.trim() ?? ''
 
 type LegendsProps = {
-  legends: FileMapDataSubcategoryStyleLegend[]
+  legends: LegendEntry[]
   /** Only for legends whose entries have a `filter`. */
   legendFilter: ReturnType<typeof useLegendMapFilter> | undefined
 }
@@ -103,7 +103,7 @@ const FilterSwatch = ({
   outOfView,
   className,
 }: {
-  legend: FileMapDataSubcategoryStyleLegend
+  legend: LegendEntry
   filter: LegendFilter
   outOfView: boolean
   className: string
@@ -138,7 +138,7 @@ const LegendSwatch = ({
   legendFilter,
   className,
 }: {
-  legend: FileMapDataSubcategoryStyleLegend
+  legend: LegendEntry
   legendFilter: LegendsProps['legendFilter']
   className: string
 }) => {
@@ -180,7 +180,7 @@ const LegendList = ({ legends, legendFilter }: LegendsProps) => (
 )
 
 const LegendCompactGrid = ({ legends, legendFilter }: LegendsProps) => {
-  const [shown, setShown] = useState<FileMapDataSubcategoryStyleLegend>()
+  const [shown, setShown] = useState<LegendEntry>()
   return (
     // Negative margin: cells pad the swatch for the hover target; without it the swatches sit
     // further from the toggle and the left edge than the icons of the detailed list.
@@ -237,7 +237,7 @@ export const LegendItems = ({
   showToggle = true,
 }: {
   legendKey: string
-  legends: FileMapDataSubcategoryStyleLegend[]
+  legends: LegendEntry[]
   /** Off when the caller renders its own toggle for the same `legendKey`. */
   showToggle?: boolean
 }) => {

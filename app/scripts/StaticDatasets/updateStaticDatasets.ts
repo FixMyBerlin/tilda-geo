@@ -10,6 +10,8 @@ import {
 } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/legacyDocumentedKeys'
 import { type AppInstance, appInstanceNames } from '@/components/shared/utils/appInstances.const'
 import { S3_UPLOAD_FOLDER_BY_APP_ENV } from '@/server/s3UploadEnvFolder.const'
+import type { StaticDatasetMapFilter } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import { legendFilterProblems } from '@/server/uploads/mapDatasetUploadLegendFilters'
 import { styleGroupProblems } from '@/server/uploads/mapDatasetUploadStyleGroups'
 import { getValidatedEnv, staticDatasetsS3CredentialsSchema } from '../shared/env'
 import { getRegions } from './api'
@@ -194,9 +196,17 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
       throw new Error(`Invalid styleGroups in meta.ts:\n    ${styleGroupErrors.join('\n    ')}`)
     }
 
+    const checkLegendFilters = (mapFilter: StaticDatasetMapFilter | undefined) => {
+      const problems = legendFilterProblems(metaData.configs, mapFilter)
+      if (problems.length) {
+        throw new Error(`Invalid legends in meta.ts:\n    ${problems.join('\n    ')}`)
+      }
+    }
+
     // Route to appropriate processor based on data source type
     switch (metaData.dataSourceType) {
       case 'external': {
+        checkLegendFilters(undefined)
         await processExternalSource(
           metaData,
           uploadSlug,
@@ -224,6 +234,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
             mapFilter: 'mapFilter' in metaData ? metaData.mapFilter : undefined,
           },
         )
+        checkLegendFilters(mapFilter)
         await processLocalSource(
           metaData,
           mapFilter,

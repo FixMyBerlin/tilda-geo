@@ -72,6 +72,23 @@ The upload script reads the values from the uploaded file and stores the result 
 
 A key no feature has and a key twice fail the upload of that dataset. Labels of keys and values come from `inspector.translations` (`<dataset id>--<key>--key`, `<dataset id>--<key>=<value>`), else the raw text. More: [map filter README](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#static-datasets).
 
+### Filter by a click on the legend
+
+A legend entry with a `filter` sets the [map filter](../../src/components/regionen/pageRegionSlug/mapFilter/README.md#filter-from-the-legend-and-the-inspector) by a click. The key has to be in `mapFilter`; `condition` lists the values of the entry (`''` for features without a value) or is a range `{ min, max }` for a number:
+
+```ts
+legends: [
+  {
+    id: 'vorrangnetz',
+    name: 'Radvorrangnetz',
+    style: { type: 'line', color: '#E20026' },
+    filter: { key: 'ist_radvorrangnetz', condition: ['Radvorrangnetz'] },
+  },
+]
+```
+
+An entry has one key. When the style derives a color from several properties, add one property for it in `transform.ts`. The upload of the dataset fails when the key or a value is unknown.
+
 ### Inspector rows
 
 `inspector.rows` lists the rows of the inspector in their order:

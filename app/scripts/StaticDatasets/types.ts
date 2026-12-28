@@ -58,6 +58,11 @@ type MapDataDatasetsSourceBase = {
 
 export type StaticDatasetLayer = MapDataDatasetsSourceBase['layers'][number]
 
+export type StaticDatasetLegend = Omit<FileMapDataSubcategoryStyleLegend, 'filter'> & {
+  /** @desc Filters the map by a click on the entry. See `README.md`, "Filter by a click on the legend" */
+  filter?: Omit<NonNullable<FileMapDataSubcategoryStyleLegend['filter']>, 'table'>
+}
+
 type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
   /** @desc MapDatasetCategory.key for the region sidebar; labels and order live in DB. */
   categoryKey: string | null
@@ -98,7 +103,7 @@ type MapDataDatasetsSource = MapDataDatasetsSourceBase & {
     | {
         enabled: false
       }
-  legends?: null | FileMapDataSubcategoryStyleLegend[]
+  legends?: null | StaticDatasetLegend[]
 }
 
 // System layer variant - minimal properties, hidden from UI, always active

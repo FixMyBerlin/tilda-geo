@@ -190,7 +190,7 @@ export const transform = (data: FeatureCollection) => {
 - `pretitle`: string — small context line above the title (source, network, district)
 - `subtitle`: string — small explanation line below the title
 - `description`: string
-- `legends`: Legend[]
+- `legends`: Legend[]; an entry with a `filter` filters the map by a click (README, "Filter by a click on the legend")
 
 **Style/Legend**: If not specified, make best guess:
 

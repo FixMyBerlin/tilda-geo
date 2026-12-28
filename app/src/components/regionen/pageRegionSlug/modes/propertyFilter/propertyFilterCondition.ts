@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 const valuesConditionSchema = z.array(z.string())
-const rangeConditionSchema = z.strictObject({
+export const rangeConditionSchema = z.strictObject({
   min: z.number().optional(),
   max: z.number().optional(),
 })

@@ -218,7 +218,8 @@ export type FileMapDataSubcategoryStyleLegend = {
   desc?: string[]
   /**
    * The map filter condition this entry stands for: a click toggles it, and the entry is greyed
-   * out when the view holds none of its features. All entries of a legend share table and key.
+   * out when the view holds none of its features. All entries of a legend share table and key,
+   * because the counts are read for one key. Static datasets: `StaticDatasetLegend`.
    */
   filter?: { table: TableId; key: string; condition: string[] | PropertyFilterRange }
   style:

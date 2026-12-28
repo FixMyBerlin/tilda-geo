@@ -64,3 +64,14 @@ describe('inspector.rows', () => {
     ).toEqual([{ key: 'a' }, { key: 'b', hideIfEmpty: true }, { key: 'anteile', chart }])
   })
 })
+
+test('legends keep their filter', () => {
+  const legend = {
+    id: 'vorrangnetz',
+    name: 'Radvorrangnetz',
+    style: { type: 'line', color: '#E20026' },
+    filter: { key: 'netz', condition: ['Vorrang'] },
+  }
+  const [config] = parseMapDatasetUploadConfigs([{ title: 'Datensatz', legends: [legend] }])
+  expect(config?.legends).toEqual([legend])
+})

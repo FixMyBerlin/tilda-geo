@@ -1,4 +1,7 @@
-import type { RegionDatasetUser } from '@/server/uploads/queries/getUploadsForRegion.server'
+import type {
+  RegionDataset,
+  RegionDatasetUser,
+} from '@/server/uploads/queries/getUploadsForRegion.server'
 import { translations } from '../SidebarInspector/TagsTable/translations/translations.const'
 import { createSourceKeyStaticDatasets } from '../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { staticDatasetFullName } from '../utils/staticDatasetFullName'
@@ -10,6 +13,13 @@ const staticIdPrefix = 'static-'
 export const mapFilterStaticId = (uploadId: string) => `${staticIdPrefix}${uploadId}`
 
 export const isMapFilterStaticId = (datasetId: string) => datasetId.startsWith(staticIdPrefix)
+
+/** The legend of a config, with its dataset as the `table` of each `filter`. */
+export const staticDatasetLegends = ({ id, legends }: Pick<RegionDataset, 'id' | 'legends'>) =>
+  legends?.map(({ filter, ...legend }) => ({
+    ...legend,
+    ...(filter && { filter: { ...filter, table: mapFilterStaticId(id) } }),
+  }))
 
 type StoredKey = NonNullable<RegionDatasetUser['mapFilter']>['keys'][number]
 

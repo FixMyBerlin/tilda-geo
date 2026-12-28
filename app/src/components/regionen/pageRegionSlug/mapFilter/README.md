@@ -47,9 +47,11 @@ In the code every entry stands for a _patch_: the conditions it adds, in the sha
 
 ### Legend entries
 
-An entry filters when it has a `filter` in the style config: `{ table, key, condition }`. `legendFilters.test.ts` checks that the table knows the key and values and, where a layer picks its color by value (parking), that the entry has that color.
+An entry of a table filters when it has a `filter` in the style config: `{ table, key, condition }`. `legendFilters.test.ts` checks that the table knows the key and values and, where a layer picks its color by value (parking), that the entry has that color.
 
 It is greyed out when nothing in the view matches it together with the conditions on the other tags (`useLegendMapFilter`). This uses the counts, which know the table but not the style: in the style for public parking, private parking counts too.
+
+An entry of a static dataset has only `{ key, condition }` in `meta.ts` ([how](../../../../../scripts/StaticDatasets/README.md#filter-by-a-click-on-the-legend)); `staticDatasetLegends` adds the dataset as `table`. The upload script checks key and values (`legendFilterProblems`). The entries of a legend may use different keys, which combine with AND, and are never greyed out (see [Limits](#limits)).
 
 ### Inspector values
 
@@ -65,4 +67,4 @@ An id matches between two of `;`, `,` and `:`, so `278848` does not match `27884
 
 ## Modes
 
-The mode panels keep their own filters for their own layers; Summieren takes the map filter into its sums, but its map has no preview: there a legend entry only sets the filter. See [calculator/README.md](../modes/calculator/README.md).
+The mode panels keep their own filters for their own layers; Summieren takes the map filter into its sums. Its own layers have no preview: there the legend entry of a table only sets the filter, while static datasets preview as in every mode. See [calculator/README.md](../modes/calculator/README.md).
