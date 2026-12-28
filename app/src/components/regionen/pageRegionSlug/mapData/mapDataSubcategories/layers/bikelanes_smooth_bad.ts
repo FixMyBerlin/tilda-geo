@@ -4,7 +4,7 @@ export const layers_bikelanes_smooth_bad: StyleLayer[] = [
   {
     id: 'smoothness-badonly',
     type: 'line',
-    filter: ['has', 'smoothness'],
+    filter: ['match', ['get', 'smoothness'], ['bad', 'very_bad'], true, false],
     paint: {
       'line-color': [
         'match',
