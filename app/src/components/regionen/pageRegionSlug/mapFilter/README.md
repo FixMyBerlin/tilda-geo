@@ -62,7 +62,7 @@ In the code every entry stands for a _patch_: the conditions it adds, in the sha
 
 ### Legend entries
 
-An entry of a table filters when it has a `filter` in the style config: `{ table, key, condition }`. `legendFilters.test.ts` checks that the table knows the key and values and, where a layer picks its color by value (parking), that the entry has that color.
+An entry of a table filters when it has a `filter` in the style config: `{ table, key, condition }`. All entries of a legend share one key, because conditions on different keys must all match, while the values of several entries add up (a range replaces the one before). An entry has no `filter` when one condition cannot say what it shows: several tags decide, a number is missing, or it needs another key than the rest of its legend. `legendFilters.test.ts` checks that the style draws the table and it knows the key and values, that each value has the color of its entry on the map, that no other documented value has it, and that every number the map draws is in an entry.
 
 It is greyed out when nothing in the view matches it together with the conditions on the other tags (`useLegendMapFilter`). This uses the counts, which know the table but not the style: in the style for public parking, private parking counts too.
 

@@ -91,12 +91,14 @@ export const bicycleParkingLegends: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'bicycle_parking',
     name: 'Fahrradstellplätze',
+    filter: { table: 'bicycleParking_points', key: 'kind', condition: ['bicycle_parking'] },
     desc: ['`amenity=bicycle_parking`'],
     style: { type: 'circle', color: kindColors.bicycle_parking },
   },
   {
     id: 'cargo_bike_parking',
     name: 'Lastenrad-Stellplätze',
+    filter: { table: 'bicycleParking_points', key: 'kind', condition: ['cargo_bike_parking'] },
     desc: [
       '`amenity=bicycle_parking` mit `cargo_bike=designated` oder `capacity:cargo_bike`. Gemischte Objekte werden in Fahrrad- und Lastenrad-Stellplätze aufgeteilt.',
     ],
@@ -105,18 +107,25 @@ export const bicycleParkingLegends: FileMapDataSubcategoryStyleLegend[] = [
   {
     id: 'small_electric_vehicle_parking',
     name: 'E-Scooter- / Kleinstfahrzeug-Parkplätze',
+    filter: {
+      table: 'bicycleParking_points',
+      key: 'kind',
+      condition: ['small_electric_vehicle_parking'],
+    },
     desc: ['`amenity=small_electric_vehicle_parking`, `amenity=kick-scooter_parking`'],
     style: { type: 'circle', color: kindColors.small_electric_vehicle_parking },
   },
   {
     id: 'bicycle_rental',
     name: 'Bikesharing-Stationen',
+    filter: { table: 'bicycleParking_points', key: 'kind', condition: ['bicycle_rental'] },
     desc: ['`amenity=bicycle_rental` (ohne Fahrradverleih-Shops)'],
     style: { type: 'circle', color: kindColors.bicycle_rental },
   },
   {
     id: 'mobility_hub',
     name: 'Mobilitätsstationen',
+    filter: { table: 'bicycleParking_points', key: 'kind', condition: ['mobility_hub'] },
     desc: ['`amenity=mobility_hub`. Summieren zählt die Station selbst nicht mit.'],
     style: { type: 'circle', color: kindColors.mobility_hub },
   },

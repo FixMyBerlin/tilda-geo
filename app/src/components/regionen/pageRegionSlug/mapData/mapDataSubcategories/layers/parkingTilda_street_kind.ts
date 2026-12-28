@@ -1,3 +1,4 @@
+import { parkingKinds } from './parkingValues'
 import type { StyleLayer } from './utils/types'
 
 export const layers_parkingTilda_street_kind: StyleLayer[] = [
@@ -9,13 +10,13 @@ export const layers_parkingTilda_street_kind: StyleLayer[] = [
       'line-color': [
         'match',
         ['get', 'parking'],
-        ['street_side'],
+        parkingKinds.streetSide,
         'rgb(105, 77, 81)',
-        ['shoulder'],
+        parkingKinds.shoulder,
         'rgb(161, 142, 119)',
-        ['half_on_kerb'],
+        parkingKinds.halfOnKerb,
         'rgb(177, 171, 174)',
-        ['on_kerb'],
+        parkingKinds.onKerb,
         'rgb(107, 117, 165)',
         'rgb(206, 189, 134)',
       ],

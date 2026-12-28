@@ -21,6 +21,10 @@ const sourceLayer = 'roads'
 export type SubcatMaxspeedId = typeof subcatId
 export type SubcatMaxspeedStyleIds = 'default' | 'below30' | 'above40'
 
+// An entry ends below the next one: its color stands for its own speeds, not for all from there on.
+// The last one takes in walking speed (7 km/h).
+// The entries of "above40" do not filter: their color is the highest speed of the week, which the
+// map works out from several tags.
 export const subcat_maxspeed: FileMapDataSubcategory = {
   id: subcatId,
   name: 'Höchstgeschwindigkeit',
@@ -41,36 +45,42 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
           id: 'tl-80',
           name: '≥ 80 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 80 } },
           style: { type: 'line', color: '#b80505', width: 2 },
         },
         {
           id: 'tl-60',
           name: '≥ 60 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 60, max: 79 } },
           style: { type: 'line', color: '#e92d07', width: 2 },
         },
         {
           id: 'tl-50',
           name: '≥ 50 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 50, max: 59 } },
           style: { type: 'line', color: '#fc7c40', width: 2 },
         },
         {
           id: 'tl-40',
           name: '≥ 40 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 40, max: 49 } },
           style: { type: 'line', color: '#eeb449', width: 2 },
         },
         {
           id: 'tl-30',
           name: '≥ 30 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 30, max: 39 } },
           style: { type: 'line', color: '#2cb587', width: 2 },
         },
         {
           id: 'tl-20',
-          name: '≥ 20 km/h',
+          name: '< 30 km/h',
           desc: DESC_DAY,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { max: 29 } },
           style: { type: 'line', color: '#08aec4', width: 2 },
         },
       ],
@@ -88,12 +98,14 @@ export const subcat_maxspeed: FileMapDataSubcategory = {
           id: 'tl-30',
           name: '≥ 30 km/h',
           desc: DESC_BELOW_30,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { min: 30, max: 39 } },
           style: { type: 'line', color: '#2cb587', width: 2 },
         },
         {
           id: 'tl-20',
-          name: '≥ 20 km/h',
+          name: '< 30 km/h',
           desc: DESC_BELOW_30,
+          filter: { table: sourceLayer, key: 'maxspeed', condition: { max: 29 } },
           style: { type: 'line', color: '#08aec4', width: 2 },
         },
       ],

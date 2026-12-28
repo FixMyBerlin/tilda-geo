@@ -1,5 +1,11 @@
 import type { StyleLayer } from './utils/types'
 
+/** The `road` values per color; the legend entries filter by the same lists. */
+export const pathTypes = {
+  footOrBike: ['path', 'footway', 'cycleway'],
+  track: ['track'],
+}
+
 export const layers_roads_plus_fusswege: StyleLayer[] = [
   {
     id: 'roadclassification-nokfz',
@@ -7,16 +13,16 @@ export const layers_roads_plus_fusswege: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'road'],
-      ['path', 'track', 'bridleway', 'footway', 'cycleway', 'footway_steps'],
+      [...pathTypes.footOrBike, ...pathTypes.track, 'footway_steps'],
       true,
       false,
     ],
     paint: {
       'line-color': [
         'case',
-        ['match', ['get', 'road'], ['track', 'bridleway'], true, false],
+        ['match', ['get', 'road'], pathTypes.track, true, false],
         '#b4aac0',
-        ['match', ['get', 'road'], ['path', 'footway', 'cycleway'], true, false],
+        ['match', ['get', 'road'], pathTypes.footOrBike, true, false],
         '#c8aad5',
         'rgba(192, 191, 191, 0.75)',
       ],
@@ -29,7 +35,7 @@ export const layers_roads_plus_fusswege: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'road'],
-      ['path', 'track', 'bridleway', 'footway', 'cycleway', 'footway_steps'],
+      [...pathTypes.footOrBike, ...pathTypes.track, 'footway_steps'],
       true,
       false,
     ],
@@ -39,9 +45,9 @@ export const layers_roads_plus_fusswege: StyleLayer[] = [
     paint: {
       'line-color': [
         'case',
-        ['match', ['get', 'road'], ['track', 'bridleway'], true, false],
+        ['match', ['get', 'road'], pathTypes.track, true, false],
         '#b4aac0',
-        ['match', ['get', 'road'], ['path', 'footway', 'cycleway'], true, false],
+        ['match', ['get', 'road'], pathTypes.footOrBike, true, false],
         '#c8aad5',
         'rgba(192, 191, 191, 0.75)',
       ],
@@ -55,13 +61,7 @@ export const layers_roads_plus_fusswege: StyleLayer[] = [
     filter: [
       'all',
       ['match', ['get', 'oneway_bicycle'], ['no'], true, false],
-      [
-        'match',
-        ['get', 'road'],
-        ['path', 'track', 'bridleway', 'footway', 'cycleway'],
-        true,
-        false,
-      ],
+      ['match', ['get', 'road'], [...pathTypes.footOrBike, ...pathTypes.track], true, false],
     ],
     minzoom: 13,
     layout: {
@@ -80,13 +80,7 @@ export const layers_roads_plus_fusswege: StyleLayer[] = [
     filter: [
       'all',
       ['match', ['get', 'oneway'], ['yes', 'implicit_yes'], true, false],
-      [
-        'match',
-        ['get', 'road'],
-        ['path', 'track', 'bridleway', 'footway', 'cycleway'],
-        true,
-        false,
-      ],
+      ['match', ['get', 'road'], [...pathTypes.footOrBike, ...pathTypes.track], true, false],
     ],
     minzoom: 13,
     layout: {

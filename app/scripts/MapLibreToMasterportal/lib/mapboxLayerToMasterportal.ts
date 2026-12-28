@@ -1,6 +1,6 @@
 import { hexToRgba, multiplyAlpha, parseColorToRgba } from './hexToRgba'
 import { interpolateZoom } from './interpolateZoom'
-import { parseConditionCategoryCase } from './parseConditionCategoryCase'
+import { parseConditionCategoryMatch } from './parseConditionCategoryMatch'
 import type {
   MasterportalDisplayStyle,
   MasterportalRule,
@@ -32,7 +32,7 @@ const buildConditionCategoryLineRules = (
   labels?: Record<string, string>,
 ) => {
   const lineColorExpr = paint['line-color']
-  const { rules, fallback } = parseConditionCategoryCase(lineColorExpr)
+  const { rules, fallback } = parseConditionCategoryMatch(lineColorExpr)
   const lineWidthExpr = paint['line-width']
   const lineWidth =
     Array.isArray(lineWidthExpr) && lineWidthExpr[0] === 'interpolate'
@@ -81,7 +81,7 @@ const buildConditionCategoryPolygonRules = (
   labels?: Record<string, string>,
 ) => {
   const fillColorExpr = fillPaint['fill-color']
-  const { rules, fallback } = parseConditionCategoryCase(fillColorExpr)
+  const { rules, fallback } = parseConditionCategoryMatch(fillColorExpr)
   const fillOpacity = typeof fillPaint['fill-opacity'] === 'number' ? fillPaint['fill-opacity'] : 1
   const outlineWidthExpr = outlinePaint['line-width']
   const outlineWidth =

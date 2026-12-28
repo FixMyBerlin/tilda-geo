@@ -1,42 +1,12 @@
 import type { FileMapDataSubcategoryStyleLegend } from '../types'
+import {
+  parkingConditions,
+  parkingKinds,
+  parkingOffStreetCategories,
+  parkingSurfaces,
+} from './layers/parkingValues'
 
-/**
- * Legend colors align with `park_street_default`, `park_off_default_area`, etc. The `filter` of an
- * entry lists the values the layers draw in its color; `legendFilters.test.ts` checks that.
- */
-
-const SURFACE_SOFT = [
-  'ground',
-  'grass_paver',
-  'compacted',
-  'grass',
-  'fine_gravel',
-  'gravel',
-  'sand',
-  'unpaved',
-  'woodchips',
-]
-const SURFACE_SEMI = [
-  'sett',
-  'paving_stones',
-  'large_sett',
-  'mosaic_sett',
-  'pebblestone',
-  'small_sett',
-  'stone',
-]
-const SURFACE_HARD = [
-  'concrete',
-  'concrete:plates',
-  'asphalt',
-  'bricks',
-  'metal',
-  'metal_grid',
-  'paved',
-  'plastic',
-  'rubber',
-  'wood',
-]
+/** Legend colors align with the layers `parkingTilda_street_*` and `parkingTilda_off_*`. */
 
 const parkingTildaLegendSeparateAreasShadow = {
   id: 'shadow',
@@ -52,19 +22,31 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
   {
     id: 'no_stopping',
     name: 'Absolutes Haltverbot',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['no_stopping'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.noStopping,
+    },
     style: { type: 'line', color: '#EB0000' },
   },
   {
     id: 'bus_lane',
     name: 'Bussonderfahrstreifen',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['bus_lane'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.busLane,
+    },
     style: { type: 'line', color: '#EB0000' },
   },
   {
     id: 'no_parking',
     name: 'Eingeschränktes Haltverbot',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['no_parking'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.noParking,
+    },
     style: { type: 'line', color: '#F97316' },
   },
   {
@@ -73,38 +55,58 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['disabled_private'],
+      condition: parkingConditions.disabledPrivate,
     },
     style: { type: 'line', color: '#5B21B6' },
   },
   {
     id: 'disabled',
     name: 'Behindertenparkplatz',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['disabled'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.disabled,
+    },
     style: { type: 'line', color: '#8B5CF6' },
   },
   {
     id: 'loading',
     name: 'Ladezone',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['loading'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.loading,
+    },
     style: { type: 'line', color: '#93D6FF' },
   },
   {
     id: 'charging',
     name: 'Laden von Elektrofahrzeugen',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['charging'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.charging,
+    },
     style: { type: 'line', color: '#5EF20C' },
   },
   {
     id: 'taxi',
     name: 'Taxenstand',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['taxi'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.taxi,
+    },
     style: { type: 'line', color: '#FEE13A' },
   },
   {
     id: 'car_sharing',
     name: 'Nur für Carsharing-Fahrzeuge',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['car_sharing'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.carSharing,
+    },
     style: { type: 'line', color: '#6B7280' },
   },
   {
@@ -113,7 +115,7 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['private', 'assumed_private'],
+      condition: parkingConditions.private,
     },
     desc: [
       '`private` — in OSM als privat erfasst.',
@@ -127,7 +129,7 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['vehicle_restriction', 'maxweight'],
+      condition: parkingConditions.vehicleRestriction,
     },
     desc: [
       '`vehicle_restriction` — Beschränkung auf Fahrzeugklassen.',
@@ -141,32 +143,48 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['access_restriction'],
+      condition: parkingConditions.accessRestriction,
     },
     style: { type: 'line', color: '#4B5563' },
   },
   {
     id: 'mixed',
     name: 'Nur mit Parkschein oder Bewohnerparkausweis',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['mixed'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.mixed,
+    },
     style: { type: 'line', color: '#2EB499' },
   },
   {
     id: 'residents',
     name: 'Nur mit Bewohnerparkausweis',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['residents'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.residents,
+    },
     style: { type: 'line', color: '#BE3C3C' },
   },
   {
     id: 'paid',
     name: 'Nur mit Parkschein',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['paid'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.paid,
+    },
     style: { type: 'line', color: '#0E7490' },
   },
   {
     id: 'time_limited',
     name: 'Höchstparkdauer',
-    filter: { table: 'parkings', key: 'condition_category_primary', condition: ['time_limited'] },
+    filter: {
+      table: 'parkings',
+      key: 'condition_category_primary',
+      condition: parkingConditions.timeLimited,
+    },
     style: { type: 'line', color: '#60A5FA' },
   },
   {
@@ -175,7 +193,7 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['free', 'assumed_free'],
+      condition: parkingConditions.free,
     },
     desc: [
       '`free` — in OSM explizit keine Gebühren und keine Beschränkungen erfasst.',
@@ -189,7 +207,7 @@ export const parkingTildaStreetDefaultLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'condition_category_primary',
-      condition: ['unspecified', 'default', 'invalid', 'no_standing'],
+      condition: parkingConditions.unspecified,
     },
     desc: [
       '`unspecified` — Bedingung nicht eindeutig klassifizierbar.',
@@ -208,7 +226,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['no_stopping'],
+      condition: parkingConditions.noStopping,
     },
     style: { type: 'fill', color: '#EB0000' },
   },
@@ -218,7 +236,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['bus_lane'],
+      condition: parkingConditions.busLane,
     },
     style: { type: 'fill', color: '#EB0000' },
   },
@@ -228,7 +246,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['no_parking'],
+      condition: parkingConditions.noParking,
     },
     style: { type: 'fill', color: '#F97316' },
   },
@@ -238,7 +256,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['disabled_private'],
+      condition: parkingConditions.disabledPrivate,
     },
     style: { type: 'fill', color: '#5B21B6' },
   },
@@ -248,7 +266,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['disabled'],
+      condition: parkingConditions.disabled,
     },
     style: { type: 'fill', color: '#8B5CF6' },
   },
@@ -258,7 +276,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['loading'],
+      condition: parkingConditions.loading,
     },
     style: { type: 'fill', color: '#93D6FF' },
   },
@@ -268,7 +286,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['charging'],
+      condition: parkingConditions.charging,
     },
     style: { type: 'fill', color: '#5EF20C' },
   },
@@ -278,7 +296,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['taxi'],
+      condition: parkingConditions.taxi,
     },
     style: { type: 'fill', color: '#FEE13A' },
   },
@@ -288,7 +306,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['car_sharing'],
+      condition: parkingConditions.carSharing,
     },
     style: { type: 'fill', color: '#6B7280' },
   },
@@ -298,7 +316,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['private', 'assumed_private'],
+      condition: parkingConditions.private,
     },
     desc: [
       '`private` — in OSM als privat erfasst.',
@@ -312,7 +330,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['vehicle_restriction', 'maxweight'],
+      condition: parkingConditions.vehicleRestriction,
     },
     desc: [
       '`vehicle_restriction` — Beschränkung auf Fahrzeugklassen.',
@@ -326,7 +344,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['access_restriction'],
+      condition: parkingConditions.accessRestriction,
     },
     style: { type: 'fill', color: '#4B5563' },
   },
@@ -336,7 +354,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['mixed'],
+      condition: parkingConditions.mixed,
     },
     style: { type: 'fill', color: '#2EB499' },
   },
@@ -346,7 +364,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['residents'],
+      condition: parkingConditions.residents,
     },
     style: { type: 'fill', color: '#BE3C3C' },
   },
@@ -356,7 +374,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['paid'],
+      condition: parkingConditions.paid,
     },
     style: { type: 'fill', color: '#0E7490' },
   },
@@ -366,7 +384,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['time_limited'],
+      condition: parkingConditions.timeLimited,
     },
     style: { type: 'fill', color: '#60A5FA' },
   },
@@ -376,7 +394,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['free', 'assumed_free'],
+      condition: parkingConditions.free,
     },
     desc: [
       '`free` — in OSM explizit keine Gebühren und keine Beschränkungen erfasst.',
@@ -390,7 +408,7 @@ export const parkingTildaOffStreetDefaultLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'condition_category_primary',
-      condition: ['unspecified', 'default', 'invalid', 'no_standing'],
+      condition: parkingConditions.unspecified,
     },
     desc: [
       '`unspecified` — Bedingung nicht eindeutig klassifizierbar.',
@@ -405,19 +423,19 @@ export const parkingTildaStreetSurfaceLegends: FileMapDataSubcategoryStyleLegend
   {
     id: 'surface-soft',
     name: 'Durchlässig',
-    filter: { table: 'parkings', key: 'surface', condition: SURFACE_SOFT },
+    filter: { table: 'parkings', key: 'surface', condition: parkingSurfaces.soft },
     style: { type: 'line', color: 'hsl(142, 94%, 40%)' },
   },
   {
     id: 'surface-semi',
     name: 'Etwas durchlässig',
-    filter: { table: 'parkings', key: 'surface', condition: SURFACE_SEMI },
+    filter: { table: 'parkings', key: 'surface', condition: parkingSurfaces.semi },
     style: { type: 'line', color: 'hsl(164, 92%, 42%)' },
   },
   {
     id: 'surface-hard',
     name: 'Undurchlässig',
-    filter: { table: 'parkings', key: 'surface', condition: SURFACE_HARD },
+    filter: { table: 'parkings', key: 'surface', condition: parkingSurfaces.hard },
     style: { type: 'line', color: 'hsl(344, 93%, 35%)' },
   },
   {
@@ -426,7 +444,7 @@ export const parkingTildaStreetSurfaceLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'parkings',
       key: 'surface',
-      condition: ['concrete:lanes', 'paving_stones:lanes'],
+      condition: parkingSurfaces.uncategorized,
     },
     style: { type: 'line', color: 'hsl(280, 94%, 63%)' },
   },
@@ -444,19 +462,19 @@ export const parkingTildaOffStreetSurfaceLegends: FileMapDataSubcategoryStyleLeg
   {
     id: 'surface-soft',
     name: 'Durchlässig',
-    filter: { table: 'off_street_parking_areas', key: 'surface', condition: SURFACE_SOFT },
+    filter: { table: 'off_street_parking_areas', key: 'surface', condition: parkingSurfaces.soft },
     style: { type: 'fill', color: 'hsl(142, 94%, 40%)' },
   },
   {
     id: 'surface-semi',
     name: 'Etwas durchlässig',
-    filter: { table: 'off_street_parking_areas', key: 'surface', condition: SURFACE_SEMI },
+    filter: { table: 'off_street_parking_areas', key: 'surface', condition: parkingSurfaces.semi },
     style: { type: 'fill', color: 'hsl(164, 92%, 42%)' },
   },
   {
     id: 'surface-hard',
     name: 'Undurchlässig',
-    filter: { table: 'off_street_parking_areas', key: 'surface', condition: SURFACE_HARD },
+    filter: { table: 'off_street_parking_areas', key: 'surface', condition: parkingSurfaces.hard },
     style: { type: 'fill', color: 'hsl(344, 93%, 35%)' },
   },
   {
@@ -465,7 +483,7 @@ export const parkingTildaOffStreetSurfaceLegends: FileMapDataSubcategoryStyleLeg
     filter: {
       table: 'off_street_parking_areas',
       key: 'surface',
-      condition: ['concrete:lanes', 'paving_stones:lanes'],
+      condition: parkingSurfaces.uncategorized,
     },
     style: { type: 'fill', color: 'hsl(280, 94%, 63%)' },
   },
@@ -482,13 +500,21 @@ export const parkingTildaOffStreetKindLegends: FileMapDataSubcategoryStyleLegend
   {
     id: 'multi-storey-rooftop',
     name: 'Parkhaus, Dachparkplatz',
-    filter: { table: 'off_street_parking_areas', key: 'category', condition: ['multi-storey'] },
+    filter: {
+      table: 'off_street_parking_areas',
+      key: 'category',
+      condition: parkingOffStreetCategories.multiStorey,
+    },
     style: { type: 'fill', color: 'rgb(233, 91, 84)' },
   },
   {
     id: 'underground',
     name: 'Tiefgarage',
-    filter: { table: 'off_street_parking_areas', key: 'category', condition: ['underground'] },
+    filter: {
+      table: 'off_street_parking_areas',
+      key: 'category',
+      condition: parkingOffStreetCategories.underground,
+    },
     style: { type: 'fill', color: 'rgb(142, 192, 169)' },
   },
   {
@@ -497,14 +523,18 @@ export const parkingTildaOffStreetKindLegends: FileMapDataSubcategoryStyleLegend
     filter: {
       table: 'off_street_parking_areas',
       key: 'category',
-      condition: ['garage', 'carport'],
+      condition: parkingOffStreetCategories.garage,
     },
     style: { type: 'fill', color: 'rgb(251, 206, 74)' },
   },
   {
     id: 'surface',
     name: 'Flächenparkplätze',
-    filter: { table: 'off_street_parking_areas', key: 'category', condition: ['outside'] },
+    filter: {
+      table: 'off_street_parking_areas',
+      key: 'category',
+      condition: parkingOffStreetCategories.outside,
+    },
     style: { type: 'fill', color: 'rgb(48, 159, 219)' },
   },
 ]
@@ -514,25 +544,25 @@ export const parkingTildaStreetKindLegends: FileMapDataSubcategoryStyleLegend[] 
   {
     id: 'street_side',
     name: 'Straßenrand (Parkbucht)',
-    filter: { table: 'parkings', key: 'parking', condition: ['street_side'] },
+    filter: { table: 'parkings', key: 'parking', condition: parkingKinds.streetSide },
     style: { type: 'line', color: 'rgb(105, 77, 81)' },
   },
   {
     id: 'shoulder',
     name: 'Seitenstreifen',
-    filter: { table: 'parkings', key: 'parking', condition: ['shoulder'] },
+    filter: { table: 'parkings', key: 'parking', condition: parkingKinds.shoulder },
     style: { type: 'line', color: 'rgb(161, 142, 119)' },
   },
   {
     id: 'half_on_kerb',
     name: 'Halb auf Bordstein',
-    filter: { table: 'parkings', key: 'parking', condition: ['half_on_kerb'] },
+    filter: { table: 'parkings', key: 'parking', condition: parkingKinds.halfOnKerb },
     style: { type: 'line', color: 'rgb(177, 171, 174)' },
   },
   {
     id: 'on_kerb',
     name: 'Auf Bordstein',
-    filter: { table: 'parkings', key: 'parking', condition: ['on_kerb'] },
+    filter: { table: 'parkings', key: 'parking', condition: parkingKinds.onKerb },
     style: { type: 'line', color: 'rgb(107, 117, 165)' },
   },
   {
@@ -541,17 +571,7 @@ export const parkingTildaStreetKindLegends: FileMapDataSubcategoryStyleLegend[] 
     filter: {
       table: 'parkings',
       key: 'parking',
-      condition: [
-        'lane',
-        'separate',
-        'yes',
-        'no',
-        'no_parking',
-        'no_stopping',
-        'no_standing',
-        'missing',
-        'not_expected',
-      ],
+      condition: parkingKinds.other,
     },
     style: { type: 'line', color: 'rgb(206, 189, 134)' },
   },

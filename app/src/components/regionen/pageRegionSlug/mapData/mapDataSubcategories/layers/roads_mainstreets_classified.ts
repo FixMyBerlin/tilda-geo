@@ -1,26 +1,28 @@
+import { roadTypes } from './roadTypes'
 import type { StyleLayer } from './utils/types'
+
+/** The `road` values per color; the legend entries filter by the same lists. */
+export const classifiedRoadTypes = {
+  primary: ['primary', 'primary_link'],
+  secondary: ['secondary', 'secondary_link'],
+  tertiary: ['tertiary', 'tertiary_link'],
+}
 
 export const layers_roads_mainstreets_classified: StyleLayer[] = [
   {
     id: 'roadclassification_primary',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      ['primary', 'primary_link', 'secondary', 'tertiary', 'tertiary_link', 'secondary_link'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], roadTypes.main, true, false],
     minzoom: 7.7,
     paint: {
       'line-color': [
         'match',
         ['get', 'road'],
-        ['tertiary', 'tertiary_link'],
+        classifiedRoadTypes.tertiary,
         '#cab007',
-        ['secondary', 'secondary_link'],
+        classifiedRoadTypes.secondary,
         '#07b072',
-        ['primary', 'primary_link'],
+        classifiedRoadTypes.primary,
         '#1992f5',
         'red',
       ],
@@ -31,13 +33,7 @@ export const layers_roads_mainstreets_classified: StyleLayer[] = [
   {
     id: 'roadclassification_motortrunk copy 2',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      ['motorway', 'motorway_link', 'trunk', 'trunk_link'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], roadTypes.motor, true, false],
     minzoom: 7.7,
     paint: {
       'line-color': '#828282',
@@ -47,24 +43,7 @@ export const layers_roads_mainstreets_classified: StyleLayer[] = [
   {
     id: 'hitarea-roadclassification copy 2',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      [
-        'primary',
-        'tertiary_link',
-        'secondary_link',
-        'tertiary',
-        'secondary',
-        'primary_link',
-        'trunk',
-        'motorway_link',
-        'motorway',
-        'trunk_link',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], [...roadTypes.main, ...roadTypes.motor], true, false],
     layout: {
       'line-cap': 'round',
     },

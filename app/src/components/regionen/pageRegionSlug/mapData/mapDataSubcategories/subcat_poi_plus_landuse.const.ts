@@ -1,6 +1,6 @@
 import type { FileMapDataSubcategory } from '../types'
 import { wrapSourceLayers } from './layers/utils/wrapSourceLayers'
-import { layers_ziele_plus_landuse } from './layers/ziele_plus_landuse'
+import { landuseTypes, layers_ziele_plus_landuse } from './layers/ziele_plus_landuse'
 
 const subcatId = 'poiPlusLanduse'
 export type SubcatPoiPlusLanduseId = typeof subcatId
@@ -24,11 +24,13 @@ export const subcat_poi_plus_landuse: FileMapDataSubcategory = {
         {
           id: 'residential',
           name: 'Wohngegend',
+          filter: { table: 'landuse', key: 'landuse', condition: landuseTypes.residential },
           style: { type: 'fill', color: '#fdd4c4' },
         },
         {
           id: 'non-residential',
           name: 'Gewerbe',
+          filter: { table: 'landuse', key: 'landuse', condition: landuseTypes.nonResidential },
           style: { type: 'fill', color: '#cec0fb' },
         },
       ],
