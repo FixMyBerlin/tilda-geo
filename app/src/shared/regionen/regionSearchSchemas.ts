@@ -71,6 +71,7 @@ export const regionSearchSchema = z.object({
   [searchParamsRegistry.bg]: backgroundSearchParam(),
   [searchParamsRegistry.bg3d]: searchBoolean(false),
   [searchParamsRegistry.debugMap]: optionalSearchBoolean(),
+  [searchParamsRegistry.search]: optionalSearchString(),
   [searchParamsRegistry.qa]: optionalSearchJson(zodQaParam),
   // Invalid values (e.g. ?dialog=foo) clear rather than throwing the region route into error UI.
   [searchParamsRegistry.dialog]: regionDialogParamSchema.optional().catch(undefined),

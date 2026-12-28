@@ -12,6 +12,8 @@ import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { twMerge } from 'tailwind-merge'
 import { FadeSlideIn } from '@/components/shared/motion/FadeSlideIn'
+import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
+import { useRegionSearchNavigation } from '../../hooks/useQueryState/useRegionSearchNavigation'
 import {
   mapOverlayMenuClassName,
   mapOverlaySearchFieldClassName,
@@ -79,9 +81,12 @@ const resultContext = (feature: GeoFeature) =>
  */
 export const PlaceSearch = ({ className }: Props) => {
   const region = useRegion()
-  const [open, setOpen] = useState(false)
-  const { query, setQuery, results, selectFeature, clearResult, activeFeature } =
-    useGeocodingSearch()
+  // A `?search=` link opens the search with its input. `useSearchLink` flies to the result.
+  const { search } = useRegionSearchNavigation()
+  const linkedSearch = search[searchParamsRegistry.search] ?? ''
+  const [open, setOpen] = useState(linkedSearch !== '')
+  const { query, setQuery, results, notice, selectFeature, clearResult, activeFeature } =
+    useGeocodingSearch(linkedSearch)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -121,7 +126,11 @@ export const PlaceSearch = ({ className }: Props) => {
   }
 
   // Don't show the results list for the already-selected label (it's acting as the value, not a search).
-  const showResults = !activeFeature || query !== activeFeature.place_name
+  // A link can name it differently than its label (`w1` for `way/1`), so compare the result as well.
+  const showResults =
+    !activeFeature ||
+    (query !== activeFeature.place_name &&
+      !(activeFeature.isDirect && results[0]?.id === activeFeature.id))
   const searchIconViolet = !!activeFeature || (showResults && results.length > 0)
 
   return (
@@ -179,7 +188,8 @@ export const PlaceSearch = ({ className }: Props) => {
               />
               <ComboboxInput
                 ref={inputRef}
-                displayValue={(feature: GeoFeature | null) => feature?.place_name ?? ''}
+                // Without an active result, show `query`, which a `?search=` link sets.
+                displayValue={(feature: GeoFeature | null) => feature?.place_name ?? query}
                 onChange={(event) => {
                   const text = event.target.value
                   setQuery(text)
@@ -252,6 +262,14 @@ export const PlaceSearch = ({ className }: Props) => {
                   })}
                 </ComboboxOptions>
               </FadeSlideIn>
+            )}
+            {showResults && notice && (
+              <p
+                role="status"
+                className={twMerge('mt-1 px-3 py-2 text-sm text-gray-700', mapOverlayMenuClassName)}
+              >
+                {notice}
+              </p>
             )}
           </Combobox>
         </FadeSlideIn>

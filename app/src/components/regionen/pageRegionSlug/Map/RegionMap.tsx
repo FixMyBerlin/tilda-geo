@@ -59,6 +59,7 @@ import {
 import { useStreetImageryParam } from '../streetImagery/useStreetImageryParam'
 import { Map3dTouchRotation } from './Map3dTouchRotation'
 import { SearchResultLayers } from './Search/SearchResultLayers'
+import { useSearchLink } from './Search/useSearchLink'
 import { AllLayers } from './SourcesAndLayers/AllLayers'
 import { AllSources } from './SourcesAndLayers/AllSources'
 import { MAPTERHORN_DEM_SOURCE_ID } from './SourcesAndLayers/mapterhornDem'
@@ -124,6 +125,7 @@ export const RegionMap = () => {
     useModeListActions()
 
   const { mainMap } = useMap()
+  const { openSearchLink } = useSearchLink()
 
   const containMaskFeature = (features: MapLayerMouseEvent['features']) => {
     if (!features) return false
@@ -266,6 +268,7 @@ export const RegionMap = () => {
     // Rotate/pitch handlers: Map3dTouchRotation (runs once mapLoaded is set).
     markMapLoaded()
     updateMapBounds(event.target.getBounds())
+    void openSearchLink(event.target)
 
     exposeMainMapForDebugging(event.target)
     firePlaywrightMapLoadedEvent()

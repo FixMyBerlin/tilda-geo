@@ -9,7 +9,7 @@ export const longOsmType = {
   way: 'way',
   node: 'node',
   relation: 'relation',
-}
+} as const
 export const shortOsmType = {
   way: 'w',
   node: 'n',

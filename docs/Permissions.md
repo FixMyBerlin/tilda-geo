@@ -117,6 +117,8 @@ The mode routes (`app/src/routes/regionen/$regionSlug/*.tsx`) first require regi
 | Prüflisten (`/prueflisten`) | Members and admins                                                                                                                            | Member/admin (also before the first list exists)                                      |
 | Summieren (`/summieren`)    | Everyone with region access, also for the sums the server computes (`getCalculatorSumsFn`). Nothing is stored; areas and dataset are URL only | Region has a category with a dataset to sum. Otherwise the route redirects to the map |
 
+The place search on the map reads the bounding box of an OSM element without a region check (`getOsmElementBboxFn`), because this is public OSM data.
+
 Tests: `availableModes.test.ts`, `app/tests/smoke/region-modes.spec.ts` (guests denied; Summieren open to guests), `app/tests/smoke/map-filter.spec.ts` (filter and its counts open to guests), `app/tests/pages/modes-access.stubbed-auth.spec.ts` (signed-in non-member denied, plain member allowed), `canAccessMemberModeForRegion.server.test.ts`.
 
 ### Hinweise: OSM notes

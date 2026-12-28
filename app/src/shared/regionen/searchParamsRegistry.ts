@@ -9,6 +9,7 @@ export const searchParamsRegistry = {
   bg3d: 'bg3d',
   debugMap: 'debugMap',
   qa: 'qa', // QA mode JSON: key, status, users, search
+  search: 'search', // input for the place search: place name, coordinates or OSM id; removed once used
   dialog: 'dialog',
   welcomeSkipDialog: '__skipDialog',
   notes: 'notes', // JSON: key (folder id or `osm`), search, extent, chips, new (compose pin) (`notesModeParam.ts`)
