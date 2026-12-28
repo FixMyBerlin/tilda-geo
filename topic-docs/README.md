@@ -54,7 +54,9 @@ Top-level keys:
 - `shortTitle` (optional): the name in the map filter, where `title` is too long for a chip
 - `summary` (optional): non-empty string
 - `geometry` (required): `line`, `area` or `point`
-- `mapFilter` (optional): `true` when the map filter offers the table; it must be in the tiles of a source in `sources.const.ts`
+- `mapFilter` (optional): the table must be in the tiles of a source in `sources.const.ts`
+  - `true`: the map filter offers the table
+  - `{ shadowOf: parkings }`: the table holds the areas some features of `parkings` were made from. The filter does not offer it, it is filtered together with `parkings`
 - `sourceIds` (optional, default `[]`): list of non-empty strings
   - Each `sourceId` should match a Lua source/table identifier from processing output.
   - In almost all cases, use exactly one `sourceId` per file.

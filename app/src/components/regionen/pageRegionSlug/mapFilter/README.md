@@ -22,6 +22,11 @@ The URL param `filter` is one JSON object:
 
 The tables with `mapFilter: true` in their topic doc, named by its `shortTitle` or `title`. Of these every tag, in the way its format and values suggest: documented values are checkboxes, a number is a slider, anything else a text search. Where that does not fit, the attribute in `topic-docs/**/*.yaml` says so with `mapFilter` ([README](../../../../../../topic-docs/README.md#attribute-property-reference)). The build of the topic docs resolves this (`scripts/topic-docs-build/mapFilter.ts`); the app only adds the labels and the feature `id`.
 
+Some features of `parkings` and `bicycleParking_points` were made from an area, which the map draws as a shadow below them (`mapFilter: { shadowOf }` in the topic doc of the area table). The filter does not offer these area tables: they follow the filter of their table, and an area that does not match is always hidden, never grey. Two differences to `parkings` show:
+
+- By a tag the areas do not have (`side`), all of them are hidden.
+- `capacity` of an area is the value from OSM. Most have none, and the line has an estimate; a line can also be a part of the area with a part of its `capacity`. So a filter on `capacity` can hide the area of a line that matches, and rarely keep one without its line.
+
 ## One rule, three places
 
 The map expression, the SQL of the counts (`server/mapFilter/`) and `mapFilterMatches` are built from the same checked conditions (`mapFilterConditions.ts`) and must select the same features. The tests only compare the map with `mapFilterMatches`. The SQL and `mapFilterMatches` trim a value, the map does not, and the map's `to-number` reads more as a number than the SQL number pattern (`"1e3"`); processing writes neither, so they agree on the data.

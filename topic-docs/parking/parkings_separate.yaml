@@ -1,7 +1,8 @@
 title: Straßenparken (Flächen)
 summary: Parkflächen im Straßenraum, die in OpenStreetMap einzeln als Fläche erfasst sind, zum Beispiel Parkbuchten und markierte Stellplätze. Die Tabelle `parkings` enthält dieselben Parkplätze als Linie entlang der Straße.
 geometry: area
-mapFilter: true
+mapFilter:
+  shadowOf: parkings
 # No `sourceIds`: `parkings` has the same source and already provides its labels.
 attributes:
   - key: parking
@@ -56,7 +57,5 @@ attributes:
     ref: parkings.road_name
   - key: source
     ref: parkings.source
-    # The same value in every row.
-    mapFilter: false
   - key: mapillary
     ref: parkings.mapillary

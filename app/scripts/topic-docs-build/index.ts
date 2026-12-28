@@ -12,7 +12,7 @@ import {
   readTopicYamlFiles,
   tableNameFromYamlPath,
 } from './io'
-import { compileMapFilterKeys } from './mapFilter'
+import { compileMapFilterKeys, mapFilterShadowTables } from './mapFilter'
 import type { MasterportalTableOutput } from './masterportal'
 import { buildMasterportalMap } from './masterportal'
 import { featureHistoryIgnoredTagsPath, inputRoot, outputRoot } from './paths'
@@ -67,6 +67,7 @@ export const main = async () => {
   const inspectorDescriptions: InspectorDescriptions = {}
   const masterportalByTableName: Record<string, MasterportalTableOutput> = {}
   const mapFilterTables: Record<string, MapFilterTopicDocs[keyof MapFilterTopicDocs]> = {}
+  const shadowTables = mapFilterShadowTables(docsByTableName)
   const featureHistoryIgnoredTags: Record<string, Array<string>> = {}
 
   for (const parsedDoc of parsedDocs) {
@@ -98,10 +99,11 @@ export const main = async () => {
     byTableName[tableName] = compiledDoc
     masterportalByTableName[tableName] = masterportal
 
-    if (doc.mapFilter) {
+    if (doc.mapFilter === true) {
       mapFilterTables[tableName] = {
         title: doc.shortTitle ?? doc.title,
         geometry: doc.geometry,
+        shadowTable: shadowTables.get(tableName),
         keys: compileMapFilterKeys(compiledAttributes, tableName),
       }
     }

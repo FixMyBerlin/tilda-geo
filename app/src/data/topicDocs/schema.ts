@@ -120,8 +120,12 @@ export const topicDocsYamlSchema = z.strictObject({
   shortTitle: textSchema.optional(),
   summary: textSchema.optional(),
   geometry: topicDocGeometrySchema,
-  /** The map filter offers this table. */
-  mapFilter: z.literal(true).optional(),
+  /**
+   * `true`: the map filter offers this table. `shadowOf`: it holds the areas some features of that
+   * table were made from, which the map draws as a shadow below them. The filter does not offer it;
+   * it follows the filter of that table.
+   */
+  mapFilter: z.union([z.literal(true), z.strictObject({ shadowOf: z.string().min(1) })]).optional(),
   sourceIds: z.array(z.string().min(1)).default([]),
   attributes: z.array(keyDocEntrySchema).min(1),
 })

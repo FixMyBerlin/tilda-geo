@@ -6,6 +6,7 @@ import {
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/buildTildaLayerProps'
 import { layerVisibility } from '@/components/regionen/pageRegionSlug/Map/utils/layerVisibility'
 import { categories } from '@/components/regionen/pageRegionSlug/mapData/mapDataCategories/categories.const'
+import { sources } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
 import topicDocs from '@/data/generated/topicDocs/mapFilterTables.gen'
 import { mapFilterTables } from './mapFilterDatasets.const'
 import { mapFilterKeysOfTable } from './mapFilterKeys'
@@ -77,6 +78,15 @@ describe('mapFilterTables', () => {
     expect(mapFilterTables.map((table) => table.table).sort()).toEqual(
       Object.keys(topicDocs).sort(),
     )
+  })
+
+  test('a shadow table is in the tiles of its table and not offered', () => {
+    for (const { sourceId, shadowTable } of mapFilterTables) {
+      if (!shadowTable) continue
+      const source = sources.find((candidate) => candidate.id === sourceId)
+      expect(source?.tileTables).toContain(shadowTable)
+      expect(mapFilterTables.map((table) => table.table)).not.toContain(shadowTable)
+    }
   })
 
   test('every table has tags to filter by', () => {

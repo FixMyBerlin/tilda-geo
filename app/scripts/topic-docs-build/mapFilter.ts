@@ -1,8 +1,9 @@
+import type { TableId } from '../../src/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import type {
   MapFilterRange,
   MapFilterTopicDocKey,
 } from '../../src/components/regionen/pageRegionSlug/mapFilter/mapFilterDatasets.const'
-import type { TopicDocAttributeFormat } from '../../src/data/topicDocs/schema'
+import type { TopicDocAttributeFormat, TopicDocsYaml } from '../../src/data/topicDocs/schema'
 import type { CompiledAttribute } from './types'
 
 /**
@@ -70,4 +71,20 @@ export const compileMapFilterKeys = (attributes: CompiledAttribute[], tableName:
       const subKeys = keys.filter(({ key }) => parentKeyOf(key) === entry.key)
       return subKeys.length ? { ...entry, subKeys } : entry
     })
+}
+
+/** Per table the one whose `mapFilter` says `shadowOf` it. */
+export const mapFilterShadowTables = (docsByTableName: Map<string, TopicDocsYaml>) => {
+  const shadowTables = new Map<string, TableId>()
+  for (const [tableName, { mapFilter }] of docsByTableName) {
+    if (typeof mapFilter !== 'object') continue
+    const { shadowOf } = mapFilter
+    if (docsByTableName.get(shadowOf)?.mapFilter !== true || shadowTables.has(shadowOf)) {
+      throw new Error(
+        `"${tableName}": \`shadowOf: ${shadowOf}\` needs a table with \`mapFilter: true\` and no other shadow.`,
+      )
+    }
+    shadowTables.set(shadowOf, tableName as TableId)
+  }
+  return shadowTables
 }

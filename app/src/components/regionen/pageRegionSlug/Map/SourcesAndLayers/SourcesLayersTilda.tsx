@@ -94,7 +94,10 @@ export const LayersTilda = () => {
     debugLayerStyles,
     hidden: isCalculator,
     featureFilterByTable: new Map(
-      mapFilterLayerFilters.map(({ table, matching }) => [table.table, matching]),
+      mapFilterLayerFilters.flatMap(({ table: { table, shadowTable }, matching }) => [
+        [table, matching] as const,
+        ...(shadowTable ? [[shadowTable, matching] as const] : []),
+      ]),
     ),
   })
 

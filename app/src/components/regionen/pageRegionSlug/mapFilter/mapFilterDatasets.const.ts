@@ -39,6 +39,8 @@ export type MapFilterTopicDocs = Partial<
     {
       readonly title: string
       readonly geometry: TopicDocGeometry
+      /** The table with `shadowOf` this one: drawn below it and filtered with it. */
+      readonly shadowTable?: TableId
       readonly keys: ReadonlyArray<MapFilterTopicDocKey>
     }
   >
@@ -55,6 +57,7 @@ export const mapFilterTables = sources.flatMap((source) =>
           {
             /** The table in the database; also its layer in the tiles and its id in the URL. */
             table,
+            shadowTable: topicDoc.shadowTable,
             name: topicDoc.title,
             geometry: topicDoc.geometry,
             keys: topicDoc.keys,
