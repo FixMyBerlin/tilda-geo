@@ -10,9 +10,12 @@ import {
   mobileMapIconButtonClassName,
 } from '../mobile/mobileControlButton.const'
 import { modeFilterMenuHeadingClassName } from '../modes/modePanel.const'
+import { useCurrentMode } from '../modes/useCurrentMode'
 import { useMapFilterAddedKeysActions } from './map-filter-added-keys-store'
 import type { MapFilterKey } from './mapFilterKeys'
+import { useMapFilter } from './useMapFilter'
 import { useMapFilterChips } from './useMapFilterChips'
+import { useMapFilterParam } from './useMapFilterParam'
 
 const kindHint = {
   enum: 'Werte',
@@ -165,6 +168,57 @@ const MapFilterAddPanel = ({ addable, onPick, query, onQueryChange: setQuery }: 
   )
 }
 
+const restStyles = [
+  { hidden: false, label: 'Ausgegraut' },
+  { hidden: true, label: 'Versteckt' },
+]
+
+/**
+ * How the map shows what does not match. Only where the map draws it: in Summieren only that of
+ * static datasets.
+ */
+const MapFilterRestStyle = () => {
+  const { mapFilter, setMapFilterUnmatchedHidden } = useMapFilterParam()
+  const { datasets } = useMapFilter()
+  const { isCalculator } = useCurrentMode()
+  const hasRest = datasets.some(
+    ({ active, kind, conditions }) =>
+      active && conditions.length > 0 && (kind === 'static' || !isCalculator),
+  )
+  if (!hasRest) return null
+  const unmatchedHidden = mapFilter.unmatched === 'hidden'
+
+  return (
+    <fieldset className="sticky bottom-0 mt-1 -mb-1 border-t border-gray-200 bg-white px-3 pt-2 pb-2.5">
+      <legend className="float-left mb-1 w-full text-[11px] font-semibold text-gray-500">
+        Anzeige
+      </legend>
+      <div className="clear-both grid grid-cols-2 gap-0.5 rounded-md bg-gray-100 p-0.5">
+        {restStyles.map(({ hidden, label }) => (
+          <label
+            key={label}
+            className={twJoin(
+              'cursor-pointer rounded px-2 py-1.5 text-center text-sm has-focus-visible:outline-2 has-focus-visible:outline-yellow-500 sm:py-1 sm:text-xs',
+              hidden === unmatchedHidden
+                ? 'bg-white font-medium text-gray-900 shadow-sm'
+                : 'text-gray-600 hover:text-gray-900',
+            )}
+          >
+            <input
+              type="radio"
+              name="map-filter-rest-style"
+              checked={hidden === unmatchedHidden}
+              onChange={() => setMapFilterUnmatchedHidden(hidden)}
+              className="sr-only"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 export const MapFilterAddButton = () => {
   const { addable, hasDatasets } = useMapFilterChips()
   const { add } = useMapFilterAddedKeysActions()
@@ -188,15 +242,18 @@ export const MapFilterAddButton = () => {
         )}
       >
         {({ close }) => (
-          <MapFilterAddPanel
-            addable={addable}
-            query={query}
-            onQueryChange={setQuery}
-            onPick={(datasetId, key) => {
-              add(datasetId, key)
-              close()
-            }}
-          />
+          <>
+            <MapFilterAddPanel
+              addable={addable}
+              query={query}
+              onQueryChange={setQuery}
+              onPick={(datasetId, key) => {
+                add(datasetId, key)
+                close()
+              }}
+            />
+            <MapFilterRestStyle />
+          </>
         )}
       </PopoverPanel>
     </Popover>

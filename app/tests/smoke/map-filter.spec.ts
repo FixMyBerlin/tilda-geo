@@ -64,6 +64,28 @@ test.describe('Smoke – map filter and the sidebar button (unauthenticated)', (
     await expect.poll(async () => (await mapFilterLayers(page)).rest).toEqual([])
   })
 
+  test('the menu of the filter button hides the rest instead of greying it out', async ({
+    page,
+  }) => {
+    await page.goto(`${REGION_URL}?${MAP}&filter=${FILTER}`)
+    await waitForMapLoad(page)
+    // The layers mount once the map style has loaded, which `waitForMapLoad` does not wait for.
+    await expect
+      .poll(async () => (await mapFilterLayers(page)).rest.length, { timeout: 15_000 })
+      .toBeGreaterThan(0)
+
+    await addButton(page).click()
+    const restStyle = page.getByRole('group', { name: 'Anzeige' })
+    await expect(restStyle.getByRole('radio', { name: 'Ausgegraut' })).toBeChecked()
+    await restStyle.getByText('Versteckt').click()
+    await expect.poll(async () => (await mapFilterLayers(page)).rest).toEqual([])
+    expect((await mapFilterLayers(page)).styledWithFilter).toBeGreaterThan(0)
+    expect(filterParam(page)).toMatchObject({ unmatched: 'hidden' })
+
+    await restStyle.getByText('Ausgegraut').click()
+    await expect.poll(async () => (await mapFilterLayers(page)).rest.length).toBeGreaterThan(0)
+  })
+
   test('the filter button adds a chip that opens; a checkbox sets the filter in the link', async ({
     page,
   }) => {

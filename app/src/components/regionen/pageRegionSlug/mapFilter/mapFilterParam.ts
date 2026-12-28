@@ -10,9 +10,12 @@ import {
  * The conditions are the ones of the review list filters (`propertyFilterCondition.ts`), plus
  * `'*'` among the values for "any value the topic doc does not list". A feature matches when
  * every condition of its dataset matches. The param is the same in every mode.
+ *
+ * `unmatched: 'hidden'` hides what does not match instead of drawing it in grey.
  */
 export const zodMapFilterParam = z.object({
   by: z.record(z.string(), zodPropertyFilterConditions).optional().catch(undefined),
+  unmatched: z.literal('hidden').optional().catch(undefined),
 })
 
 export type MapFilterParam = z.infer<typeof zodMapFilterParam>
@@ -23,7 +26,7 @@ export const mapFilterMissingValue = ''
 /** The value for "any value the topic doc does not list". */
 export const mapFilterOtherValue = '*'
 
-/** Without conditions that narrow nothing and datasets without conditions. */
+/** Without conditions that narrow nothing and datasets without conditions; without any, nothing. */
 export const compactMapFilterParam = (param: MapFilterParam) => {
   const by = Object.fromEntries(
     Object.entries(param.by ?? {}).flatMap(([datasetId, conditions]) => {
@@ -31,5 +34,6 @@ export const compactMapFilterParam = (param: MapFilterParam) => {
       return kept ? [[datasetId, kept] as const] : []
     }),
   )
-  return Object.keys(by).length > 0 ? { by } : undefined
+  if (Object.keys(by).length === 0) return undefined
+  return { by, ...(param.unmatched && { unmatched: param.unmatched }) }
 }

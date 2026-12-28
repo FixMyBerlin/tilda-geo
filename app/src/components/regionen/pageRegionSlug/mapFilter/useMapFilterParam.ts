@@ -12,11 +12,9 @@ export const useMapFilterParam = () => {
   const mapFilter = useMapFilterParamValue()
   const { updateSearch } = useRegionSearchNavigation()
 
-  /**
-   * `next` gets the param of the URL at the time of the update, so two updates in a row (two
-   * quick clicks) both count.
-   */
-  const updateMapFilterParam = (next: (current: MapFilterParam) => MapFilterParam) => {
+  // The param of the URL at the time of the update, so two updates in a row (two quick clicks)
+  // both count.
+  const update = (next: (current: MapFilterParam) => MapFilterParam) => {
     updateSearch(
       (search) => ({
         [searchParamsRegistry.filter]: compactMapFilterParam(
@@ -27,5 +25,12 @@ export const useMapFilterParam = () => {
     )
   }
 
-  return { mapFilter, updateMapFilterParam }
+  /** Changes the conditions; how the map shows the rest stays until the last one is gone. */
+  const updateMapFilterParam = (next: (current: MapFilterParam) => Pick<MapFilterParam, 'by'>) =>
+    update((current) => ({ ...current, by: next(current).by }))
+
+  const setMapFilterUnmatchedHidden = (hidden: boolean) =>
+    update((current) => ({ ...current, unmatched: hidden ? 'hidden' : undefined }))
+
+  return { mapFilter, updateMapFilterParam, setMapFilterUnmatchedHidden }
 }

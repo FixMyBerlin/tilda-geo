@@ -6,7 +6,17 @@ Narrows the data on the map: what matches keeps its style, the rest is drawn in 
 
 A filter belongs to a **data set**, a table of the processing (`bikelanes`, `parkings`, …) or a static upload, not to a mode or a category: a filter on `bikelanes` applies in every mode and every category that shows bikelanes. A feature matches when every condition of its data set matches (AND); a condition on a tag matches when one of its values does (OR). A missing tag is `''` and only matches "Ohne Angabe". A style can draw only part of a table (public and private parking are both `parkings`), so the filter offers the values of the whole table.
 
-`filter` URL param: the conditions per data set, the shape of the review list filters (`../modes/propertyFilter/`) plus `'*'` for "any value the topic doc does not list": `{ by: { bikelanes: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'haupt' } } } }`.
+The URL param `filter` is one JSON object:
+
+```ts
+{
+  by: { bikelanes: { surface: ['asphalt'], width: { min: 2 }, name: { q: 'haupt' } } },
+  unmatched: 'hidden',
+}
+```
+
+- `by`: the conditions per data set, in the shape of the review list filters (`../modes/propertyFilter/`) plus `'*'` for "any value the topic doc does not list".
+- `unmatched`: `'hidden'` when the map leaves out what does not match. Without it, that is drawn in grey. Summieren ignores it for its own layers.
 
 ## Which tables and tags
 

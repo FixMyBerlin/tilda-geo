@@ -10,6 +10,7 @@ import {
   useMapFilterLayerFilters,
   useMapFilterStaticLayerFilters,
 } from './useMapFilterLayerFilters'
+import { useMapFilterParamValue } from './useMapFilterParam'
 
 // Darker than the streets of the basemap, so what is ruled out stays readable as data. Lines and
 // points are thinner, smaller and fainter than most styled layers, so the matches stand out.
@@ -87,11 +88,16 @@ const restLayers = (
   return layersByGeometry[geometry]
 }
 
-/** What the map filter rules out, in grey, below the styled layers. Not interactive. */
+/**
+ * What the map filter rules out, in grey, below the styled layers. Not interactive. Nothing when it
+ * is hidden.
+ */
 export const LayersMapFilterRest = () => {
   const layerFilters = useMapFilterLayerFilters()
   const staticLayerFilters = useMapFilterStaticLayerFilters()
   const { backgroundParam } = useBackgroundParam()
+  const { unmatched } = useMapFilterParamValue()
+  if (unmatched === 'hidden') return null
 
   const restLayerParams: RestLayersParams[] = [
     ...layerFilters.map(({ table, rest, sourceKey, minzoom }) => ({
