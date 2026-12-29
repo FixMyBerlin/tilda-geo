@@ -46,8 +46,8 @@ const MapFilterActiveSwitch = () => {
   if (!compactMapFilterParam(mapFilter)) return null
 
   return (
-    <Field className="-my-1.5 flex shrink-0 items-center">
-      <Label className="cursor-pointer py-1.5 pr-1.5 pl-2 font-normal">Filter aktiv</Label>
+    <Field className="-my-1.5 ml-auto flex shrink-0 items-center">
+      <Label className="cursor-pointer py-1.5 pr-1.5 font-normal">Filter aktiv</Label>
       <Switch
         checked={!mapFilter.off}
         onChange={(active) => setMapFilterPaused(!active)}
@@ -109,8 +109,10 @@ const MapFilterAddPanel = ({ addable, onPick, query, onQueryChange: setQuery }: 
         ) : (
           <FunnelIcon className="mt-px ml-1 size-3.5 shrink-0" aria-hidden="true" />
         )}
-        <span className="min-w-0 flex-1">{open ? open.dataset.name : 'Filter hinzufügen'}</span>
-        {open && !single ? null : <MapFilterActiveSwitch />}
+        <div className="flex min-w-0 flex-1 flex-wrap gap-x-2 gap-y-1">
+          <span className="min-w-0">{open ? open.dataset.name : 'Filter hinzufügen'}</span>
+          {open && !single ? null : <MapFilterActiveSwitch />}
+        </div>
       </div>
       <div className="grid grid-cols-1 px-2 pb-1">
         <input
