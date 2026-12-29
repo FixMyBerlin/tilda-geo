@@ -25,6 +25,8 @@ type Props = {
   placement?: 'top' | 'bottom' | 'left' | 'right'
   /** `span` when the trigger sits inside a `<button>` (phrasing content only). */
   as?: 'div' | 'span'
+  /** Keeps the tooltip closed, e.g. while the trigger has its own panel open. */
+  disabled?: boolean
   children: React.ReactNode
   'aria-label'?: string
 }
@@ -35,9 +37,13 @@ export const Tooltip = ({
   className,
   placement: preferredPlacement = 'top',
   as: Wrapper = 'div',
+  disabled = false,
   'aria-label': ariaLabel,
 }: Props) => {
-  const [open, setOpen] = useState(false)
+  const [hoverOpen, setOpen] = useState(false)
+  // Hovering while disabled must not open the tooltip later, when it is enabled again.
+  if (disabled && hoverOpen) setOpen(false)
+  const open = hoverOpen && !disabled
   const reducedMotion = useReducedMotion()
 
   // `transform: false` keeps position on top/left so Motion can own transform (scale/offset).
@@ -94,7 +100,12 @@ export const Tooltip = ({
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, ...enterOffset }}
               transition={reducedMotion ? { duration: 0 } : UI_SPRING}
               className="z-50 w-max max-w-82 rounded bg-gray-900/90 p-2 text-xs whitespace-pre-line text-white shadow-md select-none"
-              {...getFloatingProps({ ref: refs.setFloating, style: floatingStyles })}
+              {...getFloatingProps({
+                ref: refs.setFloating,
+                style: floatingStyles,
+                // React bubbles clicks through the portal, e.g. to a button around the trigger.
+                onClick: (event) => event.stopPropagation(),
+              })}
             >
               {text}
             </motion.div>
