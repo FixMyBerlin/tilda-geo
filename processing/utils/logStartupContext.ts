@@ -1,4 +1,4 @@
-import { hostname, totalmem, cpus } from 'node:os'
+import { cpus, hostname, totalmem } from 'node:os'
 import { styleText } from 'node:util'
 import { $, sql } from 'bun'
 import { topicsConfig } from '../constants/topics.const'

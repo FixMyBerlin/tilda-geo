@@ -30,7 +30,7 @@ That also:
 - Checks Docker and starts the stack if needed
 - Picks worktree Docker names and ports so db, tiles, and Vite line up
 
-Run `nvm use` for Prisma and Playwright (they spawn Node; `bun run dev` uses Bun).
+Node is not needed: `[run] bun = true` in [`bunfig.toml`](bunfig.toml) makes every `bun run` script use Bun, also for tools with a Node shebang (Prisma, Playwright, Vite, Knip). Only a direct `bunx` call needs the flag, e.g. `bunx --bun prisma studio`.
 
 ### Host binaries (local vs server)
 
@@ -67,7 +67,7 @@ Note: `pg_dump` and `psql` are not on this list. `data-schema-publish` and `db-p
 
 ### Supported browsers
 
-Market-share queries in [`package.json`](./package.json) `browserslist`; wired to [`vite.config.ts`](./vite.config.ts) (client build) and [`oxlint.config.mjs`](./oxlint.config.mjs) (client API lint).
+Market-share queries in [`package.json`](./package.json) `browserslist`; wired to [`vite.config.ts`](./vite.config.ts) (client build) and [`bunfig.toml`](./bunfig.toml) (client API lint).
 
 **How it works:** [browser-target skill](https://github.com/FixMyBerlin/fixmyskills/blob/main/skills/browser-target/SKILL.md)
 

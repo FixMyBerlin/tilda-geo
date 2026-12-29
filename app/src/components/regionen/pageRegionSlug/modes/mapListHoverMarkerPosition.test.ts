@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest'
 import {
   edgeJumpOffset,
   edgeMarkerCenterInset,
-  listHoverMarkerPosition,
   LIST_HOVER_EDGE_RING_PX,
+  listHoverMarkerPosition,
 } from './mapListHoverMarkerPosition'
 
 const edgeInset = edgeMarkerCenterInset()

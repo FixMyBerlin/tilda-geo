@@ -9,10 +9,11 @@ const source = 'atlas_bikelanes'
 const sourceLayer = 'bikelanes'
 
 const bikelanesSmoothnessLegend: FileMapDataSubcategoryStyleLegend[] = [
-  ...legendSurfaceDefault,
+  ...legendSurfaceDefault(sourceLayer),
   {
     id: 'missing',
     name: 'Angaben fehlen',
+    filter: { table: 'bikelanes', key: 'smoothness', condition: [''] },
     style: { type: 'line', color: '#fda5e4', dasharray: [3, 2], width: 2 },
   },
 ]

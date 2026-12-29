@@ -1,7 +1,7 @@
 import type { FileMapDataSubcategory } from '../types'
 import { defaultStyleHidden } from './defaultStyle/defaultStyleHidden'
 import { layers_pois_default } from './layers/pois_default'
-import { layers_pois_education } from './layers/pois_education'
+import { formalEducationTypes, layers_pois_education } from './layers/pois_education'
 import { wrapSourceLayers } from './layers/utils/wrapSourceLayers'
 
 const subcatId = 'poi'
@@ -31,21 +31,25 @@ export const subcat_poi: FileMapDataSubcategory = {
         {
           id: 'bildung',
           name: 'Bildung',
+          filter: { table: sourceLayer, key: 'category', condition: ['Bildung'] },
           style: { type: 'circle', color: '#3568de' },
         },
         {
           id: 'einkauf',
           name: 'Einkauf',
+          filter: { table: sourceLayer, key: 'category', condition: ['Einkauf'] },
           style: { type: 'circle', color: '#80e5d1' },
         },
         {
           id: 'freizeit',
           name: 'Freizeit',
+          filter: { table: sourceLayer, key: 'category', condition: ['Freizeit'] },
           style: { type: 'circle', color: '#b1e755' },
         },
         {
           id: 'besorgungen',
           name: 'Grundversorgung',
+          filter: { table: sourceLayer, key: 'category', condition: ['Grundversorgung'] },
           style: { type: 'circle', color: '#f18241' },
         },
         {
@@ -70,6 +74,11 @@ export const subcat_poi: FileMapDataSubcategory = {
         {
           id: 'children',
           name: 'Kindergarten',
+          filter: {
+            table: sourceLayer,
+            key: 'formalEducation',
+            condition: formalEducationTypes.children,
+          },
           style: {
             type: 'circle',
             color: '#19a1b3',
@@ -78,6 +87,11 @@ export const subcat_poi: FileMapDataSubcategory = {
         {
           id: 'school',
           name: 'Schule',
+          filter: {
+            table: sourceLayer,
+            key: 'formalEducation',
+            condition: formalEducationTypes.school,
+          },
           style: {
             type: 'circle',
             color: '#1269e2',
@@ -86,6 +100,11 @@ export const subcat_poi: FileMapDataSubcategory = {
         {
           id: 'uni',
           name: 'Hochschulen & Forschung',
+          filter: {
+            table: sourceLayer,
+            key: 'formalEducation',
+            condition: formalEducationTypes.university,
+          },
           style: {
             type: 'circle',
             color: '#b070ff',

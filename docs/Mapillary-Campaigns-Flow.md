@@ -22,7 +22,7 @@ The system uses Mapillary coverage data to create specialized campaigns that onl
 - **Download Logic:**
   - Runs during initialization (`processing/steps/initialize.ts`)
   - Only downloads if source or data directory has changed (hash-based caching)
-  - Saves to: `/data/pseudoTagsData/mapillaryCoverageData/mapillary_coverage.csv`
+  - Saves to: `/data/pseudoTagsData/mapillary_coverage.csv`
 
 **External Processing:**
 
@@ -30,17 +30,16 @@ The system uses Mapillary coverage data to create specialized campaigns that onl
 - Matches them to OSM roads data using a fixed buffer
 - Includes ways where ≥60% has Mapillary coverage
 
-### 2. Load CSV in LUA Processing
+### 2. Look up the pseudo tags in LUA processing
 
 **Location:** `processing/topics/roads_bikelanes/roads_bikelanes.lua` → `processing/topics/roads_bikelanes/pseudo_tags/prepare_pseudo_tags_roads_bikelanes.lua`
 
-Mapillary coverage is loaded together with the other roads_bikelanes pseudo-tags (sidepath) in a single merged lookup — see `processing/topics/roads_bikelanes/pseudo_tags/README.md`.
+Mapillary coverage is loaded together with the other roads_bikelanes pseudo-tags in a single merged lookup — see `processing/topics/roads_bikelanes/pseudo_tags/README.md`.
 
-**CSV Loading:**
+**Loading:**
 
-1. `load_merged_pseudo_tags()` → `processing/topics/roads_bikelanes/pseudo_tags/load_merged_pseudo_tags.lua`
-2. Parses `mapillary_coverage.csv` (and the sidepath CSV) with the `ftcsv` library into **one** hash map: `{ [osm_id] => { mapillary_coverage = "regular|pano", … } }`
-3. Caches in memory for the entire processing run — one lookup per way in the hot path.
+1. `buildPseudoTagsFile.ts` merges `mapillary_coverage.csv` and the other pseudo-tag CSVs into the file `pseudo_tags.bin`, right before the topics of every run.
+2. `load_merged_pseudo_tags.lua` reads that file and returns the tags of a way: `{ mapillary_coverage = "regular|pano", … }` — one lookup per way.
 
 **Apply During Processing:**
 

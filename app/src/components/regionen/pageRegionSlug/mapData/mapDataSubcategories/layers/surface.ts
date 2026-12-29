@@ -73,14 +73,15 @@ const areaOutlineWidth = [
 ] satisfies ExpressionSpecification
 
 const asAreaLegends = (legends: FileMapDataSubcategoryStyleLegend[]) =>
-  legends.map(({ id, name, style }) => ({
+  legends.map(({ id, name, filter, style }) => ({
     id,
     name,
+    filter,
     style: { type: 'fill', color: style.color },
   })) satisfies FileMapDataSubcategoryStyleLegend[]
 
-export const surfaceAreaLegendsDefault = asAreaLegends(legendSurfaceDefault)
-export const surfaceAreaLegendsBad = asAreaLegends(legendSurfaceBad)
+export const surfaceAreaLegendsDefault = asAreaLegends(legendSurfaceDefault('highwayAreas'))
+export const surfaceAreaLegendsBad = asAreaLegends(legendSurfaceBad('highwayAreas'))
 
 // `roads_smooth_bad` also filters by `road` class, which drops all path classes.
 export function surfaceLineBadLayers() {

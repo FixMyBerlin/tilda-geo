@@ -2,7 +2,7 @@ import { getMapParamFromSearch } from '@/shared/regionen/regionSearchSchemas'
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
 import { useRegion } from '../../regionUtils/useRegion'
 import { useRegionSearchNavigation } from './useRegionSearchNavigation'
-import { serializeMapParam, type MapParam } from './utils/mapParam'
+import { type MapParam, serializeMapParam } from './utils/mapParam'
 
 type SetMapParamOptions = {
   history?: 'push' | 'replace'

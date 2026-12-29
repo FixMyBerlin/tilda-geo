@@ -4,11 +4,13 @@ import { $ } from 'bun'
 import { isDev } from '../utils/isDev'
 import { params } from '../utils/parameters'
 import { triggerPrivateApi } from './externalTriggers'
+import { recordTileCacheStats } from './metadata'
+import { collectTileCacheStats } from './tileCacheStats'
 
 /** Matches `docker-compose.yml` processing.volumes mount for cache clearing. */
 const CACHE_NGINX_PROXY_DIR = '/cache_nginx_proxy'
 
-export async function updateCache() {
+export async function updateCache(processingId: number | null) {
   // Cache handling is based on ngnix which we don't run locally.
   // We had issues with the cache not being cleared on the server and it's not worth to port the fix to local when it does not do anything, actually.
   if (isDev) {
@@ -16,8 +18,26 @@ export async function updateCache() {
     return
   }
 
+  await logCacheStats(processingId)
   await clearCache()
   await triggerCacheWarming()
+}
+
+/** What the cache held since the last clearing. Never blocks the clearing. See docs/Tile-Cache.md. */
+async function logCacheStats(processingId: number | null) {
+  try {
+    const stats = await collectTileCacheStats(CACHE_NGINX_PROXY_DIR)
+    if (!stats) return
+    console.log('Finishing up: Tile cache before clearing', JSON.stringify(stats))
+    if (stats.total.tiles === 0 && stats.other_files > 0) {
+      console.warn(
+        '[WARNING] Finishing up: ⚠️ No tile recognized in the cache. Does `parseCacheEntry` match `proxy_cache_key`?',
+      )
+    }
+    await recordTileCacheStats(processingId, stats)
+  } catch (error) {
+    console.warn('[WARNING] Finishing up: ⚠️ Collecting the tile cache stats failed:', error)
+  }
 }
 
 /**

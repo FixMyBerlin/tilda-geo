@@ -31,9 +31,7 @@ The processing is based on a fixed buffer. When 60 % of the way has mapillary co
 
 ## c. Make the data accessible
 
-- In `processing/topics/roads_bikelanes/roads_bikelanes.lua` we initialize the file.
-- Inside the way-loop we read the file, transform it into a hash map and cache it.
-- We can then lookup the current osm_id and extract the tags from the file.
+- The CSV is merged with the other pseudo tags, and `roads_bikelanes` looks up each way there: [topics/roads_bikelanes/pseudo_tags/README.md](../../topics/roads_bikelanes/pseudo_tags/README.md).
 
 ## d. Use the data
 

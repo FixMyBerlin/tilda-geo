@@ -13,6 +13,9 @@
 ---@field is_null fun(self: OsmGeometry): boolean
 ---@field centroid fun(self: OsmGeometry): OsmGeometry
 ---@field pole_of_inaccessibility fun(self: OsmGeometry): OsmGeometry
+---@field num_geometries fun(self: OsmGeometry): number
+---@field geometry_n fun(self: OsmGeometry, n: number): OsmGeometry
+---@field geometries fun(self: OsmGeometry): fun(): OsmGeometry|nil
 
 ---@class OsmObject
 ---@field id number

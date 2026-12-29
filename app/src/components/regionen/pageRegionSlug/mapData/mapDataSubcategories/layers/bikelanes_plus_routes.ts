@@ -1,5 +1,12 @@
 import type { StyleLayer } from './utils/types'
 
+/** The `network` values per color; the legend entries filter by the same lists. */
+export const routeNetworks = {
+  national: ['ncn', 'icn'],
+  regional: ['rcn'],
+  local: ['lcn'],
+}
+
 export const layers_bikelanes_plus_routes: StyleLayer[] = [
   {
     id: 'route',
@@ -11,11 +18,11 @@ export const layers_bikelanes_plus_routes: StyleLayer[] = [
       'line-blur': 1,
       'line-color': [
         'case',
-        ['match', ['get', 'network'], ['lcn'], true, false],
+        ['match', ['get', 'network'], routeNetworks.local, true, false],
         'rgba(51, 186, 240, 0.54)',
-        ['match', ['get', 'network'], ['ncn', 'icn'], true, false],
+        ['match', ['get', 'network'], routeNetworks.national, true, false],
         'rgba(51, 240, 92, 0.85)',
-        ['match', ['get', 'network'], ['rcn'], true, false],
+        ['match', ['get', 'network'], routeNetworks.regional, true, false],
         'rgba(51, 117, 240, 0.54)',
         '#858585',
       ],
@@ -24,19 +31,31 @@ export const layers_bikelanes_plus_routes: StyleLayer[] = [
         ['linear'],
         ['zoom'],
         5,
-        ['match', ['get', 'network'], ['ncn', 'icn'], 0.9, 0],
+        ['match', ['get', 'network'], routeNetworks.national, 0.9, 0],
         8,
         [
           'match',
           ['get', 'network'],
-          ['ncn', 'icn'],
+          routeNetworks.national,
           0.9,
-          ['match', ['get', 'network'], ['rcn'], 0.8, 0],
+          ['match', ['get', 'network'], routeNetworks.regional, 0.8, 0],
         ],
         8.5,
-        ['match', ['get', 'network'], ['ncn', 'icn', 'rcn'], 0.8, 0],
+        [
+          'match',
+          ['get', 'network'],
+          [...routeNetworks.national, ...routeNetworks.regional],
+          0.8,
+          0,
+        ],
         9,
-        ['match', ['get', 'network'], ['ncn', 'icn', 'rcn', 'lcn'], 0.8, 0],
+        [
+          'match',
+          ['get', 'network'],
+          [...routeNetworks.national, ...routeNetworks.regional, ...routeNetworks.local],
+          0.8,
+          0,
+        ],
         10,
         0.4,
       ],
@@ -88,9 +107,9 @@ export const layers_bikelanes_plus_routes: StyleLayer[] = [
         ['linear'],
         ['zoom'],
         5,
-        ['match', ['get', 'network'], ['ncn', 'icn'], 1, 0],
+        ['match', ['get', 'network'], routeNetworks.national, 1, 0],
         9.4,
-        ['match', ['get', 'network'], ['ncn', 'icn'], 1, 0],
+        ['match', ['get', 'network'], routeNetworks.national, 1, 0],
         9.5,
         1,
       ],
@@ -100,9 +119,9 @@ export const layers_bikelanes_plus_routes: StyleLayer[] = [
         ['linear'],
         ['zoom'],
         5,
-        ['match', ['get', 'network'], ['ncn', 'icn'], 1, 0],
+        ['match', ['get', 'network'], routeNetworks.national, 1, 0],
         9.4,
-        ['match', ['get', 'network'], ['ncn', 'icn'], 1, 0],
+        ['match', ['get', 'network'], routeNetworks.national, 1, 0],
         9.5,
         1,
       ],

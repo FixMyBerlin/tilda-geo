@@ -1,5 +1,6 @@
 title: Mountainbike-Routen
 summary: OSM-Relationen mit `type=route` und `route=mtb`. Noch ohne Kartenebene; die Wege der Routen verweisen über `route_relations` hierher.
+geometry: line
 attributes:
   - key: route
     label: Routentyp (`route=*`)

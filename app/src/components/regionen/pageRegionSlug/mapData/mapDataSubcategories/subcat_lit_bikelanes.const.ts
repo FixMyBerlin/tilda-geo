@@ -24,7 +24,7 @@ export const subcat_lit_bikelanes: FileMapDataSubcategory = {
         sourceLayer,
         idPrefix: sourceLayer,
       }),
-      legends: [...litLineLegends, litAbsentDataLegend],
+      legends: [...litLineLegends(sourceLayer), litAbsentDataLegend],
     },
   ],
 }

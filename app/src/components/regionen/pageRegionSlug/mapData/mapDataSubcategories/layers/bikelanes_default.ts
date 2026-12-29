@@ -1,10 +1,56 @@
 import type { StyleLayer } from './utils/types'
 
+/** The `category` values per layer; the legend entries filter by the same lists. */
+export const bikelanesDefaultCategories = {
+  separated: [
+    'footAndCyclewaySegregated_adjoining',
+    'footAndCyclewaySegregated_adjoiningOrIsolated',
+    'cycleway_isolated',
+    'cycleway_adjoining',
+    'bicycleRoad',
+    'footAndCyclewaySegregated_isolated',
+    'cycleway_adjoiningOrIsolated',
+    'cyclewayOnHighwayProtected',
+  ],
+  lane: [
+    'cyclewayOnHighway_exclusive',
+    'cyclewayOnHighwayBetweenLanes',
+    'cyclewayLink',
+    'crossing',
+    'cyclewayOnHighway_advisory',
+    'cyclewayOnHighway_advisoryOrExclusive',
+  ],
+  foot: [
+    'footAndCyclewayShared_isolated',
+    'footAndCyclewayShared_adjoining',
+    'footAndCyclewayShared_adjoiningOrIsolated',
+  ],
+  sidewalk: [
+    'footwayBicycleYes_isolated',
+    'pedestrianAreaBicycleYes',
+    'footwayBicycleYes_adjoining',
+    'footwayBicycleYes_adjoiningOrIsolated',
+  ],
+  mixed: [
+    'sharedMotorVehicleLane',
+    'bicycleRoad_vehicleDestination',
+    'sharedBusLaneBusWithBike',
+    'sharedBusLaneBikeWithBus',
+  ],
+  needsClarification: ['needsClarification'],
+}
+
 export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'needsClarification',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['needsClarification'], true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDefaultCategories.needsClarification,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#a97bea',
       'line-dasharray': [2.5, 0.5],
@@ -14,18 +60,7 @@ export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'Gehweg Rad frei',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      [
-        'footwayBicycleYes_isolated',
-        'pedestrianAreaBicycleYes',
-        'footwayBicycleYes_adjoining',
-        'footwayBicycleYes_adjoiningOrIsolated',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDefaultCategories.sidewalk, true, false],
     paint: {
       'line-color': '#9fb9f9',
       'line-dasharray': [2, 2],
@@ -36,18 +71,7 @@ export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'Fuehrung mit Kfz-explizit',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      [
-        'sharedMotorVehicleLane',
-        'bicycleRoad_vehicleDestination',
-        'sharedBusLaneBusWithBike',
-        'sharedBusLaneBikeWithBus',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDefaultCategories.mixed, true, false],
     paint: {
       'line-color': '#0098f0',
       'line-dasharray': [3, 1],
@@ -58,17 +82,7 @@ export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'Fuehrung mit Fussverkehr',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      [
-        'footAndCyclewayShared_isolated',
-        'footAndCyclewayShared_adjoining',
-        'footAndCyclewayShared_adjoiningOrIsolated',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDefaultCategories.foot, true, false],
     paint: {
       'line-color': '#174ed9',
       'line-dasharray': [3, 1],
@@ -79,20 +93,7 @@ export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'Fuehrung eigenstaendig auf Fahrbahn',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      [
-        'cyclewayOnHighway_exclusive',
-        'cyclewayOnHighwayBetweenLanes',
-        'cyclewayLink',
-        'crossing',
-        'cyclewayOnHighway_advisory',
-        'cyclewayOnHighway_advisoryOrExclusive',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDefaultCategories.lane, true, false],
     paint: {
       'line-color': '#0098f0',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -102,22 +103,7 @@ export const layers_bikelanes_default: StyleLayer[] = [
   {
     id: 'fuehrung baul. abgesetzt von Kfz',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      [
-        'footAndCyclewaySegregated_adjoining',
-        'footAndCyclewaySegregated_adjoiningOrIsolated',
-        'cycleway_isolated',
-        'cycleway_adjoining',
-        'bicycleRoad',
-        'footAndCyclewaySegregated_isolated',
-        'cycleway_adjoiningOrIsolated',
-        'cyclewayOnHighwayProtected',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDefaultCategories.separated, true, false],
     paint: {
       'line-color': '#174ed9',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],

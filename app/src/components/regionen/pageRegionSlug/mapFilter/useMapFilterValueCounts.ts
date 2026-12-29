@@ -13,19 +13,20 @@ const MAP_FILTER_COUNTS_MIN_ZOOM = 11
 /**
  * For a tag of a table on the map: per value how many features of the map view match the
  * conditions on the other tags, and how many match all of them. While the map moves the counts
- * before stay. Static datasets are not counted.
+ * before stay. Static datasets and a missing dataset are not counted.
  */
-export const useMapFilterValueCounts = (dataset: MapFilterDataset, key: string) => {
+export const useMapFilterValueCounts = (dataset: MapFilterDataset | undefined, key: string) => {
   const regionSlug = useRegionSlug()
   const [bbox] = useDebouncedValue(useMapViewportBbox(), { wait: 400 })
   const { mapParam } = useMapParam()
   const table =
-    dataset.kind === 'tilda' &&
+    dataset?.kind === 'tilda' &&
     dataset.active &&
     mapParam.zoom >= Math.max(dataset.minzoom, MAP_FILTER_COUNTS_MIN_ZOOM)
       ? dataset.table.table
       : undefined
-  const param = useMapFilterParamValue().by?.[dataset.id]
+  const filterParam = useMapFilterParamValue()
+  const param = dataset ? filterParam.by?.[dataset.id] : undefined
 
   const query = useQuery({
     queryKey: ['mapFilterValueCounts', regionSlug, table, key, bbox, param] as const,

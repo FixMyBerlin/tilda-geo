@@ -14,15 +14,16 @@ const tableOfPart = (part: CalculatorDataset['parts'][number]) => part.layers[0]
 /**
  * The sums are grouped by the tags of the dataset, so they can only take a condition on the values
  * of a tag they group by; the rest is `skipped` there. The map dims by the whole filter.
+ * A paused filter does not apply.
  */
 export const useCalculatorMapFilter = (
   dataset: (Pick<CalculatorDataset, 'parts'> & { groupByKeys: string[] }) | undefined,
 ) => {
-  const { datasets } = useMapFilter()
+  const { datasets, paused } = useMapFilter()
   const { calculatorMode, setCalculatorModeParam } = useCalculatorModeParam()
   const { mapParam } = useMapParam()
 
-  const partFilters = (dataset?.parts ?? []).flatMap((part) => {
+  const partFilters = (paused ? [] : (dataset?.parts ?? [])).flatMap((part) => {
     const table = tableOfPart(part)
     const mapDataset = datasets.find((candidate) => candidate.id === table)
     if (!table || mapDataset?.kind !== 'tilda' || mapDataset.conditions.length === 0) return []

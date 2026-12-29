@@ -1,4 +1,6 @@
-title: Daten zur Straße
+title: Straßen
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_roads
 attributes:
@@ -127,6 +129,7 @@ attributes:
   - key: length
     format: meter
     label: Länge
+    mapFilter: { min: 0, max: 1000, step: 10 }
     description: Ein berechneter Wert für das OpenStreetMap-Straßensegment. Die Berechnung nutzt die Projektion EPSG:5243 und hat somit eine gute Genauigkeit für Deutschland.
   - key: lifecycle
     label: Status
@@ -143,13 +146,17 @@ attributes:
   - key: width
     format: meter
     label: Breite
+    mapFilter: { min: 0, max: 20, step: 0.5 }
   - key: width_effective
     format: meter
     label: Effektive Breite
+    mapFilter: { min: 0, max: 10, step: 0.1 }
   - key: width_source
     purpose: qa
     label: Quelle Breite
     format: sanitized_strings
+    # The data holds more than these values, e.g. `Luftbild 2025`.
+    mapFilter: text
     values:
       - value: ALKIS
         label: Aus ALKIS Daten ausgemessen
@@ -198,16 +205,20 @@ attributes:
   - key: traffic_sign
     label: Beschilderung
     format: sanitized_strings
+    # Hundreds of sign codes, several joined by `;`.
+    mapFilter: text
     values:
       - value: none
         label: Unbeschildert
   - key: 'traffic_sign:forward'
     label: Beschilderung in Verkehrsrichtung
     format: sanitized_strings
+    mapFilter: text
     valuesRef: roads.traffic_sign
   - key: 'traffic_sign:backward'
     label: Beschilderung in Gegenrichtung
     format: sanitized_strings
+    mapFilter: text
     valuesRef: roads.traffic_sign
   - key: description
     label: Hinweise

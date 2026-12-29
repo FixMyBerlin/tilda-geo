@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mapProcessingRunDetail, mapProcessingRunListItem } from './mapProcessingRunTimings'
-import type { ProcessingRunRow } from './schemas'
+import { parseProcessingRunRow, type ProcessingRunRow } from './schemas'
 
 const baseRun = {
   id: 42,
@@ -57,6 +57,25 @@ describe('mapProcessingRunDetail', () => {
         { afterthoughtId: 'sidepath_export', status: 'not_recorded' },
       ]),
     )
+  })
+
+  it('returns the tile cache stats, or null for runs without them', () => {
+    const tileCache = {
+      collected_at: '2026-08-19T02:02:03Z',
+      duration_ms: 750,
+      complete: true,
+      total: { tiles: 3, bytes: 3000 },
+      empty_tiles: 1,
+      other_files: 0,
+      by_format: { mlt: { tiles: 3, bytes: 3000 } },
+      by_zoom: { '12': { tiles: 3, bytes: 3000 } },
+      by_source: { atlas_generalized_roads: { tiles: 3, bytes: 3000 } },
+      areas: [{ name: 'Berlin', tiles: 3, bytes: 3000 }],
+    }
+    const parsed = parseProcessingRunRow({ ...baseRun, tile_cache: tileCache })
+    if (!parsed.success) throw parsed.error
+    expect(mapProcessingRunDetail(parsed.data).tileCache).toEqual(tileCache)
+    expect(mapProcessingRunDetail(baseRun).tileCache).toBeNull()
   })
 
   it('filters to one topic when requested', () => {

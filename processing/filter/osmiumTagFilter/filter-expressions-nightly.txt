@@ -26,6 +26,7 @@ n/public_transport
 # Topic: poiClassification
 nw/tourism
 wr/leisure
+nwr/education
 
 # Topic: Traffic signs
 n/traffic_sign*

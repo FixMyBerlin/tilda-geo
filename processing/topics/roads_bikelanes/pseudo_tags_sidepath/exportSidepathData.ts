@@ -14,7 +14,7 @@ const LOG_PREFIX = '[Afterthoughts][Sidepath]'
 /**
  * Afterthought: export is_sidepath estimation to CSV from the current run's DB.
  * Called at the end of processing (after Processing: Finished).
- * Writes PSEUDO_TAGS_DATA/is_sidepath_estimation.csv for the next run's roads_bikelanes Lua import.
+ * Writes PSEUDO_TAGS_DATA/is_sidepath_estimation.csv for the pseudo tags of the next roads_bikelanes run.
  * If tables don't exist yet (first run / empty DB), we warn and continue.
  */
 export async function exportSidepathData(fileChanged: boolean, ranTopics: Set<Topic>) {

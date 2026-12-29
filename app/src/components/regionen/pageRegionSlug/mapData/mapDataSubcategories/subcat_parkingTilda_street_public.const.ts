@@ -23,6 +23,8 @@ const source = 'tilda_parkings'
 const sourceLayer = 'parkings'
 const sourceLayerLabel = 'parkings_labels'
 const sourceLayerArea = 'parkings_separate'
+// The first zoom level with data, see `minzoom` in `7_finalize_parkings.sql`.
+const minzoomArea = 17
 // const sourceLayerAreaLabel = 'parkings_separate_labels'
 export type SubcatParkingTildaId = typeof subcatId
 export type SubcatParkingTildaStyleIds =
@@ -69,6 +71,7 @@ const createStreetStyleLayers = (filter: WrapSourceLayersProps['additionalFilter
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerArea,
+      minzoom: minzoomArea,
       interactive: false,
     }),
   ] satisfies FileMapDataSubcategory['styles'][number]['layers']
@@ -101,6 +104,7 @@ const createStreetSurfaceStyleLayers = (filter: WrapSourceLayersProps['additiona
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerArea,
+      minzoom: minzoomArea,
       interactive: false,
     }),
   ] satisfies FileMapDataSubcategory['styles'][number]['layers']
@@ -133,6 +137,7 @@ const createStreetKindStyleLayers = (filter: WrapSourceLayersProps['additionalFi
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerArea,
+      minzoom: minzoomArea,
       interactive: false,
     }),
   ] satisfies FileMapDataSubcategory['styles'][number]['layers']

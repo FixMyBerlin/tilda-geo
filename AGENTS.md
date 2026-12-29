@@ -10,4 +10,6 @@ Bundle size: Route options that are not split (`validateSearch`, `beforeLoad`, `
 
 Refactoring: When moving or renaming exports, update all importers and delete the old export—do not add re-export shims (`export { x } from '…'`) or `@deprecated` wrappers. Leave no forwarding layer. Exception: staged migrations (e.g. URL/config version migrations) may keep temporary compatibility code until the migration is complete.
 
+Performance: For slow pages, N+1 queries or a performance review, read the real query statistics first, see [`docs/Database-Performance.md`](docs/Database-Performance.md).
+
 Topic docs (`topic-docs/`): These are documentation for people who use the published TILDA data, not for OSM mappers or developers. Read [`topic-docs/README.md`](topic-docs/README.md#audience) before writing labels, descriptions or chapters. Processing changes go into `processing/CHANGELOG.md`; the topic docs only change when the meaning of a published value changes.

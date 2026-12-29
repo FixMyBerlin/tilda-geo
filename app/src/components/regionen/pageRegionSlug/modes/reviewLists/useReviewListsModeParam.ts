@@ -3,8 +3,8 @@ import { useRegionSearchNavigation } from '@/components/regionen/pageRegionSlug/
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
 import {
   compactReviewListsModeParam,
-  zodReviewListsModeParam,
   type ReviewListsModeParam,
+  zodReviewListsModeParam,
 } from './reviewListsModeParam'
 
 /** Read the review lists mode param (`review` JSON). Route-agnostic so map layers can read it too. */

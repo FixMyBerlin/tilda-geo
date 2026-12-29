@@ -4,19 +4,18 @@ import { parseArgs, styleText } from 'node:util'
 import * as p from '@clack/prompts'
 import { area, bboxPolygon, featureCollection } from '@turf/turf'
 import { $ } from 'bun'
-import dotenv from 'dotenv'
 import { topicsConfig } from '../../../processing/constants/topics.const'
 import { applyDevPortSlotToProcessEnv, exitOnInvalidDevPortSlot } from '../predev/devPortSlot'
 import {
   composeContainerPrefixFromEnv,
   dockerComposeProjectFromEnv,
 } from '../predev/ensureDevStack'
+import { loadEnvFiles } from '../shared/loadEnvFiles'
 import { BBOX_PRESETS } from './bboxPresets'
 import { topicsChangedSince } from './changedTopics'
 
 const repoRootFromScript = path.resolve(import.meta.dir, '../../..')
-dotenv.config({ path: path.join(repoRootFromScript, '.env') })
-dotenv.config({ path: path.join(repoRootFromScript, '.env.local') })
+loadEnvFiles([path.join(repoRootFromScript, '.env'), path.join(repoRootFromScript, '.env.local')])
 exitOnInvalidDevPortSlot('processing')
 const devPortSlot = applyDevPortSlotToProcessEnv()
 

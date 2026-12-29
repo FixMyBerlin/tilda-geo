@@ -1,3 +1,4 @@
+import { parkingOffStreetCategories } from './parkingValues'
 import type { StyleLayer } from './utils/types'
 
 export const layers_parkingTilda_off_kind_area: StyleLayer[] = [
@@ -7,17 +8,11 @@ export const layers_parkingTilda_off_kind_area: StyleLayer[] = [
     paint: {
       'fill-color': [
         'case',
-        ['match', ['get', 'category'], ['multi-storey', 'rooftop'], true, false],
+        ['match', ['get', 'category'], parkingOffStreetCategories.multiStorey, true, false],
         'rgb(233, 91, 84)',
-        ['match', ['get', 'category'], ['underground'], true, false],
+        ['match', ['get', 'category'], parkingOffStreetCategories.underground, true, false],
         'rgb(142, 192, 169)',
-        [
-          'match',
-          ['get', 'category'],
-          ['garage', 'garages', 'garage_boxes', 'sheds', 'carport', 'carports'],
-          true,
-          false,
-        ],
+        ['match', ['get', 'category'], parkingOffStreetCategories.garage, true, false],
         'rgb(251, 206, 74)',
         'rgb(48, 159, 219)',
       ],
@@ -30,17 +25,11 @@ export const layers_parkingTilda_off_kind_area: StyleLayer[] = [
     paint: {
       'line-color': [
         'case',
-        ['match', ['get', 'category'], ['multi-storey', 'rooftop'], true, false],
+        ['match', ['get', 'category'], parkingOffStreetCategories.multiStorey, true, false],
         'rgb(233, 91, 84)',
-        ['match', ['get', 'category'], ['underground'], true, false],
+        ['match', ['get', 'category'], parkingOffStreetCategories.underground, true, false],
         'rgb(142, 192, 169)',
-        [
-          'match',
-          ['get', 'category'],
-          ['garage', 'garages', 'garage_boxes', 'sheds', 'carport', 'carports'],
-          true,
-          false,
-        ],
+        ['match', ['get', 'category'], parkingOffStreetCategories.garage, true, false],
         'rgb(251, 206, 74)',
         'rgb(48, 159, 219)',
       ],

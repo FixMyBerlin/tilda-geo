@@ -5,7 +5,7 @@ import { twJoin, twMerge } from 'tailwind-merge'
 import { mapOverlayMenuClassName } from '../mapOverlayChrome.const'
 import { modeIdentity } from '../modes/modeIdentity'
 import { modeSwitcherSearch } from '../modes/modeSwitcherSearch'
-import { regionModeOrder, modeRoutePaths, useOptimisticMode } from '../modes/useCurrentMode'
+import { modeRoutePaths, regionModeOrder, useOptimisticMode } from '../modes/useCurrentMode'
 import {
   mobileControlButtonActiveClassName,
   mobileControlButtonClassName,

@@ -4,7 +4,7 @@ import { useMapFilter } from './useMapFilter'
 
 /** The chips (see README) and the tags that can still be added, per data set on the map. */
 export const useMapFilterChips = () => {
-  const { datasets, setCondition, clearAllConditions } = useMapFilter()
+  const { datasets, setCondition, clearAllConditions, paused } = useMapFilter()
   const { isAdded, isLast } = useMapFilterAddedKeys()
 
   const chips = datasets.flatMap((dataset) => {
@@ -36,6 +36,8 @@ export const useMapFilterChips = () => {
       chipCount: chips.filter((chip) => chip.dataset.id === dataset.id).length,
       keys: dataset.keys.filter(
         (filterKey) =>
+          // The inspector sets these, nobody picks an id from a menu.
+          filterKey.kind !== 'ids' &&
           !chips.some(
             (chip) => chip.dataset.id === dataset.id && chip.filterKey.key === filterKey.key,
           ),
@@ -49,5 +51,6 @@ export const useMapFilterChips = () => {
     hasDatasets: datasets.length > 0,
     setCondition,
     clearAllConditions,
+    paused,
   }
 }

@@ -7,8 +7,8 @@ import { AdminAsideActions } from '@/components/admin/aside/AdminAsideActions'
 import { AdminAsideLayout } from '@/components/admin/aside/AdminAsideLayout'
 import { useAdminAsideVariant } from '@/components/admin/aside/adminAsideSection'
 import {
-  type TildaLayerEntry,
   getAllTildaLayerEntries,
+  type TildaLayerEntry,
 } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/sortLayers/getAllTildaLayerEntries'
 import { buttonStyles } from '@/components/shared/links/styles'
 import { SortableList } from '@/components/shared/sortable/SortableList'
@@ -18,9 +18,9 @@ import { mapLayerOrderQueryOptions } from '@/server/map-layer-order/mapLayerOrde
 import type { MapLayerOrderEntry } from '@/server/map-layer-order/queries/getMapLayerOrder.server'
 import {
   type LayerStack,
+  listedSlot,
   moveToSlot,
   STACK,
-  listedSlot,
   STACK_SLOT_IDS,
   TARGET_SLOT_IDS,
   toLayerStack,

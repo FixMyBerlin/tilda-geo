@@ -1,11 +1,11 @@
 import {
   createDrawController,
   createDrawHistory,
+  type DrawFeature,
   featuresFromGeometry,
   geometryFromFeatures,
   shapeTypeOf,
   useDraw,
-  type DrawFeature,
 } from '@osm-editor-kit/react-map-gl-draw'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRegionSlug } from '@/components/regionen/pageRegionSlug/regionUtils/useRegionSlug'

@@ -38,24 +38,26 @@ docker run --rm -v tilda-geo_osmfiles:/src:ro -v tilda-profile-pseudotags:/data 
   sh -c 'mkdir -p /data/pseudoTagsData && cp -p /src/pseudoTagsData/* /data/pseudoTagsData/'
 ```
 
-The pseudo-tag lookup loads once on the first way (`MERGE: Lookup cache built` in the log, about 6 s locally, 12 s on production). On a small extract this is a large share of `process_way`; on Germany it is negligible.
+The script builds `pseudo_tags.bin` from these CSVs before each run, like a normal processing run ([`pseudo_tags/README.md`](../topics/roads_bikelanes/pseudo_tags/README.md)). The volume itself is mounted read-only.
 
 ## Same data before and after
 
 `PROFILE_FINGERPRINT=<file>` writes row count and an order-independent md5 over all rows (all columns, geometry included) of every table osm2pgsql wrote (`fingerprint.sql`). Run the old and the new code on the same PBF and compare:
 
 ```bash
-git archive <base-commit> processing | tar -x -C /tmp/base && cp -R processing/profiling /tmp/base/processing/
+git archive <base-commit> | tar -x -C /tmp/base && cp -R processing/profiling /tmp/base/processing/
 PROFILE_FINGERPRINT=/tmp/base.fp /tmp/base/processing/profiling/profile-topic.sh roads_bikelanes <pbf>
 PROFILE_FINGERPRINT=/tmp/new.fp processing/profiling/profile-topic.sh roads_bikelanes <pbf>
 diff /tmp/base.fp /tmp/new.fp
 ```
 
+When `processing.Dockerfile` differs between the two (e.g. other Lua packages), the base needs its own image: `docker build -f /tmp/base/processing.Dockerfile -t processing:base /tmp/base`, then set `PROFILE_IMAGE=processing:base` for its run.
+
 Equal fingerprints mean equal Lua output, so the topic SQL produces the same result too. A change that touches SQL still needs the `test-processing-diff` skill.
 
 ## Compare osm2pgsql builds
 
-`PROFILE_IMAGE=<image>` runs the same Lua with another osm2pgsql, e.g. the LuaJIT build from `processing.Dockerfile` against the Debian Lua 5.3 build in an older image. Compare fingerprints the same way. A self-built osm2pgsql links a newer libosmium than the Debian package, which moves a few computed points (error table) by about 1 nm; compare a LuaJIT build against a Lua 5.3 build of the same source to see only the Lua difference.
+`PROFILE_IMAGE=<image>` runs the same Lua with another osm2pgsql build. It has to be a LuaJIT build: `roads_bikelanes` needs FFI, which the Debian package (Lua 5.3) does not have. Compare fingerprints the same way. Another libosmium version can move a few computed points (error table) by about 1 nm.
 
 ## Timing noise
 

@@ -11,14 +11,14 @@ import { mapOverlayMenuClassName } from '../../mapOverlayChrome.const'
 import { ModeFilterPopover } from '../ModeFilterPopover'
 import { modeFilterMenuHeadingClassName, modePanelFilterControlClassName } from '../modePanel.const'
 import {
-  conditionRange,
   classifyCondition,
+  conditionRange,
   conditionValues,
+  type PropertyFilterCondition,
+  type PropertyFilterConditions,
   propertyFilterConditionSummary,
   rangeCondition,
   valuesCondition,
-  type PropertyFilterCondition,
-  type PropertyFilterConditions,
 } from '../propertyFilter/propertyFilterCondition'
 import {
   initialPropertyFilterRangeMode,

@@ -94,5 +94,5 @@ When that major changes:
 2. Staging and production Postgres.
 3. `POSTGRES_CLI_IMAGE` in [`app/scripts/db-pull/db-helpers.ts`](../app/scripts/db-pull/db-helpers.ts) (`postgres:17-alpine`) — publish and db-pull `pg_dump`/`psql`.
 4. Local Import: Homebrew `libpq` (`pg_restore` on PATH). See [`app/README.md` Host binaries](../app/README.md#host-binaries-local-vs-server).
-5. Staging/production Import: [`app.Dockerfile`](../app.Dockerfile) `postgresql-client`. That is Debian’s default (17 on Trixie). A newer dump needs an explicit `postgresql-client-N` if the distro default is still behind.
+5. Staging/production Import and the [database backup](../docs/Backup.md): [`app.Dockerfile`](../app.Dockerfile) `postgresql-client`. That is Debian’s default (17 on Trixie). A newer dump needs an explicit `postgresql-client-N` if the distro default is still behind.
 6. Do not mix majors across environments. After `pg_dump` moves, republish; older dumps still restore on the new server if `pg_restore` is new enough.

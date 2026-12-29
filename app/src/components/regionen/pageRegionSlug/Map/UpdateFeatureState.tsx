@@ -23,6 +23,7 @@ export const UpdateFeatureState = () => {
     (feature) => !isModeOwnedSource(feature.source),
   )
   const urlMapFeatures = selectedFeatures.map((f) => f.mapFeature).filter(Boolean)
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the effect below has to run when this changes, otherwise the selection highlight goes stale
   const currentSelectedFeatures = inspectorDomainFeatures.length
     ? [
         ...inspectorDomainFeatures,
@@ -50,7 +51,6 @@ export const UpdateFeatureState = () => {
 
       previous.current = current
     },
-    // oxlint-disable-next-line react/exhaustive-deps -- oxlint --fix-dangerously drops this and leaves selection highlighting stale
     [mainMap, mapLoaded, currentSelectedFeatures],
   )
 

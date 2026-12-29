@@ -1,4 +1,6 @@
 title: Grenzen
+geometry: area
+mapFilter: true
 sourceIds:
   - atlas_boundaries
 attributes:
@@ -25,6 +27,7 @@ attributes:
   - key: population
     format: population_label
     label: Bevölkerung
+    mapFilter: { min: 0, max: 500000, step: 5000 }
   - key: population_date
     label: Bevölkerungsstand
     format: date
@@ -58,12 +61,15 @@ attributes:
   - key: wikidata
     label: Wikidata
     format: sanitized_strings
+    mapFilter: false
   - key: wikipedia
     label: Wikipedia
     format: sanitized_strings
+    mapFilter: false
   - key: regionalschluessel
     label: Regionalschlüssel
     format: sanitized_strings
+    mapFilter: false
   - key: category_municipality
     label: Gemeindekategorie
     values:

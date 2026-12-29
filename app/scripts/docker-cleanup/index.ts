@@ -12,9 +12,9 @@ import {
 import { formatDfStatus, getDockerDf, truncatePreviewNames } from './dockerPreview'
 import {
   CLEANUP_ACTIONS,
-  DEFAULT_SELECTED_IDS,
   type CleanupAction,
   type CleanupActionId,
+  DEFAULT_SELECTED_IDS,
   formatMultiselectLabel,
   getActionsToRun,
   getPreviewGB,

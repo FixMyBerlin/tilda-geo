@@ -3,7 +3,7 @@ import {
   streetImageryInteractiveLayerIds,
 } from '@osm-editor-kit/street-imagery-react'
 import type { MapGeoJSONFeature } from 'react-map-gl/maplibre'
-import { streetImageryProviderIds, type StreetImageryProviderId } from './streetImageryParam'
+import { type StreetImageryProviderId, streetImageryProviderIds } from './streetImageryParam'
 
 const allLayerIds = new Set(streetImageryInteractiveLayerIds([...streetImageryProviderIds]))
 

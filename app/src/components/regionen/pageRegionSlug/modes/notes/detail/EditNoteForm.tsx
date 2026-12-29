@@ -1,4 +1,4 @@
-import { Field, Switch as HeadlessSwitch, Label } from '@headlessui/react'
+import { Field, Label, Switch as HeadlessSwitch } from '@headlessui/react'
 import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'

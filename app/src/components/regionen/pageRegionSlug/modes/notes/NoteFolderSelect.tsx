@@ -11,7 +11,7 @@ import { ModeCollectionSelect } from '../ModeCollectionSelect'
 import { modePanelHeaderIconButtonClassName } from '../modePanel.const'
 import { sharedWithRegionsSubtitle } from '../sharedWithRegions'
 import { NoteFolderNameModal } from './NoteFolderNameModal'
-import { notesOsmCollectionKey, type NotesCollectionKey } from './notesModeParam'
+import { type NotesCollectionKey, notesOsmCollectionKey } from './notesModeParam'
 import type { NoteFolderCommands } from './useNoteFolderCommands'
 
 const notesOsmCollectionLabel = 'OpenStreetMap-Hinweise (öffentlich)'

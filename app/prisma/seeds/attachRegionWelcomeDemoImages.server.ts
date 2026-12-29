@@ -14,11 +14,11 @@ import {
 } from '../../src/server/regions/uploads/regionUploadsS3.server'
 import {
   regionWelcomeDemoAssetFiles,
-  regionWelcomeDemoImageSlugs,
-  regionWelcomeDemoSpecToWriteInput,
-  regionWelcomeDemoSpecs,
-  regionWelcomeDemoUploadUuidBySlug,
   type RegionWelcomeDemoAssetId,
+  regionWelcomeDemoImageSlugs,
+  regionWelcomeDemoSpecs,
+  regionWelcomeDemoSpecToWriteInput,
+  regionWelcomeDemoUploadUuidBySlug,
 } from './regionWelcomeDemoContent'
 
 const assetsDir = path.join(

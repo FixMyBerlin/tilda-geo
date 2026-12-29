@@ -2,9 +2,9 @@ import { useSearch } from '@tanstack/react-router'
 import { useRegionSearchNavigation } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useRegionSearchNavigation'
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
 import {
+  type CalculatorModeParam,
   compactCalculatorModeParam,
   zodCalculatorModeParam,
-  type CalculatorModeParam,
 } from './calculatorModeParam'
 
 /** Read the Summieren mode param (`sum` JSON). Route-agnostic so map layers can read it too. */

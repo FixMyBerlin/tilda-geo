@@ -7,6 +7,7 @@ import { Link } from '@/components/shared/links/Link'
 import { Markdown } from '@/components/shared/text/Markdown'
 import { getStaticDatasetUrl } from '@/components/shared/utils/getStaticDatasetUrl'
 import type { RegionDataset } from '@/server/uploads/queries/getUploadsForRegion.server'
+import { staticDatasetLegends } from '../../mapFilter/mapFilterStaticDatasets'
 import { createSourceKeyStaticDatasets } from '../../utils/sourceKeyUtils/sourceKeyUtilsStaticDataset'
 import { regionDatasetFullName } from '../../utils/staticDatasetFullName'
 import { LEGEND_COMPACT_THRESHOLD, LegendItems } from '../Legend/Legend'
@@ -29,13 +30,13 @@ export const DatasetInfoPanel = ({ dataset, children }: Props) => {
     attributionHtml,
     licence,
     licenceOsmCompatible,
-    legends,
     githubUrl,
     geojsonUrl,
     pmtilesUrl,
   } = dataset
   const userIsAdmin = useIsAdmin()
   const key = createSourceKeyStaticDatasets(id, subId)
+  const legends = staticDatasetLegends(dataset)
   const displayName = regionDatasetFullName(dataset)
   const [adminOpen, setAdminOpen] = useState(false)
   const showDownloadLink = dataset.hideDownloadLink === false && Boolean(geojsonUrl)

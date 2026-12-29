@@ -22,6 +22,6 @@ Only the ids: TILDA derives the change itself, see c.
 
 ## c. Use the data
 
-- `load_merged_pseudo_tags.lua` marks the listed ways, `apply_pseudo_tags.lua` calls `apply_cycleway_oneway_correction.lua` before the oneway tags are normalized.
+- `buildPseudoTagsFile.ts` marks the listed ways, `apply_pseudo_tags.lua` calls `apply_cycleway_oneway_correction.lua` before the oneway tags are normalized.
 - It removes the four `cycleway:*:oneway` keys where they are `yes`. On a covered side with a track it sets the side default (left `-1`, right `yes`), the same as the planned OSM edit.
 - Ways last edited on or after 2026-11-22 count as corrected in OSM and stay as tagged, also false positives of the list.

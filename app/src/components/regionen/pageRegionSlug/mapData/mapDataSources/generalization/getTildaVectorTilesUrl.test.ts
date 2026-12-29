@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { generalizationFunctionIdentifier } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/generalizationIdentifier'
 import { getTildaVectorTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/getTildaVectorTilesUrl'
-import type { UnionTiles } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
-import type { TableId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
+import type {
+  TableId,
+  UnionTiles,
+} from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 
 const tilePathSuffix = (tileTables: readonly TableId[]) => {
   const tilePath = generalizationFunctionIdentifier(tileTables.join(',') as UnionTiles<TableId>)

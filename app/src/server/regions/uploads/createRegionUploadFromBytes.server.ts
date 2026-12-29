@@ -3,8 +3,8 @@ import db from '@/server/db.server'
 import { RegionNotFoundError } from '@/server/regions/regionWriteErrors.server'
 import { createRegionUpload } from '@/server/regions/uploads/createRegionUpload.server'
 import {
-  regionUploadFromBytesInputSchema,
   type RegionUploadFromBytesInput,
+  regionUploadFromBytesInputSchema,
 } from '@/server/regions/uploads/regionUploadFromBytes.schema'
 import { REGION_UPLOAD_MAX_FILE_SIZE_BYTES } from '@/server/regions/uploads/regionUploadImage.const'
 import { assertRegionUploadBytes } from '@/server/regions/uploads/regionUploadSniff'

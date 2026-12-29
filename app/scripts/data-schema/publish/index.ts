@@ -7,9 +7,9 @@ import { $ } from 'bun'
 import { buildDataSchemaManifest } from '@/server/dataSchema/buildDataSchemaManifest'
 import { loadLocalSpec, writeLocalSpec } from '@/server/dataSchema/dataSchemaLocalPaths'
 import {
+  copyS3Object,
   getDataSchemaManifestIfExists,
   getDataSchemaSpecIfExists,
-  copyS3Object,
   putS3File,
   putS3Json,
   s3ObjectExists,
@@ -22,13 +22,13 @@ import {
 import { resolveDataSchemaDumpKey } from '@/server/dataSchema/resolveLatestDataSchemaDumpKey'
 import { sha256File } from '@/server/dataSchema/sha256File'
 import {
-  POSTGRES_CLI_IMAGE,
   getLocalTargetDatabaseUrl,
+  POSTGRES_CLI_IMAGE,
   toDockerNetworkUrl,
 } from '../../db-pull/db-helpers'
 import { getValidatedEnv, staticDatasetsS3CredentialsSchema } from '../../shared/env'
 import { runCli } from '../cli'
-import { SCHEMA, assertDevelopmentEnvironment, getRowCount } from '../db'
+import { assertDevelopmentEnvironment, getRowCount, SCHEMA } from '../db'
 import { resolveRequiredTable } from '../localTables'
 import { resolveSpecOverwrite } from '../specConflict'
 import { parsePublishArgs, printPublishHelp } from './args'

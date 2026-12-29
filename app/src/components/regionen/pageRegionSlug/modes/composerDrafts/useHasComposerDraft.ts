@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { authClient } from '@/components/shared/auth/auth-client'
 import { internalNewNoteDraftId, osmNewNoteDraftId } from './composerDraftIds'
 import { composerDraftsQueryOptions } from './composerDraftsQueryOptions'
-import { isComposerDraftExpired, type ComposerDraftsForUser } from './composerDraftStorage'
+import { type ComposerDraftsForUser, isComposerDraftExpired } from './composerDraftStorage'
 
 export const useHasComposerDraft = (draftId: string | undefined) => {
   const { data: session } = authClient.useSession()

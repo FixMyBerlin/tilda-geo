@@ -1,7 +1,7 @@
 import {
+  Disclosure as HeadlessUiDisclosure,
   DisclosureButton,
   DisclosurePanel,
-  Disclosure as HeadlessUiDisclosure,
 } from '@headlessui/react'
 import { LockClosedIcon } from '@heroicons/react/20/solid'
 import type React from 'react'

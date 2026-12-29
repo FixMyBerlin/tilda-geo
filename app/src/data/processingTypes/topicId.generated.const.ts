@@ -14,7 +14,7 @@ export const topicIds = [
   'barriers',
   'landcover',
   'parking',
-  // (oxlint: one line per entry)
+  // (formatter: one line per entry)
 ] as const
 export type TopicId = (typeof topicIds)[number]
 

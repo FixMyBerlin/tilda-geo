@@ -6,16 +6,15 @@ import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import browserslistToEsbuild from 'browserslist-to-esbuild'
-import dotenv from 'dotenv'
 import { nitro } from 'nitro/vite'
 import { createLogger, defineConfig } from 'vite'
 import { applyDevPortSlotToProcessEnv } from './scripts/predev/devPortSlot'
 import { logErr } from './scripts/predev/predevLog'
+import { loadEnvFiles } from './scripts/shared/loadEnvFiles'
 import { forwardApiRequestsPastViteAssetMiddleware } from './vite/forwardApiRequestsPastViteAssetMiddleware'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
-dotenv.config({ path: `${repoRoot}/.env` })
-dotenv.config({ path: `${repoRoot}/.env.local` })
+loadEnvFiles([`${repoRoot}/.env`, `${repoRoot}/.env.local`])
 
 let devPortSlot
 try {

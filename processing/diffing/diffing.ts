@@ -22,7 +22,7 @@ export async function getTopicTables(topic: Topic) {
       'poiClassification_errors',
     ]
 
-    const tables = await $`lua /processing/utils/TableNames.lua ${topic}`.text().then(
+    const tables = await $`luajit /processing/utils/TableNames.lua ${topic}`.text().then(
       (tables) =>
         new Set(
           tables
@@ -35,9 +35,7 @@ export async function getTopicTables(topic: Topic) {
   } catch (error) {
     // @ts-expect-error error is unkown but we know it's likely a bun error here https://bun.sh/docs/runtime/shell#error-handling
     const msg = 'stderr' in error ? error.stderr.toString() : error
-    throw new Error(
-      `Failed to get tables for topic "${topic}". This is likely due to some required columns missing: ${msg}`,
-    )
+    throw new Error(`Failed to get tables for topic "${topic}": ${msg}`)
   }
 }
 

@@ -29,6 +29,7 @@ import {
 } from '../../composerDrafts/useComposerDraft'
 import { ModeFormSubmit } from '../../ModeFormSubmit'
 import { modePanelMutedClassName } from '../../modePanel.const'
+import { useCurrentNoteMapView } from '../mapView/useCurrentNoteMapView'
 import { useInternalNotesQueryKey } from '../useInternalNotesQueryKey'
 import { useNoteFolders } from '../useNoteFolders'
 
@@ -74,6 +75,7 @@ export const InternalNotesNewForm = () => {
   const { isReady, draftValues, saveDraft, clearDraft } = useComposerDraft(draftId)
 
   const { selectedFolderId } = useNoteFolders()
+  const mapView = useCurrentNoteMapView()
 
   const {
     mutateAsync: createNoteMutation,
@@ -145,6 +147,7 @@ export const InternalNotesNewForm = () => {
               latitude: center.lat,
               longitude: center.lng,
               body: fullComment,
+              mapView,
             })
             return { success: true }
           } catch (e) {
@@ -160,7 +163,8 @@ export const InternalNotesNewForm = () => {
             <ComposerDraftAutosave form={form} saveDraft={saveDraft} />
             <p className={modePanelMutedClassName}>
               Interne Hinweise sind nur für angemeldete Nutzer:innen sichtbar, die für diese Region
-              freigeschaltet wurden.{' '}
+              freigeschaltet wurden. Die aktuelle Kartenansicht (Kategorien, Datensätze, Stile,
+              Filter und Hintergrundkarte) wird mitgespeichert.{' '}
               {commentedFeatureId ? (
                 <>
                   Dieser Hinweis bezieht sich auf{' '}

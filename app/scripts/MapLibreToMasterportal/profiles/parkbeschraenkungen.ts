@@ -17,7 +17,7 @@ import {
   convertShadowArea,
   convertStreetDefaultLine,
 } from '../lib/mapboxLayerToMasterportal'
-import { parseConditionCategoryCase } from '../lib/parseConditionCategoryCase'
+import { parseConditionCategoryMatch } from '../lib/parseConditionCategoryMatch'
 import type { ManifestEntry, MasterportalStyleDefinition } from '../lib/types'
 
 const TILES_BASE = 'https://tiles.tilda-geo.de'
@@ -39,7 +39,7 @@ export const buildParkbeschraenkungenStyles = (options: ParkbeschraenkungenProfi
 
   const labels = loadConditionCategoryLabels()
   const streetPaint = (streetLine.paint ?? {}) as Record<string, unknown>
-  const { rules: cascadeRules } = parseConditionCategoryCase(streetPaint['line-color'])
+  const { rules: cascadeRules } = parseConditionCategoryMatch(streetPaint['line-color'])
   const cascadeTokens = cascadeRules.map((rule) => rule.token)
   const { warnings: legendWarnings, errors: legendErrors } = validateLegendLabels(cascadeTokens)
 

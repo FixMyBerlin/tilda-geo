@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/server/auth/session.server'
 import db from '@/server/db.server'
-import { UpdateMapLayerOrderSchema, type UpdateMapLayerOrderInput } from '../schemas'
+import { type UpdateMapLayerOrderInput, UpdateMapLayerOrderSchema } from '../schemas'
 import { hasEveryTildaLayer } from '../tildaLayerKeys'
 
 export async function updateMapLayerOrder(input: UpdateMapLayerOrderInput, headers: Headers) {

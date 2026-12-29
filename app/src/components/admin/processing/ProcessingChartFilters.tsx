@@ -1,6 +1,6 @@
 import { ClientFilterRow } from '@/components/shared/FilterRow/ClientFilterRow'
 import type { FilterRowItem } from '@/components/shared/FilterRow/types'
-import { topicIds, type TopicId } from '@/data/processingTypes/topicId.generated.const'
+import { type TopicId, topicIds } from '@/data/processingTypes/topicId.generated.const'
 import type { ChartPhaseFilter } from '@/server/processing/parseTopicTimings'
 import { getTopicLuaDotFillClass } from '@/server/processing/topicChartColors'
 

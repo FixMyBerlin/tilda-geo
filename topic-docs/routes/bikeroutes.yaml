@@ -1,10 +1,13 @@
-title: Fahrradrouten
+title: Radrouten
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_bikeroutes
 attributes:
   - key: distance
     format: kilometer
     label: Angabe Gesamtlänge
+    mapFilter: { min: 0, max: 800, step: 10 }
   - key: network
     label: Netzwerkhierarchie
     values:
@@ -56,9 +59,11 @@ attributes:
   - key: website
     label: Website
     format: sanitized_strings
+    mapFilter: false
   - key: wikipedia
     label: Wikipedia
     format: sanitized_strings
+    mapFilter: false
   - key: colours
     label: Farben
     format: sanitized_strings

@@ -1,5 +1,6 @@
 title: Buslinien
 summary: OSM-Relationen mit `type=route` und `route=bus`. Noch ohne Kartenebene; die Wege der Routen verweisen über `route_relations` hierher.
+geometry: line
 attributes:
   - key: route
     ref: mtbroutes.route

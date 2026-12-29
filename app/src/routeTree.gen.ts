@@ -79,6 +79,7 @@ import { Route as ApiAdminRegionUploadsRouteImport } from './routes/api/admin/re
 import { Route as ApiAdminRegionsRouteImport } from './routes/api/admin/regions'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as ApiAuthOsmTokenRouteImport } from './routes/api/auth.osm-token'
+import { Route as ApiFeatureHistoryDatasetRouteImport } from './routes/api/feature-history.$dataset'
 import { Route as ApiMapStyleStyleIdRouteImport } from './routes/api/map-style.$styleId'
 import { Route as ApiNotesRegionSlugRouteImport } from './routes/api/notes.$regionSlug'
 import { Route as ApiOsmNotesRssRouteImport } from './routes/api/osm-notes.rss'
@@ -478,6 +479,12 @@ const ApiAuthOsmTokenRoute = ApiAuthOsmTokenRouteImport.update({
   path: '/api/auth/osm-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFeatureHistoryDatasetRoute =
+  ApiFeatureHistoryDatasetRouteImport.update({
+    id: '/api/feature-history/$dataset',
+    path: '/api/feature-history/$dataset',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiMapStyleStyleIdRoute = ApiMapStyleStyleIdRouteImport.update({
   id: '/api/map-style/$styleId',
   path: '/api/map-style/$styleId',
@@ -757,6 +764,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/regions': typeof ApiAdminRegionsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/osm-token': typeof ApiAuthOsmTokenRoute
+  '/api/feature-history/$dataset': typeof ApiFeatureHistoryDatasetRoute
   '/api/map-style/$styleId': typeof ApiMapStyleStyleIdRoute
   '/api/notes/$regionSlug': typeof ApiNotesRegionSlugRouteWithChildren
   '/api/osm-notes/rss': typeof ApiOsmNotesRssRoute
@@ -854,6 +862,7 @@ export interface FileRoutesByTo {
   '/api/admin/regions': typeof ApiAdminRegionsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/osm-token': typeof ApiAuthOsmTokenRoute
+  '/api/feature-history/$dataset': typeof ApiFeatureHistoryDatasetRoute
   '/api/map-style/$styleId': typeof ApiMapStyleStyleIdRoute
   '/api/notes/$regionSlug': typeof ApiNotesRegionSlugRouteWithChildren
   '/api/osm-notes/rss': typeof ApiOsmNotesRssRoute
@@ -966,6 +975,7 @@ export interface FileRoutesById {
   '/api/admin/regions': typeof ApiAdminRegionsRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/auth/osm-token': typeof ApiAuthOsmTokenRoute
+  '/api/feature-history/$dataset': typeof ApiFeatureHistoryDatasetRoute
   '/api/map-style/$styleId': typeof ApiMapStyleStyleIdRoute
   '/api/notes/$regionSlug': typeof ApiNotesRegionSlugRouteWithChildren
   '/api/osm-notes/rss': typeof ApiOsmNotesRssRoute
@@ -1078,6 +1088,7 @@ export interface FileRouteTypes {
     | '/api/admin/regions'
     | '/api/auth/$'
     | '/api/auth/osm-token'
+    | '/api/feature-history/$dataset'
     | '/api/map-style/$styleId'
     | '/api/notes/$regionSlug'
     | '/api/osm-notes/rss'
@@ -1175,6 +1186,7 @@ export interface FileRouteTypes {
     | '/api/admin/regions'
     | '/api/auth/$'
     | '/api/auth/osm-token'
+    | '/api/feature-history/$dataset'
     | '/api/map-style/$styleId'
     | '/api/notes/$regionSlug'
     | '/api/osm-notes/rss'
@@ -1286,6 +1298,7 @@ export interface FileRouteTypes {
     | '/api/admin/regions'
     | '/api/auth/$'
     | '/api/auth/osm-token'
+    | '/api/feature-history/$dataset'
     | '/api/map-style/$styleId'
     | '/api/notes/$regionSlug'
     | '/api/osm-notes/rss'
@@ -1358,6 +1371,7 @@ export interface RootRouteChildren {
   ApiAdminRegionsRoute: typeof ApiAdminRegionsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAuthOsmTokenRoute: typeof ApiAuthOsmTokenRoute
+  ApiFeatureHistoryDatasetRoute: typeof ApiFeatureHistoryDatasetRoute
   ApiMapStyleStyleIdRoute: typeof ApiMapStyleStyleIdRoute
   ApiNotesRegionSlugRoute: typeof ApiNotesRegionSlugRouteWithChildren
   ApiOsmNotesRssRoute: typeof ApiOsmNotesRssRoute
@@ -1867,6 +1881,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/osm-token'
       fullPath: '/api/auth/osm-token'
       preLoaderRoute: typeof ApiAuthOsmTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/feature-history/$dataset': {
+      id: '/api/feature-history/$dataset'
+      path: '/api/feature-history/$dataset'
+      fullPath: '/api/feature-history/$dataset'
+      preLoaderRoute: typeof ApiFeatureHistoryDatasetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/map-style/$styleId': {
@@ -2546,6 +2567,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminRegionsRoute: ApiAdminRegionsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAuthOsmTokenRoute: ApiAuthOsmTokenRoute,
+  ApiFeatureHistoryDatasetRoute: ApiFeatureHistoryDatasetRoute,
   ApiMapStyleStyleIdRoute: ApiMapStyleStyleIdRoute,
   ApiNotesRegionSlugRoute: ApiNotesRegionSlugRouteWithChildren,
   ApiOsmNotesRssRoute: ApiOsmNotesRssRoute,

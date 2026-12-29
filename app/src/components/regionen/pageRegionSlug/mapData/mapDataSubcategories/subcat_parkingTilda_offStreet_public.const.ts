@@ -18,6 +18,8 @@ const source = 'tilda_parkings_off_street'
 const sourceLayer = 'off_street_parking_areas'
 const sourceLayerLabel = 'off_street_parking_area_labels'
 const sourceLayerPoint = 'off_street_parking_points'
+// The first zoom level with data, see `area_minzoom.lua`.
+const minzoomPoint = 14
 export type SubcatParkingTildaOffStreetId = typeof subcatId
 export type SubcatParkingTildaOffStreetStyleIds =
   | 'default'
@@ -47,6 +49,7 @@ const createOffStreetStyleLayers = (filter: WrapSourceLayersProps['additionalFil
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerPoint,
+      minzoom: minzoomPoint,
     }),
     ...wrapSourceLayers({
       layers: layers_parkingTilda_off_labels,
@@ -70,6 +73,7 @@ const createOffStreetSurfaceStyleLayers = (filter: WrapSourceLayersProps['additi
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerPoint,
+      minzoom: minzoomPoint,
     }),
     ...wrapSourceLayers({
       layers: layers_parkingTilda_off_labels,
@@ -93,6 +97,7 @@ const createOffStreetKindStyleLayers = (filter: WrapSourceLayersProps['additiona
       additionalFilter: filter,
       source,
       sourceLayer: sourceLayerPoint,
+      minzoom: minzoomPoint,
     }),
     ...wrapSourceLayers({
       layers: layers_parkingTilda_off_labels,

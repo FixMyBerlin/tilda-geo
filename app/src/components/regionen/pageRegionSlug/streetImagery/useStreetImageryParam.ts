@@ -1,25 +1,26 @@
 import type { DateRange } from '@osm-editor-kit/street-imagery'
-import { useRegionSearchNavigation } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useRegionSearchNavigation'
-import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
 import {
   compactStreetImageryParam,
+  DEFAULT_STREET_IMAGERY_PARAM,
+  DEFAULT_STREET_IMAGERY_STYLE,
   defaultStreetImageryDate,
-  defaultStreetImageryParam,
-  defaultStreetImageryStyle,
-  type StreetImageryParam,
-  type StreetImageryProviderId,
   type StreetImageryStyleId,
-} from './streetImageryParam'
+} from '@osm-editor-kit/street-imagery/url-param'
+import { useState } from 'react'
+import { useRegionSearchNavigation } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useRegionSearchNavigation'
+import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
+import type { StreetImageryParam, StreetImageryProviderId } from './streetImageryParam'
 
 export const useStreetImageryParam = () => {
   const { search, updateSearch } = useRegionSearchNavigation()
-  const param = search[searchParamsRegistry.photos] ?? defaultStreetImageryParam
+  const [defaultDate] = useState(() => defaultStreetImageryDate())
+  const param = search[searchParamsRegistry.photos] ?? DEFAULT_STREET_IMAGERY_PARAM
 
   const update = (change: (current: StreetImageryParam) => StreetImageryParam) => {
     updateSearch(
       (prev) => ({
         [searchParamsRegistry.photos]: compactStreetImageryParam(
-          change(prev[searchParamsRegistry.photos] ?? defaultStreetImageryParam),
+          change(prev[searchParamsRegistry.photos] ?? DEFAULT_STREET_IMAGERY_PARAM),
         ),
       }),
       { replace: true },
@@ -47,8 +48,8 @@ export const useStreetImageryParam = () => {
 
   return {
     providers: param.providers,
-    style: param.style ?? defaultStreetImageryStyle,
-    date: param.date ?? defaultStreetImageryDate(),
+    style: param.style ?? DEFAULT_STREET_IMAGERY_STYLE,
+    date: param.date ?? defaultDate,
     photoType: param.photoType,
     photo: param.photo,
     toggleProvider,

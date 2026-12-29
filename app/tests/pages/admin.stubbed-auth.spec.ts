@@ -6,8 +6,8 @@ import {
 } from '../fixtures/auth'
 import { ADMIN_REDIRECT_SMOKE_ROUTE, ADMIN_ROUTES } from '../fixtures/routes'
 import {
-  type ConsoleMessage,
   collectConsoleErrors,
+  type ConsoleMessage,
   expectNoConsoleErrors,
   filterAcceptableErrors,
 } from '../utils/console'

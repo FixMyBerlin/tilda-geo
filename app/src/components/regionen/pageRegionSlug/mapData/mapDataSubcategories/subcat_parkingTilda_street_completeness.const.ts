@@ -1,5 +1,8 @@
 import type { FileMapDataSubcategory } from '../types'
-import { layers_parkingTilda_street_completeness } from './layers/parkingTilda_street_completeness'
+import {
+  completenessParking,
+  layers_parkingTilda_street_completeness,
+} from './layers/parkingTilda_street_completeness'
 import { wrapSourceLayers } from './layers/utils/wrapSourceLayers'
 
 const subcatId = 'parkingTildaMissing'
@@ -30,12 +33,18 @@ export const subcat_parkingTilda_street_completeness: FileMapDataSubcategory = {
           desc: [
             'Abschnitte mit `parking=no` oder `parking=separate` — hier wird kein Straßenparken modelliert.',
           ],
+          filter: {
+            table: sourceLayer,
+            key: 'parking',
+            condition: completenessParking.notExpected,
+          },
           style: { type: 'line', color: '#ff8500', width: 5 },
         },
         {
           id: 'missing',
           name: 'Daten in OSM fehlen',
           desc: ['Abschnitte mit `parking=missing` — in OSM ist der Parkstand noch nicht erfasst.'],
+          filter: { table: sourceLayer, key: 'parking', condition: completenessParking.missing },
           style: { type: 'line', color: '#000000', width: 5 },
         },
         {

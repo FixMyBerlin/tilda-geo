@@ -1,6 +1,7 @@
 import type {
   TopicDocAttributeFormat,
   TopicDocAttributePurpose,
+  TopicDocMapFilter,
 } from '../../src/data/topicDocs/schema'
 
 export type CompiledValue = {
@@ -15,6 +16,7 @@ export type CompiledAttribute = {
   type: TopicDocAttributeFormat
   label: string
   purpose?: TopicDocAttributePurpose
+  mapFilter?: TopicDocMapFilter
   description?: string
   chapterRefs?: Array<string>
   values?: Array<CompiledValue>

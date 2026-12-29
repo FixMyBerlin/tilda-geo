@@ -1,6 +1,6 @@
 require('topics.helper.osm2pgsql')
 
--- Fake tables and fake external steps (pseudo tags read CSV files, the sidepath source table needs
+-- Fake tables and fake external steps (pseudo tags read `pseudo_tags.bin`, the sidepath source table needs
 -- osm2pgsql.define_table). Everything else of the way pipeline is the real code.
 local table_names = {
   'roads', 'roadsPathClasses', 'bikelanes', 'bikelanesPresence', 'bikeSuitability', 'routing',

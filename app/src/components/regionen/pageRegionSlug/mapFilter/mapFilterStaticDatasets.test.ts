@@ -4,7 +4,11 @@ import type { RegionDatasetUser } from '@/server/uploads/queries/getUploadsForRe
 import { mapFilterConditions, mapFilterKeyIndex } from './mapFilterConditions'
 import { mapFilterTables } from './mapFilterDatasets.const'
 import { mapFilterLayerFilter } from './mapFilterLayerFilters'
-import { isMapFilterStaticId, mapFilterStaticDatasets } from './mapFilterStaticDatasets'
+import {
+  isMapFilterStaticId,
+  mapFilterStaticDatasets,
+  staticDatasetLegends,
+} from './mapFilterStaticDatasets'
 
 const dataset = (partial: Partial<RegionDatasetUser> = {}) =>
   ({
@@ -49,8 +53,8 @@ describe('mapFilterStaticDatasets', () => {
       id: 'static-infravelo-abstellanlagen',
       name: 'InfraVelo – Abstellanlagen',
       configs: [
-        { sourceKey: 'infravelo-abstellanlagen--a', sourceLayer: undefined, minzoom: 0 },
-        { sourceKey: 'infravelo-abstellanlagen--b', sourceLayer: undefined, minzoom: 0 },
+        { sourceKey: 'infravelo-abstellanlagen--a', sourceLayer: undefined },
+        { sourceKey: 'infravelo-abstellanlagen--b', sourceLayer: undefined },
       ],
     })
     expect(isMapFilterStaticId(filterable?.id ?? '')).toBe(true)
@@ -60,15 +64,14 @@ describe('mapFilterStaticDatasets', () => {
     expect(mapFilterTables.filter((table) => isMapFilterStaticId(table.table))).toEqual([])
   })
 
-  test('PMTiles are read from the layer "default"; a config shows from the lowest zoom of its layers', () => {
+  test('PMTiles are read from the layer "default"', () => {
     const filterable = one({
       mapRenderFormat: 'pmtiles',
-      layers: [
-        { id: 'a', type: 'circle', paint: {}, minzoom: 12 },
-        { id: 'b', type: 'circle', paint: {}, minzoom: 10 },
-      ],
+      mapRenderUrl: '/api/uploads/a.pmtiles',
     })
-    expect(filterable?.configs[0]).toMatchObject({ sourceLayer: 'default', minzoom: 10 })
+    expect(filterable?.configs[0]).toMatchObject({ sourceLayer: 'default' })
+    expect(filterable?.renderedPmtilesUrl).toBe('/api/uploads/a.pmtiles')
+    expect(one()?.renderedPmtilesUrl).toBeUndefined()
   })
 
   test('without translations the keys and values are their own labels', () => {
@@ -86,6 +89,11 @@ describe('mapFilterStaticDatasets', () => {
       format: 'number',
       range: { min: 1, max: 348, step: 1 },
     })
+  })
+
+  test('an id list has no values to offer', () => {
+    const filterable = one({ mapFilter: { keys: [{ key: 'objectids', kind: 'ids' }] } })
+    expect(filterable?.keys[0]).toMatchObject({ kind: 'ids', values: [] })
   })
 
   test('the translations of the dataset label keys and values; disableTranslations turns them off', () => {
@@ -141,6 +149,23 @@ describe('mapFilterLayerFilter', () => {
       false,
       true,
       true,
+    ])
+  })
+})
+
+describe('staticDatasetLegends', () => {
+  const style = { type: 'line' as const, color: '#E20026' }
+
+  test('an entry with a filter sets it on its dataset, others stay plain', () => {
+    const filter = { key: 'Bezirk', condition: ['Mitte'] }
+    const legends = [
+      { id: 'mitte', name: 'Mitte', style, filter },
+      { id: 'rest', name: 'Rest', style },
+    ]
+    const result = staticDatasetLegends(dataset({ legends }))
+    expect(result).toEqual([
+      { id: 'mitte', name: 'Mitte', style, filter: { ...filter, table: one()?.id } },
+      { id: 'rest', name: 'Rest', style },
     ])
   })
 })

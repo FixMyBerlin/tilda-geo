@@ -36,6 +36,27 @@ describe('sanitize_poi_classification_tags', function()
     assert.is_false(should_skip)
   end)
 
+  it('exit_processing skips private places, but keeps education', function()
+    assert.is_true(exit_processing({ tags = { leisure = 'pitch', access = 'private' } }))
+    assert.is_true(exit_processing({ tags = { shop = 'supermarket', access = 'private' } }))
+    assert.is_false(exit_processing({ tags = { amenity = 'school', access = 'private' } }))
+    assert.is_false(exit_processing({ tags = { amenity = 'kindergarten', access = 'private' } }))
+  end)
+
+  it('a school with only education=* counts like amenity=school', function()
+    local school = { tags = { education = 'school' } }
+    assert.is_false(exit_processing(school))
+    local cleaned_tags = result_tags(school)
+    assert.are.equal(cleaned_tags.formalEducation, 'school')
+    assert.are.equal(cleaned_tags.type, 'amenity-school')
+    assert.are.equal(cleaned_tags.category, 'Bildung')
+  end)
+
+  it('education=* that is not formal education is skipped, and amenity=* wins over education=*', function()
+    assert.is_true(exit_processing({ tags = { education = 'yes' } }))
+    assert.are.equal(result_tags({ tags = { amenity = 'kindergarten', education = 'school' } }).formalEducation, 'kindergarten')
+  end)
+
   it('result_tags maps unknown shops to shop-fallback', function()
     local cleaned_tags = result_tags({ tags = { shop = 'obscure_shop' } })
     assert.are.equal(cleaned_tags.type, 'shop-fallback')

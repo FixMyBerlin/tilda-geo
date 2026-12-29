@@ -1,5 +1,5 @@
 import type { FileMapDataSubcategory } from '../types'
-import { layers_roads_plus_fusswege } from './layers/roads_plus_fusswege'
+import { layers_roads_plus_fusswege, pathTypes } from './layers/roads_plus_fusswege'
 import { wrapSourceLayers } from './layers/utils/wrapSourceLayers'
 import { wayIconLayers } from './layers/wayIconLayers'
 
@@ -29,11 +29,13 @@ export const subcat_roads_plus_footways: FileMapDataSubcategory = {
         {
           id: 'foot-bike',
           name: 'Fuß- oder Radweg',
-          style: { type: 'line', color: '#c6aed0', width: 2 },
+          filter: { table: sourceLayer, key: 'road', condition: pathTypes.footOrBike },
+          style: { type: 'line', color: '#c8aad5', width: 2 },
         },
         {
           id: 'track',
           name: 'Feld- oder Waldweg',
+          filter: { table: sourceLayer, key: 'road', condition: pathTypes.track },
           style: { type: 'line', color: '#b4aac0', width: 2 },
         },
       ],

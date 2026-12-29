@@ -1,6 +1,6 @@
 import { $ } from 'bun'
 
-const result = await $`bunx prisma generate`
+const result = await $`bunx --bun prisma generate`
   .env({
     ...process.env,
     DATABASE_HOST: '127.0.0.1',

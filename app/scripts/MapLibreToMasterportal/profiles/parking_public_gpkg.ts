@@ -12,7 +12,7 @@ import {
   convertParkingNo,
   convertStreetDefaultLine,
 } from '../lib/mapboxLayerToMasterportal'
-import { parseConditionCategoryCase } from '../lib/parseConditionCategoryCase'
+import { parseConditionCategoryMatch } from '../lib/parseConditionCategoryMatch'
 import type { GpkgManifestEntry, MasterportalStyleDefinition } from '../lib/types'
 import { withoutOperatorTypeFilter } from '../lib/withoutOperatorTypeFilter'
 
@@ -37,7 +37,7 @@ export const buildParkingPublicGpkgStyles = (options: ParkingPublicGpkgProfileOp
 
   const labels = loadConditionCategoryLabels()
   const streetPaint = (streetLine.paint ?? {}) as Record<string, unknown>
-  const { rules: cascadeRules } = parseConditionCategoryCase(streetPaint['line-color'])
+  const { rules: cascadeRules } = parseConditionCategoryMatch(streetPaint['line-color'])
   const { warnings: legendWarnings, errors: legendErrors } = validateLegendLabels(
     cascadeRules.map((rule) => rule.token),
   )

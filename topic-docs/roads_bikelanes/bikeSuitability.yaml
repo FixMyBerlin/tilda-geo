@@ -1,4 +1,6 @@
 title: Radeignung
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_bikeSuitability
 attributes:

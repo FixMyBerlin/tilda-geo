@@ -2,8 +2,8 @@ import type { FeatureCollection } from 'geojson'
 import { internalNotesSourceId } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/SourcesLayersInternalNotes'
 import { osmNotesSourceId } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/SourcesLayersOsmNotes'
 import {
-  osmNoteReplyCount,
   type OsmFeaturePointType,
+  osmNoteReplyCount,
 } from '@/components/regionen/pageRegionSlug/modes/notes/osmNotesSchema'
 import { displayNameForOsmUser, type RegionMemberDisplay } from '@/shared/userDisplayName'
 

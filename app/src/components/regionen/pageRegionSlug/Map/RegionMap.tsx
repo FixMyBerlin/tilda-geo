@@ -27,8 +27,8 @@ import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQuery
 import { type MapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParam'
 import { useRegionDatasetsQuery } from '@/components/regionen/pageRegionSlug/hooks/useRegionDataQueries'
 import {
-  interactivityConfiguration,
   type InteracitvityConfiguartion,
+  interactivityConfiguration,
 } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/interacitvityConfiguartion'
 import { useMeasureDraw } from '@/components/regionen/pageRegionSlug/modes/measure/drawing/useMeasureDraw'
 import { MeasureMap } from '@/components/regionen/pageRegionSlug/modes/measure/MeasureMap'
@@ -40,6 +40,7 @@ import {
 } from '@/components/shared/utils/playwright'
 import { mapStyleUrl } from '@/server/api/map-style/mapStyleUrl.const'
 import { SIMPLIFY_MIN_ZOOM } from '@/server/instrumentation/generalization.const'
+import { withoutRestBehindMatches } from '../mapFilter/withoutRestBehindMatches'
 import { CalculatorMap } from '../modes/calculator/CalculatorMap'
 import { useCalculatorDraw } from '../modes/calculator/drawing/useCalculatorDraw'
 import { useModeListActions } from '../modes/mode-list-store'
@@ -59,6 +60,7 @@ import {
 import { useStreetImageryParam } from '../streetImagery/useStreetImageryParam'
 import { Map3dTouchRotation } from './Map3dTouchRotation'
 import { SearchResultLayers } from './Search/SearchResultLayers'
+import { useSearchLink } from './Search/useSearchLink'
 import { AllLayers } from './SourcesAndLayers/AllLayers'
 import { AllSources } from './SourcesAndLayers/AllSources'
 import { MAPTERHORN_DEM_SOURCE_ID } from './SourcesAndLayers/mapterhornDem'
@@ -79,11 +81,12 @@ const extractInteractiveFeatures = (
   features: MapGeoJSONFeature[] | undefined,
 ) => {
   if (!features) return []
-  return features.filter(({ sourceLayer }) => {
+  const withInspectorData = features.filter(({ sourceLayer }) => {
     const layer = String(sourceLayer) as keyof InteracitvityConfiguartion
     const config = interactivityConfiguration[layer]
     return config === undefined || mapParam.zoom >= config.minzoom
   })
+  return withoutRestBehindMatches(withInspectorData)
 }
 
 // Stable reference so toggling draw mode doesn't churn the <Map> interactiveLayerIds prop.
@@ -124,6 +127,7 @@ export const RegionMap = () => {
     useModeListActions()
 
   const { mainMap } = useMap()
+  const { openSearchLink } = useSearchLink()
 
   const containMaskFeature = (features: MapLayerMouseEvent['features']) => {
     if (!features) return false
@@ -198,7 +202,9 @@ export const RegionMap = () => {
   }
 
   const hoveredFeatures = useRef<MapGeoJSONFeature[]>([])
-  const key = ({ id, layer }: MapGeoJSONFeature) => `${id}>${layer.id}`
+  // Several layers draw the same feature, but it has one hover state: without the layer in the key
+  // it stays hovered while the mouse moves from one of its layers to another.
+  const key = ({ id, source, sourceLayer }: MapGeoJSONFeature) => `${source}>${sourceLayer}>${id}`
   const sourceExists = (feature: MapGeoJSONFeature) => {
     const sourceId = feature.source?.toString()
     if (!sourceId) return false
@@ -266,6 +272,7 @@ export const RegionMap = () => {
     // Rotate/pitch handlers: Map3dTouchRotation (runs once mapLoaded is set).
     markMapLoaded()
     updateMapBounds(event.target.getBounds())
+    void openSearchLink(event.target)
 
     exposeMainMapForDebugging(event.target)
     firePlaywrightMapLoadedEvent()

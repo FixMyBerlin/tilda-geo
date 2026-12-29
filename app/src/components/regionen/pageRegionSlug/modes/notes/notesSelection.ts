@@ -1,4 +1,4 @@
-import { notesOsmCollectionKey, type NotesCollectionKey } from './notesModeParam'
+import { type NotesCollectionKey, notesOsmCollectionKey } from './notesModeParam'
 
 /**
  * The resolved selection in the notes mode. A discriminated union so consumers branch on `kind`

@@ -1,8 +1,9 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react'
 import { ChevronDownIcon } from '@heroicons/react/24/outline'
-import { useEffect, useRef, type ComponentType, type ReactNode, type SVGProps } from 'react'
+import { type ComponentType, type ReactNode, type SVGProps, useEffect, useRef } from 'react'
 import { twJoin, twMerge } from 'tailwind-merge'
 import { SmallSpinner } from '@/components/shared/Spinner/SmallSpinner'
+import { Tooltip } from '@/components/shared/Tooltip/Tooltip'
 import { mapOverlayMenuClassName } from '../mapOverlayChrome.const'
 import { modeFilterMenuHeadingClassName, modePanelFilterControlClassName } from './modePanel.const'
 
@@ -19,14 +20,16 @@ type Props = {
   heading?: ReactNode
   /** A darker border while the filter narrows the list. */
   active?: boolean
+  /** Before the chevron, e.g. a hint on the current choice; `tooltip` has its text. */
+  statusIcon?: ReactNode
   /** A spinner instead of the chevron. */
   loading?: boolean
   /** Width of the closed control. */
   className?: string
   /** Look of the closed control, merged over the one of the mode filter row (e.g. a map button). */
   triggerClassName?: string
-  /** The tooltip of the closed control, when `{label}: {value}` does not say enough. */
-  title?: string
+  /** Shown at once on the closed control, instead of the browser tooltip `{label}: {value}`. */
+  tooltip?: string
   panelClassName?: string
   /**
    * Open once when mounted, e.g. a filter the user just added. Headless UI has no prop for an open
@@ -55,10 +58,11 @@ export const ModeFilterPopover = ({
   triggerPrefix,
   heading,
   active = false,
+  statusIcon,
   loading = false,
   className,
   triggerClassName,
-  title,
+  tooltip,
   panelClassName,
   headingAction,
   headingIcon = true,
@@ -83,51 +87,67 @@ export const ModeFilterPopover = ({
     [openOnMount, onOpenedOnMount],
   )
 
+  const button = (
+    <PopoverButton
+      ref={buttonRef}
+      aria-label={`${label}: ${value}`}
+      aria-description={tooltip}
+      title={tooltip ? undefined : `${label}: ${value}`}
+      className={twMerge(
+        modePanelFilterControlClassName,
+        'w-full justify-between gap-1 px-1.5',
+        active && 'border-gray-500',
+        triggerClassName,
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-1">
+        <Icon className="size-3.5 shrink-0 text-gray-500" aria-hidden="true" />
+        <span className="truncate">
+          {triggerPrefix ? <span className="text-gray-500">{triggerPrefix}: </span> : null}
+          {value}
+        </span>
+      </span>
+      {statusIcon}
+      {loading ? (
+        <SmallSpinner />
+      ) : (
+        <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
+      )}
+    </PopoverButton>
+  )
+
   return (
     <Popover className={twMerge('max-w-28 min-w-0', className)}>
-      <PopoverButton
-        ref={buttonRef}
-        aria-label={`${label}: ${value}`}
-        title={title ?? `${label}: ${value}`}
-        className={twMerge(
-          modePanelFilterControlClassName,
-          'w-full justify-between gap-1 px-1.5',
-          active && 'border-gray-500',
-          triggerClassName,
-        )}
-      >
-        <span className="flex min-w-0 items-center gap-1">
-          <Icon className="size-3.5 shrink-0 text-gray-500" aria-hidden="true" />
-          <span className="truncate">
-            {triggerPrefix ? <span className="text-gray-500">{triggerPrefix}: </span> : null}
-            {value}
-          </span>
-        </span>
-        {loading ? (
-          <SmallSpinner />
-        ) : (
-          <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden="true" />
-        )}
-      </PopoverButton>
-      <PopoverPanel
-        anchor="bottom start"
-        focus
-        className={twMerge(
-          'z-40 max-h-96 min-w-56 space-y-0.5 overflow-auto px-2 pb-2 [--anchor-gap:4px]',
-          mapOverlayMenuClassName,
-          panelClassName,
-        )}
-      >
-        <div className={twJoin(modeFilterMenuHeadingClassName, '-mx-2')}>
-          {headingIcon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
-          {/* The button already names the filter; a second name would be read twice. */}
-          <span className="min-w-0 flex-1 truncate" aria-hidden="true">
-            {heading ?? label}
-          </span>
-          {headingAction}
-        </div>
-        {children}
-      </PopoverPanel>
+      {({ open }) => (
+        <>
+          {tooltip ? (
+            <Tooltip text={tooltip} placement="bottom" disabled={open}>
+              {button}
+            </Tooltip>
+          ) : (
+            button
+          )}
+          <PopoverPanel
+            anchor="bottom start"
+            focus
+            className={twMerge(
+              'z-40 max-h-96 min-w-56 space-y-0.5 overflow-auto px-2 pb-2 [--anchor-gap:4px]',
+              mapOverlayMenuClassName,
+              panelClassName,
+            )}
+          >
+            <div className={twJoin(modeFilterMenuHeadingClassName, '-mx-2')}>
+              {headingIcon ? <Icon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+              {/* The button already names the filter; a second name would be read twice. */}
+              <span className="min-w-0 flex-1 truncate" aria-hidden="true">
+                {heading ?? label}
+              </span>
+              {headingAction}
+            </div>
+            {children}
+          </PopoverPanel>
+        </>
+      )}
     </Popover>
   )
 }

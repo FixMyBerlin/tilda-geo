@@ -25,7 +25,7 @@ const DownloadModalDownloadList = ({ datasets }: Props) => {
     <ul className="mb-2 divide-y divide-gray-200 border-y border-gray-200">
       {datasets.map((dataset) => (
         <li key={dataset.tableName} className="pt-5 pb-4">
-          <h3 className="mb-1 text-sm font-bold text-purple-800">{dataset.title}:</h3>
+          <h3 className="mb-1 text-sm font-bold text-purple-800">{dataset.label}:</h3>
 
           {dataset.desc || dataset.attributionHtml || dataset.licence ? (
             <table className="my-2 text-sm text-gray-500">

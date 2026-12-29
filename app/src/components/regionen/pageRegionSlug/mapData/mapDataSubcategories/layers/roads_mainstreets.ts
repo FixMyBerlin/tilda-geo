@@ -1,16 +1,11 @@
+import { roadTypes } from './roadTypes'
 import type { StyleLayer } from './utils/types'
 
 export const layers_roads_mainstreets: StyleLayer[] = [
   {
     id: 'roadclassification_motortrunk copy',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      ['motorway', 'motorway_link', 'trunk', 'trunk_link'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], roadTypes.motor, true, false],
     minzoom: 7.7,
     paint: {
       'line-color': '#828282',
@@ -20,13 +15,7 @@ export const layers_roads_mainstreets: StyleLayer[] = [
   {
     id: 'roadclassification_mainstreets copy',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      ['primary', 'primary_link', 'secondary', 'secondary_link', 'tertiary', 'tertiary_link'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], roadTypes.main, true, false],
     minzoom: 7.7,
     paint: {
       'line-color': '#f6e7ac',
@@ -70,24 +59,7 @@ export const layers_roads_mainstreets: StyleLayer[] = [
   {
     id: 'hitarea-roadclassification copy 1',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'road'],
-      [
-        'primary',
-        'tertiary_link',
-        'secondary_link',
-        'tertiary',
-        'secondary',
-        'primary_link',
-        'trunk',
-        'motorway_link',
-        'motorway',
-        'trunk_link',
-      ],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'road'], [...roadTypes.main, ...roadTypes.motor], true, false],
     layout: {
       'line-cap': 'round',
     },

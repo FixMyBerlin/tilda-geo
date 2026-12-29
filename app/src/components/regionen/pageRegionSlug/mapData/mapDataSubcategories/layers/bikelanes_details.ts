@@ -1,10 +1,50 @@
 import type { StyleLayer } from './utils/types'
 
+/** The `category` values per layer; the legend entries filter by the same lists. */
+export const bikelanesDetailsCategories = {
+  footAndCyclewaySegregated: [
+    'footAndCyclewaySegregated_adjoiningOrIsolated',
+    'footAndCyclewaySegregated_adjoining',
+    'footAndCyclewaySegregated_isolated',
+  ],
+  cycleway: ['cycleway_isolated', 'cycleway_adjoiningOrIsolated', 'cycleway_adjoining'],
+  cyclewayOnHighwayProtected: ['cyclewayOnHighwayProtected'],
+  cyclewayOnHighway_exclusive: ['cyclewayOnHighway_exclusive'],
+  cyclewayOnHighway: [
+    'cyclewayOnHighwayBetweenLanes',
+    'cyclewayOnHighway_advisory',
+    'cyclewayOnHighway_advisoryOrExclusive',
+  ],
+  crossing: ['crossing'],
+  footAndCyclewayShared: [
+    'footAndCyclewayShared_adjoining',
+    'footAndCyclewayShared_isolated',
+    'footAndCyclewayShared_adjoiningOrIsolated',
+  ],
+  footwayBicycleYes: [
+    'pedestrianAreaBicycleYes',
+    'footwayBicycleYes_isolated',
+    'footwayBicycleYes_adjoiningOrIsolated',
+    'footwayBicycleYes_adjoining',
+  ],
+  bicycleRoad: ['bicycleRoad'],
+  bicycleRoad_vehicleDestination: ['bicycleRoad_vehicleDestination'],
+  sharedBusLane: ['sharedBusLaneBusWithBike', 'sharedBusLaneBikeWithBus'],
+  sharedMotorVehicleLane: ['sharedMotorVehicleLane'],
+  needsClarification: ['needsClarification'],
+}
+
 export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'needsClarification-details',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['needsClarification'], true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDetailsCategories.needsClarification,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#b50382',
       'line-dasharray': [2.5, 0.5],
@@ -14,7 +54,13 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Gemeinsamer Fahrstreifen mit Kfz Markiert',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['sharedMotorVehicleLane'], true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDetailsCategories.sharedMotorVehicleLane,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#059669',
       'line-dasharray': [2, 1],
@@ -25,13 +71,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Gemeinsamer Fahrstreifen mit Bus',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      ['sharedBusLaneBusWithBike', 'sharedBusLaneBikeWithBus'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDetailsCategories.sharedBusLane, true, false],
     paint: {
       'line-color': '#059669',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -41,7 +81,13 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Fahrradstrasse Mischverkehr',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['bicycleRoad_vehicleDestination'], true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDetailsCategories.bicycleRoad_vehicleDestination,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#fb923c',
       'line-dasharray': [2, 1],
@@ -52,7 +98,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Fahrradstrasse keine Kfz',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['bicycleRoad'], true, false],
+    filter: ['match', ['get', 'category'], bikelanesDetailsCategories.bicycleRoad, true, false],
     paint: {
       'line-color': '#fb923c',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -65,12 +111,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'category'],
-      [
-        'pedestrianAreaBicycleYes',
-        'footwayBicycleYes_isolated',
-        'footwayBicycleYes_adjoiningOrIsolated',
-        'footwayBicycleYes_adjoining',
-      ],
+      bikelanesDetailsCategories.footwayBicycleYes,
       true,
       false,
     ],
@@ -87,11 +128,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'category'],
-      [
-        'footAndCyclewayShared_adjoining',
-        'footAndCyclewayShared_isolated',
-        'footAndCyclewayShared_adjoiningOrIsolated',
-      ],
+      bikelanesDetailsCategories.footAndCyclewayShared,
       true,
       false,
     ],
@@ -104,7 +141,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Markierung Kreuzungsbereich',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['crossing'], true, false],
+    filter: ['match', ['get', 'category'], bikelanesDetailsCategories.crossing, true, false],
     paint: {
       'line-color': '#748b82',
       'line-dasharray': [2, 1],
@@ -118,11 +155,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'category'],
-      [
-        'cyclewayOnHighwayBetweenLanes',
-        'cyclewayOnHighway_advisory',
-        'cyclewayOnHighway_advisoryOrExclusive',
-      ],
+      bikelanesDetailsCategories.cyclewayOnHighway,
       true,
       false,
     ],
@@ -136,7 +169,13 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Radfahrstreifen',
     type: 'line',
-    filter: ['match', ['get', 'category'], ['cyclewayOnHighway_exclusive'], true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDetailsCategories.cyclewayOnHighway_exclusive,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#2dd4bf',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -146,7 +185,13 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Geschuetzter Radfahrstreifen',
     type: 'line',
-    filter: ['match', ['get', 'category'], 'cyclewayOnHighwayProtected', true, false],
+    filter: [
+      'match',
+      ['get', 'category'],
+      bikelanesDetailsCategories.cyclewayOnHighwayProtected,
+      true,
+      false,
+    ],
     paint: {
       'line-color': '#7a0ff5',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -156,13 +201,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
   {
     id: 'Getrennter Radweg',
     type: 'line',
-    filter: [
-      'match',
-      ['get', 'category'],
-      ['cycleway_isolated', 'cycleway_adjoiningOrIsolated', 'cycleway_adjoining'],
-      true,
-      false,
-    ],
+    filter: ['match', ['get', 'category'], bikelanesDetailsCategories.cycleway, true, false],
     paint: {
       'line-color': '#174ed9',
       'line-offset': ['interpolate', ['linear'], ['zoom'], 12, 0, 15, -1],
@@ -175,11 +214,7 @@ export const layers_bikelanes_details: StyleLayer[] = [
     filter: [
       'match',
       ['get', 'category'],
-      [
-        'footAndCyclewaySegregated_adjoiningOrIsolated',
-        'footAndCyclewaySegregated_adjoining',
-        'footAndCyclewaySegregated_isolated',
-      ],
+      bikelanesDetailsCategories.footAndCyclewaySegregated,
       true,
       false,
     ],

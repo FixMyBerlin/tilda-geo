@@ -1,4 +1,4 @@
-import { parseDataSchemaSpec, type DataSchemaSpec } from './dataSchemaSpec.schema'
+import { type DataSchemaSpec, parseDataSchemaSpec } from './dataSchemaSpec.schema'
 
 export function parseDataSchemaSpecText(text: string, table: string) {
   let raw: unknown

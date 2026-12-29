@@ -98,10 +98,21 @@ export const SidebarLayerControls = () => {
           !open && 'pointer-events-none',
         )}
       >
-        <div className="min-h-0 overflow-x-visible overflow-y-auto pb-px">
-          <Categories />
-          <StaticDatasetCategories />
-          <StreetImageryControls />
+        {/* The content keeps the width of the panel, so no text wraps differently when the list starts
+            to scroll. The scrollbar is as wide as the `px-2` of the rows and covers only that. */}
+        <div
+          className={twJoin(
+            'min-h-0 overflow-x-hidden overflow-y-auto pb-px',
+            '[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300',
+            // Firefox. Chrome ignores the width above when this is set.
+            'supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin]',
+          )}
+        >
+          <div className={mapOverlayLayerControlsWidthClassName}>
+            <Categories />
+            <StaticDatasetCategories />
+            <StreetImageryControls />
+          </div>
         </div>
       </motion.section>
     </>

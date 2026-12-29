@@ -1,0 +1,27 @@
+{
+  "variables": [
+    {
+      "name": "BACKUP_S3_KEY",
+      "sourceEnv": "SECRET_BACKUP_S3_KEY",
+      "required": true,
+      "sensitive": true,
+      "githubSource": "secrets.BACKUP_S3_KEY",
+      "description": "Scaleway access key for the backup bucket."
+    },
+    {
+      "name": "BACKUP_S3_SECRET",
+      "sourceEnv": "SECRET_BACKUP_S3_SECRET",
+      "required": true,
+      "sensitive": true,
+      "githubSource": "secrets.BACKUP_S3_SECRET",
+      "description": "Scaleway secret key for the backup bucket."
+    },
+    {
+      "name": "BACKUP_S3_BUCKET",
+      "sourceEnv": "SECRET_BACKUP_S3_BUCKET",
+      "required": true,
+      "githubSource": "secrets.BACKUP_S3_BUCKET",
+      "description": "Name of the Scaleway bucket for database backups."
+    }
+  ]
+}

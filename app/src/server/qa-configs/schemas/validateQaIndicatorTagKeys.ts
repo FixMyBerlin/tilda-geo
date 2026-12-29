@@ -1,7 +1,7 @@
 import { isNumericTopicDocFormat } from '@/data/topicDocs/inspector'
 import { getTopicDocByTableName } from '@/data/topicDocs/runtime'
-import { qaDatasets, type QaDatasetKey } from '../qaDatasets.const'
-import { qaIndicatorTagKey, type QaIndicator } from './qaIndicatorsSchema'
+import { type QaDatasetKey, qaDatasets } from '../qaDatasets.const'
+import { type QaIndicator, qaIndicatorTagKey } from './qaIndicatorsSchema'
 
 /**
  * Tags an indicator can split the amount by: the topic-doc attributes of the dataset's source

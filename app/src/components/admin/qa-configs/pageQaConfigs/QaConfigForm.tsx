@@ -10,7 +10,7 @@ import { TextField } from '@/components/shared/form/fields/TextField'
 import { Form, type SubmitResult } from '@/components/shared/form/Form'
 import { adminNavCountsQueryOptions } from '@/server/admin/adminNavQueryOptions'
 import { createQaConfigFn, updateQaConfigFn } from '@/server/qa-configs/qa-configs.functions'
-import { qaDatasets, type QaDatasetKey } from '@/server/qa-configs/qaDatasets.const'
+import { type QaDatasetKey, qaDatasets } from '@/server/qa-configs/qaDatasets.const'
 import {
   CreateQaConfigFormSchema,
   type QaIndicatorDraft,

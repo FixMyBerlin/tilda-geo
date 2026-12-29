@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { select } from '@clack/prompts'
-import { parse } from 'parse-gitignore'
 import slugify from 'slugify'
 import {
   documentedKeysMigrationGuide,
@@ -11,6 +10,8 @@ import {
 } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/inspectorRows/legacyDocumentedKeys'
 import { type AppInstance, appInstanceNames } from '@/components/shared/utils/appInstances.const'
 import { S3_UPLOAD_FOLDER_BY_APP_ENV } from '@/server/s3UploadEnvFolder.const'
+import type { StaticDatasetMapFilter } from '@/server/uploads/mapDatasetUploadConfigs.schema'
+import { legendFilterProblems } from '@/server/uploads/mapDatasetUploadLegendFilters'
 import { styleGroupProblems } from '@/server/uploads/mapDatasetUploadStyleGroups'
 import { getValidatedEnv, staticDatasetsS3CredentialsSchema } from '../shared/env'
 import { getRegions } from './api'
@@ -101,11 +102,6 @@ inverse('Starting update with settings', [
   },
 ])
 
-const updateIgnorePath = path.join(geoJsonFolder, '.updateignore')
-const ignorePatterns = fs.existsSync(updateIgnorePath)
-  ? parse(fs.readFileSync(updateIgnorePath)).patterns
-  : []
-
 if (!fs.existsSync(geoJsonFolder)) {
   red(`folder "${geoJsonFolder}" does not exists. Please run "bun run static-datasets-link"?`)
   process.exit(1)
@@ -139,7 +135,7 @@ let rejectedDocumentedKeys = false
 for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFolderData) {
   const regionAndDatasetFolder = `${regionFolder}/${datasetFolder}`
 
-  if (ignoreFolder(regionAndDatasetFolder, ignorePatterns)) {
+  if (ignoreFolder(regionAndDatasetFolder)) {
     yellow(`Ignoring folder "${regionAndDatasetFolder}"`)
     continue
   } else {
@@ -200,9 +196,17 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
       throw new Error(`Invalid styleGroups in meta.ts:\n    ${styleGroupErrors.join('\n    ')}`)
     }
 
+    const checkLegendFilters = (mapFilter: StaticDatasetMapFilter | undefined) => {
+      const problems = legendFilterProblems(metaData.configs, mapFilter)
+      if (problems.length) {
+        throw new Error(`Invalid legends in meta.ts:\n    ${problems.join('\n    ')}`)
+      }
+    }
+
     // Route to appropriate processor based on data source type
     switch (metaData.dataSourceType) {
       case 'external': {
+        checkLegendFilters(undefined)
         await processExternalSource(
           metaData,
           uploadSlug,
@@ -230,6 +234,7 @@ for (const { datasetFolderPath, regionFolder, datasetFolder } of datasetFileFold
             mapFilter: 'mapFilter' in metaData ? metaData.mapFilter : undefined,
           },
         )
+        checkLegendFilters(mapFilter)
         await processLocalSource(
           metaData,
           mapFilter,

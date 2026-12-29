@@ -1,5 +1,7 @@
-title: Daten zur Landnutzung
+title: Flächennutzung
 summary: Eine vereinfachte Darstellung der Landnutzung zur Unterstützung der Radnetzplanung.
+geometry: area
+mapFilter: true
 sourceIds:
   - atlas_landuse
 attributes:

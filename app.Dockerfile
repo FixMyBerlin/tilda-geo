@@ -1,7 +1,7 @@
 # TanStack Start (Vite + Nitro preset bun)
-# oven/bun:1-debian installs the latest Bun 1.x whenever this image is built.
+# The Bun tag must match `.bun-version`; `.github/scripts/verify-bun-version.ts` checks it in CI.
 # Debian (not Alpine) is the right choice: apt can install gdal-bin and postgresql-client, and Prisma needs glibc.
-FROM oven/bun:1-debian AS base
+FROM oven/bun:1.5.0-debian AS base
 
 # Usage
 #   - gdal-bin: ogr2ogr for exports.
@@ -49,4 +49,4 @@ ENV TZ=Europe/Berlin
 EXPOSE 4000
 
 # Production: run migrations then Nitro server (Bun). Runtime DATABASE_* from compose.
-CMD ["/bin/sh", "-c", "bunx prisma migrate deploy && exec bun run .output/server/index.mjs"]
+CMD ["/bin/sh", "-c", "bunx --bun prisma migrate deploy && exec bun run .output/server/index.mjs"]

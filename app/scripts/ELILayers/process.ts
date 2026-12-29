@@ -3,11 +3,11 @@
 import path from 'node:path'
 import { styleText } from 'node:util'
 import {
+  type EliLayer,
   ensureDetailsForContinents,
   getLayers,
   getManifest,
   hydrateLayers,
-  type EliLayer,
 } from '@osm-editor-kit/maplibre-editor-layer-index'
 import { getRasterSourceSpec } from '@osm-editor-kit/maplibre-editor-layer-index/maplibre'
 import { $ } from 'bun'

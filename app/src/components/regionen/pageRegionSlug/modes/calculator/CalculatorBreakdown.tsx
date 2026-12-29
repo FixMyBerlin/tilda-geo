@@ -6,13 +6,13 @@ import { type CalculatorDataset, calculatorTranslationSourceId } from './calcula
 import { CalculatorGroupValue } from './CalculatorGroupValue'
 import type { CalculatorFilter } from './calculatorModeParam'
 import type {
+  calculateMetricSummaryForAreas,
   CalculatorAmounts,
   CalculatorColumn,
-  calculateMetricSummaryForAreas,
 } from './utils/calculateMetricSummaries'
 import {
-  calculatorStyleOtherColor,
   type CalculatorStyleColors,
+  calculatorStyleOtherColor,
 } from './utils/calculatorStyleColors'
 
 export type CalculatorDisplayMode = 'value' | 'percent'

@@ -1,4 +1,6 @@
-title: Daten zu Orten
+title: Orte
+geometry: point
+mapFilter: true
 sourceIds:
   - atlas_places
 attributes:
@@ -19,24 +21,32 @@ attributes:
         label: Dorf
   - key: capital
     label: Hauptstadtstatus
+    # Filled for a handful of places only.
+    mapFilter: false
   - key: population
     format: population_label
     label: Einwohner:innen-Anzahl
+    mapFilter: { min: 0, max: 500000, step: 5000 }
   - key: population_date
     label: Datum der Quelle der Einwohner:innen-Anzahl
     format: date
   - key: admin_level
     format: number
     label: Admin-Level
+    # Filled for a handful of places only.
+    mapFilter: false
   - key: name
     label: Name
     format: sanitized_strings
   - key: website
     label: Website
     format: sanitized_strings
+    mapFilter: false
   - key: wikidata
     label: Wikidata
     format: sanitized_strings
+    mapFilter: false
   - key: wikipedia
     label: Wikipedia
     format: sanitized_strings
+    mapFilter: false

@@ -7,7 +7,7 @@ import type { FormApi } from '@/components/shared/form/types'
 import { Link } from '@/components/shared/links/Link'
 import { buttonStyles } from '@/components/shared/links/styles'
 import { SmallSpinner } from '@/components/shared/Spinner/SmallSpinner'
-import { type AdminLinkTarget, AdminAsideActions } from './AdminAsideActions'
+import { AdminAsideActions, type AdminLinkTarget } from './AdminAsideActions'
 import { scrollToFirstInvalidAdminSection, useAdminAsideVariant } from './adminAsideSection'
 
 type Props<TValues> = {

@@ -408,7 +408,7 @@ MapLibre-API-Äquivalent zur Laufzeit: `map.getZoom()` + `MercatorCoordinate.fro
 | [`processing/topics/parking/roads/helper/road_width_tags.lua`](../processing/topics/parking/roads/helper/road_width_tags.lua)                                 | `road_width`-Attribut für Parken                                                       |
 | [`app/.../layers/utils/bikelaneLineOffset.ts`](../app/src/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/layers/utils/bikelaneLineOffset.ts) | Datengetriebener `line-offset` für Bikespuren (Meter → Pixel)                          |
 | [`app/.../layers/bikelane_presence.ts`](../app/src/components/regionen/pageRegionSlug/mapData/mapDataSubcategories/layers/bikelane_presence.ts)               | Beispiel: pixelbasierte `line-offset`-Stops (nicht datengetrieben)                     |
-| [`app/package.json`](../app/package.json)                                                                                                                     | `maplibre-gl@6.0.0`, `@maplibre/maplibre-gl-style-spec@^26.2.1`                        |
+| [`app/package.json`](../app/package.json)                                                                                                                     | `maplibre-gl@6.22.0`, `@maplibre/maplibre-gl-style-spec@^27.5.0`                       |
 
 ---
 

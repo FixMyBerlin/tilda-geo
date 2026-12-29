@@ -1,25 +1,25 @@
 import { useState } from 'react'
 import { getOsmUrl } from '@/components/shared/utils/getOsmUrl'
-import { parseTildaFeatureIds } from '../../inspectorHighlight/tildaFeatures'
-import { useInspectorHighlightHover } from '../../inspectorHighlight/useInspectorHighlight'
+import { useMapFilterPatchOnMap } from '../../mapFilter/useMapFilterPatch'
 import type { CompositTableRow } from './compositTableRows/types'
-import { TagsTableHighlightEntry } from './TagsTableHighlightEntry'
+import { TagsTableFilterRow } from './TagsTableFilterRow'
 import { TagsTableRow } from './TagsTableRow'
+import { parseTildaFeatureIds } from './utils/parseTildaFeatureIds'
 import { ValueDisclosure, ValueDisclosureButton, ValueDisclosurePanel } from './ValueDisclosure'
 
 const VISIBLE_LINKS = 10
 
 /**
  * A property with TILDA feature ids (`inspector.relatedTildaFeatures` of a static dataset), one entry
- * per OSM element with a link to OSM. Hovering an entry highlights the features of that element on
- * the visible TILDA layers; the space around the entries does not highlight anything.
+ * per OSM element with a link to OSM. An entry filters the map by the feature ids of its element
+ * (`id`) on every TILDA table on the map.
  */
 export const TagsTableRowRelatedTildaFeatures = ({
   sourceId,
   tagKey,
   properties,
 }: CompositTableRow) => {
-  const highlightHover = useInspectorHighlightHover()
+  const patchOnMap = useMapFilterPatchOnMap()
   const [showAll, setShowAll] = useState(false)
   const elements = parseTildaFeatureIds(properties[tagKey])
 
@@ -48,23 +48,22 @@ export const TagsTableRowRelatedTildaFeatures = ({
               zugeordnet. Die Liste hilft, seine Werte in den Daten nachzuvollziehen.
             </p>
             <p>
-              Wenn Sie mit der Maus über einen Eintrag fahren, hebt die Karte das Element hervor.
-              Das geht nur, wenn es in den Kartendaten gerade sichtbar ist, was nicht immer der Fall
-              ist. Der Link zu OpenStreetMap zeigt die Rohdaten.
+              Fahren Sie mit der Maus über einen Eintrag, zeigt die Karte nur dieses Element und die
+              übrigen Daten grau. Ein Klick behält das als Filter, ein weiterer löst ihn wieder. Das
+              geht nur, wenn das Element in den Kartendaten gerade sichtbar ist. Der Link zu
+              OpenStreetMap zeigt die Rohdaten.
             </p>
           </ValueDisclosurePanel>
         </ValueDisclosure>
-        {/* One element per line without gaps, like the route relations */}
         <ul>
           {visibleElements.map(({ osmType, osmId, featureIds }) => (
-            <li key={`${osmType}/${osmId}`}>
-              <TagsTableHighlightEntry
-                hoverProps={highlightHover({ type: 'tildaFeatures', featureIds })}
-                osmHref={getOsmUrl(`/${osmType}/${osmId}`)}
-              >
-                {osmType}/{osmId}
-              </TagsTableHighlightEntry>
-            </li>
+            <TagsTableFilterRow
+              key={`${osmType}/${osmId}`}
+              patch={patchOnMap('id', featureIds)}
+              osmHref={getOsmUrl(`/${osmType}/${osmId}`)}
+            >
+              {osmType}/{osmId}
+            </TagsTableFilterRow>
           ))}
         </ul>
         {canCollapse && (

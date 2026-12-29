@@ -1,5 +1,7 @@
-title: Daten zu Flächen-Barrieren
+title: Barrieren (Flächen)
 summary: Große Gewässerflächen und Flugplätze als Barrieren für die Netzplanung.
+geometry: area
+mapFilter: true
 sourceIds:
   - atlas_barriers
 attributes:
@@ -24,6 +26,7 @@ attributes:
   - key: area
     label: Fläche
     format: number
+    mapFilter: { min: 0, max: 3000000, step: 10000 }
   - key: name
     label: Name
     format: sanitized_strings

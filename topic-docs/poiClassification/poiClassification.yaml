@@ -1,4 +1,6 @@
-title: Daten zu Start-Ziel-Punkten
+title: Quellen & Ziele
+geometry: point
+mapFilter: true
 sourceIds:
   - atlas_poiClassification
 attributes:

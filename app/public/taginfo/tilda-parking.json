@@ -684,7 +684,10 @@
       "description": "Used to identify traffic-signal-controlled crossings."
     },
     { "key": "crossing_ref", "description": "Used to classify zebra crossing references." },
-    { "key": "crossing:markings", "description": "Used to classify crossing marking types." },
+    {
+      "key": "crossing:markings",
+      "description": "Used to classify marked and zebra crossings (any value except no)."
+    },
     {
       "key": "crossing:buffer_marking",
       "description": "Used to derive side-specific crossing buffer marking behavior."

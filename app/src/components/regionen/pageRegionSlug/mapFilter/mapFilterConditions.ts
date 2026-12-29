@@ -30,6 +30,8 @@ export type MapFilterCondition =
   | { kind: 'range'; key: string; min?: number; max?: number }
   /** `q` as typed; compared without its outer spaces and whatever the case (`mapFilterNeedle`). */
   | { kind: 'text'; key: string; q: string }
+  /** `values` are whole entries of an id list (`mapFilterIdNeedles`). */
+  | { kind: 'ids'; key: string; values: string[] }
 
 export const mapFilterNeedle = (q: string) => q.trim().toLowerCase()
 
@@ -54,33 +56,43 @@ export const mapFilterConditions = (
     const filterKey = keyIndex.get(key)
     if (!filterKey) continue
     const condition = classifyCondition(raw)
-    switch (condition.kind) {
-      case 'values': {
-        if (filterKey.kind === 'list') {
-          const items = filterKey.values.map((entry) => entry.value)
-          const values = [...new Set(condition.values)].filter(
-            (value) => value === mapFilterMissingValue || items.includes(value),
-          )
-          if (values.length > 0) conditions.push({ kind: 'list', key, values })
-          continue
-        }
-        if (filterKey.kind !== 'enum' && filterKey.kind !== 'mixed') continue
+    switch (filterKey.kind) {
+      case 'enum':
+      case 'mixed': {
+        if (condition.kind !== 'values') break
         const other = filterKey.kind === 'mixed' && condition.values.includes(mapFilterOtherValue)
         const documented = filterKey.values.map((entry) => entry.value)
         const values = [...new Set(condition.values)].filter(
           (value) => value === mapFilterMissingValue || documented.includes(value),
         )
-        if (values.length === 0 && !other) continue
-        conditions.push({ kind: 'values', key, values, other, documented })
+        if (values.length > 0 || other) {
+          conditions.push({ kind: 'values', key, values, other, documented })
+        }
+        break
+      }
+      case 'list': {
+        if (condition.kind !== 'values') break
+        const items = filterKey.values.map((entry) => entry.value)
+        const values = [...new Set(condition.values)].filter(
+          (value) => value === mapFilterMissingValue || items.includes(value),
+        )
+        if (values.length > 0) conditions.push({ kind: 'list', key, values })
+        break
+      }
+      case 'ids': {
+        if (condition.kind !== 'values') break
+        const values = [...new Set(condition.values)].filter((value) => value !== '')
+        if (values.length > 0) conditions.push({ kind: 'ids', key, values })
         break
       }
       case 'text':
-        if (filterKey.kind !== 'text' || condition.q.trim() === '') continue
+        if (condition.kind !== 'text' || condition.q.trim() === '') break
         conditions.push({ kind: 'text', key, q: condition.q })
         break
-      case 'range': {
+      case 'number': {
+        if (condition.kind !== 'range') break
         const { min, max } = condition.range
-        if (filterKey.kind !== 'number' || (min === undefined && max === undefined)) continue
+        if (min === undefined && max === undefined) break
         conditions.push({ kind: 'range', key, min, max })
         break
       }
@@ -89,29 +101,52 @@ export const mapFilterConditions = (
   return conditions
 }
 
+const matchesCondition = (condition: MapFilterCondition, tags: Record<string, unknown>) => {
+  const text = propertyFilterText(tags[condition.key])
+  switch (condition.kind) {
+    case 'values':
+      return (
+        condition.values.includes(text) ||
+        (condition.other && text !== '' && !condition.documented.includes(text))
+      )
+    case 'list':
+      return (text === '' ? [text] : propertyFilterListItems(text)).some((item) =>
+        condition.values.includes(item),
+      )
+    case 'text':
+      return matchesPropertyFilterCondition(text, { q: condition.q })
+    case 'range':
+      return matchesPropertyFilterCondition(text, { min: condition.min, max: condition.max })
+    case 'ids':
+      return condition.values.some((value) =>
+        mapFilterIdNeedles(value).some((needle) => `;${text};`.includes(needle)),
+      )
+  }
+}
+
 /**
- * Whether a feature matches all conditions. The reference for map and server. "Other" is the map
- * filter's own; the rest is the rule of the review list filters.
+ * The conditions a feature does not match. "Other" is the map filter's own; the rest is the rule of
+ * the review list filters.
  */
+export const mapFilterFailedConditions = (
+  conditions: MapFilterCondition[],
+  tags: Record<string, unknown>,
+) => conditions.filter((condition) => !matchesCondition(condition, tags))
+
+/** Whether a feature matches all conditions. The reference for map and server. */
 export const mapFilterMatches = (conditions: MapFilterCondition[], tags: Record<string, unknown>) =>
-  conditions.every((condition) => {
-    const text = propertyFilterText(tags[condition.key])
-    switch (condition.kind) {
-      case 'values':
-        return (
-          condition.values.includes(text) ||
-          (condition.other && text !== '' && !condition.documented.includes(text))
-        )
-      case 'list':
-        return (text === '' ? [text] : propertyFilterListItems(text)).some((item) =>
-          condition.values.includes(item),
-        )
-      case 'text':
-        return matchesPropertyFilterCondition(text, { q: condition.q })
-      case 'range':
-        return matchesPropertyFilterCondition(text, { min: condition.min, max: condition.max })
-    }
-  })
+  mapFilterFailedConditions(conditions, tags).length === 0
+
+const ID_SEPARATORS = [';', ',', ':']
+
+/**
+ * An id list holds entries separated by `;`, `,` or `:`, like `route_relations`
+ * (`bicycle:2788485,12138805;radnetz_berlin:Vorrangnetz`) or a single feature `id`. A value
+ * matches when it stands between two separators in `;<tag>;`, so `278848` does not match
+ * `2788485`; a value with a `:` (`radnetz_berlin:Vorrangnetz`) matches as a whole group.
+ */
+export const mapFilterIdNeedles = (value: string) =>
+  ID_SEPARATORS.flatMap((before) => ID_SEPARATORS.map((after) => `${before}${value}${after}`))
 
 // Far outside of every tag; what `to-number` returns for a value that is no number, so the
 // comparison fails.
@@ -159,6 +194,17 @@ const conditionExpression = (condition: MapFilterCondition) => {
     }
     case 'list':
       return listExpression(text, condition.values)
+    case 'ids': {
+      const padded: ExpressionSpecification = ['concat', ';', text, ';']
+      return [
+        'any',
+        ...condition.values.flatMap((value) =>
+          mapFilterIdNeedles(value).map(
+            (needle) => ['in', needle, padded] satisfies ExpressionSpecification,
+          ),
+        ),
+      ] satisfies ExpressionSpecification
+    }
     case 'text':
       return [
         'in',

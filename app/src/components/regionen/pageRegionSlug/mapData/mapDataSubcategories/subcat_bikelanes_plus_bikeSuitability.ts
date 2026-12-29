@@ -26,6 +26,7 @@ export const subcat_bikelanes_plus_bikesuitability: FileMapDataSubcategory = {
         {
           id: 'goodSurface',
           name: 'Oberfläche',
+          filter: { table: sourceLayer, key: 'bikeSuitability', condition: ['goodSurface'] },
           style: {
             type: 'line',
             color: '#0fcc51',
@@ -34,6 +35,7 @@ export const subcat_bikelanes_plus_bikesuitability: FileMapDataSubcategory = {
         {
           id: 'noMotorizedVehicle',
           name: 'Kfz Verbot',
+          filter: { table: sourceLayer, key: 'bikeSuitability', condition: ['noMotorizedVehicle'] },
           style: {
             type: 'line',
             color: '#0b7f83',
@@ -42,6 +44,7 @@ export const subcat_bikelanes_plus_bikesuitability: FileMapDataSubcategory = {
         {
           id: 'noOvertaking',
           name: 'Überholverbot',
+          filter: { table: sourceLayer, key: 'bikeSuitability', condition: ['noOvertaking'] },
           style: {
             type: 'line',
             color: '#07dfd7',
@@ -50,6 +53,7 @@ export const subcat_bikelanes_plus_bikesuitability: FileMapDataSubcategory = {
         {
           id: 'livingStreet',
           name: 'Verkehrsberuhigter Bereich',
+          filter: { table: sourceLayer, key: 'bikeSuitability', condition: ['livingStreet'] },
           style: {
             type: 'line',
             color: '#0bbce0',

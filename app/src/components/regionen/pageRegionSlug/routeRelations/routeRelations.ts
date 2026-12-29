@@ -1,4 +1,3 @@
-import type { ExpressionSpecification } from 'maplibre-gl'
 import {
   type PseudoRouteRelationType,
   pseudoRouteRelationTypes,
@@ -53,34 +52,30 @@ export const parseRouteRelations = (value: string | undefined) => {
   }
 }
 
-/** What the inspector highlights on hover: one OSM route relation or one pseudo class. */
-export type RouteRelationHighlight = { relationId: number } | PseudoRouteRelation
-
 type RouteRelationDetail = { ref: string | null; name: string | null }
 
 export const routeRelationTitle = (relationId: number, detail?: RouteRelationDetail) =>
   [detail?.ref, detail?.name].filter(Boolean).join(' – ') || `relation/${relationId}`
 
+const routeTypes = Object.keys(routeRelationTypes).filter(isRouteRelationType)
+
 /**
- * Matches features whose `route_relations` contain the relation id or pseudo class. The value is
- * wrapped in `;`. A relation id follows `:` (first of its route) or `,` and is followed by `,` or
- * `;`. A pseudo class is the only entry of its group, so it is matched as `;<group>:<class>;`.
+ * The values of a map filter on `route_relations`, which are entries without their group: a
+ * relation id, or a pseudo class as `<group>:<class>`. The ids are asked for as every route type;
+ * a relation is in the table of one of them only.
  */
-export const routeRelationFilter = (highlight: RouteRelationHighlight) => {
-  const value = [
-    'concat',
-    ';',
-    ['coalesce', ['get', routeRelationsKey], ''],
-    ';',
-  ] satisfies ExpressionSpecification
-  const needles =
-    'relationId' in highlight
-      ? [':', ','].flatMap((before) =>
-          [',', ';'].map((after) => `${before}${highlight.relationId}${after}`),
-        )
-      : [`;${highlight.group}:${highlight.value};`]
-  return [
-    'any',
-    ...needles.map((needle) => ['in', needle, value] satisfies ExpressionSpecification),
-  ] satisfies ExpressionSpecification
+export const parseRouteRelationValues = (values: string[]) => {
+  const relationIds = values.filter((value) => /^[1-9]\d{0,14}$/.test(value)).map(Number)
+  return {
+    groups:
+      relationIds.length > 0
+        ? routeTypes.map((route) => ({ route, relationIds }) satisfies RouteRelationGroup)
+        : [],
+    pseudoLabels: values.flatMap((value) =>
+      parseRouteRelations(value).pseudo.map(
+        (pseudo) =>
+          [value, `${pseudoRouteRelationTypes[pseudo.group].label}: ${pseudo.value}`] as const,
+      ),
+    ),
+  }
 }

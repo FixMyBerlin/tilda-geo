@@ -3,7 +3,7 @@ import { isDev } from '@/components/shared/utils/isEnv'
 import { TagsTableRow } from '../TagsTableRow'
 import { InspectorFormattedMessage } from '../translations/InspectorFormattedMessage'
 import { translations } from '../translations/translations.const'
-import { type TildaDescriptionPart, parseTildaDescription } from '../utils/parseTildaDescription'
+import { parseTildaDescription, type TildaDescriptionPart } from '../utils/parseTildaDescription'
 import type { CompositTableRow } from './types'
 
 export const tableKeyDescription = 'description'

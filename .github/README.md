@@ -5,7 +5,8 @@
 - Canonical deploy definitions: [`env/deploy.manifest.json`](./env/deploy.manifest.json).
 - [`workflows/setup-env.yml`](./workflows/setup-env.yml) runs [`scripts/verify-env-manifest.ts`](./scripts/verify-env-manifest.ts) and [`scripts/generate-deploy-env.ts`](./scripts/generate-deploy-env.ts), producing `.env.deploy.generated` for upload.
 - On the host, that file becomes `/srv/.env` after rename. If SSH users in the `docker` group need `docker compose` (Compose reads `.env`), set permissions on the server (for example `chgrp docker` and `chmod 640`, or `chown root:docker` with `sudo`); see **Operations (SSH)**.
-- [`scripts/generate-github-readme.ts`](./scripts/generate-github-readme.ts) refreshes the mapping table below from the manifest.
+- The `BACKUP_*` values have their own manifest, [`env/backup.manifest.json`](./env/backup.manifest.json), and end up in `/srv/configs/backup.env`. Only the container of the [database backup](../docs/Backup.md) gets them.
+- [`scripts/generate-github-readme.ts`](./scripts/generate-github-readme.ts) refreshes the mapping table below from both manifests.
 
 ## When checks run
 
@@ -36,7 +37,7 @@
 ## Source mapping (generated)
 
 <!-- GENERATED_ENV_TABLE_START -->
-<!-- This block is GENERATED. Edit .github/env/deploy.manifest.json and run `bun .github/scripts/generate-github-readme.ts`. -->
+<!-- This block is GENERATED. Edit the manifests in .github/env/ and run `bun .github/scripts/generate-github-readme.ts`. -->
 | Name | Source | Required | Description |
 | --- | --- | --- | --- |
 | `ENVIRONMENT` | `inputs.ENVIRONMENT` | yes | Deployment target environment (staging\|production). |
@@ -45,8 +46,8 @@
 | `DATABASE_PASSWORD` | `secrets.DATABASE_PASSWORD` | yes | Database password. Sensitive. |
 | `DATABASE_NAME` | `secrets.DATABASE_NAME` | yes | Database name. |
 | `PROCESS_GEOFABRIK_DOWNLOAD_URL` | `vars.PROCESS_GEOFABRIK_DOWNLOAD_URL` | yes | PBF download URL (internal/public Geofabrik extract). |
-| `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | no | Optional Geofabrik OAuth username. Sensitive. |
-| `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | no | Optional Geofabrik OAuth password. Sensitive. |
+| `PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME` | no | User of the OSM account for the Geofabrik login; only for internal extracts. Sensitive. |
+| `PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | `secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD` | no | Password of the OSM account for the Geofabrik login; only for internal extracts. Sensitive. |
 | `TILES_URL` | `vars.TILES_URL` | yes | Public tile endpoint hostname. |
 | `CACHELESS_URL` | `vars.CACHELESS_URL` | yes | Cacheless tile endpoint hostname. |
 | `VITE_APP_ORIGIN` | `vars.VITE_APP_ORIGIN` | yes | Public app origin. Must be listed in `app/src/components/shared/utils/appInstances.const.ts`. |
@@ -61,12 +62,16 @@
 | `S3_BUCKET` | `secrets.S3_BUCKET` | yes | S3 bucket used by app/scripts. |
 | `ATLAS_API_KEY` | `secrets.ATLAS_API_KEY` | yes | Internal atlas API key. Sensitive. |
 | `MAPROULETTE_TOKEN` | `secrets.MAPROULETTE_TOKEN` | yes | MapRoulette personal access token (scope `challenges:write`). Sensitive. |
+| `FEATURE_HISTORY_API_KEY` | `secrets.FEATURE_HISTORY_API_KEY` | no | Key for `/api/feature-history/…`, used by the builds of radinfra.de and the Schulabgleich. Sensitive. |
 | `BREVO_API_KEY` | `secrets.BREVO_API_KEY` | yes | Brevo API key for transactional email delivery. Sensitive. |
 | `SKIP_DOWNLOAD` | `vars.SKIP_DOWNLOAD` | no | Processing flag (default 1). Default: `1`. |
 | `SKIP_UNCHANGED` | `vars.SKIP_UNCHANGED` | no | Processing flag (default 0). Default: `0`. |
 | `PROCESSING_DIFFING_MODE` | `vars.PROCESSING_DIFFING_MODE` | yes | Diffing mode for processing. |
 | `PROCESSING_DIFFING_BBOX` | `vars.PROCESSING_DIFFING_BBOX` | yes | Diffing bbox for processing. |
 | `ECR_REGISTRY` | `vars.ECR_REGISTRY` | yes | Private ECR registry URL used by docker-compose to pull images. |
+| `BACKUP_S3_KEY` | `secrets.BACKUP_S3_KEY` | yes | Scaleway access key for the backup bucket. Sensitive. |
+| `BACKUP_S3_SECRET` | `secrets.BACKUP_S3_SECRET` | yes | Scaleway secret key for the backup bucket. Sensitive. |
+| `BACKUP_S3_BUCKET` | `secrets.BACKUP_S3_BUCKET` | yes | Name of the Scaleway bucket for database backups. |
 <!-- GENERATED_ENV_TABLE_END -->
 
 

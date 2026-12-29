@@ -4,6 +4,20 @@ Was sich in TILDA sichtbar geändert hat – ohne technische Details. Neueste Ei
 
 „Neu“ steht für neue Funktionen, „Überarbeitet“ für größere Umbauten, „Feinschliff“ für kleine Anpassungen an Darstellung und Texten, „Behoben“ für Fehlerkorrekturen.
 
+## Zusammenfassung von `2e79c7f62` bis `a7f0fef75` (2026-12-18)
+
+- **Kartenfilter – Neu:** Ein Filter-Knopf neben den Kategorien filtert die Daten auf der Karte nach ihren Eigenschaften, in jeder Ansicht und auf dem Smartphone. Eine Suche findet Eigenschaften über alle Datensätze; jede Auswahl wird ein Chip auf der Karte mit Auswahlkästchen, Bereich oder Text. Ab Zoom 11 zeigen die Kästchen, wie viele Objekte im Ausschnitt den Wert haben. Was nicht passt, wird grau. Der Filter steckt im Link, und Summieren rechnet ihn auf Wunsch mit ein.
+- **Höchstgeschwindigkeit – Überarbeitet:** Die Höchstgeschwindigkeit gilt für Werktage am Tag. Zeitliche Regeln, die tagsüber gelten, ersetzen sie; Tempo 30 nachts, am Wochenende, bei Nässe oder nur in einer Richtung steht als zweite Geschwindigkeit daneben. Der Inspektor zeigt die Geschwindigkeiten als Wochenübersicht. Radverkehrsanlagen, die sich die Fahrbahn teilen (Fahrradstraßen, Busspuren, Schutzstreifen), haben die Geschwindigkeit der Straße.
+- **Inspektor – Überarbeitet:** Die Links unter den Daten sind vier Knöpfe mit Auswahlmenü: Ansehen, Bearbeiten (MAID, iD, JOSM), Straßenfotos und Hinweis zum Weg; die letzte Wahl wird gemerkt. Die Tabelle lässt sich in aufklappbare Gruppen gliedern. Web-Adressen erscheinen als kurze Links.
+- **Statische Datensätze:** Namen stehen als Vorzeile, Titel und Unterzeile und brechen nicht mehr unschön um. Links auf ein einzelnes Objekt funktionieren auch nach einem neuen Upload. Datensätze aus dem Netzabgleich verlinken ihre OSM-Wege und heben sie beim Überfahren auf der Karte hervor. Anteile wie „47 % Radweg“ erscheinen als farbige Balken. Datensätze laden als kleinere Dateien.
+- **Prüflisten – Neu:** Einträge lassen sich nach ihren Eigenschaften filtern („+ Filter“), und die Karte zeigt nur die gefilterten Einträge.
+- **Kampagnen:** Die Kampagnen empfehlen die TILDA-Karte statt MapRoulette. Die MapRoulette-Aufgaben werden wieder jede Woche aktualisiert, und ein Weg erscheint dort nur noch einmal statt einmal je Straßenseite.
+- **Daten:** Weitere Schreibweisen bei Parkbedingungen werden gelesen (u. a. ohne Leerzeichen um `@`); bundesweit erhalten so rund 250 Parkabschnitte eine gültige Kategorie. Zusatzzeichen werden ihrem Verkehrszeichen zugeordnet. Schutzstreifen brauchen kein Verkehrszeichen mehr. Getrennte Geh- und Radwege mit Pollern oder Parkständen zur Straße werden richtig eingeordnet. Geschliffenes Kopfsteinpflaster erscheint als Hinweis.
+- **Aktualität:** Jeder nächtliche Lauf bringt die Daten mit den OSM-Änderungen bis zum Start auf den neuesten Stand.
+- **Export:** Sehr große Exporte, etwa Routing für ganz Deutschland, laden wieder; abgebrochene Downloads belasten den Server nicht mehr.
+- **Feinschliff:** Das Kategorie-Panel schließt am Desktop mit einem kleinen Knopf neben dem Panel. Lange Status-Namen in Prüflisten und QA werden gekürzt und zeigen den ganzen Text beim Überfahren. Der Fotobetrachter bleibt immer auf der sichtbaren Karte und lässt sich an allen vier Ecken in der Größe ändern. Der Inspektor nennt Werte, die bisher roh angezeigt wurden, mit deutschen Bezeichnungen.
+- **Behoben:** Nach Zurück und Vor im Browser zeigten Unterkategorien den falschen Haken. Ein Link auf ein Objekt konnte ein anderes Objekt mit derselben Kennung öffnen. Die Knöpfe zum Zeichnen in Prüflisten ließen sich hinter der Filterzeile nicht anklicken.
+
 ## Zusammenfassung von `72ae16d25` bis `2e79c7f62` (2026-11-27)
 
 - **Karte – Neu:** Linien zeigen ihre Richtung mit Pfeilen: ausgewählte Linien ab Zoom 14 mit weißen Pfeilen, alle Linien ab Zoom 19 mit feinen Pfeilen, auch bei statischen Datensätzen. Die Pfeile liegen genau auf seitlich versetzten Linien. Parkraum-Linien zeigen keine Pfeile, weil ihre Richtung nichts bedeutet.

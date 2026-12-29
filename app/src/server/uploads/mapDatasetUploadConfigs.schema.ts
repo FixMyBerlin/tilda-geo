@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { rangeConditionSchema } from '@/components/regionen/pageRegionSlug/modes/propertyFilter/propertyFilterCondition'
 import { inspectorChartSchema } from '@/components/regionen/pageRegionSlug/SidebarInspector/TagsTable/charts/inspectorChart.schema'
 import {
   type InspectorRows,
@@ -29,6 +30,13 @@ const legendSchema = z.object({
   id: z.string(),
   name: z.string(),
   desc: z.array(z.string()).optional(),
+  /** Checked against `mapFilter` by `legendFilterProblems`. */
+  filter: z
+    .object({
+      key: z.string(),
+      condition: z.union([z.array(z.string()).min(1), rangeConditionSchema]),
+    })
+    .optional(),
   style: z.union([
     z.object({
       type: legendIconTypes.exclude(['line']),
@@ -75,9 +83,10 @@ const inspectorLegacySchema = inspectorEnabledSchema
 /**
  * How the map filter offers a tag: checkboxes (`enum`), checkboxes plus "other" (`mixed`, tables
  * only), checkboxes of the items of a value like `"a; b"` (`list`, static datasets only, see
- * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`).
+ * `propertyFilterListItems`), a text it contains (`text`), a range slider (`number`). `ids` is an id
+ * list like `"1;557"`; its entries are set from the inspector and not offered to add.
  */
-export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number'])
+export const mapFilterKeyKindSchema = z.enum(['enum', 'mixed', 'list', 'text', 'number', 'ids'])
 
 export const staticDatasetMapFilterKindSchema = mapFilterKeyKindSchema.exclude(['mixed'])
 
@@ -99,6 +108,7 @@ const staticDatasetMapFilterSchema = z.object({
       z.object({ key: z.string(), kind: z.enum(['enum', 'list']), values: z.array(z.string()) }),
       z.object({ key: z.string(), kind: z.literal('text') }),
       z.object({ key: z.string(), kind: z.literal('number'), range: mapFilterRangeSchema }),
+      z.object({ key: z.string(), kind: z.literal('ids') }),
     ]),
   ),
 })

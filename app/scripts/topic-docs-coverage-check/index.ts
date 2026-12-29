@@ -3,7 +3,6 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { Client } from 'pg'
 import { z } from 'zod'
 import { topicDocNumericFormatSet } from '../../src/data/topicDocs/schema'
 import { getExportAttributeType } from '../../src/server/api/export/exportAttributeType'
@@ -196,8 +195,8 @@ const flattenValues = (valuesInput: Array<CompiledValue> | undefined) => {
 
 const quoteIdentifier = (identifier: string) => `"${identifier.replaceAll('"', '""')}"`
 
-const loadUniquePairs = async (client: Client, tableName: string) => {
-  const sql = `
+const loadUniquePairs = async (sql: Bun.SQL, tableName: string) => {
+  return sql.unsafe<Array<DbPair>>(`
     SELECT kv.key::text AS key, kv.value::text AS value
     FROM (
       SELECT (jsonb_each_text(tags)).*
@@ -205,9 +204,7 @@ const loadUniquePairs = async (client: Client, tableName: string) => {
     ) AS kv
     GROUP BY kv.key, kv.value
     ORDER BY kv.key, kv.value
-  `
-  const result = await client.query<DbPair>(sql)
-  return result.rows
+  `)
 }
 
 type DbCoverageRow = {
@@ -308,9 +305,9 @@ const run = async () => {
   }
 
   const dbUrl = resolveDatabaseUrl()
-  const client = new Client({ connectionString: dbUrl })
+  const sql = new Bun.SQL(dbUrl, { max: 1 })
   try {
-    await client.connect()
+    await sql.connect()
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (looksLikeConnectionError(message)) {
@@ -332,7 +329,7 @@ const run = async () => {
       if (!compiled) {
         throw new Error(`No compiled topic docs for table "${tableName}"`)
       }
-      const dbPairs = await loadUniquePairs(client, tableName)
+      const dbPairs = await loadUniquePairs(sql, tableName)
       const dbValuesByKey = new Map<string, Set<string>>()
       for (const pair of dbPairs) {
         if (!dbValuesByKey.has(pair.key)) dbValuesByKey.set(pair.key, new Set())
@@ -450,7 +447,7 @@ const run = async () => {
       })
     }
   } finally {
-    await client.end()
+    await sql.close()
   }
 
   const totals = report.reduce(

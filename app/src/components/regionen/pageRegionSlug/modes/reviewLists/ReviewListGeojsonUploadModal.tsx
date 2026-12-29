@@ -8,10 +8,10 @@ import { buttonStylesOnYellow } from '@/components/shared/links/styles'
 import { ModalDialog } from '@/components/shared/Modal/ModalDialog'
 import { formatNumber } from '@/components/shared/utils/formatNumber'
 import {
-  classifyImportFeatures,
-  reviewFeatureCollectionSchema,
   type ClassifiedImportFeature,
+  classifyImportFeatures,
   type ImportFeatureClassification,
+  reviewFeatureCollectionSchema,
 } from '@/shared/reviewLists/reviewEntryImport'
 
 // Extensions only (same as Trassenscout getAcceptAttribute / REGION_UPLOAD_ACCEPT), not MIME.

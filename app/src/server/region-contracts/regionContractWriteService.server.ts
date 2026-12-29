@@ -1,4 +1,4 @@
-import { runWithAuditContextAsync, type AuditContext } from '@/server/audit/auditContext.server'
+import { type AuditContext, runWithAuditContextAsync } from '@/server/audit/auditContext.server'
 import { auditRegionLinksChange } from '@/server/audit/auditRegionLinks.server'
 import db from '@/server/db.server'
 import {
@@ -10,8 +10,8 @@ import {
   regionContractRowToDetail,
 } from '@/server/region-contracts/regionContractMapper.server'
 import {
-  RegionContractConfigSchema,
   type RegionContractConfigInput,
+  RegionContractConfigSchema,
 } from '@/server/region-contracts/regionContractSchema'
 
 export async function listRegionContracts() {

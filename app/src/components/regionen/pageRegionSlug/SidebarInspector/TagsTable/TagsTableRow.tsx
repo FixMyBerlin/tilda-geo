@@ -118,10 +118,11 @@ const TagsTableRowMaybeList = ({
   }
 
   return (
-    <ul className="list-disc pl-3">
-      {listValues.map((value) => {
+    <ul className="list-disc space-y-1 pl-3">
+      {listValues.map((value, index) => {
         return (
-          <li key={value}>
+          // A value can repeat, e.g. one entry per crossing.
+          <li key={`${index}-${value}`}>
             <TagsTableRowValueWithTooltip sourceId={sourceId} tagKey={tagKey} tagValue={value} />
           </li>
         )

@@ -9,7 +9,6 @@ import { getTopicDocTitle } from '@/data/topicDocs/inspector'
 export type RegionModalDataset = {
   tableName: SourceExportApiIdentifier
   label: string
-  title: string
   desc: string
   attributionHtml: string
   licence: string | undefined
@@ -27,7 +26,6 @@ const enrichDataset = (
   return {
     tableName: dataset.tableName,
     label: dataset.label,
-    title: exportConfig?.title ?? dataset.label,
     desc: exportConfig?.desc ?? '',
     attributionHtml: exportConfig?.attributionHtml ?? '',
     licence: exportConfig?.licence,

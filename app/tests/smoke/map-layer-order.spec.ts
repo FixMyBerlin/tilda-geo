@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { LAYER_POSITIONS } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/beforeId'
 import { TEST_REGION_URL } from '../fixtures/routes'
-import { getMapLayerIds, waitForTildaLayers, waitForMapLoad } from '../utils/maps'
+import { getMapLayerIds, waitForMapLoad, waitForTildaLayers } from '../utils/maps'
 
 // Read-only smoke check. Tests that write the MapLayerOrder table live together in
 // tests/pages/admin-layer-order.spec.ts (serial), because Playwright runs spec files in

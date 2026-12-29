@@ -1,9 +1,9 @@
 import { TZDate } from '@date-fns/tz'
 import { getDay, subDays } from 'date-fns'
 import {
+  type TopicId,
   topicIds,
   topicScheduleById,
-  type TopicId,
 } from '../../src/data/processingTypes/topicId.generated.const'
 import db from '../../src/server/db.server'
 import type { ProcessingAfterthoughtsMeta } from '../../src/server/processing/schemas'

@@ -28,7 +28,7 @@ osm_id,id_suffix,infravelo_netz
 
 ## c. Use the data
 
-- `load_merged_pseudo_tags.lua` reads the CSV and translates `V`/`E`/`S` into `Vorrangnetz`, `Ergänzungsnetz`, `Sonstiges`.
+- `buildPseudoTagsFile.ts` reads the CSV and translates `V`/`E`/`S` into `Vorrangnetz`, `Ergänzungsnetz`, `Sonstiges`.
 - `apply_pseudo_tags.lua` keeps the classes of a way per suffix (`_radnetz_berlin`).
 - `route_relations/pseudo_route_relations.lua` picks the class of exactly the line being written (way or side, from its TILDA id) for `roads`, `roadsPathClasses` and `bikelanes`.
 - The value is public (tiles, inspector, exports), like the OSM route relations.

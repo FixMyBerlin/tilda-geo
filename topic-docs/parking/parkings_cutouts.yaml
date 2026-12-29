@@ -2,6 +2,8 @@ title: Parkraumstanzungen
 summary:
   Stanzungen sind ein Kernbestandteil der Parkraumprozessierung. Mit ihnen werden aus den zu Beginn der Prozessierung groben Straßengeometrien präzise Parkraum-Abschnitte abgeleitet. Stanzungen können zum Beispiel Kreuzungen, Einfahrten, Bushaltestellen, Gehwegübergänge oder Hindernisse wie Bäume oder Poller sein. Solche Merkmale und Objekte im Straßenraum werden zu Stanzungsgeometrien umgewandelt und auf die Parkraumgeometrien angewendet.
   Die Attribute beschreiben die Stanzung, nicht den Parkraum.
+geometry: area
+mapFilter: true
 sourceIds: [tilda_parkings_cutouts]
 attributes:
   - key: category
@@ -117,11 +119,13 @@ attributes:
   - key: buffer_radius
     format: meter
     label: Radius der Stanzung
+    mapFilter: { min: 0, max: 20, step: 0.5 }
     description: Radius der Stanzung in Metern.
 
   - key: radius
     format: meter
     label: Pufferradius
+    mapFilter: { min: 0, max: 20, step: 0.5 }
     description: Radius eines Puffers in Metern, u. a. an Kreuzungs-Ecken (Bordsteinschnittpunkte) und eUVM-Punkten.
 
   - key: side
@@ -137,6 +141,7 @@ attributes:
   - key: width
     format: meter
     label: Breite
+    mapFilter: { min: 0, max: 10, step: 0.1 }
 
   - key: no_cutout_for_restrictions
     label: Gilt nicht bei Park-/Halteverbot entlang der Linie
@@ -191,10 +196,12 @@ attributes:
   - key: capacity
     format: number
     label: Kapazität (OSM / Zwischenwert)
+    mapFilter: { min: 0, max: 100, step: 1 }
 
   - key: 'capacity:cargo_bike'
     format: number
     label: Kapazität Lastenrad (OSM)
+    mapFilter: { min: 0, max: 20, step: 1 }
 
   - key: direction
     format: sanitized_strings
@@ -219,12 +226,15 @@ attributes:
     format: sanitized_strings
     label: Geometrie-Quellen
     purpose: qa
+    mapFilter: false
     description: Interne Aufschlüsselung der für die Geometrie verwendeten Quellen (JSON).
 
   - key: geometry_source
     format: sanitized_strings
     purpose: qa
     label: Geometrieherkunft
+    # Only crossings have it.
+    mapFilter: false
     values:
       - value: original
         label: Geometrie aus OSM
@@ -293,6 +303,7 @@ attributes:
     format: sanitized_strings
     label: Tag-Quellen
     purpose: qa
+    mapFilter: false
     description: Interne Aufschlüsselung der OSM-Tag-Herkunft (JSON).
 
   - key: traffic_calming

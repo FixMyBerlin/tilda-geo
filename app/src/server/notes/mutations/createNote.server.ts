@@ -1,18 +1,20 @@
 import { z } from 'zod'
 import { runWithAuditContextAsync } from '@/server/audit/auditContext.server'
 import {
-  type MemberCaller,
   memberAuditContext,
+  type MemberCaller,
   requireMemberSession,
 } from '@/server/auth/memberCaller.server'
 import { authorizeRegionMemberByRegionSlug } from '@/server/authorization/authorizeRegionMember.server'
 import db from '@/server/db.server'
+import { zodNoteMapView } from '../noteMapView'
 import { assertFolderInRegion } from '../queries/assertFolderInRegion.server'
 import { CreateNoteSchema } from '../schemas'
 
 const Schema = CreateNoteSchema.extend({
   regionSlug: z.string(),
   folderId: z.number(),
+  mapView: zodNoteMapView.optional(),
 })
 
 export async function createNote(input: z.infer<typeof Schema>, caller: MemberCaller) {

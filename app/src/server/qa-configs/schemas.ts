@@ -3,8 +3,8 @@ import { fractionToPercent, percentToFraction } from '@/shared/qaThresholdPercen
 import { qaDatasetKeySchema } from './qaDatasets.const'
 import {
   type QaIndicator,
-  qaIndicatorThresholdsSchema,
   qaIndicatorsSchema,
+  qaIndicatorThresholdsSchema,
 } from './schemas/qaIndicatorsSchema'
 
 const qaSchemaQualifiedTableSchema = z

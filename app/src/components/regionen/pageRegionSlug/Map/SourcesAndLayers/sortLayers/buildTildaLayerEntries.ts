@@ -12,9 +12,9 @@ import { getLayerHighlightId } from '../../utils/layerHighlight'
 import { layerVisibility } from '../../utils/layerVisibility'
 import { type LayerPosition, layerPosition, layerPositionRank } from '../utils/beforeId'
 import {
-  type TildaStyleLayer,
   buildTildaLayerProps,
   isTildaStyleLayer,
+  type TildaStyleLayer,
 } from '../utils/buildTildaLayerProps'
 
 type Props = {

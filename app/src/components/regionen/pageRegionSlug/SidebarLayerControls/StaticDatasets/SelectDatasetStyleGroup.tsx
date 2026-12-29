@@ -1,6 +1,7 @@
 import { twJoin } from 'tailwind-merge'
 import { useDataParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useDataParam'
 import { DatasetInfoPanel } from './DatasetInfoPanel'
+import { DatasetZoomHint } from './DatasetZoomHint'
 import {
   activeStyleKey,
   listItemDefaultKey,
@@ -47,6 +48,7 @@ export const SelectDatasetStyleGroup = ({ item }: Props) => {
           subtitle={item.subtitle}
           selected={Boolean(activeStyle)}
           isPublic={isPublic}
+          hint={activeStyle && <DatasetZoomHint dataset={activeStyle.dataset} />}
         />
       </button>
       {activeStyle && (

@@ -1,9 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { parse } from 'parse-gitignore'
 import slugify from 'slugify'
-import { ignoreFolder } from '../updateStaticDatasets/ignoreFolder'
 import { inverse } from '../utils/log'
 
 const geoJsonFolder = 'scripts/StaticDatasets/geojson'
@@ -28,11 +26,6 @@ export const parseSharedArgs = (args: string[]) => {
     values: values as SharedArgs,
     positionals,
   }
-}
-
-export const getIgnorePatterns = () => {
-  const updateIgnorePath = path.join(geoJsonFolder, '.updateignore')
-  return fs.existsSync(updateIgnorePath) ? parse(fs.readFileSync(updateIgnorePath)).patterns : []
 }
 
 export const getDatasetFolders = (folderFilterTerm?: string) => {
@@ -63,10 +56,6 @@ export const getDatasetFolders = (folderFilterTerm?: string) => {
     .sort((a, b) => a.datasetFolderPath.localeCompare(b.datasetFolderPath))
 
   return datasetFileFolderData
-}
-
-export const shouldProcessFolder = (regionAndDatasetFolder: string, ignorePatterns: string[]) => {
-  return !ignoreFolder(regionAndDatasetFolder, ignorePatterns)
 }
 
 export const getDataFilename = (datasetFolder: string) => {

@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  clampModePanelWidth,
   MAP_REMAINING_MIN,
+  maxModePanelWidthForViewport,
   MODE_PANEL_WIDTH_DEFAULT,
   MODE_PANEL_WIDTH_MAX_ABS,
   MODE_PANEL_WIDTH_MIN,
   MODE_PANEL_WIDTH_STORAGE_KEY,
-  clampModePanelWidth,
-  maxModePanelWidthForViewport,
   readModePanelWidth,
   writeModePanelWidth,
 } from './modePanelWidthStorage'

@@ -1,5 +1,12 @@
 import type { StyleLayer } from './utils/types'
 
+/** The `formalEducation` values per color; the legend entries filter by the same lists. */
+export const formalEducationTypes = {
+  children: ['childcare', 'kindergarten'],
+  school: ['college', 'school'],
+  university: ['university', 'research_institute'],
+}
+
 export const layers_pois_education: StyleLayer[] = [
   {
     id: 'education-classification-edu-names',
@@ -17,11 +24,11 @@ export const layers_pois_education: StyleLayer[] = [
       'text-color': [
         'match',
         ['get', 'formalEducation'],
-        ['college', 'school'],
+        formalEducationTypes.school,
         '#0e53b4',
-        ['kindergarten', 'childcare'],
+        formalEducationTypes.children,
         '#157784',
-        ['university', 'research_institute'],
+        formalEducationTypes.university,
         '#7c18f7',
         '#000000',
       ],
@@ -41,11 +48,11 @@ export const layers_pois_education: StyleLayer[] = [
       'circle-color': [
         'match',
         ['get', 'formalEducation'],
-        ['childcare', 'kindergarten'],
+        formalEducationTypes.children,
         '#19a1b3',
-        ['college', 'school'],
+        formalEducationTypes.school,
         '#1269e2',
-        ['university', 'research_institute'],
+        formalEducationTypes.university,
         '#b070ff',
         '#000000',
       ],

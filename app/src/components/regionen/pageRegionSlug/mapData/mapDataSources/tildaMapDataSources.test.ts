@@ -2,8 +2,10 @@ import { describe, expect, test } from 'vitest'
 import { generalizationFunctionIdentifier } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/generalization/generalizationIdentifier'
 import { getMapDataSourceTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/getMapDataSourceTilesUrl'
 import { sources } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/sources.const'
-import type { UnionTiles } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
-import type { TableId } from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
+import type {
+  TableId,
+  UnionTiles,
+} from '@/components/regionen/pageRegionSlug/mapData/mapDataSources/tables.const'
 import { hasExplicitTilesUrl } from '@/components/regionen/pageRegionSlug/mapData/types'
 
 const expectedTilePathSuffix = (tileTables: readonly TableId[]) => {

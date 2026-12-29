@@ -27,11 +27,13 @@ export const subcat_parkingTilda_street_no: FileMapDataSubcategory = {
         {
           id: 'no_parking',
           name: 'Parkverbot',
+          filter: { table: sourceLayer, key: 'parking', condition: ['no_parking'] },
           style: { type: 'line', color: 'rgb(249, 115, 22)', dasharray: [1, 0.75] },
         },
         {
           id: 'no_stopping',
           name: 'Halteverbot',
+          filter: { table: sourceLayer, key: 'parking', condition: ['no_stopping'] },
           style: { type: 'line', color: 'rgb(235, 0, 0)', dasharray: [1, 0.75] },
         },
       ],

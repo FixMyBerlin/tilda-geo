@@ -3,6 +3,7 @@ import {
   getDescriptionForInspectorTag,
   getDescriptionFromInspectorTranslations,
 } from '@/data/topicDocs/inspector'
+import { TagsTableFilterValue } from './TagsTableFilterValue'
 import type { TagsTableRowProps } from './TagsTableRow'
 import { ConditionalFormattedValue } from './translations/ConditionalFormattedValue'
 import { renderTranslationHtml } from './translations/renderTranslationHtml'
@@ -29,14 +30,20 @@ export const TagsTableRowValueWithTooltip = ({
     )
 
   if (!description) {
-    return <>{valueContent}</>
+    return (
+      <TagsTableFilterValue tagKey={tagKey} tagValue={tagValue}>
+        {valueContent}
+      </TagsTableFilterValue>
+    )
   }
 
   return (
     <ValueDisclosure>
-      <ValueDisclosureButton>
-        <span>{valueContent}</span>
-      </ValueDisclosureButton>
+      <TagsTableFilterValue tagKey={tagKey} tagValue={tagValue}>
+        <ValueDisclosureButton>
+          <span>{valueContent}</span>
+        </ValueDisclosureButton>
+      </TagsTableFilterValue>
       <ValueDisclosurePanel>
         <p>{renderTranslationHtml(description)}</p>
       </ValueDisclosurePanel>

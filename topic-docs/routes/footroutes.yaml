@@ -1,5 +1,6 @@
 title: Spazier- und Lehrpfade
 summary: OSM-Relationen mit `type=route` und `route=foot`. Noch ohne Kartenebene; die Wege der Routen verweisen über `route_relations` hierher.
+geometry: line
 attributes:
   - key: route
     ref: mtbroutes.route

@@ -6,8 +6,8 @@ import type { RegionMaskConfig } from '@/server/regions/regionConfigMapper.serve
 import type { RegionGeoJsonBBox } from '@/server/regions/regionGeoJson'
 import type { RegionWriteInput } from '@/server/regions/regionWriteSchema'
 import {
-  regionWelcomeDemoSpecToWriteInput,
   regionWelcomeDemoSpecs,
+  regionWelcomeDemoSpecToWriteInput,
 } from './regionWelcomeDemoContent'
 
 type SeedRegionEntry = {

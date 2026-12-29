@@ -6,13 +6,13 @@ import {
   listDevStacks,
 } from './devStackContext'
 import {
+  DOCKER_PRUNE_TIMEOUT_MS,
+  dockerCmd,
   formatBytesAsGB,
-  getStoppedContainerNames,
   getDanglingImageRefs,
   getDanglingImageSizeBytes,
+  getStoppedContainerNames,
   getUnusedVolumeNames,
-  dockerCmd,
-  DOCKER_PRUNE_TIMEOUT_MS,
 } from './dockerPreview'
 import type { DfSummary } from './dockerPreview'
 

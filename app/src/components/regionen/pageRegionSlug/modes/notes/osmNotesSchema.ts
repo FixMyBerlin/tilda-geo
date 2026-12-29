@@ -67,6 +67,7 @@ export const osmApiFeatureCollectionSchema = z.object({
   features: z.array(osmApiFeaturePointSchema),
 })
 
+// eslint-disable-next-line no-unused-vars -- only used as a type
 const osmFeatureCollectionSchema = z.object({
   type: z.literal('FeatureCollection'),
   features: z.array(osmFeaturePointSchema),

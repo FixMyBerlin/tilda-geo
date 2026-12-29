@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { styleText } from 'node:util'
 import sharp from 'sharp'
-import { SPRITE_FOLDER, computeSpriteVersion } from './spriteVersion'
+import { computeSpriteVersion, SPRITE_FOLDER } from './spriteVersion'
 
 // Builds the map sprite from the SVG files in `./icons`. The file name is the icon id.
 // See `./README.md`.

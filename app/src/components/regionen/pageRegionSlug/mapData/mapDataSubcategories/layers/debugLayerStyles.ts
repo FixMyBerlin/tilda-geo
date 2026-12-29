@@ -7,7 +7,7 @@ import type {
   SymbolLayerSpecification,
 } from 'maplibre-gl'
 import { wrapFilterWithAll } from '@/components/regionen/pageRegionSlug/Map/SourcesAndLayers/utils/filterUtils/wrapFilterWithAll'
-import type { RenderableLayerType, FileMapDataSubcategoryStyleLayer } from '../../types'
+import type { FileMapDataSubcategoryStyleLayer, RenderableLayerType } from '../../types'
 
 /** Partial layer (source/source-layer/filter added in debugLayerStyles). */
 type DebugLayerBase<T> = Omit<T, 'source' | 'source-layer' | 'filter'>

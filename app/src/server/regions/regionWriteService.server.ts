@@ -1,5 +1,5 @@
 import type { MapDataCategoryId } from '@/components/regionen/pageRegionSlug/mapData/mapDataCategories/MapDataCategoryId'
-import { runWithAuditContextAsync, type AuditContext } from '@/server/audit/auditContext.server'
+import { type AuditContext, runWithAuditContextAsync } from '@/server/audit/auditContext.server'
 import db from '@/server/db.server'
 import { deleteRegionMaskUpload } from '@/server/regions/masks/generateRegionMask.server'
 import {
@@ -13,11 +13,11 @@ import {
   writeRegionChildRows,
 } from '@/server/regions/regionChildRows.server'
 import {
+  regionInclude,
+  regionRowToClient,
   regionWriteInputToChildRows,
   regionWriteInputToCreateData,
   regionWriteInputToUpdateData,
-  regionInclude,
-  regionRowToClient,
 } from '@/server/regions/regionConfigMapper.server'
 import { upsertRegionConfigTemplate } from '@/server/regions/regionConfigTemplates.server'
 import { RegionNotFoundError } from '@/server/regions/regionWriteErrors.server'
@@ -25,7 +25,7 @@ import {
   assertRegionCanBeDeleted,
   validateRegionConfigRelations,
 } from '@/server/regions/regionWriteGuards.server'
-import { RegionWriteSchema, type RegionWriteInput } from '@/server/regions/regionWriteSchema'
+import { type RegionWriteInput, RegionWriteSchema } from '@/server/regions/regionWriteSchema'
 import { deleteRegionUploadIfUnreferenced } from '@/server/regions/uploads/deleteRegionUploadIfUnreferenced.server'
 import { deleteRegionUploadS3Object } from '@/server/regions/uploads/regionUploadsS3.server'
 

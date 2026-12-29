@@ -77,7 +77,7 @@ export function getRemoteDatabaseUrl(source: AllowedSource) {
 }
 
 export function looksLikeConnectionError(message: string) {
-  return /(connection refused|could not connect|could not translate host name|timeout expired|name or service not known|nodename nor servname provided|no route to host|network is unreachable|connection timed out)/i.test(
+  return /(connection refused|failed to connect|could not connect|could not translate host name|timeout expired|name or service not known|nodename nor servname provided|no route to host|network is unreachable|connection timed out)/i.test(
     message,
   )
 }

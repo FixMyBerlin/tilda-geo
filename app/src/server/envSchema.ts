@@ -35,6 +35,8 @@ const envServerSchema = z.object({
   S3_BUCKET: requiredString,
   ATLAS_API_KEY: requiredString,
   MAPROULETTE_TOKEN: requiredString,
+  /** For `/api/feature-history/…`; without it the route answers 401. */
+  FEATURE_HISTORY_API_KEY: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
 })
 

@@ -23,4 +23,6 @@ if (pingCheck.exitCode === 0) {
   console.warn('No internet connection - skipping Docker build and using cached image.')
 }
 
-await $`docker run --rm -v ${root}/processing:/processing processing_run_tests`
+// The first mount brings in the current code. The second one makes the container use the npm packages of the image,
+// because the local `node_modules` does not work there: it only holds symlinks to a folder outside of the repo.
+await $`docker run --rm -v ${root}/processing:/processing -v /processing/node_modules processing_run_tests`

@@ -1,7 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useRegionSearchNavigation } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useRegionSearchNavigation'
 import { searchParamsRegistry } from '@/shared/regionen/searchParamsRegistry'
-import { compactNotesModeParam, zodNotesModeParam, type NotesModeParam } from './notesModeParam'
+import { compactNotesModeParam, type NotesModeParam, zodNotesModeParam } from './notesModeParam'
 
 /**
  * Read the notes mode URL param (`notes` JSON). Route-agnostic (`strict: false`) so the

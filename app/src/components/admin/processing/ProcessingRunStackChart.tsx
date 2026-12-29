@@ -9,11 +9,11 @@ import {
   buildChartColumns,
   buildStackedAreaPath,
   chartHasTimingData,
+  type ChartRunColumn,
   formatDurationMs,
   getChartColumnTotalMs,
   getMaxChartDurationMs,
   partitionChartColumnsByTiming,
-  type ChartRunColumn,
 } from '@/server/processing/parseTopicTimings'
 import type { ChartPhaseFilter } from '@/server/processing/parseTopicTimings'
 import type { ProcessingRunRow } from '@/server/processing/schemas'
@@ -88,6 +88,7 @@ export const ProcessingRunStackChart = ({ runs, topicFilter, phaseFilter }: Prop
     <div className="relative">
       <svg
         viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+        preserveAspectRatio="none"
         className="w-full rounded-lg bg-gray-100/80 ring-1 ring-gray-900/5"
         style={{ height: CHART_HEIGHT }}
         role="img"
@@ -140,12 +141,16 @@ export const ProcessingRunStackChart = ({ runs, topicFilter, phaseFilter }: Prop
         })}
       </svg>
 
-      <div
-        className="mt-2 grid text-[0.65rem] leading-tight text-gray-600 tabular-nums"
-        style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
-      >
-        {columns.map((column) => (
-          <span key={column.runId} className="truncate text-center">
+      <div className="relative mt-2 h-3 text-[0.65rem] leading-tight text-gray-600 tabular-nums">
+        {columns.map((column, columnIndex) => (
+          <span
+            key={column.runId}
+            className="absolute -translate-x-1/2 truncate text-center"
+            style={{
+              left: `${(xAtIndex(columnIndex, columns.length) / CHART_WIDTH) * 100}%`,
+              width: `${100 / columns.length}%`,
+            }}
+          >
             {format(column.startedAt, 'dd.MM.', { locale: de })}
           </span>
         ))}

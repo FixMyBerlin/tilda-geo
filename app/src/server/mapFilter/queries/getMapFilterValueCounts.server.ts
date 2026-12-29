@@ -12,7 +12,11 @@ import { getAppSession } from '@/server/auth/session.server'
 import { checkRegionAuthorization } from '@/server/authorization/checkRegionAuthorization.server'
 import { getRegion } from '@/server/regions/queries/getRegion.server'
 import { withStatementTimeout } from '@/server/withStatementTimeout.server'
-import { type MapFilterTableCondition, mapFilterSqlWhere } from './mapFilterSql.server'
+import {
+  mapFilterSqlValue,
+  mapFilterSqlWhere,
+  type MapFilterTableCondition,
+} from './mapFilterSql.server'
 
 const STATEMENT_TIMEOUT_MS = 5_000
 
@@ -73,7 +77,7 @@ export async function getMapFilterValueCounts(
   // The table name is a constant of the registry; tag names and values are parameters.
   const features = Prisma.sql`
     SELECT
-      COALESCE(btrim(tags ->> ${key}), '') AS value,
+      ${mapFilterSqlValue(key)} AS value,
       ${mapFilterSqlWhere(conditions)} AS matches,
       ${mapFilterSqlWhere(others)} AS matches_others
     FROM ${Prisma.raw(`public."${table.table}"`)}

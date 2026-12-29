@@ -1,4 +1,6 @@
-title: Daten zu Radinfrastruktur an Straßen
+title: Vollständigkeit Radinfrastruktur
+geometry: line
+mapFilter: true
 sourceIds:
   - atlas_bikelanesPresence
 attributes:

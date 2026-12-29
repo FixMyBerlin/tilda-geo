@@ -50,7 +50,7 @@
       "required": false,
       "sensitive": true,
       "githubSource": "secrets.PROCESS_GEOFABRIK_OAUTH_OSM_USERNAME",
-      "description": "Optional Geofabrik OAuth username."
+      "description": "User of the OSM account for the Geofabrik login; only for internal extracts."
     },
     {
       "name": "PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD",
@@ -58,7 +58,7 @@
       "required": false,
       "sensitive": true,
       "githubSource": "secrets.PROCESS_GEOFABRIK_OAUTH_OSM_PASSWORD",
-      "description": "Optional Geofabrik OAuth password."
+      "description": "Password of the OSM account for the Geofabrik login; only for internal extracts."
     },
     {
       "name": "TILES_URL",
@@ -164,6 +164,14 @@
       "sensitive": true,
       "githubSource": "secrets.MAPROULETTE_TOKEN",
       "description": "MapRoulette personal access token (scope `challenges:write`)."
+    },
+    {
+      "name": "FEATURE_HISTORY_API_KEY",
+      "sourceEnv": "SECRET_FEATURE_HISTORY_API_KEY",
+      "required": false,
+      "sensitive": true,
+      "githubSource": "secrets.FEATURE_HISTORY_API_KEY",
+      "description": "Key for `/api/feature-history/…`, used by the builds of radinfra.de and the Schulabgleich."
     },
     {
       "name": "BREVO_API_KEY",

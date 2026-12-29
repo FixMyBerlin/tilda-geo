@@ -5,6 +5,7 @@ import {
   useArmedLocationOpenerId,
   useLocationPickActions,
 } from '@osm-editor-kit/street-imagery-react'
+import { StreetImageryLogo } from '@osm-editor-kit/street-imagery-react/logos'
 import { useState } from 'react'
 import { twJoin, twMerge } from 'tailwind-merge'
 import { useMapParam } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/useMapParam'
@@ -18,7 +19,6 @@ import { streetImageryOpenerIds } from '../../streetImagery/streetImageryOpeners
 import { streetImageryProviderIds } from '../../streetImagery/streetImageryParam'
 import { useStreetImageryParam } from '../../streetImagery/useStreetImageryParam'
 import { categoryHeaderTitleBoxClassName } from '../categoryHeader.const'
-import { StreetImageryLogo } from './StreetImageryLogos'
 import { StreetImagerySettings } from './StreetImagerySettings'
 
 const SETTINGS_ID = 'street-imagery-settings'
@@ -114,7 +114,15 @@ export const StreetImageryControls = () => {
                 onClick={() => toggleOpener(opener.id)}
                 className={segmentClassName(armed)}
               >
-                <StreetImageryLogo id={opener.id} className="size-5" mono={armed} />
+                {armed && opener.id === 'streetview' ? (
+                  // Keeps its colours: the white disc makes its yellow figure visible on the
+                  // yellow button.
+                  <span className="flex size-6.5 items-center justify-center rounded-full bg-white">
+                    <StreetImageryLogo id={opener.id} className="size-4" />
+                  </span>
+                ) : (
+                  <StreetImageryLogo id={opener.id} className="size-5" mono={armed} />
+                )}
                 {opener.requiresAccount && (
                   <LockClosedIcon
                     className="absolute top-0.5 right-0.5 size-2.5 text-gray-500"

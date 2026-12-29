@@ -546,6 +546,9 @@ model Note {
   resolvedAt   DateTime?
   latitude     Float
   longitude    Float
+  /// Map view of the author when the note was written (`noteMapView.ts`). Null when unknown: older
+  /// notes, and notes from the API or MCP.
+  mapView      Json?
   // osm_type    String?       @db.VarChar
   // osm_id      String?
   //

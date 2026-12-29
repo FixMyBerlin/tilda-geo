@@ -1,5 +1,6 @@
 title: Routing
 summary: Straßen, Radinfrastruktur und Wege als Grundlage für Fahrrad-Routing, mit Fahrtrichtung, Radzugang und den Angaben, die ein Router zur Bewertung braucht.
+geometry: line
 attributes:
   - key: category
     label: Bauliche Führung

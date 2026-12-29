@@ -99,7 +99,7 @@ export const Route = createFileRoute('/api/notes/$regionSlug/download')({
           return notFoundJson({ headers: corsHeaders })
         }
 
-        if (!compareApiKeyTimingSafe(apiKey)) {
+        if (!compareApiKeyTimingSafe(apiKey, process.env.ATLAS_API_KEY)) {
           const authResponse = await guardRegionMembership({
             headers: request.headers,
             regionIds: [region.id],

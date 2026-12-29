@@ -5,6 +5,9 @@ import type { Geometry } from 'geojson'
 import { useState } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import { MAPTILER_API_KEY } from '../utils/maptilerApiKey.const'
+import { directSearchQueryOptions } from './directSearchQueryOptions'
+import { parseDirectSearch } from './parseDirectSearch'
+import { flyToFeature, isReachable } from './searchResultCamera'
 import { useSearchResultStore } from './useSearchResultStore'
 
 /** MapTiler geocoding place types (machine values). Used to pick the result icon. */
@@ -41,6 +44,10 @@ export type GeoFeature = {
   bbox?: [number, number, number, number]
   // Real boundary/line/point geometry from the geocoding response — drawn on the map on pick.
   geometry?: Geometry
+  /** Closest zoom when flying to the `bbox`. */
+  zoom?: number
+  /** Built from coordinates or an OSM id, so MapTiler has no fuller geometry for it. */
+  isDirect?: true
 }
 
 /**
@@ -68,14 +75,21 @@ const fetchFeatureById = async (
  * result flies the map there. Replaces the @maptiler/geocoding-control dependency
  * with a direct call to MapTiler's geocoding API (same key/country/proximity).
  */
-export const useGeocodingSearch = () => {
+export const useGeocodingSearch = (initialQuery: string) => {
   const { mainMap } = useMap()
   const queryClient = useQueryClient()
   const activeFeature = useSearchResultStore((state) => state.feature)
   const setResultFeature = useSearchResultStore((state) => state.setFeature)
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const trimmed = query.trim()
   const [debouncedQuery] = useDebouncedValue(trimmed, { wait: 300 })
+
+  // Coordinates and OSM ids are resolved by us and never sent to the geocoder.
+  const isDirectQuery = parseDirectSearch(debouncedQuery) !== null
+  const { data: directFeature, isError: directFailed } = useQuery({
+    ...directSearchQueryOptions(debouncedQuery),
+    enabled: isDirectQuery,
+  })
 
   const { data } = useQuery({
     queryKey: ['geocoding', debouncedQuery],
@@ -94,7 +108,7 @@ export const useGeocodingSearch = () => {
       const json = (await response.json()) as { features?: GeoFeature[] }
       return json.features ?? []
     },
-    enabled: debouncedQuery.length >= 2,
+    enabled: debouncedQuery.length >= 2 && !isDirectQuery,
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   })
@@ -123,20 +137,42 @@ export const useGeocodingSearch = () => {
   // Draw the result's geometry on the map and move the camera to it.
   const selectFeature = (feature: GeoFeature) => {
     setResultFeature(feature)
-    if (feature.bbox) {
-      mainMap?.fitBounds(feature.bbox, { padding: 60, maxZoom: 16 })
-    } else if (feature.center) {
-      mainMap?.flyTo({ center: feature.center, zoom: 14 })
-    }
+    flyToFeature(mainMap, feature)
     // The search response only has Point geometry; fetch the real boundary/line on pick.
-    void upgradeToFullGeometry(feature)
+    if (!feature.isDirect) void upgradeToFullGeometry(feature)
   }
 
   // Remove the active result from the map (no geometry → map reset to nothing).
   const clearResult = () => setResultFeature(null)
 
   // Gate on the immediate (not debounced) query so clearing the input hides results at once.
-  const results = trimmed.length >= 2 ? (data ?? []) : []
+  const placeResults = trimmed.length >= 2 ? (data ?? []) : []
 
-  return { query, setQuery, results, selectFeature, clearResult, activeFeature }
+  const getDirectNotice = () => {
+    if (!isDirectQuery || trimmed !== debouncedQuery) return null
+    if (directFailed) {
+      return 'Die Suche ist gerade nicht möglich. Bitte versuchen Sie es später erneut.'
+    }
+    if (directFeature === null) return `${trimmed} ist nicht in den Daten von TILDA enthalten.`
+    if (directFeature && !isReachable(mainMap, directFeature)) {
+      return `${trimmed} liegt außerhalb dieser Region.`
+    }
+    return null
+  }
+  const notice = getDirectNotice()
+  const directResults =
+    directFeature && trimmed === debouncedQuery && isReachable(mainMap, directFeature)
+      ? [directFeature]
+      : []
+  const results = isDirectQuery ? directResults : placeResults
+
+  return {
+    query,
+    setQuery,
+    results,
+    notice,
+    selectFeature,
+    clearResult,
+    activeFeature,
+  }
 }

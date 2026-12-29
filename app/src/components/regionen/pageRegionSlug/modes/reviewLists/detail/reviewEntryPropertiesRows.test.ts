@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import {
   buildInitialRows,
-  collectUnionKeys,
   coercePropertyValue,
+  collectUnionKeys,
   ensureTrailingEmpty,
   serializePropertyRows,
   validatePropertyRows,

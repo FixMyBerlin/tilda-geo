@@ -65,7 +65,7 @@ S3 and the local folder only use `spec.yaml`. If a table still has `spec.json`:
 bun run data-schema-verify -- --table <table>
 ```
 
-Verify parses the spec with the same Zod schema load/publish use. Fix errors before load. Specs are gitignored YAML; oxfmt does not format them. Pull/publish write YAML via `Bun.YAML.stringify`.
+Verify parses the spec with the same Zod schema load/publish use. Fix errors before load. Specs are gitignored YAML; `bun fmt` does not format them. Pull/publish write YAML via `Bun.YAML.stringify`.
 
 ### 3. Source file + load
 

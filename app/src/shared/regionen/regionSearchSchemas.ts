@@ -4,9 +4,9 @@ import {
   validBackgroundParams,
 } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/backgroundParam.const'
 import {
+  type MapParam,
   parseMapParam,
   serializeMapParam,
-  type MapParam,
 } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParam'
 import { mapParamFallback } from '@/components/regionen/pageRegionSlug/hooks/useQueryState/utils/mapParamFallback.const'
 import { zodMapFilterParam } from '@/components/regionen/pageRegionSlug/mapFilter/mapFilterParam'
@@ -20,8 +20,8 @@ import {
 import { zodReviewListsModeParam } from '@/components/regionen/pageRegionSlug/modes/reviewLists/reviewListsModeParam'
 import { zodStreetImageryParam } from '@/components/regionen/pageRegionSlug/streetImagery/streetImageryParam'
 import {
-  optionalSearchJson,
   optionalSearchBoolean,
+  optionalSearchJson,
   optionalSearchString,
   searchBoolean,
   searchStringArray,
@@ -71,6 +71,7 @@ export const regionSearchSchema = z.object({
   [searchParamsRegistry.bg]: backgroundSearchParam(),
   [searchParamsRegistry.bg3d]: searchBoolean(false),
   [searchParamsRegistry.debugMap]: optionalSearchBoolean(),
+  [searchParamsRegistry.search]: optionalSearchString(),
   [searchParamsRegistry.qa]: optionalSearchJson(zodQaParam),
   // Invalid values (e.g. ?dialog=foo) clear rather than throwing the region route into error UI.
   [searchParamsRegistry.dialog]: regionDialogParamSchema.optional().catch(undefined),

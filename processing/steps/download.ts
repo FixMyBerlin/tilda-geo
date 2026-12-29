@@ -113,8 +113,8 @@ async function downloadOrReuseFile() {
     if (!eTagResponse.ok) throw new Error(`HTTP ${eTagResponse.status} ${eTagResponse.statusText}`)
   } catch (error) {
     if (!fileExists) throw error
-    console.log(
-      '[WARN] Download: Login or server failed, continuing with the existing file:',
+    console.error(
+      '[ERROR] Download: ⚠️ Login or server failed, continuing with the existing file:',
       error,
     )
     return { fileName, fileChanged: false }

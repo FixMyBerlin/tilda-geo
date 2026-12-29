@@ -260,6 +260,7 @@ export const compileAttributesForDoc = (input: {
         type: refEntry.format,
         label,
         purpose: attribute.purpose ?? refEntry.purpose,
+        mapFilter: attribute.mapFilter ?? refEntry.mapFilter,
         description: resolveDescription(
           attribute.description ??
             resolveDescriptionAlongRefChain({
@@ -304,6 +305,7 @@ export const compileAttributesForDoc = (input: {
       type: attribute.format,
       label,
       purpose: attribute.purpose ?? inheritedPurpose,
+      mapFilter: attribute.mapFilter,
       description: resolveDescription(attribute.description),
       chapterRefs: attribute.chapterRefs?.map((chapter) => chapter.chapterId),
       values: resolvedValues?.map((valueNode) => compileValueNode(valueNode)),

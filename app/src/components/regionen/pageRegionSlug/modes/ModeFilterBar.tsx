@@ -1,8 +1,8 @@
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { twJoin } from 'tailwind-merge'
 import { mapOverlaySearchFieldClassName } from '../mapOverlayChrome.const'
-import { ModeFilterSelect, modeFilterIcons } from './ModeFilterSelect'
+import { modeFilterIcons, ModeFilterSelect } from './ModeFilterSelect'
 import { modePanelFilterControlClassName } from './modePanel.const'
 import type { ModeListExtent } from './useMapExtentFilter'
 

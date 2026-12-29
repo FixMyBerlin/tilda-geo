@@ -6,8 +6,7 @@
 -- `mixed`/`residents`/`paid` so it stays visible inside a managed zone.
 -- KEEP IN SYNC with `tilda_condition_category_priority()` in
 -- `custom_functions/condition_category_priority.sql` (edge-side tie-break, SQL copy).
--- The map styles (`park_street_default.ts`, `park_off_default_area.ts`,
--- `parkingTildaEdgesLayers.const.ts`) match the value with `==`; their order does not matter,
+-- The map styles take their values from `parkingValues.ts` in the app; their order does not matter,
 -- but every value here needs a colour there.
 --
 -- `classify_parking_conditions` can emit extra bases (e.g. `no_standing`); those are
