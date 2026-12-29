@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { zodNoteMapView } from './noteMapView'
 
 const Author = z.object({
   id: z.string(), // Now String (cuid) instead of number
@@ -21,6 +22,7 @@ export const NoteAndCommentsSchema = z.object({
   resolvedAt: z.coerce.date().nullable(),
   latitude: z.number(),
   longitude: z.number(),
+  mapView: zodNoteMapView.nullable().catch(null),
   noteComments: z
     .array(
       z.object({

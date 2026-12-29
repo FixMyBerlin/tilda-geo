@@ -69,7 +69,9 @@ export function registerNotesTools(server: McpServer, caller: AdminApiCaller) {
   server.registerTool(
     'notes_get',
     {
-      description: 'Get one note with its body, position, author and all comments.',
+      description:
+        'Get one note with its body, position, author, all comments and mapView: what the map of ' +
+        'the author showed when the note was written (null when unknown).',
       inputSchema: { regionSlug: regionSlugInput, noteId: idInput },
     },
     ({ regionSlug, noteId }) =>

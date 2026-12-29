@@ -16,6 +16,7 @@ import { updateNoteComment } from './mutations/updateNoteComment.server'
 import { updateNoteFolder } from './mutations/updateNoteFolder.server'
 import { updateNoteFolderForAdmin } from './mutations/updateNoteFolderForAdmin.server'
 import { updateNoteResolvedAt } from './mutations/updateNoteResolvedAt.server'
+import { zodNoteMapView } from './noteMapView'
 import { getNoteAndComments } from './queries/getNoteAndComments.server'
 import { getNoteFoldersForRegion } from './queries/getNoteFoldersForRegion.server'
 import { getNotesAndCommentsForRegion } from './queries/getNotesAndCommentsForRegion.server'
@@ -32,6 +33,7 @@ const FolderInRegion = RegionSlug.extend({ folderId: z.number() })
 const CreateNoteInput = CreateNoteSchema.extend({
   regionSlug: z.string(),
   folderId: z.number(),
+  mapView: zodNoteMapView.optional(),
 })
 const CreateNoteCommentInput = CreateNoteCommentSchema.extend({ regionSlug: z.string() })
 const UpdateNoteResolvedAtInput = z.object({

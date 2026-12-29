@@ -4,6 +4,7 @@ import type { NoteAndComments } from '@/server/notes/queries/getNoteAndComments.
 import { ModeComment } from '../../ModeComment'
 import { ModeCommentMarkdown } from '../../ModeCommentMarkdown'
 import { ModeCommentTime } from '../../ModeCommentTime'
+import { NoteMapViewDisclosure } from '../mapView/NoteMapViewDisclosure'
 import { EditNoteForm } from './EditNoteForm'
 import { useIsAuthor } from './utils/useIsAuthor'
 
@@ -33,6 +34,7 @@ export const InternalNote = ({ note }: Props) => {
         />
       }
       date={<ModeCommentTime createdAt={note.createdAt} updatedAt={note.updatedAt} />}
+      meta={note.mapView && <NoteMapViewDisclosure mapView={note.mapView} />}
     />
   )
 }
