@@ -89,6 +89,7 @@ import { Route as ApiPrivatePostProcessingQaUpdateRouteImport } from './routes/a
 import { Route as ApiPrivateRegionsRouteImport } from './routes/api/private/regions'
 import { Route as ApiPrivateRegisterSqlFunctionsRouteImport } from './routes/api/private/register-sql-functions'
 import { Route as ApiPrivateWarmCacheRouteImport } from './routes/api/private/warm-cache'
+import { Route as ApiRadinfraAnimationRouteImport } from './routes/api/radinfra/animation'
 import { Route as ApiReviewListsUploadRouteImport } from './routes/api/review-lists.upload'
 import { Route as ApiSignInOsmRouteImport } from './routes/api/sign-in.osm'
 import { Route as ApiUploadsSlugRouteImport } from './routes/api/uploads.$slug'
@@ -534,6 +535,11 @@ const ApiPrivateWarmCacheRoute = ApiPrivateWarmCacheRouteImport.update({
   path: '/api/private/warm-cache',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRadinfraAnimationRoute = ApiRadinfraAnimationRouteImport.update({
+  id: '/api/radinfra/animation',
+  path: '/api/radinfra/animation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiReviewListsUploadRoute = ApiReviewListsUploadRouteImport.update({
   id: '/api/review-lists/upload',
   path: '/api/review-lists/upload',
@@ -774,6 +780,7 @@ export interface FileRoutesByFullPath {
   '/api/private/regions': typeof ApiPrivateRegionsRoute
   '/api/private/register-sql-functions': typeof ApiPrivateRegisterSqlFunctionsRoute
   '/api/private/warm-cache': typeof ApiPrivateWarmCacheRoute
+  '/api/radinfra/animation': typeof ApiRadinfraAnimationRoute
   '/api/review-lists/upload': typeof ApiReviewListsUploadRoute
   '/api/sign-in/osm': typeof ApiSignInOsmRoute
   '/api/uploads/$slug': typeof ApiUploadsSlugRoute
@@ -872,6 +879,7 @@ export interface FileRoutesByTo {
   '/api/private/regions': typeof ApiPrivateRegionsRoute
   '/api/private/register-sql-functions': typeof ApiPrivateRegisterSqlFunctionsRoute
   '/api/private/warm-cache': typeof ApiPrivateWarmCacheRoute
+  '/api/radinfra/animation': typeof ApiRadinfraAnimationRoute
   '/api/review-lists/upload': typeof ApiReviewListsUploadRoute
   '/api/sign-in/osm': typeof ApiSignInOsmRoute
   '/api/uploads/$slug': typeof ApiUploadsSlugRoute
@@ -985,6 +993,7 @@ export interface FileRoutesById {
   '/api/private/regions': typeof ApiPrivateRegionsRoute
   '/api/private/register-sql-functions': typeof ApiPrivateRegisterSqlFunctionsRoute
   '/api/private/warm-cache': typeof ApiPrivateWarmCacheRoute
+  '/api/radinfra/animation': typeof ApiRadinfraAnimationRoute
   '/api/review-lists/upload': typeof ApiReviewListsUploadRoute
   '/api/sign-in/osm': typeof ApiSignInOsmRoute
   '/api/uploads/$slug': typeof ApiUploadsSlugRoute
@@ -1098,6 +1107,7 @@ export interface FileRouteTypes {
     | '/api/private/regions'
     | '/api/private/register-sql-functions'
     | '/api/private/warm-cache'
+    | '/api/radinfra/animation'
     | '/api/review-lists/upload'
     | '/api/sign-in/osm'
     | '/api/uploads/$slug'
@@ -1196,6 +1206,7 @@ export interface FileRouteTypes {
     | '/api/private/regions'
     | '/api/private/register-sql-functions'
     | '/api/private/warm-cache'
+    | '/api/radinfra/animation'
     | '/api/review-lists/upload'
     | '/api/sign-in/osm'
     | '/api/uploads/$slug'
@@ -1308,6 +1319,7 @@ export interface FileRouteTypes {
     | '/api/private/regions'
     | '/api/private/register-sql-functions'
     | '/api/private/warm-cache'
+    | '/api/radinfra/animation'
     | '/api/review-lists/upload'
     | '/api/sign-in/osm'
     | '/api/uploads/$slug'
@@ -1381,6 +1393,7 @@ export interface RootRouteChildren {
   ApiPrivateRegionsRoute: typeof ApiPrivateRegionsRoute
   ApiPrivateRegisterSqlFunctionsRoute: typeof ApiPrivateRegisterSqlFunctionsRoute
   ApiPrivateWarmCacheRoute: typeof ApiPrivateWarmCacheRoute
+  ApiRadinfraAnimationRoute: typeof ApiRadinfraAnimationRoute
   ApiReviewListsUploadRoute: typeof ApiReviewListsUploadRoute
   ApiSignInOsmRoute: typeof ApiSignInOsmRoute
   ApiAdminDataSchemaImportRoute: typeof ApiAdminDataSchemaImportRoute
@@ -1951,6 +1964,13 @@ declare module '@tanstack/react-router' {
       path: '/api/private/warm-cache'
       fullPath: '/api/private/warm-cache'
       preLoaderRoute: typeof ApiPrivateWarmCacheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/radinfra/animation': {
+      id: '/api/radinfra/animation'
+      path: '/api/radinfra/animation'
+      fullPath: '/api/radinfra/animation'
+      preLoaderRoute: typeof ApiRadinfraAnimationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/review-lists/upload': {
@@ -2578,6 +2598,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPrivateRegionsRoute: ApiPrivateRegionsRoute,
   ApiPrivateRegisterSqlFunctionsRoute: ApiPrivateRegisterSqlFunctionsRoute,
   ApiPrivateWarmCacheRoute: ApiPrivateWarmCacheRoute,
+  ApiRadinfraAnimationRoute: ApiRadinfraAnimationRoute,
   ApiReviewListsUploadRoute: ApiReviewListsUploadRoute,
   ApiSignInOsmRoute: ApiSignInOsmRoute,
   ApiAdminDataSchemaImportRoute: ApiAdminDataSchemaImportRoute,
