@@ -27,6 +27,7 @@ local function build_public_tags(segment, motor_context, context)
     road = segment.road or shared_result_tags.road,
     parent_road = sanitized_tags.parent_road,
     access_bicycle = inclusion_rules.access_bicycle(segment, context.object_tags),
+    lifecycle = sanitized_tags.lifecycle,
     offset = sanitized_tags.offset,
     surface = sanitized_tags.surface,
     smoothness = sanitized_tags.smoothness,

@@ -4,6 +4,10 @@ Manual and incomplete list of changes to processing output. Attribute documentat
 
 ## 2026-12
 
+### `routing`: `lifecycle`
+
+- New `routing.lifecycle` with the value of the source table (`roads`, `bikelanes`, `roadsPathClasses`): `construction`, `construction_no_access`, `blocked` or `temporary`; empty for all other edges. Before, a road under construction looked like an open road in `routing`; the edges themselves do not change.
+
 ### `poiClassification`: more places are included, mainly schools and other education
 
 - Education with `access=private` is no longer skipped. The grounds are often closed to the public, but people still travel there.

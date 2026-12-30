@@ -60,6 +60,10 @@ Per segment, `inclusion_rules` drops edges on roads where cycling is prohibited 
 
 Unlike CQI scoring, **non-indexable categories** (`needsClarification`, `data_no`, …) are still emitted when cycling is allowed.
 
+#### Under construction, blocked, temporary: `lifecycle`
+
+Ways under construction (`highway=construction` + `construction=<class>`) and temporarily closed ways are normal `routing` edges with the class they will have again. `lifecycle` (`construction`, `construction_no_access`, `blocked`, `temporary`, same value as in the source table, for a lane the lane's own value) tells consumers so; routers that need the way as it is today filter on it.
+
 #### Cycling not allowed: `access_bicycle`
 
 An edge where the resolved `bicycle` access (`bicycle` → `vehicle` → `access`) does not allow cycling (`bicycle=no`, `vehicle=destination`, `vehicle=private`, …) is a normal `routing` edge. It is published as `access_bicycle` (`no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry`); the way keeps all its rows in the other tables. Routers decide on `access_bicycle`: an empty value (no access tag) or one of `sanitize_access_tags.routable_bicycle_access` (`yes`, `designated`, `permissive`, `use_sidepath`, `discouraged`, `dismount`) allows cycling, any other value does not. `use_sidepath` counts as routable, but routers should prefer the path next to the carriageway. `optional_sidepath` is read as no tag (`transform_access_values`). Lanes derived from the centerline (`source_table=bikelanes`, `side=left|right`) do not inherit the carriageway's access.
