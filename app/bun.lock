@@ -16,8 +16,8 @@
         "@json2csv/plainjs": "7.0.7",
         "@modelcontextprotocol/sdk": "1.32.2",
         "@osm-editor-kit/react-map-gl-draw": "1.0.1",
-        "@osm-editor-kit/street-imagery": "1.1.0",
-        "@osm-editor-kit/street-imagery-react": "1.6.0",
+        "@osm-editor-kit/street-imagery": "1.2.0",
+        "@osm-editor-kit/street-imagery-react": "1.7.0",
         "@osm-traffic-signs/converter": "0.6.0",
         "@prisma/adapter-pg": "7.8.0",
         "@prisma/client": "7.8.0",
@@ -484,9 +484,9 @@
 
     "@osm-editor-kit/react-map-gl-draw": ["@osm-editor-kit/react-map-gl-draw@1.0.1", "", { "dependencies": { "@tanstack/react-hotkeys": "^1.0.0", "@types/geojson": "^7946.0.16", "zustand": "^5.0.0" }, "peerDependencies": { "maplibre-gl": ">=4", "react": ">=19.2", "react-dom": ">=19.2", "react-map-gl": ">=8" } }, "sha512-/BZ/KzmgMPkl1TNKwQHANFqVWPgr5hARnSM82NwWxdkiWR4XGzZkxJzHSpyk0EjFJQyDlUy+r/2B/DSiqTU2UA=="],
 
-    "@osm-editor-kit/street-imagery": ["@osm-editor-kit/street-imagery@1.1.0", "", { "dependencies": { "@mapbox/vector-tile": "^3.0.0", "@types/geojson": "^7946.0.16", "date-fns": "^4.4.0", "pbf": "^5.1.0" }, "peerDependencies": { "maplibre-gl": "^6", "zod": "^3 || ^4" }, "optionalPeers": ["maplibre-gl", "zod"] }, "sha512-c7h8yDOcAb/QzpMehEnxWY4vmu9osB01DARi4uhMt87WqyOuB6Y+sBmgdZ/kFhxPWO4QghaH22mgLsRqGFj1gw=="],
+    "@osm-editor-kit/street-imagery": ["@osm-editor-kit/street-imagery@1.2.0", "", { "dependencies": { "@mapbox/vector-tile": "^3.0.0", "@types/geojson": "^7946.0.16", "date-fns": "^4.4.0", "pbf": "^5.1.0" }, "peerDependencies": { "maplibre-gl": "^6", "zod": "^3 || ^4" }, "optionalPeers": ["maplibre-gl", "zod"] }, "sha512-28+4HATMPQKR7TVSJ1zQQTpIBHParWtAlbZmfNoP4da1TcQjmG5ocgl/hHF7xoYv1hc6oBSaPFVz+sBBRnZRrQ=="],
 
-    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.6.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.1.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-ScaNPNYO46xQgNWgYlyGtONQVjmVyD/epknot8Fbh1Sz+3mlglUd0mIP5pM/lur7BpyBUnRpRLbARjdLWJuz/A=="],
+    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.7.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.2.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-M551uLVPItvgLAqp5WNb5K8dpCf6T7N8j9AypwXfJnJ/PJLehy4n/ZXCKBON3Laaz9lrFyAKcktZanEy8mKlYA=="],
 
     "@osm-traffic-signs/converter": ["@osm-traffic-signs/converter@0.6.0", "", { "dependencies": { "opening_hours": "^3.12.0" } }, "sha512-KjMOEv3qsnC5lzMK1CS9sdA3xTjEnabVshWxgAan0envgyvpVYeZIIvhv6aUNUT9mlg/LLdZs7aEKcnXG5Lgmw=="],
 
@@ -2164,7 +2164,7 @@
 
     "pathe": ["pathe@2.0.3", "", {}, "sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w=="],
 
-    "pbf": ["pbf@5.1.2", "", { "dependencies": { "resolve-protobuf-schema": "^2.1.0" }, "bin": { "pbf": "bin/pbf" } }, "sha512-mnvGdvOrIvJOBGUEdGkrVXjN8E/VkIJCkf2eS1DH2yv82ORUlLttmDt0rWY38yYZmVwciZwBUvHM20qxBZf40w=="],
+    "pbf": ["pbf@5.2.1", "", { "dependencies": { "protocol-buffers-schema": "^3.6.1" }, "bin": { "pbf": "bin/pbf" } }, "sha512-5s6y6g3akGMF98eemb+3QZAWTCUHyox40TJOwcY4M1w40RvoXrfbRUVmY02RlRiEPyE6KVaM0xxfF4+4vjSJTQ=="],
 
     "peberminta": ["peberminta@0.10.0", "", {}, "sha512-80B2AsU+I4Qdb0ZAPSfe9UwvGzwkM37IKIFEvdS3D/3Ndgv2bsuJ0bfG1+iEYO+l7Gfd4EUJmuRyq7efLgRMzQ=="],
 
@@ -2748,7 +2748,7 @@
 
     "@kobalte/utils/@solid-primitives/utils": ["@solid-primitives/utils@6.4.1", "", { "peerDependencies": { "solid-js": "^1.6.12" } }, "sha512-ISSB5QX1qP2ynrheIpYwc4oKR5Ny4siNuUyf1qZniy+Il+p/PtDB0QK1Dnle8noiHpwRD3gpPdubOC3qI/Zamg=="],
 
-    "@maplibre/vt-pbf/pbf": ["pbf@5.2.1", "", { "dependencies": { "protocol-buffers-schema": "^3.6.1" }, "bin": { "pbf": "bin/pbf" } }, "sha512-5s6y6g3akGMF98eemb+3QZAWTCUHyox40TJOwcY4M1w40RvoXrfbRUVmY02RlRiEPyE6KVaM0xxfF4+4vjSJTQ=="],
+    "@mapbox/vector-tile/pbf": ["pbf@5.1.2", "", { "dependencies": { "resolve-protobuf-schema": "^2.1.0" }, "bin": { "pbf": "bin/pbf" } }, "sha512-mnvGdvOrIvJOBGUEdGkrVXjN8E/VkIJCkf2eS1DH2yv82ORUlLttmDt0rWY38yYZmVwciZwBUvHM20qxBZf40w=="],
 
     "@napi-rs/wasm-runtime/@emnapi/core": ["@emnapi/core@1.11.2", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.2", "tslib": "^2.4.0" } }, "sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA=="],
 
@@ -2913,8 +2913,6 @@
     "mapillary-js/pbf": ["pbf@3.3.0", "", { "dependencies": { "ieee754": "^1.1.12", "resolve-protobuf-schema": "^2.1.0" }, "bin": { "pbf": "bin/pbf" } }, "sha512-XDF38WCH3z5OV/OVa8GKUNtLAyneuzbCisx7QUCF8Q6Nutx0WnJrQe5O+kOtBlLfRNUws98Y58Lblp+NJG5T4Q=="],
 
     "maplibre-gl/earcut": ["earcut@3.2.4", "", {}, "sha512-FHc6yNpnTORB0tM5kmZ03iD2mDuNakDE2lvf4Hw1XkfxtEHIGVi01B/GqUSwx+NcC1WGjidAfpTXzeALtPtfpg=="],
-
-    "maplibre-gl/pbf": ["pbf@5.2.1", "", { "dependencies": { "protocol-buffers-schema": "^3.6.1" }, "bin": { "pbf": "bin/pbf" } }, "sha512-5s6y6g3akGMF98eemb+3QZAWTCUHyox40TJOwcY4M1w40RvoXrfbRUVmY02RlRiEPyE6KVaM0xxfF4+4vjSJTQ=="],
 
     "maplibre-gl/zustand": ["zustand@5.1.0", "", { "peerDependencies": { "@types/react": ">=18.0.0", "immer": ">=9.0.6", "react": ">=18.0.0", "use-sync-external-store": ">=1.2.0" }, "optionalPeers": ["@types/react", "immer", "react", "use-sync-external-store"] }, "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA=="],
 
